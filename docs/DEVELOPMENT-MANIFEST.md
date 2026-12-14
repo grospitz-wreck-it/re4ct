@@ -1636,3 +1636,14 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Der Parent-Status wechselt unmittelbar nach dem atomaren Job-Claim auf `publishing`, nicht erst nach dem Meta-API-Aufruf. So bleibt der Beitrag im Kalender sichtbar, während die Verarbeitung läuft.
 - Letztes Production-Deployment `dpl_B3CBCMuRhtcuLuEEhy2BX1ZwLZR8`, Commit `a10d6f73f14842b916359c1d357654e319b9bb73` = READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
 - Publishing-Feature-Flag bleibt aus. Kein Post wurde veröffentlicht. Der Cron-Aufruf selbst ist in den Runtime-Logs noch nicht nachgewiesen.
+
+
+## Kontrollierter Publishing-Test – Allowlist-Schutz (14.12.2026)
+
+- Worker verlangt zusätzlich zum Feature-Flag zwingend `META_PUBLISHING_TEST_POST_ID`.
+- Die Abfrage fälliger Content-Pieces und die Abfrage wartender Jobs sind jeweils auf dieselbe explizite ID eingeschränkt. Dadurch können andere geplante Inhalte auch bei aktiviertem Feature-Flag nicht verarbeitet werden.
+- Commit: `16fafe454bebeae21c4bd0c68a2912e4efff2e4e`; Production Deployment: `dpl_4o6Ct7QSo2hvtffrGnDirM1P6Eye` = READY. Compile/TypeScript erfolgreich, Publishing-Cron-Route im Build enthalten.
+- Allowlisted Testpost: `a8063ff6-5add-4ac4-99db-c4dd9d37229a` („Neuer Beitrag“), ausschließlich Instagram `@meineschranke`.
+- Der ältere Beitrag „Test 2“ ist nicht Teil der Allowlist und bleibt unverändert.
+- Production-Env-Variablen `META_PUBLISHING_ENABLED=true` und `META_PUBLISHING_TEST_POST_ID` wurden angelegt; ein Folge-Deployment ist erforderlich, damit sie Runtime-seitig greifen.
+- Veröffentlichung noch nicht bestätigt; Cron-Lauf und Meta-Antwort stehen aus. Nach erfolgreichem Einzeltest Flags wieder deaktivieren und erst nach separater Freigabe den allgemeinen Betrieb einrichten.
