@@ -971,7 +971,8 @@ Komplexität muss ihren Produktnutzen rechtfertigen.**
 # 24. Social Accounts und Meta-Integration (Ergänzung 14.12.2026)
 
 Die Social-Account-Verwaltung ist ein kompakter Dialog direkt im Workspace.
-Es gibt keine eigenständige Social-Accounts-Seite im Nutzerfluss. Social
+Es gibt keine eigenständige Social-Accounts-Seite im Nutzerfluss; die alte URL
+leitet nur noch auf den Workspace mit geöffnetem Dialog um. Social
 Accounts bleiben nachrangig zum Content-Piece als zentralem Produktobjekt:
 Sie sind auswählbare Veröffentlichungsziele und keine eigenständige
 Content-Verwaltung.
@@ -1027,7 +1028,7 @@ Content-Verwaltung.
 
 ## Aktueller Implementierungsstand
 
-Stand 14.12.2026, Commit `089f89a1a92e6e0dfb1d92411140f8732b00c8b2`:
+Stand 14.12.2026, Social-Dialog-Update Commit `f4587e22f3481bd3e2cb522b1ccc652bdf30d98d`:
 
 - Meta OAuth Connect-/Callback-Routen implementiert.
 - Facebook Pages und verknüpfte Instagram Professional Accounts werden
@@ -1039,14 +1040,14 @@ Stand 14.12.2026, Commit `089f89a1a92e6e0dfb1d92411140f8732b00c8b2`:
 - Credentials liegen getrennt in `social_account_tokens`, verschlüsselt
   mit AES-256-GCM.
 - Account-Liste mit Aktivieren/Pausieren/Trennen implementiert.
-- Navigation verlinkt auf Social Accounts.
+- Navigation öffnet den kompakten Social-Accounts-Dialog im Workspace.
 - Vercel Production Environment Variable `META_REDIRECT_URI` zeigt
   aktuell auf
-  `https://re4ct-grospitz-wreck-its-projects.vercel.app/api/social/meta/callback`.
+  `https://re4ct.vercel.app/api/social/meta/callback`.
 - Migration `add_social_accounts` wurde auf Supabase Production
   angewendet; tatsächliche DB-Migrationsversion:
   `20261214100234`.
-- Vercel Production Build für Commit `089f89a` ist READY.
+- Vercel Production Build für Commit `f4587e2` ist READY.
 - Ein echter Meta-OAuth-Durchlauf mit einem verwalteten Facebook-/Instagram-
   Konto ist noch nicht bestätigt.
 

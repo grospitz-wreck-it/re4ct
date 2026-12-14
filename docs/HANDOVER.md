@@ -4,10 +4,10 @@
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
 **Letzter vorheriger Code-Commit:** `16815988851efe326e788dc69334b8fd9748cc8d` – `feat(brand): apply supplied re4ct logo assets`; Social-Dialog-Änderung folgt als neuer Commit.  
-**Production-Deployment:** `dpl_m6ts3xYqNJ4CV1iqUpQ65TbChR8q` – READY (Commit `1681598`)  
+**Production-Deployment:** `dpl_98pUkWDEcYN2NaQShgBFCg73Wdxo` – READY (Commit `f4587e2`)  
 **Production-URL:** https://re4ct.vercel.app  
 **Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
-**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.1; Brand-Assets-Regeln ergänzt)  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.2)  
 **Vorheriger Grundlagenstand:** `docs/HANDOVER-FOUNDATION.md`  
 **Brand-Kit-Spezifikation:** `docs/BRAND-KIT-SPEC.md`
 
@@ -31,12 +31,12 @@ Bestehender Stack:
 - Vercel erkennt das Projekt als Next.js; Production-Alias `re4ct.vercel.app` ist vorhanden.
 - Die offiziellen Logo-Assets sind in Marketing, Auth und Workspace eingebunden; das Browser-Icon ist auf das Icon-WebP umgestellt.
 - Brand Kit / Brand Voice sind implementiert; Speicherung erfolgt über `save_brand_kit`.
-- Social-Accounts-Seite ist unter `/workspace/social-accounts` erreichbar und in der Workspace-Navigation verlinkt.
+- Social Accounts öffnen als kompakter Dialog direkt aus der Workspace-Navigation; keine eigenständige Seite im Nutzerfluss.
 - Meta-OAuth-Connect- und Callback-Routen sind implementiert.
-- Die neue Production-Version für Commit `089f89a` wurde von Vercel erfolgreich gebaut und ist READY. Die Build-Ausgabe zeigt die Routen:
+- Die Production-Version für Commit `f4587e2` wurde von Vercel erfolgreich gebaut und ist READY. Die Build-Ausgabe zeigt die Routen:
   - `/api/social/meta/connect`
   - `/api/social/meta/callback`
-  - `/[locale]/workspace/social-accounts`
+  - `/[locale]/workspace/social-accounts` (Legacy-Redirect zum Workspace)
 - TypeScript-Prüfung innerhalb von `next build` ist erfolgreich durchgelaufen.
 
 ## 3. Implementierte Social-Connector-Funktion
@@ -81,7 +81,8 @@ Neu:
 - `src/lib/supabase/admin.ts` – server-only Admin Client.
 - `src/app/api/social/meta/connect/route.ts` – OAuth-Start.
 - `src/app/api/social/meta/callback/route.ts` – Code-Austausch, Page-/IG-Ermittlung, Speicherung.
-- `src/app/[locale]/workspace/social-accounts/page.tsx` – Übersicht.
+- `src/components/workspace/social-accounts-dialog.tsx` – kompakter Dialog.
+- `src/app/[locale]/workspace/social-accounts/page.tsx` – Legacy-Redirect auf Workspace mit geöffnetem Dialog.
 - `src/app/[locale]/workspace/social-accounts/actions.ts` – Aktivieren/Pausieren/Trennen.
 - `supabase/migrations/20261214103000_add_social_accounts.sql` – versionierte Migration im Repository.
 
@@ -168,7 +169,7 @@ Meta unterstützt über den verwendeten Instagram-API-mit-Facebook-Login-Weg nur
 ## 10. Nächste Schritte – in Reihenfolge
 
 1. Exakte Redirect URI in der Meta Developer Console eintragen.
-2. In re4ct unter `https://re4ct.vercel.app/workspace/social-accounts` als Owner Meta verbinden.
+2. In re4ct unter `https://re4ct.vercel.app/workspace` im Social-Accounts-Dialog als Owner Meta verbinden.
 3. Facebook Page und Instagram Professional Account testen; Datenbankeinträge, UI und Tokenverschlüsselung verifizieren, ohne Tokens auszulesen.
 4. Fehlerfälle testen: Abbruch, verweigerte Scopes, keine Pages, fehlende IG-Verknüpfung, erneute Verbindung.
 5. Graph API Pagination, Reconnect und Ablaufstatus ergänzen.
@@ -252,3 +253,38 @@ Vorheriger separater Build-Status: Logo-Commit `1681598` READY.
 Dieser Abschnitt dokumentiert die Änderungen, die in diesem Commit
 eingereicht werden; keine erfolgreiche Verifikation behaupten, bevor
 Vercel READY meldet.
+## 14. Social Accounts UI – kompakter Dialog (14.12.2026)
+
+Der Nutzer hat ausdrücklich klargestellt: keine eigenständige Social-Accounts-Seite,
+keine redundanten Connect-Aktionen und insgesamt kompakte Darstellung.
+
+Umgesetzt und deployed:
+- `src/components/workspace/social-accounts-dialog.tsx`: Modal direkt in der Workspace-Navigation.
+- Genau ein `Meta verbinden`-Button im Dialog-Footer, unabhängig davon, ob Konten vorhanden sind.
+- Leerer Zustand enthält nur Erklärung, keinen zweiten Connect-Button.
+- Facebook Pages und Instagram Professional Accounts in einer kompakten Liste.
+- Aktivieren/Pausieren/Trennen inline.
+- Dialog schließt über Escape, X und Klick außerhalb.
+- Callback und Server Actions leiten zum Workspace zurück; Status/Fehler öffnen den Dialog automatisch.
+- Legacy-Route `/workspace/social-accounts` leitet zu `/workspace?open_social=1` um.
+
+Dateien:
+- `src/components/workspace/social-accounts-dialog.tsx` (neu)
+- `src/app/[locale]/workspace/page.tsx` (geändert)
+- `src/app/[locale]/workspace/social-accounts/actions.ts` (geändert)
+- `src/app/[locale]/workspace/social-accounts/page.tsx` (Legacy-Redirect)
+- `src/app/api/social/meta/connect/route.ts` (Rücksprungziele)
+- `src/app/api/social/meta/callback/route.ts` (Rücksprungziele)
+- `docs/DEVELOPMENT-MANIFEST.md` (Version 1.2)
+
+Keine Datenbankmigration und keine neuen Secrets.
+
+Build-Verifikation:
+- Vercel Production Deployment `dpl_98pUkWDEcYN2NaQShgBFCg73Wdxo` – READY.
+- `next build`: Compiled successfully.
+- TypeScript: Finished successfully.
+- Statische Seiten: 15/15 generiert.
+- Social route bleibt als Legacy-Redirect enthalten; die UI ist ein Dialog im Workspace.
+- E2E-Test des Meta OAuth Roundtrip und visuelle Prüfung im Browser sind noch offen.
+
+Nächster Schritt: Production `/workspace` öffnen, Social accounts anklicken und Dialog auf Desktop/Mobile prüfen. Danach den Meta OAuth-Test durchführen.
