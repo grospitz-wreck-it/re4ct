@@ -1148,3 +1148,19 @@ zu bezeichnen.
 - Vercel-Build: Next.js 16.5.1, Kompilierung erfolgreich, TypeScript-Prüfung erfolgreich, 20/20 statische Seiten generiert. Route `/api/cron/purge-trash` wurde im Build erkannt.
 - Nicht ausgeführt: manueller Live-Aufruf des Cron-Endpunkts, echter iPhone-/Touch-Test, separate ESLint-Prüfung. Diese Punkte bleiben offen.
 - Der Papierkorb-Stand ist damit produktiv deployed; der Cron-Lauf ist konfiguriert, aber noch nicht durch einen autorisierten Lauf verifiziert.
+
+
+## 54. Planner: Wochenübersicht, Kalender und Studio-Terminierung (14.12.2026)
+
+- Produktumfang umgesetzt: Dashboard-Wochenleiste mit Tagesbelegung; Desktop-Hover bzw. Tap/Fokus zeigt kompakte Tagesdetails mit Uhrzeit, Plattform-Miniicons und Titel. Link zum vollständigen Planner.
+- Neue Route `/[locale]/workspace/planner`: Wochenraster mit Stunden-Slots (07:00–22:00), geplante Beiträge als kompakte Karten, Plus-Aktion je Slot; Monatsansicht mit Beiträgen und Tages-Plus; Navigation lädt beim Wechsel des Monats/Wochenbereichs die passenden Daten neu. Wochenansicht ist horizontal touch-scrollbar; Plus-Aktionen sind auf Touch sichtbar.
+- Studio: Planungsfeld direkt unter der Live-Preview. Datum/Uhrzeit können gesetzt oder entfernt werden. Ein Klick auf Plus im Planner öffnet das Studio mit vorausgefülltem Termin.
+- Speicherung: bestehendes `content_pieces.scheduled_at` und Status `scheduled` werden genutzt. Plattformen bleiben über `content_piece_targets` verknüpft. Ein Content-Piece, keine Duplikate und keine zusätzliche Scheduling-Tabelle. Im MVP gilt ein gemeinsamer Termin für alle ausgewählten Konten.
+- Navigation: Planner ist im Workspace-Menü aktiviert.
+- Geänderte Dateien: `src/components/workspace/dashboard-week.tsx`, `src/components/workspace/planner-calendar.tsx`, `src/app/[locale]/workspace/planner/page.tsx`, Workspace-Dashboard, Layout, Studio-Seite, Studio-Komponente, Studio-Save-Action sowie `docs/DEVELOPMENT-MANIFEST.md` (Version 2.2).
+- Keine Datenbankmigration erforderlich: `scheduled_at` und Status `scheduled` existierten bereits. Keine neuen Environment-Variablen.
+- Commits: `e9b6f07509774672458ab13ea88578bf8b0c6d10` (Planner-Block), `e1312c7031e188e95b8112c16d5d8f9bf4ee2331` (Daten-Neuladen bei Kalendernavigation), `a792533cd242d48712b112fc238bded2721d18df` (Wochenansicht an gewählten Monat koppeln).
+- Production-Deployment `dpl_7eFEw9kTZ8sUFT7KcNij8TqZPwCE` = `READY`; Commit `a792533cd242d48712b112fc238bded2721d18df`; Aliase `re4ct.app` und `re4ct.vercel.app`. Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich, 22/22 statische Seiten generiert; Route `/[locale]/workspace/planner` im Build enthalten.
+- Nicht ausgeführt: separate ESLint-Prüfung, echter Browser-/iPhone-Interaktionstest und End-to-End-Test mit einem echten terminierten Beitrag. Publishing wird durch diesen Block noch nicht ausgelöst; der Planner verwaltet zunächst den Termin und den Status.
+- Nächster Schritt: mit einem Testbeitrag beide Plattformen auswählen, im Studio Termin setzen, speichern, im Dashboard und Planner prüfen; anschließend Slot-Plus, Wochen-/Monatsnavigation, Terminänderung und Entfernen auf Desktop und Smartphone testen. Danach Publishing-Worker/Dispatcher separat integrieren.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Für die Planner-Prüfung zuerst `planner-calendar.tsx`, `dashboard-week.tsx`, `workspace/planner/page.tsx` und `studio/actions.ts` öffnen.
