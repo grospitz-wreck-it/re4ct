@@ -35,7 +35,7 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
   },[open]);
   function close(){
     setOpen(false);
-    if(status||error) router.replace('/workspace',{scroll:false});
+    router.replace('/workspace',{scroll:false});
   }
   return <>
     {!hideTrigger&&<button type="button" onClick={()=>setOpen(true)} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-xs font-semibold text-black/50 transition hover:bg-black/5 hover:text-black" aria-haspopup="dialog" aria-expanded={open}><PlugsConnected size={17}/>Social accounts{accounts.length>0&&<span className="ml-auto rounded-full bg-black/[.06] px-2 py-0.5 text-[9px] font-bold text-black/55">{accounts.length}</span>}</button>}
