@@ -1077,3 +1077,15 @@ zu bezeichnen.
 - Commit: `50ec2a6df909826f35f328bd7ee2f72a23fbd1c3` (`refactor: separate post caption from visual layers`).
 - Production-Deployment `dpl_5FqNEBMsJTraS6yfXP2Fvx6kiCgX` steht auf `READY`; Next.js-Compile und TypeScript-Prüfung erfolgreich, 19 statische Seiten wurden generiert. Kein iPhone-UX-Test durch den Agenten.
 - Nächster Test auf iPhone: Eingabereihenfolge (Titel → Caption → Hashtags → Medien/Ziele), Hashtags erscheinen direkt nach dem Caption-Text in der Preview, und Gesten greifen nur innerhalb der Bildfläche.
+
+
+## 49. Mobile Studio: Preview direkt nach Eingabe, Einstellungen eingeklappt (14.12.2026)
+
+- Nutzerfeedback zum iPhone-Screenshot: Die Live-Preview soll unmittelbar auf die Beitragseingabe folgen. Die nachgelagerten Blöcke sollen darunter eingeklappt sein. Der Veröffentlichungsplaner soll später direkt unter der Preview stehen; der Planner ist derzeit noch nicht implementiert und bekommt daher keinen funktionslosen Platzhalter.
+- Umsetzung: Mobile Reihenfolge ist jetzt Beitragseingabe (Titel, Caption, Medien, Hashtags) → Live-Preview inkl. Bildaktionen/Carousel-Navigation → eingeklappte Zielkonten → eingeklappter Marken-Kontext. Zielkonten und Marke lassen sich über native Details/Summary öffnen.
+- Desktop bleibt zweispaltig: Eingabe und Einstellungen links, Preview sticky rechts. Die Bereiche sind über explizite Grid-Positionen platziert.
+- Im Code ist der künftige Planner-Einfügepunkt direkt nach der Preview markiert, vor den nachgelagerten Einstellungen.
+- Geänderte Datei: `src/components/workspace/content-studio.tsx`.
+- Commit: `cd7518fbb1693c3c8fd723a2b47f7468803d2d6b` (`refine: place mobile preview below post input`).
+- Production-Deployment `dpl_3AMWKKDiMyKwXyF31kXTG3suTcpz` ist `READY`; Next.js-Compile und TypeScript-Prüfung erfolgreich, 19/19 statische Seiten generiert. Kein echter iPhone-UX-Test durch den Agenten.
+- Nächster Schritt: Nutzer prüft mobile Reihenfolge, ob die Zielkonten/Marke standardmäßig eingeklappt sind und ob die Preview nach dem Medien-Upload unmittelbar erreichbar ist. Planner separat spezifizieren und implementieren, wenn die Basis-UX abgenommen ist.
