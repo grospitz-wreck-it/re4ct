@@ -1,0 +1,25 @@
+import 'server-only';
+import {S3Client,GetObjectCommand,PutObjectCommand,HeadObjectCommand,DeleteObjectCommand} from '@aws-sdk/client-s3';
+import {getSignedUrl} from '@aws-sdk/s3-request-presigner';
+
+const bucket=process.env.R2_BUCKET_NAME;
+export function getR2Client(){
+ const account=process.env.CLOUDFLARE_ACCOUNT_ID;
+ const accessKeyId=process.env.R2_ACCESS_KEY_ID;
+ const secretAccessKey=process.env.R2_SECRET_ACCESS_KEY;
+ if(!account||!accessKeyId||!secretAccessKey||!bucket) throw new Error('R2 ist nicht vollständig konfiguriert.');
+ return new S3Client({region:'auto',endpoint:process.env.R2_ENDPOINT||'https://'+account+'.r2.cloudflarestorage.com',credentials:{accessKeyId,secretAccessKey}});
+}
+export async function createR2UploadUrl(key:string,contentType:string,contentLength:number){
+ const command=new PutObjectCommand({Bucket:bucket!,Key:key,ContentType:contentType,ContentLength:contentLength});
+ return getSignedUrl(getR2Client(),command,{expiresIn:300});
+}
+export async function createR2ReadUrl(key:string){
+ return getSignedUrl(getR2Client(),new GetObjectCommand({Bucket:bucket!,Key:key}),{expiresIn:3600});
+}
+export async function verifyR2Object(key:string){
+ return getR2Client().send(new HeadObjectCommand({Bucket:bucket!,Key:key}));
+}
+export async function deleteR2Object(key:string){
+ return getR2Client().send(new DeleteObjectCommand({Bucket:bucket!,Key:key}));
+}

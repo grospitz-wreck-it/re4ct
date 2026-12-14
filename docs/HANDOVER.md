@@ -1,0 +1,1066 @@
+# re4ct – Handover
+
+**Aktueller Stand:** 14.12.2026 – Textpost-Studio und Bildpost-Composer-Dialog verdrahtet; Production-Build READY; Upload-E2E-Abnahme steht aus  
+**Repository:** https://github.com/grospitz-wreck-it/re4ct  
+**Branch:** `main`  
+**Letzter Feature-Commit:** `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2` – `fix: render image composer when selected`  
+**Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
+**Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
+**Letzter Dokumentations-Commit vor diesem Update:** `d276b45c408d8c65db3b3311ac49ea5053d00a85`  
+**Content-Studio-Deployment:** `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY, Production (Commit `4c04ffc`)  
+**Neuester Navigation-Deployment:** `dpl_CYSpizRpXHobvQRPwyqBfZrqkQW5` – Status beim Handover-Update noch BUILDING  
+**Production-URL:** https://re4ct.vercel.app  
+**Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 2.0  
+**Produktdomain:** `https://re4ct.app` (Custom-Domain-Zuordnung weiterhin nicht bestätigt)
+
+> Dieser aktuelle Status hat Vorrang vor älteren, chronologischen Einträgen in den Abschnitten 1–22 weiter unten. Dort dokumentierte offene OAuth-Punkte sind inzwischen erledigt, soweit hier ausdrücklich als verifiziert markiert.
+
+## 1. Aktueller Produkt- und Architekturstatus
+
+re4ct ist eine AI-native Content Performance Platform. Das Content-Piece ist das zentrale Produktobjekt. Lifecycle: Idee → Kreation → Bearbeitung → Plattformvarianten → Freigabe → Planung → Veröffentlichung → Performance → Optimierung.
+
+Stack:
+- Next.js 16.5.1 / React 19.3.1 / TypeScript 5
+- Tailwind CSS v4, next-intl
+- Phosphor Icons (`@phosphor-icons/react`)
+- Supabase PostgreSQL/Auth/RLS als Source of Truth
+- Vercel Production, GitHub `main` Auto-Deploy
+- Meta Graph API v27.0
+- Modularer Monolith; keine zusätzlichen Microservices oder Datenbanken
+
+## 2. Content Studio – aktueller Implementierungsstand (14.12.2026)
+
+### Produktumfang dieses ersten Slices
+- Neue Route: `/[locale]/workspace/studio`.
+- Textpost als erster tatsächlich unterstützter Content-Typ.
+- Inline editierbarer interner Titel, Beitragstext, Hook, CTA und Hashtags.
+- Live-Preview im 4:5 Feed-Look; umschaltbare Instagram-/Facebook-Ansicht.
+- Auswahl verbundener und aktivierter Facebook-/Instagram-Zielkonten.
+- Brand-Auswahl mit sichtbarer Brand-Farbpalette.
+- Feineinstellungen in nativen, zugänglichen Disclosure-Bereichen; Hauptaktionen bleiben sichtbar.
+- Kamera-inspirierter Capture-Mode. Bildpost und Carousel sind ausdrücklich als noch nicht verfügbar gekennzeichnet.
+- Letzte Entwürfe werden angezeigt und lassen sich erneut öffnen.
+- Desktop: Editor und Preview nebeneinander; mobil: einspaltig mit fixierter Save-Aktion am unteren Rand.
+- Navigation und Workspace-Hero führen zum Content Studio. Noch nicht implementierte Bereiche (Library, Planner, Performance) sind sichtbar, aber nicht verlinkt.
+
+### Datenmodell / Migration
+- Neue Tabellen: `public.content_pieces` und `public.content_piece_targets`.
+- Migration im Repository: `supabase/migrations/20261214124500_create_content_studio_foundation.sql`.
+- Tatsächliche Supabase-Migrationshistorie: `20261214114117_create_content_studio_foundation` (Zeitstempel weicht wie bei früheren Connector-Migrationen vom Repository-Dateinamen ab; nicht blind erneut anwenden).
+- Beide Tabellen haben RLS aktiviert.
+- Content-Pieces: Workspace-Mitglieder dürfen lesen; Owner/Admin/Editor dürfen anlegen, ändern und löschen.
+- Brand-Zuordnung wird auf denselben Workspace begrenzt.
+- Zielkonten dürfen nur auf Social Accounts desselben Workspace zeigen.
+- Supabase-Abfrage bestätigte beide Tabellen mit RLS=true und die sechs erwarteten Policies.
+
+### Code-Dateien
+- `src/app/[locale]/workspace/studio/page.tsx` – Workspace-/Brand-/Account-/Draft-Daten laden.
+- `src/app/[locale]/workspace/studio/actions.ts` – serverseitiges Speichern, Membership-/Brand-/Target-Prüfung.
+- `src/components/workspace/content-studio.tsx` – Inline-Editor und Live-Preview.
+- `src/app/[locale]/workspace/page.tsx` – Studio-Navigation und Hero-CTA.
+- `supabase/migrations/20261214124500_create_content_studio_foundation.sql`.
+
+### Build / Fehlerbehebung
+- Erstes Deployment `dpl_3aXYXynEGuhwZFhTAq7uBsa2vmgn` schlug fehl, weil `ChevronDown` kein verfügbarer Export in der installierten Phosphor-Icon-Version ist.
+- Auf `CaretDown` umgestellt.
+- Deployment `dpl_ByJ1K63wpELPqN7akzRDBTxk6qx7` wurde READY.
+- Next.js Build: erfolgreich; TypeScript: erfolgreich; 17 statische Seiten generiert; Route `/[locale]/workspace/studio` im Build-Output enthalten.
+- Navigation wurde danach korrigiert, sodass Library/Planner/Performance nicht fälschlich auf das Studio zeigen. Der zugehörige Deployment-Status muss noch READY bestätigt werden.
+- Kein separater ESLint- oder E2E-Test ausgeführt.
+- Noch kein realer Nutzer-Speicher-/Wiederöffnungs-Test des Textposts erfolgt.
+
+### Bewusste Grenzen dieses Slices
+- Kein KI-Textgenerator; keine KI-Funktion als Attrappe angezeigt.
+- Kein Bild-/Carousel-Editor, kein Upload und keine Medienbibliothek.
+- Keine automatische Hintergrundspeicherung; Speichern erfolgt bewusst über Save-Aktion.
+- Keine Publishing-/Scheduling-Aktion. Auswahl von Zielkonten wird bereits gespeichert, ist aber noch keine Veröffentlichung.
+- Vorschau ist eine gestalterische Annäherung, keine pixelgenaue native Plattformvorschau.
+- Die UI zeigt Zeichenanzahl, aber Plattformlimits/Validierung sind noch nicht vollständig umgesetzt.
+
+
+## 2a. Feedback-Runde: reduzierte Textfläche und visueller Composer (14.12.2026)
+
+- Nutzerfeedback zum ersten Production-Screenshot: Preview ist sehr gelungen; Textfelder sind zu dominant.
+- Caption-Eingabe wird auf vier Zeilen / ca. 104 px reduziert und nicht mehr frei in der Höhe gezogen.
+- Feldlabel heißt fachlich korrekt „Caption“.
+- Zusatzfelder Hook, CTA und Hashtags liegen in „Caption-Optionen“ statt „Feinschliff“.
+- Live-Preview und Plattformumschaltung bleiben unverändert sichtbar.
+
+### Architekturentscheidung: kein eigener Editor-Subpage-Flow
+
+- Das Studio bleibt eine zusammenhängende Arbeitsfläche unter `/workspace/studio`.
+- Visuelle Bearbeitung wird als kontextbezogener Composer-Dialog über dem bestehenden Studio eingebaut.
+- Desktop: zentriertes Modal mit großer Canvas-/Preview-Fläche und kompakter Werkzeugleiste.
+- Mobile: nahezu Fullscreen-Bottom-Sheet bzw. Sheet mit eigener Scrollfläche; kein separater Seitenwechsel.
+- Element-Werkzeuge erscheinen erst bei Auswahl eines echten visuellen Elements.
+- Position X/Y, Größe/Scale und Rotation gehören zum Visual-Element-Modell, nicht zum Caption-Textmodell.
+- Für Textposts gibt es keine freien Transformationswerkzeuge, da Caption/Hook/CTA Plattformtext sind und keine Layoutobjekte.
+- Nächster visueller Slice: Bildpost mit Upload, Canvas-Element, Auswahl/Drag, Resize/Rotate und persistierter Transformationsgeometrie. Danach dieselbe Engine für Carousel-Slides wiederverwenden.
+- Kein statisches/funktionsloses Transform-Popup vor Implementierung der Canvas-Elemente.
+
+
+## Workspace Shell und Responsive UI (14.12.2026)
+
+- Neues gemeinsames Layout: `src/app/[locale]/workspace/layout.tsx`.
+- Desktop: persistente linke Navigation (224 px), ein gemeinsamer Header, Inhaltsfläche nutzt den restlichen Viewport.
+- Das re4ct-Hauptlogo in der Desktop-Sidebar ist deutlich größer (54 px hoch); mobile Kopfzeile nutzt dieselbe Logo-Datei.
+- Mobile: Navigation ist in einem aufklappbaren Menü erreichbar.
+- Workspace-Startseite von ihrer bisherigen doppelten Sidebar/Header-Struktur befreit.
+- Content Studio und Brand Kit hängen nun im gemeinsamen Workspace-Rahmen; deren doppelte Kopfzeilen wurden entfernt.
+- Content Studio nutzt die verfügbare Breite mit Editor/Preview nebeneinander, Preview bleibt rechts sticky; kleinere Außenabstände und kompaktere Preview-Spalte.
+- Draft-Reopen-Fix: `ContentStudio` erhält einen Key aus der Draft-ID; beim Wechsel zu einem gespeicherten Entwurf wird die Editor-Instanz mit den geladenen Serverdaten neu initialisiert. Ursache war, dass React useState die Initialwerte beim Wechsel der Query-Parameter nicht erneut übernimmt.
+- Globales haptisches Feedback: Buttons skalieren beim Drücken leicht, erhalten sichtbaren Tastatur-Fokus und zeigen Disabled-Zustände konsistent.
+- Social Accounts Dialog bleibt auf der Workspace-Startseite verfügbar; Navigation führt mit `open_social=1` dorthin.
+- Erster Deploymentversuch `dpl_GsUh7dcHNyrJEX25d1KkEeAiDMjx` schlug wegen eines verbliebenen `</main>`-Tags in der Startseite fehl. Korrigiert in Commit `4ff2cf576fb194bf50ca21cbc9237151c4498f46`.
+- Korrigierter Build `dpl_B36djwmLGtrAJ1VtnR8SECBPwrza`: Next.js compile und TypeScript erfolgreich, 17 statische Seiten generiert; Deployment zum Zeitpunkt des Handover-Updates noch in Deploying-Outputs-Phase. READY-Status danach separat bestätigen.
+- Noch offen: Mobile Inhaltsbereiche (Zielkonten/Brand/Preview) weiter als eigenständige Akkordeons optimieren; derzeit sind Caption-Optionen und weitere Einstellungen bereits aufklappbar. Brand Kit Form-Sections sind noch nicht in mobile Disclosure-Gruppen überführt.
+- Kein E2E-Test des Draft-Reopen-Verhaltens oder Browser-Viewport-Test durchgeführt.
+
+
+
+## 40. Workspace UI – Nutzerabnahme und nächster Stand (14.12.2026)
+
+- Nutzer hat die aktualisierte Workspace-Oberfläche geprüft und zurückgemeldet: „ok sieht gut aus“.
+- Damit ist die visuelle Grundrichtung des gemeinsamen Workspace-Shells vorläufig abgenommen.
+- Production-Deployment `dpl_B36djwmLGtrAJ1VtnR8SECBPwrza` ist **READY**; produktiver Alias `https://re4ct.vercel.app`.
+- Dieses Deployment enthält Commit `4ff2cf576fb194bf50ca21cbc9237151c4498f46`. Ein vorangegangener fehlerhafter Build (`dpl_GsUh7dcHNyrJEX25d1KkEeAiDMjx`) wurde durch Entfernen des übrig gebliebenen `</main>`-Tags korrigiert.
+- Nachfolgender Dokumentationsstand wird separat committed; der erfolgreiche App-Build bezieht sich auf den oben genannten Code-Commit.
+- Die globale Button-Rückmeldung ist eine visuelle Baseline (Pressed-Scale, Transition, Focus-Ring, Disabled-Cursor). Sie ersetzt noch keine individuellen Loading-/Success-/Error-Zustände bei asynchronen Aktionen.
+- Draft-Reopen-Fix ist implementiert, aber nicht mit automatisiertem E2E-Test abgesichert. Nutzerfeedback zur gesamten Oberfläche ist positiv; eine explizite Bestätigung des Draft-Ladefalls liegt nicht vor.
+- Logo-Update ist bislang für das zentrale Workspace-Hauptlogo (Desktop-Sidebar und mobile Kopfzeile) umgesetzt. Nicht alle Logo-Verwendungen in Marketing, Auth, Dialogen oder kleinen Brand-Motiven sind damit automatisch als aktualisiert verifiziert.
+- Nächste sinnvolle UI-Schritte: (1) echte Loading-/Success-/Error-Reaktionen an asynchronen Buttons, (2) mobile Disclosure-Gruppen für Zielkonten, Brand-Kontext und Preview, (3) systematische Logo-Inventur über Marketing/Auth/Workspace, (4) Draft-Reopen als angemeldeter Nutzer testen.
+- Anschließend Bildpost-Composer mit Upload und persistierter Canvas-Geometrie angehen; keine Publishing- oder KI-Funktion als fertig darstellen, solange sie nicht umgesetzt und getestet ist.
+
+
+
+## 41. UX-Feedback: Speichern mit Pending-State (14.12.2026)
+
+- Content-Studio Save-Aktion verwendet jetzt `useFormStatus` aus React DOM.
+- Während der Server Action wird der Button deaktiviert, ein Spinner angezeigt und der Text auf „Wird gespeichert …“ gesetzt.
+- Desktop- und mobile Save-Aktion verwenden dieselbe Komponente; dadurch ist die Reaktion in beiden Layouts konsistent.
+- Code-Commit: `daa4a184350e67efcd91cf4816b003a4dd61c0a3`.
+- Production-Deployment: `dpl_AoMgy2jGfLNoYtJuwjfieVvcDmBL`, Status **READY**, Alias `https://re4ct.vercel.app`.
+- Das ist der erste gezielte asynchrone Pending-State. Weitere Aktionen (Social Connect, Enable/Disable, Disconnect, Upload) benötigen eigene Pending-/Success-/Error-Zustände.
+- Der Versuch, Mobile-Disclosure-Wrapper in derselben Änderung zu ergänzen, wurde vor dem Commit verworfen, da die Patch-Anker nicht zuverlässig passten. Keine mobile Accordion-Änderung behaupten.
+
+### Nächster Implementierungsblock – Visual Composer
+- Storage-Dokumentation aktuell geprüft: private Buckets benötigen passende RLS-Policies; Uploads mit User-JWT werden anhand der Storage-Policies geprüft. Standard Upload ist für kleine Dateien bis ca. 6 MB empfohlen; größere/instabile Uploads sollen resumable via TUS erfolgen.
+- Vorgeschlagene Umsetzung: privater Workspace-Medienbucket, Workspace-Pfadkonvention und Mitgliedschafts-/Rollenprüfung; keine öffentlichen URLs für private Assets.
+- Vor Migration zuerst vorhandene Buckets und Storage-Policies inspizieren; noch kein Bucket und keine Storage-Policy angelegt.
+- Bildpost-Datenmodell soll Bildasset plus Canvas-Document-JSON mit Elementpositionen, Skalierung, Rotation und Ebenenreihenfolge unterstützen. Export und Preview nutzen dieselbe Dokumentstruktur.
+- Bild-Composer als Modal über dem Studio; mobile nahezu Fullscreen-Sheet. Erste Version: ein Bild, Auswahl, Drag, Resize, Rotation, Undo/Redo-Basis und persistieren.
+- Carousel folgt auf derselben Engine.
+
+
+
+## 42. Mobile-first Image Composer – erster technischer Slice (14.12.2026)
+
+### Verbindliche UX-Leitlinie
+- Nutzer hat ausdrücklich festgelegt: Mobile ist das primäre Interaktionsmodell; Desktop ist eine Erweiterung, keine Vorlage.
+- Neue Oberflächen werden zuerst für Touch, kleine Viewports, Daumenreichweite, Safe Areas, virtuelle Tastatur und reduzierte verfügbare Fläche entworfen.
+- Keine Desktop-Seitenleisten oder Hover-Abhängigkeiten in mobilen Kernflows. Werkzeuge kontextbezogen und bei Bedarf anzeigen.
+- Desktop darf mehr Arbeitsfläche und Präzisionsoptionen erhalten, soll aber dieselbe Interaktionslogik verwenden.
+- Reale Smartphone-/Touchtests sind Pflicht vor Abnahme; für diesen Composer noch offen.
+
+### Implementiert
+- `src/components/workspace/image-composer.tsx`: Fullscreen-Bildcomposer, mobile-first auf allen Viewports, ohne Desktop-Inspector/Sidebar.
+- Getrennte Aktionen „Foto aufnehmen“ (Kamera-Capture) und „Aus Galerie“.
+- JPEG, PNG, WebP, AVIF; Client-Prüfung auf 10 MB und maximale Bilddimension 12.000 px.
+- 4:5-Arbeitsfläche (1080 × 1350), Bild per Pointer ziehen, per Touch-Pinch skalieren, über +/- Touch-Targets fein skalieren, Rotation per Slider, Reset und Bildwechsel.
+- Safe-Area-Padding, Touch-Fläche mit `touch-action:none`, große Controls.
+- Upload in privaten Supabase-Bucket `content-media`; Canvas-Dokument wird als JSONB am Content Piece gespeichert.
+- Bildpost wird als `content_type='image_post'` erstellt; Asset-Metadaten liegen in `content_media_assets`.
+- Keine zusätzlichen Frontend-Abhängigkeiten.
+
+### Supabase / Migration
+- Repo-Migration: `supabase/migrations/20261214170000_add_mobile_image_composer_storage.sql`.
+- Live-Migrationshistorie: `20261214123625_add_mobile_image_composer_storage`.
+- Bucket `content-media`: privat, max 10 MB, MIME allowlist JPEG/PNG/WebP/AVIF.
+- Storage-RLS prüft Workspace-ID und Content-Piece-ID im Pfad sowie Membership/Rolle (Mitglieder lesen; Owner/Admin/Editor schreiben/ändern/löschen).
+- `content_media_assets`: RLS aktiviert, Workspace-Mitglieder lesen, Owner/Admin/Editor einfügen/löschen.
+- `content_pieces.content_type` erlaubt `text_post` und `image_post`; `canvas_document` JSONB mit 1080×1350 Default.
+- SQL-Verifikation erfolgreich: Bucket privat und Limits korrekt; vier Storage-Policies sowie drei Asset-Policies vorhanden; Tabelle/Spalten vorhanden.
+- Security Advisor: keine neuen Composer-bezogenen Findings. Bestehende ältere Findings bleiben (mutable search_path bei set_updated_at, vorhandene SECURITY DEFINER EXECUTE-Rechte, Leaked-Password-Protection deaktiviert; INFO für service-only token/state tables ohne Policies).
+
+### Build / Deployment
+- Feature-Commit: `8919bf2d4357983c366e45c11db040e730bd930f`.
+- Zwischenbuilds scheiterten zunächst an einem nicht exportierten Phosphor-Icon und anschließend an literal eingefügten Newline-Escapes; korrigiert in Folge-Commits `acd7197db6eec160dd1042aed823189fa986eee2`, `3e9f5fe1df312378d96c65265ec0de76682d92fa`, `1e76bc1a46af0cb6f581596a13881e5acf7816ff`, `234855de07b3e539c1a1554e005fc86595e53df8`.
+- Finales Production-Deployment `dpl_7WfHMNsLNuFGBsCys3Lx5ns7JE5D` **READY**, Alias `https://re4ct.vercel.app`; Compile und TypeScript erfolgreich, 17 statische Seiten generiert.
+- Kein realer Upload, keine reale Storage-RLS-Positiv-/Negativprobe und kein echter Smartphone-/Browser-Gestentest erfolgt.
+
+### Grenzen / nächste Schritte
+- Erster Single-Image-Slice, noch kein vollständiger Design-Editor: keine Text-/Shape-/Sticker-Elemente, Ebenenverwaltung, Crop-Griffe, Undo/Redo, Exportpipeline oder Carousel.
+- Bildpost-Assets werden noch nicht nach erneutem Laden im Composer wiederhergestellt.
+- Transformationskoordinaten müssen vor Export geräteunabhängig normalisiert werden.
+- Nächste Schritte: echten mobilen Upload + Wiederöffnen testen; Dokumentkoordinaten normalisieren; Drag/Pinch/Rotation auf Geräten testen; Crop und Undo/Redo; danach Text-Overlays und Carousel.
+
+
+
+## 43. Composer-Mount und Production-Freigabe (14.12.2026)
+
+- Zusätzlicher Fix stellt sicher, dass der ImageComposer beim Öffnen des Bildpost-Modus tatsächlich als Dialog gemountet wird; zuvor war die Komponente importiert und der Öffnen-State vorhanden, der Mount fehlte jedoch.
+- Dialog ist mit `role=dialog`, `aria-modal=true` und zugänglichem Namen versehen.
+- Commit: `98f4ef5cfaf59fc5c457d60a260d560c5aca81d7`.
+- Finales Production-Deployment nach diesem Mount-Fix: `dpl_EHMzF5gftF1pjgtmuMqh1g1sqogL`, **READY**, Alias `https://re4ct.vercel.app`; TypeScript und Build erfolgreich, 17 statische Seiten.
+- Reale Smartphone-, Kamera-, Galerie-, Upload-, Wiederöffnungs- und RLS-Negativtests sind weiterhin offen. Nicht als end-to-end abgenommen darstellen.
+
+## 3. Zuletzt praktisch bestätigter Stand
+
+- Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
+- Workspace `meineschranke` ist vorhanden.
+- Brand Kit / Brand Voice sind implementiert; Speichern über `save_brand_kit`.
+- Social Accounts werden in einem kompakten Workspace-Dialog verwaltet.
+- Meta OAuth ist in Production erfolgreich durchlaufen.
+- Facebook-Seite und verknüpftes Instagram Professional-Konto wurden erkannt, verschlüsselt gespeichert und im Dialog angezeigt.
+- UI zeigte „Meta-Konten erfolgreich verbunden“ und „2 verbundene Konten“.
+- Supabase-Abfrage bestätigte beide `social_accounts`-Zeilen mit `is_enabled=true`.
+- Separate Abfrage bestätigte zu beiden Konten vorhandene Token-Datensätze. Tokenwerte wurden nicht ausgelesen.
+- Das tatsächliche Veröffentlichen eines Beitrags wurde noch nicht getestet; Publishing ist noch nicht implementiert.
+
+### Verifizierte Meta-Konten
+
+| Typ | Anzeigename | Provider-ID | Status |
+|---|---|---|---|
+| Facebook Page | meineschranke | `1445290815339554` | Verbunden, aktiviert |
+| Instagram Professional | @meineschranke | `17841438687718841` | Verbunden, aktiviert |
+
+Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Instagram ist über die Facebook-Seite `1445290815339554` verknüpft.
+
+### Token-Metadaten
+
+- Für beide Konten existiert ein Eintrag in `social_account_tokens`.
+- Tokenablauf laut DB-Metadaten: 12.02.2027, 10:35 UTC.
+- Gespeicherte Scope-Metadaten: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
+- Die aktuelle OAuth-Diagnose zeigte zusätzlich `business_management` als tatsächlich gewährt. **Achtung:** Dieser Scope fehlt noch in der `scopes`-Metadatenliste, die der Callback beim Speichern setzt. Vor dem nächsten Reconnect sollte diese Liste mit den tatsächlich gewährten Scopes abgeglichen werden.
+- Keine Access Tokens oder Secrets auslesen, anzeigen oder in Logs/Dokumentation speichern.
+
+## 4. Meta OAuth – Ursache und Lösung
+
+### Beobachtete Fehlerkette
+1. Frühe Versuche scheiterten an einem fehlenden Browser-State-Cookie.
+2. Der Flow wurde deshalb auf einen serverseitigen One-Time-State in Supabase umgestellt.
+3. Danach waren User-Identität und erforderliche Page-Permissions vorhanden, aber `/me/accounts` lieferte zunächst 0 Seiten.
+4. Meta Developer Console zeigte `business_management` als „Bereit zum Testen“. Die Anwendung forderte diesen Scope zunächst nicht an.
+5. Nach Ergänzung von `business_management` in der OAuth-Scope-Liste wurde die Permission tatsächlich gewährt und `/me/accounts` lieferte die Facebook-Seite.
+
+### Erfolgreicher Production-Log – 14.12.2026, 11:34:12 UTC
+- Deployment: `dpl_D59cuEfNKox3EZuJarsL95retMHc`
+- `business_managementGranted: true`
+- `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish` sowie `business_management` waren gewährt.
+- `/me/accounts`: `pageCount: 1`, Page-ID `1445290815339554`.
+- Keine fehlenden erforderlichen Page-Permissions.
+- Anschließend wurden Facebook Page und Instagram Professional Account gespeichert.
+
+### Aktueller OAuth-Sicherheitsablauf
+- Connect erzeugt kryptografisch zufälligen 256-Bit-State.
+- Nur SHA-256(State) wird in `social_oauth_states` persistiert; Klartext-State wird nicht gespeichert.
+- State ist an User und Workspace gebunden und 10 Minuten gültig.
+- Callback verbraucht State atomar einmalig und prüft danach User-Session sowie Workspace-Rolle.
+- RLS aktiviert; keine Rechte für PUBLIC/anon/authenticated; serverseitiger Service-Role-Zugriff.
+- Keine Browser-State-Cookie-Abhängigkeit.
+- Tokens werden mit AES-256-GCM und `SOCIAL_TOKEN_ENCRYPTION_KEY` verschlüsselt und getrennt in `social_account_tokens` gespeichert.
+- OAuth Secrets und Supabase Secret Key bleiben server-only.
+- Sichere Logs enthalten keine Tokens, Codes oder Klartext-State-Werte.
+
+### Relevante Code-Dateien
+- `src/app/api/social/meta/connect/route.ts`
+- `src/app/api/social/meta/callback/route.ts`
+- `src/lib/social/meta.ts`
+- `src/lib/supabase/admin.ts`
+- `src/components/workspace/social-accounts-dialog.tsx`
+- `src/app/[locale]/workspace/page.tsx`
+- `src/app/[locale]/workspace/social-accounts/actions.ts`
+- `supabase/migrations/20261214111715_create_social_oauth_states.sql`
+- `supabase/migrations/20261214103000_add_social_accounts.sql`
+
+## 5. Build-, Deploy- und Teststatus
+
+- Code-Commit `b889acc47371ddc91aec35c6c8cab58ff019f133` ist als Production-Deployment `dpl_9t7qYJmELhDd7soqRBcvoQVHxYpG` READY.
+- Der unmittelbar folgende Deployment-Eintrag für den Dokumentationscommit war beim letzten Check BUILDING; keine Build-Ergebnisse für diesen reinen Docs-Commit vorwegnehmen.
+- Der Meta OAuth Callback auf Deployment `dpl_D59cuEfNKox3EZuJarsL95retMHc` wurde erfolgreich durchlaufen.
+- Supabase-DB-Abfragen bestätigten Konten und verschlüsselte Token-Datensätze.
+- Keine neue Datenbankmigration für die Business-Management-Scope-Ergänzung.
+- Separater Lint-/Unit-/E2E-Test wurde in diesem Zyklus nicht ausgeführt.
+- Publishing, tatsächlicher Postversand, Insights-Synchronisierung und Token-Reconnect wurden nicht getestet bzw. sind noch nicht implementiert.
+
+## 6. Bekannte Einschränkungen / Risiken
+
+- Publishing ist noch nicht implementiert. Verbundene Konten bedeuten noch keine erfolgreiche Veröffentlichung.
+- Es gibt noch keine Plattform-/Account-Auswahl an einem Content-Piece und keinen Publishing-Job-Flow.
+- Meta Page-Pagination, Reconnect, Ablauf-/Widerrufsstatus und Meta-seitiger Berechtigungswiderruf fehlen.
+- Die Scope-Metadaten beim Token-Speichern sollten `business_management` ergänzen bzw. aus den tatsächlichen Grants abgeleitet werden.
+- Social-Dialog-Texte sind noch nicht vollständig über next-intl lokalisiert.
+- Logo-Upload im Brand Kit fehlt; Logo wird aktuell per URL gepflegt.
+- Brand-Kit-Fontauswahl speichert Werte, lädt die Fonts aber noch nicht tatsächlich.
+- `re4ct.app` ist noch nicht als Vercel Custom Domain bestätigt/zugeordnet.
+- LinkedIn/TikTok noch nicht integriert.
+- Content Studio, Planner, Publishing und Analytics sind noch nicht als vollständiger End-to-End-Flow vorhanden.
+
+## 7. Roadmap – nächster sinnvoller Implementierungsplan
+
+### Sprint A – Social Connector abschließen (Restarbeiten nachrangig)
+
+### Sprint B – Content Studio Vertical Slice (Textpost-Grundlage erreicht; jetzt Bild/Carousel erweitern)
+1. Tatsächlich gewährte Scopes vollständig und korrekt in `social_account_tokens.scopes` speichern (inkl. `business_management`).
+2. Meta-Verbindungsstatus, Reconnect und Ablauf-/Fehlerzustände robust machen.
+3. Account-Auswahl (Facebook/Instagram/beide) im Content-Piece vorbereiten.
+4. Publishing-Berechtigungen/App Review/Advanced Access für den gewünschten Live-Betrieb prüfen.
+5. Sicherstellen, dass Meta API-Fehler verständlich und ohne Secret-Leaks dargestellt werden.
+
+### Sprint B – Content Studio Vertical Slice
+1. Textpost-Datenmodell und CRUD sind angelegt; echter Nutzer-Speichertest steht aus.
+2. Als Nächstes Einzelbild und Carousel, Medien-Upload und Bibliothek mit Object Storage.
+3. Rich-Text-Caption (Tiptap), Hook/Body/CTA/Hashtags ausbauen.
+4. Live-Preview präzisieren, Autosave, Versionen, Undo/Redo.
+5. KI-Aktionen als Vorschläge, nie stilles Überschreiben.
+6. Plattformvarianten und Zielkonten am Content-Piece vervollständigen.
+
+### Sprint C – Publishing und Planner
+1. Meta Publishing-Adapter und Capability-/Formatvalidierung.
+2. Asynchrone Jobs mit Status, Retries, Idempotency und Rate Limits.
+3. Kalender-/Listenansicht, Zeitzonen, Draft/Approved/Scheduled/Publishing/Published/Failed.
+4. Freigabe vor Veröffentlichung; keine automatische Veröffentlichung ohne Nutzerfreigabe.
+5. Echten Testbeitrag zuerst in kontrolliertem Testkonto veröffentlichen.
+
+### Sprint D – Basis-Analytics
+1. Verfügbare native Meta Insights abrufen.
+2. Metriken mit Plattform, Schlüssel, Einheit und Erfassungszeitpunkt speichern.
+3. Performance am Content-Piece darstellen.
+4. Keine unklaren plattformübergreifenden Kennzahlen.
+
+### Danach
+- LinkedIn/TikTok erst nach API-/Review-Prüfung.
+- Erweiterte Insights, Video-Upload/Trim/Cover/Untertitel.
+- Agentur-Mandantenübersicht und erweiterte Freigaben.
+- Spätere Differenzierung: KI-Redaktionsplanung, Performance-Empfehlungen, Creative-Experimente, Paid Social, White Label/API.
+
+## 8. Startanweisung für den Folge-Chat
+
+Zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel-Deployment und Supabase-Migrationshistorie prüfen. Den erfolgreichen Meta-Verbindungsstatus nicht erneut als offen behandeln. Als nächste kleine Aufgabe die gespeicherten Scope-Metadaten korrigieren und danach mit dem Content-Piece-/Content-Studio-Vertical-Slice beginnen. Vor jeder Migration Schema und History abgleichen. Keine Secrets auslesen oder dokumentieren. Nach jedem Implementierungszyklus Handover aktualisieren.
+
+---
+
+## Historische Chronik
+
+Die nachfolgenden Abschnitte 1–22 dokumentieren frühere Implementierungszyklen. Einzelne Aussagen zu offenen OAuth-Tests, Cookies und fehlender Meta-Verbindung sind historische Momentaufnahmen und werden durch den aktuellen Status oben ersetzt.
+
+## 1. Produkt- und Architekturstatus
+
+re4ct ist eine AI-native Content Performance Platform. Das Content-Piece bleibt das zentrale Produktobjekt. Der Ablauf ist Idee → Kreation → Bearbeitung → Varianten → Freigabe → Planung → Veröffentlichung → Performance.
+
+Bestehender Stack:
+- Next.js 16.5.1 / React 19.3.1 / TypeScript 5
+- Tailwind CSS v4, next-intl
+- Phosphor Icons (`@phosphor-icons/react`) – bestehende Implementierung; keine zusätzliche Icon-Library einführen
+- Supabase PostgreSQL/Auth/RLS, Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1
+- Vercel Production, GitHub `main` Auto-Deploy
+- Meta Graph API v27.0 als erster Social-Provider
+- modularer Monolith; keine zusätzlichen Microservices oder Datenbanken
+
+## 2. Was funktioniert und wurde praktisch bestätigt
+
+- Nutzerregistrierung und E-Mail-Bestätigung funktionieren. Der Nutzer hat den Bestätigungslink geöffnet und den Workspace erreicht.
+- Workspace `meineschranke` wurde im Screenshot als Owner angezeigt.
+- Vercel erkennt das Projekt als Next.js; Production-Alias `re4ct.vercel.app` ist vorhanden.
+- Die offiziellen Logo-Assets sind in Marketing, Auth und Workspace eingebunden; das Browser-Icon ist auf das Icon-WebP umgestellt.
+- Brand Kit / Brand Voice sind implementiert; Speicherung erfolgt über `save_brand_kit`.
+- Social Accounts öffnen als kompakter Dialog direkt aus der Workspace-Navigation; keine eigenständige Seite im Nutzerfluss.
+- Meta-OAuth-Connect- und Callback-Routen sind implementiert.
+- Die Production-Version für Commit `f4587e2` wurde von Vercel erfolgreich gebaut und ist READY. Die Build-Ausgabe zeigt die Routen:
+  - `/api/social/meta/connect`
+  - `/api/social/meta/callback`
+  - `/[locale]/workspace/social-accounts` (Legacy-Redirect zum Workspace)
+- TypeScript-Prüfung innerhalb von `next build` ist erfolgreich durchgelaufen.
+
+## 3. Implementierte Social-Connector-Funktion
+
+### UI
+- Social-Accounts-Übersicht mit Empty-, Connected-, Error- und Statusmeldungen.
+- Meta verbinden.
+- Facebook Pages und verknüpfte Instagram Professional Accounts anzeigen.
+- Konten aktivieren/pausieren.
+- Konten trennen.
+- Navigationseintrag `Social accounts` führt zur neuen Seite.
+
+### OAuth / Meta
+- Server Route Handler: `GET /api/social/meta/connect`.
+- Callback: `GET /api/social/meta/callback`.
+- OAuth-State ist kryptografisch zufällig, kurzlebig und in einem HttpOnly-/SameSite-Cookie abgelegt.
+- Angemeldeter Nutzer und Workspace-Rolle werden vor dem OAuth-Start und Callback serverseitig geprüft.
+- Authorization Code wird serverseitig getauscht; anschließend wird ein Long-Lived User Token angefordert.
+- Abfrage der verwaltbaren Seiten samt verknüpftem Instagram-Konto.
+- Graph API Version: `v27.0`.
+- Angeforderte Scopes:
+  - `pages_show_list`
+  - `pages_read_engagement`
+  - `pages_manage_posts`
+  - `instagram_basic`
+  - `instagram_content_publish`
+
+### Speicherung und Sicherheit
+- `social_accounts`: mandantenbezogene Kontometadaten.
+- `social_account_tokens`: separate Tabelle für verschlüsselte Zugangstokens.
+- Tokens werden mit AES-256-GCM und `SOCIAL_TOKEN_ENCRYPTION_KEY` verschlüsselt.
+- Token-Tabelle hat RLS aktiviert und ist für `anon` und `authenticated` vollständig gesperrt; Zugriff erfolgt nur serverseitig über einen server-only Supabase Admin Client.
+- Admin Client verwendet `SUPABASE_SECRET_KEY` ausschließlich serverseitig. Nutzeridentität und Workspace-Rolle werden vorher mit dem normalen Session-Client geprüft.
+- Metadaten-Tabelle hat RLS für Workspace-Mitglieder und schreibende Rollen Owner/Admin/Editor.
+- Trennen löscht Account und Credentials kaskadierend.
+- Es werden keine Tokenwerte an Client-Komponenten übergeben.
+
+## 4. Betroffene Dateien
+
+Neu:
+- `src/lib/social/meta.ts` – AES-256-GCM Tokenverschlüsselung.
+- `src/lib/supabase/admin.ts` – server-only Admin Client.
+- `src/app/api/social/meta/connect/route.ts` – OAuth-Start.
+- `src/app/api/social/meta/callback/route.ts` – Code-Austausch, Page-/IG-Ermittlung, Speicherung.
+- `src/components/workspace/social-accounts-dialog.tsx` – kompakter Dialog.
+- `src/app/[locale]/workspace/social-accounts/page.tsx` – Legacy-Redirect auf Workspace mit geöffnetem Dialog.
+- `src/app/[locale]/workspace/social-accounts/actions.ts` – Aktivieren/Pausieren/Trennen.
+- `supabase/migrations/20261214103000_add_social_accounts.sql` – versionierte Migration im Repository.
+
+Geändert:
+- `src/app/[locale]/workspace/page.tsx` – Social Accounts Navigation ist ein Link.
+- `docs/DEVELOPMENT-MANIFEST.md` – Version 1.1, Social-Connector-Spezifikation und ADR-017.
+
+## 5. Datenbank / Migration
+
+Supabase Production Migration wurde erfolgreich angewendet:
+- Migrationsname: `add_social_accounts`
+- tatsächliche Supabase-History-Version: `20261214100234`
+- Repository-Migrationsdatei: `supabase/migrations/20261214103000_add_social_accounts.sql`
+
+Verifiziert:
+- `social_accounts` existiert.
+- `social_account_tokens` existiert.
+- Migration erscheint in `list_migrations`.
+
+Hinweis: Die Dateizeitmarke im Repository (`20261214103000`) stimmt nicht mit der vom Supabase-MCP-Apply erzeugten History-Version (`20261214100234`) überein. Vor künftigen Migrationen Schema-/History-Drift prüfen; die Migration nicht blind erneut anwenden.
+
+## 6. Vercel-Konfiguration
+
+Projekt: `re4ct`, ID `prj_93g8kK7swZ3r2T8Gx7J56amuj98p`.
+
+Bereits bestehende Variablen (keine Werte dokumentieren):
+- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY`
+- `OPENAI_API_KEY`
+- `META_APP_ID`
+- `META_APP_SECRET`
+- `SOCIAL_TOKEN_ENCRYPTION_KEY`
+
+Neu:
+- `META_REDIRECT_URI` – Production-only, aktuell `https://re4ct.vercel.app/api/social/meta/callback`.
+
+Die aktuelle READY-Production-Version für Docs-Commit `bb32c9b` wurde nach der Anpassung von `META_REDIRECT_URI` gebaut und enthält den aktuellen Wert. Für diesen Variablenwechsel ist kein weiterer Redeploy erforderlich. Für OAuth muss der Nutzer die kanonische Host-Adresse `https://re4ct.vercel.app` verwenden, damit die Supabase-Session-Cookies auf derselben Domain beim Meta-Callback ankommen.
+
+Keine Secret-Werte in Git, Dokumentation oder Chat speichern.
+
+## 7. Build, Tests und Sicherheitsprüfung
+
+Tatsächlich ausgeführt:
+- Vercel Production Build für Commit `089f89a`: erfolgreich, READY.
+- Next.js Build: `Compiled successfully`.
+- TypeScript innerhalb des Builds: erfolgreich.
+- Supabase Migration: erfolgreich.
+- DB-Abfrage auf Vorhandensein beider Tabellen: erfolgreich.
+- Supabase Security Issues: keine neuen Social-Tabellen-Probleme zurückgemeldet; bestehende Warnungen betreffen bereits vorhandene SECURITY DEFINER-Funktionen und deaktivierten Leaked-Password-Schutz. Diese sind nicht Teil dieser Migration.
+- Separater `npm run lint`: in diesem Zyklus nicht ausgeführt.
+- Automatisierter OAuth-End-to-End-Test: nicht ausgeführt.
+- Echter Meta-Verbindungsdurchlauf mit Facebook-/Instagram-Konten: noch nicht bestätigt.
+
+## 8. Externe Meta-Konfiguration – notwendiger nächster Handgriff
+
+In Meta Developer Console muss die exakte OAuth Redirect URI eingetragen werden:
+
+`https://re4ct.vercel.app/api/social/meta/callback`
+
+Zusätzlich prüfen:
+- Facebook Login Produkt ist in der Meta App eingerichtet.
+- OAuth-Client-/Web-OAuth-Einstellungen und gültige OAuth Redirect URI sind aktiv.
+- App Domains enthalten `re4ct.vercel.app` (später zusätzlich `re4ct.app`).
+- Die angeforderten Permissions sind im App-Modus für die testenden Nutzer verfügbar.
+- Für externe Nutzer sind je nach Permission App Review und Advanced Access erforderlich.
+- Business Verification und App Review sind gegebenenfalls erforderlich.
+
+Meta unterstützt über den verwendeten Instagram-API-mit-Facebook-Login-Weg nur Professional Accounts (Business/Creator), die mit einer Facebook Page verbunden sind. Private Instagram-Konten werden nicht erkannt.
+
+## 9. Bekannte Einschränkungen / Risiken
+
+- Die Verbindung wurde noch nicht mit einem realen Meta-Konto end-to-end verifiziert.
+- Die Meta Developer Console wurde nicht durch uns konfiguriert; Redirect URI muss dort ergänzt werden.
+- Es wird aktuell jede zurückgegebene Facebook Page automatisch importiert. Die Auswahl erfolgt nach dem Import über Aktivieren/Pausieren. Eine Auswahlmaske vor dem Speichern ist noch offen.
+- Große Page-Listen: Graph API Pagination fehlt.
+- Reconnect, Ablauf-/Widerrufsstatus, Token-Erneuerung und Meta-seitiger Berechtigungswiderruf fehlen.
+- Die gespeicherte Token-Expiry wird konservativ vom Long-Lived User Token abgeleitet; Page-Token-Lebensdauer ist separat zu verifizieren.
+- Publishing ist nicht implementiert. Die Verbindung allein erlaubt noch keine Veröffentlichung.
+- `re4ct.app` ist weiterhin nicht als Custom Domain bestätigt/zugeordnet; derzeit existiert `re4ct.vercel.app`.
+- Die Social-Seite nutzt aktuell deutsche Texte direkt in der Komponente; vollständige next-intl-Lokalisierung ist nachzuziehen.
+
+## 10. Nächste Schritte – in Reihenfolge
+
+1. Exakte Redirect URI in der Meta Developer Console eintragen.
+2. In re4ct unter `https://re4ct.vercel.app/workspace` im Social-Accounts-Dialog als Owner Meta verbinden.
+3. Facebook Page und Instagram Professional Account testen; Datenbankeinträge, UI und Tokenverschlüsselung verifizieren, ohne Tokens auszulesen.
+4. Fehlerfälle testen: Abbruch, verweigerte Scopes, keine Pages, fehlende IG-Verknüpfung, erneute Verbindung.
+5. Graph API Pagination, Reconnect und Ablaufstatus ergänzen.
+6. Danach Publishing-Adapter und Job-Flow planen; erst dann Beiträge veröffentlichen.
+
+## 11. Startanweisung für den Folge-Chat
+
+Zuerst `docs/HANDOVER.md` und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel Deployment und Supabase-Migrationshistorie prüfen. Keine Migration erneut anwenden, ohne History/Schema abzugleichen. Als Erstes die Meta Redirect URI in Meta konfigurieren und einen echten OAuth-Durchlauf verifizieren. Vorhandene Nutzeränderungen nicht überschreiben.
+
+
+## 12. Brand logo asset rollout – 14.12.2026
+
+The owner added the official logo variants under `apps/web/public/brand/`:
+- `react-logo.webp` – standard logo, used for the marketing header/footer, auth panel and workspace navigation.
+- `react-logo-icon.webp` – compact icon mark, configured for browser tab/favicon and used as a small visual brand element in the workspace hero.
+- PNG and text-only variants are retained in the source folder for future export/compatibility needs.
+
+Because Vercel currently builds the Next.js app from the repository root, the two WebP runtime files are mirrored at `public/brand/`. The `src/app/icon.svg` convention file was removed from the tree so the explicit Next.js metadata icon configuration points to the supplied icon WebP instead. Runtime URLs:
+- `/brand/react-logo.webp`
+- `/brand/react-logo-icon.webp`
+
+Changed UI files:
+- `src/components/marketing/landing-page.tsx`
+- `src/components/auth/auth-form.tsx`
+- `src/app/[locale]/workspace/page.tsx`
+- `src/app/layout.tsx`
+
+Docs updated:
+- `docs/DESIGN_SYSTEM.md`
+- `docs/DEVELOPMENT-MANIFEST.md`
+- `docs/HANDOVER.md`
+
+The logo rollout does not change Supabase schema, authentication, Meta OAuth, or secrets. Vercel Production Build für Commit `1681598` ist READY. `next build` meldet `Compiled successfully`, TypeScript ist erfolgreich, und die bekannten App-Routen wurden generiert. Die visuelle Prüfung in einem echten Browser (insbesondere Favicon-Darstellung und Logo-Proportionen) steht noch aus.
+
+## 13. UX-Korrektur Social Accounts – Modal statt eigener Seite
+
+**Anforderung:** Die Social-Account-Verwaltung soll keine eigenständige
+Seite sein. Sie muss kompakt als Popup/Modal im Workspace erscheinen.
+Nur eine einzige Meta-Verbindungsaktion, keine doppelten CTAs und keine
+wiederholten Leerzustands-Aufforderungen.
+
+### Umsetzung im Code
+- Neu: `src/components/workspace/social-accounts-dialog.tsx`
+  - Client-Dialog mit Overlay, Escape-Schließen und Klick-außerhalb.
+  - Ein zentraler Meta-Connect-Button im Dialog-Footer.
+  - Verbundene Konten in einer kompakten Liste.
+  - Aktivieren/Pausieren und Trennen inline.
+  - Status-/Fehlermeldungen nach OAuth-Rückkehr.
+- `src/app/[locale]/workspace/page.tsx`
+  - Navigationseintrag öffnet Dialog statt auf eine Seite zu navigieren.
+  - Konten werden serverseitig aus dem aktuellen Workspace geladen.
+  - OAuth-/Action-Query-Status öffnet den Dialog automatisch.
+- `src/app/api/social/meta/connect/route.ts`
+  - Fehler führen zurück zum Workspace mit Dialogstatus.
+- `src/app/api/social/meta/callback/route.ts`
+  - Erfolg/Fehler führen zurück zum Workspace, Dialog wird geöffnet.
+- `src/app/[locale]/workspace/social-accounts/actions.ts`
+  - Aktivieren/Pausieren/Trennen kehrt zum Workspace zurück.
+- `src/app/[locale]/workspace/social-accounts/page.tsx`
+  - Legacy-Route wird auf Workspace mit geöffnetem Dialog umgeleitet;
+    keine eigenständige Seite mehr.
+
+### UX-Regeln ergänzt
+`docs/DEVELOPMENT-MANIFEST.md` wurde auf Version 1.2 angehoben.
+Neue Regel: Integrations- und Einstellungsflächen kompakt kontextuell
+öffnen, ein primärer CTA, keine redundanten Buttons/Erklärungen.
+
+### Daten / Sicherheit
+Keine Datenbankmigration und keine neuen Secrets. OAuth-State,
+serverseitige Tokenverschlüsselung, Workspace-/Rollenprüfung und RLS
+bleiben unverändert.
+
+### Verifikation
+Noch ausstehend bis Vercel den neuen Commit gebaut hat:
+- Production Build / TypeScript.
+- Sichtprüfung Dialog in Desktop und Mobile.
+- Meta OAuth Roundtrip zurück in den Dialog.
+- Status-/Fehlerzustände und Aktionen im Dialog.
+
+Vorheriger separater Build-Status: Logo-Commit `1681598` READY.
+Dieser Abschnitt dokumentiert die Änderungen, die in diesem Commit
+eingereicht werden; keine erfolgreiche Verifikation behaupten, bevor
+Vercel READY meldet.
+## 14. Social Accounts UI – kompakter Dialog (14.12.2026)
+
+Der Nutzer hat ausdrücklich klargestellt: keine eigenständige Social-Accounts-Seite,
+keine redundanten Connect-Aktionen und insgesamt kompakte Darstellung.
+
+Umgesetzt und deployed:
+- `src/components/workspace/social-accounts-dialog.tsx`: Modal direkt in der Workspace-Navigation.
+- Genau ein `Meta verbinden`-Button im Dialog-Footer, unabhängig davon, ob Konten vorhanden sind.
+- Leerer Zustand enthält nur Erklärung, keinen zweiten Connect-Button.
+- Facebook Pages und Instagram Professional Accounts in einer kompakten Liste.
+- Aktivieren/Pausieren/Trennen inline.
+- Dialog schließt über Escape, X und Klick außerhalb.
+- Callback und Server Actions leiten zum Workspace zurück; Status/Fehler öffnen den Dialog automatisch.
+- Legacy-Route `/workspace/social-accounts` leitet zu `/workspace?open_social=1` um.
+
+Dateien:
+- `src/components/workspace/social-accounts-dialog.tsx` (neu)
+- `src/app/[locale]/workspace/page.tsx` (geändert)
+- `src/app/[locale]/workspace/social-accounts/actions.ts` (geändert)
+- `src/app/[locale]/workspace/social-accounts/page.tsx` (Legacy-Redirect)
+- `src/app/api/social/meta/connect/route.ts` (Rücksprungziele)
+- `src/app/api/social/meta/callback/route.ts` (Rücksprungziele)
+- `docs/DEVELOPMENT-MANIFEST.md` (Version 1.2)
+
+Keine Datenbankmigration und keine neuen Secrets.
+
+Build-Verifikation:
+- Vercel Production Deployment `dpl_98pUkWDEcYN2NaQShgBFCg73Wdxo` – READY.
+- `next build`: Compiled successfully.
+- TypeScript: Finished successfully.
+- Statische Seiten: 15/15 generiert.
+- Social route bleibt als Legacy-Redirect enthalten; die UI ist ein Dialog im Workspace.
+- E2E-Test des Meta OAuth Roundtrip und visuelle Prüfung im Browser sind noch offen.
+
+Nächster Schritt: Production `/workspace` öffnen, Social accounts anklicken und Dialog auf Desktop/Mobile prüfen. Danach den Meta OAuth-Test durchführen.
+
+## 15. Meta OAuth – State-Cookie-Diagnose (14.12.2026)
+
+Nach dem Secret-Update erreicht der Nutzer weiterhin die UI-Meldung
+„Sicherheitsprüfung fehlgeschlagen“. Der Callback-Fehlercode `oauth_state`
+entsteht vor Token-Austausch und Account-Speicherung.
+
+Codeprüfung:
+- Connect setzt einen HttpOnly SameSite=Lax State-Cookie auf
+  `Path=/api/social/meta`.
+- Callback liest denselben Cookie-Namen am Callback-Pfad.
+- Kein aktueller Runtime-Log-Eintrag für den neuesten Versuch vorhanden;
+  ältere Runtime-Logs zeigten noch den früheren Client-Secret-Fehler.
+- META_REDIRECT_URI ist für Production auf
+  `https://re4ct.vercel.app/api/social/meta/callback` gesetzt.
+
+Korrektur:
+- Cookie wird auf host-only `__Host-re4ct_meta_oauth_state` mit
+  `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600` umgestellt.
+- Callback protokolliert sichere Diagnosefelder (Grund, Host, Pfad,
+  boolesche Präsenz und Längen), aber niemals State, Code oder Token.
+- Strikter State-Vergleich bleibt bestehen; CSRF-Schutz wird nicht
+  abgeschwächt.
+
+Nach Deploy erforderlich:
+1. OAuth genau einmal über die kanonische Domain `https://re4ct.vercel.app`
+   starten.
+2. Runtime-Log prüfen: `missing_state_cookie`,
+   `state_mismatch`, `missing_returned_state` oder `missing_code`.
+3. Erst danach weitere Meta-Token-/Berechtigungsdiagnose.
+
+
+## 16. Meta OAuth – Nutzer bestätigt Facebook-Verknüpfung, re4ct meldet Sicherheitsprüfung (14.12.2026)
+
+### Beobachtung
+Der Nutzer durchläuft den Facebook-Dialog. Facebook zeigt eine erfolgreiche
+Verknüpfung an. Anschließend kehrt der Browser zu re4ct zurück; dort wird
+im Social-Accounts-Modal weiterhin angezeigt:
+„Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut verbinden.“
+
+Damit ist der Facebook-Consent-Dialog erfolgreich abgeschlossen, aber der
+gesamte OAuth-Roundtrip und das Speichern der Konten sind nicht bestätigt.
+
+### Runtime-Log-Stand
+Die letzte verfügbare Vercel-Abfrage (30 Minuten, alle Levels) zeigte nur
+einen älteren Eintrag vom 10:35 UTC:
+`Meta OAuth callback failed: Error validating client secret.`
+Für den vom Nutzer zuletzt gemeldeten Versuch wurde kein neuer Runtime-Log-
+Eintrag zurückgegeben. Daher ist der konkrete Fehlergrund des letzten
+Versuchs noch nicht belegt.
+
+### Code-Review
+- Connect-Route setzt `__Host-re4ct_meta_oauth_state` mit
+  `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`.
+- Callback liest dieses Cookie korrekt.
+- Callback löschte bisher versehentlich den alten Namen
+  `re4ct_meta_oauth_state`, nicht den neuen Host-Cookie.
+- Die vorherige Änderung hatte in der Dokumentation State-Diagnose
+  angekündigt, die tatsächliche Callback-Datei enthielt diese Diagnose
+  aber noch nicht. Diese Abweichung wird mit dem Folge-Commit behoben.
+- Aktuell kein Nachweis, ob Meta zum Callback denselben Host nutzt oder ob
+  das Cookie im Browser mitgesendet wurde.
+
+### Folgekorrektur
+- Exakt den neuen `__Host-` Cookie löschen.
+- Fehlende Parameter und Cookie-Abweichung in getrennte Diagnosegründe
+  aufteilen.
+- Sichere Logs: reason, host, callback path, booleans und Längen.
+- Keine sensiblen OAuth-Werte loggen.
+- State-Vergleich bleibt zwingend und fail-closed.
+
+### Nächste Verifikation
+1. Production-Build READY abwarten.
+2. OAuth über exakt `https://re4ct.vercel.app` starten.
+3. Einmal Facebook-Verbindung abschließen.
+4. Runtime-Log prüfen. `missing_state_cookie` bedeutet Cookie nicht
+   angekommen; `state_mismatch` bedeutet Werte stimmen nicht überein;
+   `missing_returned_state` oder `missing_code` zeigen unvollständige
+   Meta-Rückgabe.
+5. Wenn State korrekt ist, danach Token-Austausch, Graph API und Supabase
+   Speicherung getrennt diagnostizieren.
+
+### Status
+Noch keine erfolgreiche Meta-Kontoverbindung bestätigt. Keine
+Datenbankmigration und keine neuen Secrets. Kein erneuter Test vor READY.
+
+
+## 17. Build-Fix nach OAuth-State-Diagnose – 14.12.2026
+
+Der erste Build des Diagnose-Commits `ef88825` schlug nach erfolgreicher
+Kompilierung in der TypeScript-Prüfung fehl:
+`callback/route.ts(67,38): string | null is not assignable to string`.
+Ursache: TypeScript leitete die Non-null-Garantie nicht aus der separat
+berechneten `stateFailure`-Variable ab.
+
+Korrektur:
+- Explizite Non-null-Guard nach dem fail-closed Diagnoseblock.
+- Keine Änderung am State-Vergleich, keine Abschwächung des CSRF-Schutzes.
+- Manifest auf Version 1.5 angehoben.
+
+Build des Folgecommits muss noch READY erreichen; erst dann erneut OAuth testen.
+
+
+## 18. Meta OAuth – Production-Log beweist fehlendes Cookie; Redirect-Fix (14.12.2026)
+
+### Beleg aus Production Runtime Logs
+Neuester Callback um 11:11:50 UTC:
+`reason=missing_state_cookie`
+`hasCode=true`, `hasReturnedState=true`, `hasStateCookie=false`
+Host: `re4ct.vercel.app`, Pfad: `/api/social/meta/callback`.
+
+Das belegt: Meta liefert Code und State zurück; Callback erreicht
+korrekte kanonische Hostdomain; Browser sendet unser State-Cookie nicht.
+Es ist kein aktueller Hinweis auf ungültige Scopes oder App Secret.
+
+### Code-Ursache / Korrektur
+Code Review zeigte, dass Connect zuerst `cookies().set(...)` aufrief und
+anschließend eine separate `NextResponse.redirect(url)` zurückgab.
+Das Cookie wird nun direkt auf der tatsächlich zurückgegebenen
+Redirect-Response gesetzt:
+`const response = NextResponse.redirect(url)`;
+`response.cookies.set('__Host-re4ct_meta_oauth_state', ...)`;
+`return response`.
+
+Attribute bleiben Secure, HttpOnly, SameSite=Lax, Path=/, Max-Age 600.
+State-Prüfung bleibt strikt; kein Bypass und keine Abschwächung.
+
+### Build / Test
+Commit `e280ad7` ist READY, aber der aktuelle Redirect-Cookie-Fix ist
+ein Folgecommit und muss separat gebaut werden. Erst nach READY erneut
+OAuth starten. Im nächsten Runtime-Log muss `hasStateCookie=true`
+stehen. Bei korrektem State kann die nächste Fehlerstufe Token-Austausch,
+Graph API oder Supabase Persistenz sein.
+
+### Offene Verifikation
+- Production Set-Cookie-Header im Browser-Netzwerk-Tab prüfen, falls
+  weiterhin `missing_state_cookie` erscheint.
+- Nach erfolgreicher Verbindung Kontenliste und DB-Persistenz prüfen.
+- OAuth-Callback muss State-Cookie bei erfolgreichem/fehlgeschlagenem
+  Ablauf löschen; kurze Cookie-Laufzeit begrenzt verbleibenden Zustand.
+
+
+## 19. Meta OAuth – serverseitiger One-Time-State statt Browser-Cookie (14.12.2026)
+
+### Ursache
+Mehrere Production-Callbacks auf `re4ct.vercel.app` meldeten
+`missing_state_cookie`, obwohl Meta sowohl Authorization Code als auch
+State zurücklieferte. Der Cookie-Ansatz wurde nach zwei unterschiedlichen
+Setzmethoden verworfen; weitere Wiederholung wäre nicht sinnvoll.
+
+### Supabase-Migration
+Migration `20261214111715_create_social_oauth_states` wurde auf dem
+Production-Projekt `jdtiwgwnxoslrmzewwwn` angewendet.
+Tabelle `public.social_oauth_states`:
+- SHA-256-Hash des State als Primärschlüssel (Klartext-State wird nicht gespeichert)
+- `user_id`, `workspace_id`, `created_at`, `expires_at`, `consumed_at`
+- RLS aktiviert
+- Rechte für PUBLIC, anon und authenticated entzogen
+- ausschließlich service_role darf serverseitig zugreifen
+- FK-Cascades bei Löschung von User/Workspace
+- Index auf expires_at
+
+### Codeänderungen
+- `src/lib/social/meta.ts`: `hashOAuthState` (SHA-256).
+- `src/app/api/social/meta/connect/route.ts`:
+  - authentifizierten User und Owner/Admin/Editor-Mitgliedschaft prüfen
+  - State erzeugen und nur dessen SHA-256-Hash in Supabase speichern
+  - an User und Workspace binden, 10 Minuten gültig
+  - abgelaufene Einträge opportunistisch löschen
+  - keine State-Cookies mehr setzen
+- `src/app/api/social/meta/callback/route.ts`:
+  - Code und State verlangen
+  - State atomar nur einmal und nur vor Ablauf verbrauchen
+  - User-Session muss dem gebundenen User entsprechen
+  - Workspace-Mitgliedschaft und Rolle erneut prüfen
+  - erst danach Meta Code/Token austauschen und Konten speichern
+- Keine neuen Environment Variables; bestehende serverseitige
+  `SUPABASE_SECRET_KEY` wird über den vorhandenen Admin Client verwendet.
+
+### Sicherheitsmodell
+Der State bleibt kryptografisch zufällig (32 Bytes), wird nur gehasht
+persistiert und nach einmaligem Verbrauch als verbraucht markiert.
+Ein zweiter Callback, ein abgelaufener State oder ein anderer User wird
+fail-closed abgewiesen. Keine Abhängigkeit von Drittanbieter-Cookies
+oder dem eigenen State-Cookie im Browser.
+
+### Verifikation / offene Punkte
+- Migration erfolgreich angewendet und in Supabase-Migrationsliste sichtbar.
+- Tabellenexistenz und RLS/Grants nach Anwendung prüfen.
+- Production Build für den Code-Commit steht noch aus.
+- OAuth-E2E-Test steht noch aus: erfolgreicher State-Verbrauch, Meta Token
+  Exchange, Page/Instagram Discovery, verschlüsselte Token-Speicherung und
+  Anzeige im Dialog.
+- Nach READY genau einen OAuth-Versuch durchführen und Runtime-Logs prüfen.
+
+
+## 20. Meta OAuth State Store – Build and DB verification (14.12.2026)
+
+### Implemented
+- Migration `20261214111715_create_social_oauth_states` applied to
+  Supabase project `jdtiwgwnxoslrmzewwwn`.
+- Code commit: `7a119538eacc0c4dfa81c2bcfa1c35e009d9f6c1`.
+- Deployment: `dpl_ABcWAkvBzvT3XUc3gEj1rGupk2YE`, Production READY.
+- Files changed:
+  - `src/app/api/social/meta/connect/route.ts`
+  - `src/app/api/social/meta/callback/route.ts`
+  - `src/lib/social/meta.ts`
+  - `supabase/migrations/20261214111715_create_social_oauth_states.sql`
+  - `docs/DEVELOPMENT-MANIFEST.md`
+  - `docs/HANDOVER.md`
+
+### Verification results
+- Supabase migration list includes `20261214111715`.
+- SQL privilege check:
+  - RLS enabled: true
+  - service_role access: true
+  - authenticated access: false
+  - anon access: false
+- Supabase security advisor reports `rls_enabled_no_policy` as INFO
+  for this table. This is intentional: it is server-only and has no
+  client policies. Existing `social_account_tokens` uses the same
+  server-only access pattern.
+- Vercel build:
+  - Next.js 16.5.1 compilation successful.
+  - TypeScript successful.
+  - Static pages generated: 15/15.
+  - Deployment state: READY.
+
+### Remaining test
+No OAuth attempt has yet been performed against this new build. Ask the
+user to perform one connection attempt after READY. Then inspect Production
+runtime logs for state consume result, Meta token exchange, Page discovery,
+and account/token persistence. Do not claim Meta is connected until the
+account rows are present and visible in the Social Accounts dialog.
+
+
+## 21. Meta OAuth – Diagnose der tatsächlich gewährten Seitenrechte (14.12.2026)
+
+### Anlass
+Der Nutzer bestätigte im Meta-Consent-Dialog ausdrücklich die Facebook-Seite „meineschranke“ (Page-ID 1445290815339554). Der Callback zeigte dennoch no_pages. Die Meta-Consent-Auswahl ist damit sichtbar, aber die API-Verfügbarkeit der Seite ist noch nicht bestätigt.
+
+### Implementierte Diagnose
+Commit: 1748a30dcaa9c536ef95d74b4086807cde89ce6f
+Datei: src/app/api/social/meta/callback/route.ts
+
+Nach erfolgreichem serverseitigem OAuth-State-Verbrauch und Token-Austausch fragt der Callback zusätzlich ab:
+- /me/permissions: tatsächlich gewährte Berechtigungen.
+- /me?fields=id: ob der User-Token eine gültige Meta-Identität liefert.
+- /me/accounts: Anzahl und IDs der verwaltbaren Seiten.
+
+Sichere Runtime-Logs enthalten nur Graph-Endpunkt, HTTP-Status, Meta-Fehlercode/-Subcode/-Typ/-Nachricht, gewährte Permission-Namen, fehlende notwendige Page-Permissions, Vorhandensein der Meta-ID, Seitenanzahl und Page-IDs. Authorization Codes und Access Tokens werden nicht protokolliert.
+
+Erforderliche Page-Permissions für die Seitenauflistung: pages_show_list und pages_read_engagement.
+
+### Verifikation
+- GitHub Commit wurde auf main geschrieben.
+- Vercel Production Build und TypeScript-Prüfung für diesen Commit: noch nicht bestätigt.
+- Neuer OAuth-Test ist erst nach Vercel READY sinnvoll.
+- Supabase-Abfrage nach dem vorigen Versuch: social_accounts war leer; drei aktuelle OAuth-State-Datensätze wurden verbraucht. Keine Konten wurden als verbunden bestätigt.
+- Keine Datenbankmigration und keine neuen Secrets.
+
+### Nächste Schritte
+1. Deployment für Commit 1748a30 prüfen und READY abwarten.
+2. Meta-Verbindung erneut über den Workspace-Dialog starten.
+3. Runtime-Logs nach Meta OAuth permission diagnostic, Meta managed pages diagnostic und ggf. Meta Graph API request failed auswerten.
+4. Anhand der konkreten Antwort entscheiden, ob Meta-Permissions, Page-Task-Zuweisung, Token-Exchange oder Graph-API-Abfrage angepasst werden müssen.
+5. Nach erfolgreicher Verbindung DB und UI prüfen; Tokens nicht auslesen.
+
+
+## 22. Meta OAuth – Business Management Permission ergänzt (14.12.2026)
+
+- Meta Developer Console Screenshot zeigt business_management als „Bereit zum Testen“.
+- Vorherige OAuth-Anfrage forderte business_management nicht an, obwohl pages_show_list und pages_read_engagement gewährt waren und /me/accounts leer blieb.
+- OAuth scope um business_management erweitert.
+- Callback-Diagnose protokolliert jetzt zusätzlich, ob business_management tatsächlich gewährt wurde.
+- Commit: b889acc47371ddc91aec35c6c8cab58ff019f133.
+- Production Build/TypeScript und erneuter OAuth-Test stehen noch aus. Erst nach Deployment READY testen.
+- Keine Datenbankmigration. Keine Tokens/Secrets protokolliert.
+
+
+## 42. Bildpost-Composer sichtbar machen – Production Build READY (14.12.2026)
+
+### Ursache
+Der Bildpost-Button setzte in `content-studio.tsx` bereits
+`imageComposerOpen=true`. Die Komponente `ImageComposer` wurde im JSX
+aber nirgends gerendert. Der Klick änderte daher nur internen State und
+hatte keine sichtbare Wirkung.
+
+### Korrektur
+- `ImageComposer` wird jetzt bei `imageComposerOpen` am Ende des
+  Content Studio eingeblendet.
+- `workspaceId` und `userId` werden an den Composer übergeben.
+- Schließen des Composers setzt den Open-State wieder zurück.
+- Keine neue Dependency und keine Änderung am Textpost-Save-Flow.
+- Code-Commit: `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2`
+  (`fix: render image composer when selected`).
+
+### Supabase-Verifikation
+Die Migration für den Bildpost-Composer ist in Production vorhanden:
+- Migration `20261214123625_add_mobile_image_composer_storage) gelistet.
+- Tabelle `public.content_media_assets` existiert mit RLS aktiviert.
+- `content_pieces.content_type` akzeptiert `text_post` und `image_post`.
+- `canvas_document` ist vorhanden.
+- Privater Storage-Bucket `content-media` existiert mit 10-MB-Limit
+  und JPEG/PNG/WebP/AVIF als erlaubten MIME-Types.
+- Vier Storage-Policies für Lesen durch Workspace-Mitglieder sowie
+  Upload/Update/Löschen durch Workspace-Editoren sind vorhanden.
+
+### Build-Verifikation
+- Vercel Production Deployment:
+  `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY.
+- Commit: `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2`.
+- Next.js Build abgeschlossen; TypeScript-Prüfung bestanden.
+- Statische Seiten: 17/17 generiert.
+
+### Noch offen – echter Nutzerfluss
+- Bildpost-Dialog auf Mobile und Desktop öffnen.
+- Foto aufnehmen bzw. Galerie-Datei wählen.
+- Bild verschieben, skalieren und drehen.
+- Upload ausführen und Asset-Metadaten sowie Canvas-Dokument persistieren.
+- Danach Seite neu laden und Persistenz/Anzeige prüfen.
+
+Wichtig: Der Dialog ist jetzt erreichbar und die DB-/Storage-Grundlage ist
+in Production vorhanden. Ein erfolgreicher Upload oder ein vollständig
+persistierter Bildpost ist damit noch nicht als End-to-End-verifiziert
+zu bezeichnen.
+
+
+## 44. Unified Content Studio + Cloudflare R2 Integration (14.12.2026)
+
+### Ziel und Produktentscheidung
+- Text und Medien gehören in einem Content-Piece zusammen. Kein separater Bildpost-Composer und keine zweite Content-Piece-Erstellung.
+- Ein Beitrag kann Caption und bis zu zehn Bilder enthalten. Ein Bild wird als Einzelmotiv, mehrere Bilder als Carousel-Vorschau dargestellt. Carousel bleibt Präsentationsform derselben Medienliste.
+- Video bleibt im Datenmodell/UX bewusst später; Upload/Transcoding ist nicht Bestandteil dieses Slices.
+- Neue Medienobjekte liegen in Cloudflare R2. Supabase hält Content-Piece, Asset-Metadaten und Canvas-Dokument. Bestehende Supabase-Storage-Assets bleiben mit Provider-Markierung lesbar.
+
+### Implementierte Codeänderungen
+- \`src/lib/r2.ts\`: server-only S3-kompatibler R2-Client, kurzlebige signierte PUT- und GET-URLs, HEAD-Verifikation und Objektlöschung.
+- \`src/app/api/media/upload-url/route.ts\`: authentifizierte Upload-Vorbereitung; Workspace-Mitgliedschaft/Rolle, MIME-Type, Dateigröße, Content-Piece-Zuordnung.
+- \`src/app/api/media/complete/route.ts\`: prüft Objekt per R2 HEAD, legt bei neuem Entwurf das Content-Piece und Asset-Metadaten an und liefert signierte Lese-URL.
+- \`src/app/api/media/[assetId]/route.ts\`: autorisiertes Löschen aus R2 bzw. Legacy-Supabase-Storage plus Asset-Metadaten.
+- \`src/app/[locale]/workspace/studio/page.tsx\`: lädt Assets eines Entwurfs und stellt signierte Bild-URLs bereit.
+- \`src/app/[locale]/workspace/studio/actions.ts\`: speichert Text und Medienreferenzen gemeinsam, validiert Asset-Zugehörigkeit und erhält Canvas-Dokument; leere Caption ist bei Bildbeiträgen zulässig.
+- \`src/components/workspace/content-studio.tsx\`: einheitliche Studio-Oberfläche, Medien hinzufügen (Kamera/Galerie), bis zu zehn Bilder, Reihenfolge, Zoom/Drehung, Thumbnail-Auswahl, Carousel-Navigation und gemeinsame Live-Preview; mobile Save-Aktion im Formular.
+- \`src/components/workspace/image-composer.tsx\`: wird nicht mehr vom Studio verwendet; Legacy-Datei bleibt vorerst im Repository, damit kein unkontrolliertes Löschen historischer Implementierung erfolgt.
+- \`package.json\`: AWS SDK S3 Client und Presigner ergänzt.
+- \`.env.example\`: R2-Variablen ergänzt.
+
+### Datenbank
+- Live-Migration \`add_r2_media_provider\` erfolgreich angewendet.
+- \`public.content_media_assets.storage_provider\`: Werte \`supabase\` oder \`r2\`; Default \`supabase\` hält bestehende Assets kompatibel.
+- Repository-Migration: \`supabase/migrations/20261214190000_add_r2_media_provider.sql\`.
+- Bestehende Supabase-Storage-Bucket- und Policies werden nicht gelöscht; Altbestände bleiben lesbar.
+- Die vorherige Migration \`20261214123625_add_mobile_image_composer_storage\` bleibt unverändert.
+
+### Cloudflare / Vercel
+- R2-Bucket: \`re4ct-media\`, privat.
+- R2-CORS zuvor für \`https://re4ct.vercel.app\` und \`http://localhost:3000\` konfiguriert; Custom-Domain-Origin \`https://re4ct.app\` muss vor Nutzung auf der Custom Domain ergänzt und verifiziert werden.
+- Vercel-Variablen geprüft: \`CLOUDFLARE_ACCOUNT_ID\`, \`R2_BUCKET_NAME\`, \`R2_ENDPOINT\`, \`R2_ACCESS_KEY_ID\`, \`R2_SECRET_ACCESS_KEY\` sind für Production und Preview vorhanden. Werte wurden nicht ausgelesen.
+- Development-Ziel ist nicht konfiguriert; lokale \`.env.local\` benötigt die fünf Variablen.
+- Secrets bleiben ausschließlich in Vercel; keine Werte in Git oder Chat.
+
+### Qualität / Buildstatus
+- Repository wurde über GitHub API gelesen und Änderungen als Git-Objekte vorbereitet.
+- Ein lokaler Build konnte in dieser Ausführungsumgebung nicht gestartet werden; GitHub-Clone scheiterte an fehlender DNS-/Netzwerkauflösung.
+- Kein lokales \`npm run lint\`, \`npm run typecheck\` oder \`npm run build\` ausgeführt.
+- Kein echter Browser-Upload, R2-Signaturtest, Smartphone-/Touchtest oder End-to-End-Wiederöffnen ausgeführt.
+- Die Live-Supabase-Migration wurde erfolgreich angewendet. Schema und bestehende RLS-Policies wurden vor der Änderung abgefragt.
+- Vor Production-Freigabe müssen Vercel-Build, TypeScript, Lint und realer Upload-/Lese-/Löschtest erfolgreich sein. Fehlgeschlagene Uploads und Orphan-Cleanup sind gezielt zu testen.
+
+### Bekannte Grenzen / offene Punkte
+- Die Medienvorschau nutzt signierte GET-URLs mit 1 Stunde Gültigkeit. Ein länger geöffneter Editor muss bei Ablauf neu laden.
+- Die Bilddarstellung ist derzeit eine einfache Cover-Vorschau; ein vollständiger Crop-/Canvas-Editor mit Drag-Positionierung und Undo/Redo ist nicht Bestandteil dieses Slices.
+- Der aktuelle Preview-Ausschnitt nutzt Bild-Zoom/Drehung; vollständige plattformgenaue Render-/Export-Pipeline fehlt.
+- Der Client setzt die Medienliste beim erfolgreichen Upload sofort lokal fort. Bei partiellen Mehrfach-Uploads muss die angezeigte Fehlermeldung beachtet werden; bereits erfolgreich hochgeladene Bilder bleiben erhalten.
+- R2-Upload-URLs sind 5 Minuten gültig; Lese-URLs 1 Stunde.
+- Content-Type und Content-Length werden beim signierten Upload gebunden und nach Upload per HEAD gegen Metadaten geprüft.
+- Vor Nutzung von \`re4ct.app\` CORS um \`https://re4ct.app\` erweitern.
+- AWS-SDK-Abhängigkeiten wurden in \`package.json\` ergänzt; im Repository war kein Lockfile im Root sichtbar. Vercel muss die Installation im Build validieren.
+- Legacy Supabase Storage wird erst nach erfolgreicher Migration/Prüfung der Altbestände entfernt.
+
+### Nächster Schritt
+1. Vercel-Deployment dieses zusammenhängenden Commits auf READY prüfen.
+2. Build-/Lint-/Typecheck-Fehler beheben, falls vorhanden.
+3. Auf Production einen Testentwurf erstellen: ein Bild hochladen, zweiten Slide ergänzen, Reihenfolge ändern, Caption speichern, Seite neu laden und beide Bilder prüfen, ein Bild löschen.
+4. CORS für \`https://re4ct.app\` ergänzen, bevor die Custom Domain den Studio-Upload nutzt.
+5. Nach erfolgreicher Abnahme Mobile-Touchtest durchführen und danach Crop/Undo/Redo als separaten Slice planen.
+
+**Startanweisung Folge-Chat:** Zuerst dieses Handover und \`docs/DEVELOPMENT-MANIFEST.md\` lesen. Dann \`src/lib/r2.ts\`, die drei \`src/app/api/media/**\`-Routen, Studio-\`page.tsx\`, \`actions.ts\` und \`content-studio.tsx\` prüfen. Als Erstes Vercel-Deploymentstatus und Build-Logs des Commits kontrollieren; nicht erneut die Migration anwenden.
+
+
+### Build-Nachtrag zu Abschnitt 44 (14.12.2026, 13:18 UTC)
+- Production-Deployment für Commit \`2695b51df1387544ff54eab0de1160ce2d7d065c\`: \`dpl_5drAYTkKieDB1L7NSFBYWF6zk7TX\`, Status **READY**.
+- Vercel-Logs bestätigen: \`npm run build\` erfolgreich; Next.js Compile erfolgreich; TypeScript erfolgreich; 19/19 statische Seiten generiert; drei Media-API-Routen im Route-Output enthalten.
+- npm-Installation hat 26 Pakete ergänzt und eines entfernt; AWS SDK-Abhängigkeiten wurden aufgelöst.
+- ESLint wurde nicht separat ausgeführt. Kein lokaler Build möglich (GitHub-Clone in der Ausführungsumgebung scheiterte an DNS); Vercel-Production-Build ist die tatsächlich ausgeführte Build-Prüfung.
+- Keine reale R2-Upload-/Read-/Delete-Abnahme und kein Mobile-Browser-Test. Deployment READY ist kein Nachweis der R2-Laufzeitberechtigung.
+
+
+### CORS-Nachtrag (14.12.2026)
+- R2-CORS-Regel \`re4ct-app-upload\` wurde nach Abschnitt 44 erweitert und per GET erneut verifiziert.
+- Erlaubte Origins: \`https://re4ct.vercel.app\`, \`https://re4ct.app\`, \`http://localhost:3000\`.
+- Methoden: GET, HEAD, PUT; erlaubte Header: Content-Type, Authorization, x-amz-*; Expose: ETag; Max-Age: 3600 Sekunden.
+- Custom-Domain-CORS ist damit konfiguriert; ein echter Browser-Upload bleibt Teil der Abnahme.
+
+
+### Mehrfach-Upload-Fix (14.12.2026)
+- Korrektur im Content Studio: Bei Auswahl mehrerer Dateien wird die vom ersten Upload erzeugte Content-Piece-ID innerhalb derselben Upload-Schleife weiterverwendet. Zuvor hätte ein Mehrfach-Upload mehrere getrennte Content-Pieces anlegen können.
+- Die maximale Anzahl von zehn Bildern wird auch innerhalb einer Mehrfachauswahl eingehalten; die aktive Slide-Auswahl folgt den tatsächlich hinzugefügten Medien.
+- Dieser Fix benötigt einen erneuten Vercel-Build. Der vorangegangene Feature-Build war READY; der neue Buildstatus ist nach dem Commit zu prüfen.
+
+
+## 45. Upload-Fehlerdiagnose und neutrale Medien-UI (14.12.2026)
+
+- Nutzer meldet im Studio \`Failed to fetch\` beim Bild-Upload und beanstandet die sichtbare Nennung des Storage-Anbieters.
+- Diagnose: Der Nutzer hat den deployment-spezifischen Preview-Host \`re4ct-pg4vgluqd-grospitz-wreck-its-projects.vercel.app\` geöffnet. Dieser Origin war nicht in der R2-CORS-Allowlist enthalten. Die Anwendung selbst und der signierte Upload-Request konnten deshalb im Browser an der Cross-Origin-Prüfung scheitern.
+- R2-CORS-Allowlist wurde ergänzt und per GET verifiziert um:
+  - \`https://re4ct-pg4vgluqd-grospitz-wreck-its-projects.vercel.app\`
+  - \`https://re4ct-git-main-grospitz-wreck-its-projects.vercel.app\`
+- Bereits erlaubt bleiben \`https://re4ct.app\`, \`https://re4ct.vercel.app\` und \`http://localhost:3000\`.
+- Frontendtext nennt keine Storage-Technologie mehr: Status zeigt nur noch die Anzahl der Bilder. Erfolgsstatus ist „Bild hinzugefügt.“.
+- Browserseitiger Netzwerk-/CORS-Fehler wird abgefangen und mit einer verständlichen Meldung versehen, die auf die stabile App-Domain verweist.
+- Diese Codeänderung benötigt einen neuen Production-Build. CORS-Konfiguration ist live, aber ein echter Browser-Upload muss nach dem Build bestätigt werden.
+
+
+## 46. Mobile-first Studio und PWA – Implementierung (14.12.2026)
+
+- Nutzerfeedback anhand realer iPhone-Screenshots: bisherige Oberfläche war auf kleinen Viewports zu breit und formularorientiert; Preview muss die primäre Arbeitsfläche sein.
+- Umsetzung auf `main` gebündelt: mobile Preview vor Eingabebereichen, Text/Hook/CTA in der Preview antippbar und fokussieren die passenden Felder; Bildfläche unterstützt Pointer-basierte Ein-Finger-Verschiebung und Zwei-Finger-Zoom/Rotation; mobile Thumbnail-Leiste und Regler werden ausgeblendet; kompakte Aktionen zum Zurücksetzen/Löschen bleiben.
+- Transformationswerte `x/y`, Scale und Rotation werden im bestehenden `canvas_document` gespeichert; Datenmodell und R2-Upload bleiben unverändert. Legacy-Medien ohne x/y starten bei 0/0.
+- PWA-Grundlage: Web App Manifest, Standalone-Display, App-Icons, iOS-Metadaten, Service-Worker-Registrierung und Offline-Fallback. Service Worker speichert keine Auth-, API- oder Navigationsantworten; private Inhalte werden nicht offline gecacht.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `src/components/pwa-register.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `docs/DEVELOPMENT-MANIFEST.md`.
+- Build-/Browserstatus: Erster Vercel-Build `dpl_W7dj3ccQwzaNPRWiJtEkr1vdzedT` (Commit `040ccbb`) scheiterte an versehentlich als Literal eingefügten `\\n`-Zeichen in `content-studio.tsx` (Parserfehler Zeile 20). Die Zeichen wurden entfernt; Transformationswerte `x/y` werden beim Wiederöffnen aus dem Canvas geladen. Zweiter Vercel-Build `dpl_Cb5hHgwXLS7j6D68tEJTY5bo3ug7` (Commit `387e59e`) kompilierte, scheiterte aber im Typecheck: die Pointer-/Focus-Handler waren durch eine fehlgeschlagene Text-Einfügung nicht vorhanden. Handler jetzt ergänzt; nächster Build prüft erneut. Kein lokaler Build und kein iPhone-Touch-E2E-Test ausgeführt. Vor Nutzerabnahme sind insbesondere Pointer-Gesten auf echtem iOS, Preview-Textfokus, PWA-Installation und Offline-Fallback zu testen.
+- Nächster Schritt: Production-Build-Ergebnis dokumentieren, anschließend auf iPhone `re4ct.app` neu laden und „Zum Home-Bildschirm“ testen; danach Touch-Gesten und Speichern/Wiederöffnen eines Bildentwurfs prüfen.
+
+
+### Build-Nachtrag 46 – Korrekturbuild erfolgreich (14.12.2026)
+
+- Production-Deployment `dpl_7xanhkf3KKK6EheKupxYNWr2AGbC` für Commit `584f8816f0365888591a753a799c50046d1828b1` steht auf `READY`.
+- Next.js-Compile und TypeScript-Prüfung sind damit erfolgreich durchlaufen; der vorherige Fehler durch fehlende Pointer-/Focus-Handler ist behoben.
+- Deployment-URL: `https://re4ct-3kmguoga6-grospitz-wreck-its-projects.vercel.app` (Production-Alias `https://re4ct-git-main-grospitz-wreck-its-projects.vercel.app`).
+- Noch offen: echte iPhone-Prüfung von Touch-Gesten, Speichern/Wiederöffnen, PWA-Installation und Offline-Fallback. `READY` bestätigt den Build, nicht diese UX-Abnahme.
