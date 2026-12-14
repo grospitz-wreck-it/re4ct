@@ -2,7 +2,7 @@
 import {useMemo,useRef,useState} from 'react';
 import {useFormStatus} from 'react-dom';
 import Link from 'next/link';
-import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,ArrowUp,ArrowDown,ArchiveBox,PencilSimple,Sun,Sticker,ShieldCheck,CursorText} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,ArrowUp,ArrowDown,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText} from '@phosphor-icons/react';
 import {archiveDraftContentPiece,deleteDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 
 type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null};
