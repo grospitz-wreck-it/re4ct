@@ -2,8 +2,8 @@
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {Link} from '@/i18n/navigation';
-import {CalendarBlank,House,List,ShareNetwork,Sparkle,X} from '@phosphor-icons/react';
-const items=[{label:'Overview',href:'/workspace',Icon:House},{label:'Content Studio',href:'/workspace/studio',Icon:Sparkle},{label:'Planner',href:'/workspace/planner',Icon:CalendarBlank},{label:'Social Accounts',href:'/workspace?open_social=1',Icon:ShareNetwork}];
+import {CalendarBlank,House,List,ShareNetwork,Sparkle,X,BookOpen} from '@phosphor-icons/react';
+const items=[{label:'Overview',href:'/workspace',Icon:House},{label:'Content Studio',href:'/workspace/studio',Icon:Sparkle},{label:'Planner',href:'/workspace/planner',Icon:CalendarBlank},{label:'Brandbook',href:'/workspace/brandbook',Icon:BookOpen},{label:'Social Accounts',href:'/workspace?open_social=1',Icon:ShareNetwork}];
 export function WorkspaceMobileNav({workspaceName}:{workspaceName:string}){
  const [open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null);
  useEffect(()=>{const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false);};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};},[]);
