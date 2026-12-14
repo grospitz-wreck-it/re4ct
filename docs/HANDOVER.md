@@ -1174,6 +1174,6 @@ zu bezeichnen.
 - Serverseitige Validierung verlangt für geplante Beiträge mindestens ein ausgewähltes Zielkonto. Leere Beiträge bleiben unzulässig; Entwürfe ohne Termin benötigen weiterhin kein Zielkonto.
 - Keine Datenbankmigration und keine neuen Environment-Variablen.
 - Geänderte Dateien: `src/components/workspace/planner-calendar.tsx`, `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/actions.ts`.
-- Build/Deployment: Implementierung vorbereitet; Ergebnis wird nach dem folgenden Vercel-Build ergänzt. Kein iPhone-E2E-Test ausgeführt.
-- Nächster Schritt: Production-Buildstatus prüfen, danach einen zukünftigen Testbeitrag mit mindestens einem Zielkonto planen und im Planner kontrollieren.
+- Build/Deployment: Vercel Production-Deployment `dpl_7mNTUk2GJFrAVScLh6UbdQYLK5Yu` für Code-Commit `9f998aec0d61e037e4eac5094a0626bb1364b4ac` = `READY`; Next.js 16.5.1 Build, Kompilierung und TypeScript-Prüfung erfolgreich, Route `/[locale]/workspace/planner` enthalten. Build-Log meldet `Build Completed` und `Deployment completed`. Separate ESLint-Ausführung und iPhone-E2E-Test nicht erfolgt.
+- Nächster Schritt: auf iPhone `re4ct.app` neu laden; einen zukünftigen Testbeitrag mit Caption oder Medium und mindestens einem Zielkonto planen; anschließend Planner-Karte, Bearbeiten, Terminänderung und Entfernen prüfen.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; für Planner-/Scheduling-Arbeiten die drei oben genannten Dateien prüfen.
