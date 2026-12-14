@@ -1,3 +1,13 @@
+
+## Content Studio – Bedienlogik nach Nutzerfeedback (14.12.2026)
+- Kein doppeltes Bedienmodell: genau eine Toolbar für Add-Layer, Undo/Redo und Inspector-Zugang.
+- Keine dauerhaft sichtbaren Zoom-/Drehregler für das Bild an anderer Stelle als im gemeinsamen Inspector; Gesten und Inspector müssen dasselbe Bildobjekt verändern.
+- Auswahl eines Elements setzt seinen Target-Kontext. Inspector zeigt die Eigenschaften des ausgewählten Targets; Bildtransformation muss dort verfügbar sein.
+- Drehgriff gehört optisch und geometrisch zur Auswahlbox: mittig oberhalb, mit sichtbarem Steg zum Element. Kein losgelöstes Icon innerhalb des Motivs.
+- Bild und Layer brauchen konsistente direkte Manipulation, jeweils unter Beachtung des Lock-Status. Undo-Snapshot einmal pro Geste, nicht pro Pointermove.
+- Responsive Canvas muss Desktop-Breite ausnutzen; das Formular darf keine schmale Preview-Spalte erzwingen.
+- Vor dem Markieren als erledigt echte iPhone-Safari- und Desktop-Viewport-Prüfung durchführen.
+
 # re4ct Development Manifest — Ergänzung Content Studio UX
 **Version:** 2.3 · **Stand:** 14.12.2026
 

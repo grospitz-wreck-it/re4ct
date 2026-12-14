@@ -1,3 +1,21 @@
+
+## Content Studio – Ein-Schritt-Korrektur Canvas / Gesten (14.12.2026)
+- Code-Commit `23c8e983814767c74e9cbd7e05fb4fe5f980d837` (`feat: unify canvas controls and image transforms`) auf `main`.
+- `src/components/workspace/content-studio.tsx`: altes schmales Desktop-Grid entfernt; Canvas-/Preview-Container kann jetzt bis 1080 px wachsen und das Preview-Aside bis 1320 px.
+- Dauerhafter Desktop-Block mit separaten Zoom-/Drehreglern entfernt. Als kleine Aktionen bleiben Bild zurücksetzen und Bild löschen.
+- Werkzeug-Einstieg unter der Canvas auf eine kompakte Leiste mit Text, Sticker, CTA, Pixel, Undo/Redo und Inspector-Button reduziert. Das bisherige vollständige Panel wird in einem schließbaren Sheet/Modal gezeigt, das auch über Tap/Klick auf den Backdrop schließt.
+- Bildtransformation (Größe/Drehung) ist nun ebenfalls im Inspector vorhanden. Direkte Bildmanipulation ist auf Ein-Finger-Drag und Zwei-Finger-Scale/Rotate ausgerichtet; pro zusammenhängender Bildgeste wird ein Undo-Snapshot angelegt, nicht pro Pointermove.
+- Layer-Gesten setzen beim Pointer-Down den aktiven Target-Kontext; neu angelegte Layer öffnen den Inspector mit passendem Ziel.
+- Drehgriff für selektierte Layer wurde mit farbigem Griff und sichtbarem Verbindungssteg neu positioniert. (Die Bildrotation nutzt weiterhin Zwei-Finger-Geste bzw. Inspector-Regler.)
+- WICHTIG: Das ist ein erster, gezielter Korrekturschritt. Pixel-Preview/Export sind noch nicht vereinheitlicht. Echte SVG-Sticker-Sammlung noch nicht eingebunden. Mobile-/Desktop-Visuelltest fehlt.
+
+### Build-/Deploymentstatus dieses Commits
+- Vercel Production Deployment `dpl_AzdcZZwPXoQWhi33CuGmsRsimZJy`, Commit `23c8e98`, Stand der letzten Abfrage: `BUILDING`.
+- Build-Logs bisher nur: Repository geklont, Cache wiederhergestellt, `vercel build` gestartet, Abhängigkeiten installieren. Eine erfolgreiche Next.js-/TypeScript-Buildmeldung lag zum Dokumentationszeitpunkt noch nicht vor.
+- Daher KEINE erfolgreiche Build-/Production-Abnahme behaupten. Bei nächster Session Deploymentstatus/Buildlogs zuerst kontrollieren.
+- Nächste Tests: Desktop 1440/1920, iPhone Safari; eine Werkzeugleiste, Bilddrag, Zwei-Finger-Scale/Rotate, Elementdrag, Resize/Rotate-Griff, gesperrte Layer, Undo/Redo, Inspector-Schließen per X/Backdrop, Speichern/Wiederöffnen.
+- Danach separater Render-Fix für Pixel-Preview/Export mit tatsächlichem Bildausschnitt. Nicht den CSS-Mosaik-Platzhalter als fertige Pixelierung behandeln.
+
 # re4ct – Handover
 **Aktualisiert:** 14.12.2026 · Repository `grospitz-wreck-it/re4ct` · Branch `main`
 
