@@ -39,15 +39,15 @@ export function DashboardWeek({items}:{items:Planned[]}){
     <path d="M0 430C90 390 170 395 245 430C285 450 320 485 345 520H0Z" fill="#191a1e"/>
    </svg>
   </div>
-  <div className="relative flex min-h-[72px] items-start justify-between gap-2 sm:min-h-[86px]">
-   <div className="min-w-0 pt-1">
+  <div className="relative flex min-h-[112px] items-start justify-between gap-2 sm:min-h-[132px]">
+   <div className="relative z-10 min-w-0 pt-1">
     <p className="text-[11px] font-black tracking-[.2em] text-[#ffe500] sm:text-xs">DEINE WOCHE</p>
     <h2 className="mt-1 text-[25px] font-black leading-none tracking-[-.055em] sm:text-[30px]">Redaktionsplan</h2>
    </div>
-   <div className="relative flex h-[76px] shrink-0 items-center gap-2 sm:h-[96px]">
-    <span aria-hidden="true" className="pointer-events-none absolute -right-[8px] -top-[34px] select-none text-[174px] font-black leading-[.9] tracking-[-.12em] text-white/[.13] sm:-top-[48px] sm:text-[218px]">{monthNumber}</span>
-    <span className="relative z-10 mt-4 text-[20px] font-black italic tracking-[-.05em] text-white/85 sm:mt-6 sm:text-[25px]">{monthLabel}</span>
-    <Link href="/workspace/planner" aria-label="Gesamten Kalender öffnen" className="relative z-10 ml-1 grid size-12 place-items-center rounded-[17px] bg-white text-[#171717] shadow-lg transition hover:scale-105 sm:size-[58px] sm:rounded-[20px]"><CalendarBlank size={25} weight="bold"/></Link>
+   <span aria-hidden="true" className="pointer-events-none absolute left-[49%] top-[-39px] z-0 select-none text-[174px] font-black leading-[.9] tracking-[-.12em] text-white/[.14] [mask-image:linear-gradient(to_bottom,#000_0%,#000_54%,transparent_100%)] sm:left-[50%] sm:top-[-52px] sm:text-[218px]">{monthNumber}</span>
+   <div className="relative z-10 flex h-[76px] shrink-0 items-center gap-2 sm:h-[96px]">
+    <span className="relative mt-4 text-[20px] font-black italic tracking-[-.05em] text-white/85 sm:mt-6 sm:text-[25px]">{monthLabel}</span>
+    <Link href="/workspace/planner" aria-label="Gesamten Kalender öffnen" className="relative ml-1 grid size-12 place-items-center rounded-[17px] bg-white text-[#171717] shadow-lg transition hover:scale-105 sm:size-[58px] sm:rounded-[20px]"><CalendarBlank size={25} weight="bold"/></Link>
    </div>
   </div>
   <div className="relative mt-3 overflow-hidden sm:mt-4" aria-label="Woche – horizontal wischen zum Wechseln" onPointerDown={pointerDown} onPointerUp={pointerUp} onPointerCancel={()=>{pointer.current=null;}}>
