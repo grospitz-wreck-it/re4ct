@@ -1128,3 +1128,15 @@ zu bezeichnen.
 - Nächster Schritt: Buildstatus prüfen, ggf. TS-/Buildfehler korrigieren, Handover ergänzen. Nach READY iPhone testen: Swipe rechts/links, Schließen der Aktion, Löschen, Archivieren und Stift-Popup. Kein echter iPhone-Test durch den Agenten.
 
 - Buildabschluss bestätigt: Deployment `dpl_F4C6v9cq1zNTBZRmWLw8BCmW6qHn` steht auf `READY` und hat die Custom-Domain `re4ct.app` als Alias. Keine echte iPhone-Interaktionsprüfung erfolgt.
+
+
+## 53. Papierkorb mit Wiederherstellung und Add-on-UI (14.12.2026)
+
+- Nutzerfeedback: Swipe-Entwurfskarten ohne separaten Schließen-Button; Tippen auf die weiße Vorderseite fährt die farbige Aktion wieder ein. Stift-Button muss pink mit weißem Icon sein. Add-on-Popup war zu klein/unleserlich.
+- UX-Korrektur: „Schließen“-Button entfernt; Tap auf die weiße Kartenfläche schließt den geöffneten Swipe-Zustand und verhindert dabei die Navigation in den Entwurf. Löschen-Aktion heißt „Papierkorb“ und ist nicht destruktiv.
+- Papierkorb: `content_pieces.deleted_at timestamptz` ergänzt; Migration `20261214200000_add_content_piece_trash_retention.sql` live erfolgreich angewendet. Löschen setzt `deleted_at`, entfernt keine Medien. Unter der Entwurfsliste gibt es einen einklappbaren Papierkorb mit Löschdatum und Wiederherstellen-Aktion. Restore setzt `deleted_at` und `archived_at` auf NULL. Studio-Liste und Edit-Load blenden gelöschte Entwürfe aus; Speichern ist gegen gelöschte/archivierte Datensätze abgesichert.
+- Endgültige Bereinigung: neue Route `src/app/api/cron/purge-trash/route.ts` löscht nach mindestens zehn Tagen die zugehörigen R2-/Legacy-Storage-Objekte und anschließend den Datensatz. Fehlerhafte Items bleiben für den nächsten Lauf erhalten. `vercel.json` plant den Lauf stündlich (`0 * * * *`), damit endgültige Löschung spätestens innerhalb einer Stunde nach Ablauf der zehn Tage erfolgt. Vercel `CRON_SECRET` wurde als Secret für Production und Preview gesetzt; Route prüft Bearer-Header. Der Cron-Route-Lauf wurde noch nicht live manuell getestet.
+- Add-on-UI: pink gefüllter, weiß umrandeter Button mit weißem Stift, größerer Touchbereich. Popup auf bis zu 320 px verbreitert; Titel, Einträge, Icons, Beschreibung und „BALD“-Label vergrößert.
+- Geänderte Dateien: Studio actions/page/component, `src/app/api/cron/purge-trash/route.ts`, `vercel.json`, neue SQL-Migration.
+- Commit: `eee30f6e3a773e67272a39e556e99f7a82b3e662` (`feat: add recoverable trash and polish studio controls`). Kleine Folgekorrektur: ungenutzten R2-Import entfernen und Save-Action gegen archivierte/gelöschte Beiträge absichern.
+- Buildstatus: Vercel Production-Build für den finalen Code ist noch zu prüfen. Nach READY: Swipe-Tap zum Schließen, Papierkorb, Restore und Add-on-Popup auf iPhone testen; Cron-Purge separat per autorisiertem Request/Logs validieren.

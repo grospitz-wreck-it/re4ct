@@ -2,7 +2,6 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
-import {deleteR2Object} from '@/lib/r2';
 
 function splitHashtags(value:string){return value.split(/[\s,;]+/).map(tag=>tag.trim().replace(/^#/,'')).filter(tag=>tag&&/^[\p{L}\p{N}_]+$/u.test(tag)).slice(0,30);}
 export async function saveContentPiece(formData:FormData){
@@ -31,7 +30,7 @@ export async function saveContentPiece(formData:FormData){
  }
  const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook:'',caption,cta:'',hashtags,content_type:mediaIds.length?'image_post':'text_post',status:'draft',...(canvasDocument?{canvas_document:canvasDocument}:{})};
  if(pieceId){
-  const {data,error}=await supabase.from('content_pieces').update(payload).eq('id',pieceId).eq('workspace_id',membership.workspace_id).select('id').maybeSingle();
+  const {data,error}=await supabase.from('content_pieces').update(payload).eq('id',pieceId).eq('workspace_id',membership.workspace_id).is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
   if(error||!data)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=save_failed');
   const {error:deleteError}=await supabase.from('content_piece_targets').delete().eq('content_piece_id',pieceId);
   if(deleteError)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=targets_failed');
