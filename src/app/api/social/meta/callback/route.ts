@@ -9,7 +9,18 @@ type GraphPage = {id:string;name:string;access_token:string;picture?:{data?:{url
 async function graph<T>(url: URL): Promise<T> {
   const response = await fetch(url, {cache:'no-store'});
   const data = await response.json();
-  if (!response.ok || data.error) throw new Error(data.error?.message || 'Meta Graph API Anfrage fehlgeschlagen.');
+  if (!response.ok || data.error) {
+    const error = data.error || {};
+    console.error('Meta Graph API request failed:', JSON.stringify({
+      endpoint: url.pathname.split('/').slice(-1)[0],
+      httpStatus: response.status,
+      code: error.code ?? null,
+      subcode: error.error_subcode ?? null,
+      type: error.type ?? null,
+      message: error.message ?? 'Unknown Graph API error'
+    }));
+    throw new Error(`Meta Graph API ${response.status}: ${error.message || 'Anfrage fehlgeschlagen.'}`);
+  }
   return data as T;
 }
 
@@ -91,11 +102,48 @@ export async function GET(request: NextRequest) {
     longExchange.searchParams.set('client_secret',appSecret);
     longExchange.searchParams.set('fb_exchange_token',shortToken.access_token);
     const longToken = await graph<{access_token:string;expires_in?:number}>(longExchange);
+    // Diagnose the permissions and identity Meta actually granted. Never log access tokens.
+    const permissionsUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/me/permissions`);
+    permissionsUrl.searchParams.set('access_token',longToken.access_token);
+    const permissionData = await graph<{data:Array<{permission:string;status:string}>}>(permissionsUrl);
+    const grantedPermissions = (permissionData.data || [])
+      .filter(item => item.status === 'granted')
+      .map(item => item.permission);
+    const requiredPermissions = ['pages_show_list','pages_read_engagement'];
+    const missingPermissions = requiredPermissions.filter(permission => !grantedPermissions.includes(permission));
+
+    const identityUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/me`);
+    identityUrl.searchParams.set('fields','id');
+    identityUrl.searchParams.set('access_token',longToken.access_token);
+    const identity = await graph<{id:string}>(identityUrl);
+
+    console.info('Meta OAuth permission diagnostic:', JSON.stringify({
+      appIdConfigured: Boolean(appId),
+      graphVersion: GRAPH_VERSION,
+      metaUserIdPresent: Boolean(identity.id),
+      grantedPermissions,
+      missingRequiredPermissions: missingPermissions
+    }));
+
     const pagesUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/me/accounts`);
     pagesUrl.searchParams.set('fields','id,name,access_token,picture{url},instagram_business_account{id,username,profile_picture_url}');
     pagesUrl.searchParams.set('access_token',longToken.access_token);
-    const pageData = await graph<{data:GraphPage[]}>(pagesUrl);
-    if (!pageData.data?.length) return fail('no_pages');
+    const pageData = await graph<{data:GraphPage[];paging?:{next?:string}}>(pagesUrl);
+    console.info('Meta managed pages diagnostic:', JSON.stringify({
+      pageCount: pageData.data?.length ?? 0,
+      pageIds: (pageData.data || []).map(page => page.id),
+      hasMorePages: Boolean(pageData.paging?.next),
+      missingRequiredPermissions: missingPermissions
+    }));
+    if (!pageData.data?.length) {
+      console.warn('Meta returned no managed pages:', JSON.stringify({
+        reason: missingPermissions.length ? 'missing_page_permissions' : 'empty_me_accounts',
+        grantedPermissions,
+        missingRequiredPermissions: missingPermissions,
+        metaUserIdPresent: Boolean(identity.id)
+      }));
+      return fail('no_pages');
+    }
     const expiresAt = longToken.expires_in ? new Date(Date.now()+longToken.expires_in*1000).toISOString() : null;
     const scopes = ['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish'];
     for (const page of pageData.data) {
