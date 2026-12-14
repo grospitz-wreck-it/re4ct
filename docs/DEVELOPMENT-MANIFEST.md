@@ -1,3 +1,10 @@
+## Canvas Inspector – Bildsteuerung und Ebenen-Zuordnung (14.12.2026)
+- Bildgröße und Bilddrehung bleiben im Werkzeug-Inspector permanent sichtbar, unabhängig davon, welche Ebene ausgewählt bzw. aufgeklappt ist. Werte werden über dieselbe Media-Update-/Undo-Logik geändert.
+- Ebenen-Eigenschaften erscheinen unmittelbar innerhalb des jeweiligen Ebenen-Eintrags, direkt unter dessen Kopfzeile. Kein separater Eigenschaftenblock mehr unterhalb der gesamten Ebenenliste.
+- Ebenen-Kopfzeile klappt die zugehörigen Optionen auf/zu; ausgewählter Eintrag wird mit Rahmen/Hintergrund markiert und erhält eine klare Beschriftung „Einstellungen dieser Ebene“.
+- Bestehende Layer-Aktionen (Sichtbarkeit, Sperren, Löschen), Text-/CTA-Typografie, Form, Farben, Sticker, Pixelbereich, Bildfilter und Undo/Redo bleiben erhalten.
+- Build-/Deploymentstatus wird nach Ausführung ergänzt. Visuelle Geräteabnahme bleibt separat.
+
 - Production Deployment `dpl_2cKpXSWKevbY2cEPDP7fwRAvBhZR` für Commit `e46350676986b11d115424c5156e97a13ba76348` ist **READY**. Next.js 16.5.1 Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten, Build Completed in 13s. Production-Alias `https://re4ct.app`.
 - Keine visuelle Geräteabnahme behauptet; Browserprüfung 1440/1920 und Mobile steht weiterhin aus.
 
