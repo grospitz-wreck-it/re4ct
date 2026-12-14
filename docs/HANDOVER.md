@@ -1473,3 +1473,16 @@ zu bezeichnen.
 - Production-Deployment: `dpl_ED1UYEivWeaEajz9F8aRYvnu283G`, READY, Commit `cb5e144f2a2d01e2e5534aada7508a68289d0a0b`.
 - Build erfolgreich (Next.js 16.5.1, TypeScript und Deployment-Abschluss). Kein automatisierter iOS-/Android-Touchtest.
 - Nächste Schritte: echte SVG-Sticker-Sammlung mit geklärter Lizenz lokal bündeln; Pixelierungs-Preview und Export auf denselben Renderer bringen; kontextabhängige Mobile-Toolbar statt dauerhaft sichtbarer Regler; Pointer-Gesten auf realem iPhone/Android testen.
+
+
+### Content Studio – Rotation, Ebenensperre, kompakte Werkzeuge und CTA-Formen (14.12.2026)
+
+- Canvas-Layer erhalten einen sichtbaren Drehgriff oberhalb des ausgewählten Elements. Pointer-Winkel um den Layer-Mittelpunkt steuert die Rotation; Größenänderung bleibt am Eckgriff.
+- Layer können im Ebenen-Panel per Schloss gesperrt/entsperrt werden. Gesperrte Layer bleiben sichtbar/auswählbar, reagieren aber nicht auf Drag-, Resize- oder Rotate-Gesten.
+- Werkzeugpanel ist kompakter und kontextorientiert: Add-Element-Aktionen, Undo/Redo, Ebenenliste; Bildlook-Regler liegen hinter einem einklappbaren Abschnitt und sind nicht dauerhaft offen.
+- CTA-Layer unterstützen Formen pill, rounded, rect, outline und flag; Auswahl wird auch im Canvas-Export berücksichtigt.
+- Pixel-Layer ist in der Preview jetzt als deutlich sichtbares Mosaik-Raster mit dunkler Fläche dargestellt. Der Export rendert bereits echte Pixelierung durch Downsampling des ausgewählten Bildbereichs. Preview und Export sind visuell noch nicht pixelgenau identisch; dies bleibt eine technische Restaufgabe.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/canvas-effects-panel.tsx`.
+- Commits: `e414762` (kompakte Werkzeuge, Schloss, CTA-Formen), `ee5c524` (Drehgriff, Mosaik-Preview und Exportformen).
+- Deployment des Panel-Commits `dpl_9qR23xfF1wWNP3Lf8umPio5nHZWJ` READY. Für den nachfolgenden Canvas-Commit `ee5c524` ist ein eigener Production-Build noch zu verifizieren.
+- Keine echte iOS-/Android-Touch-E2E-Abnahme.
