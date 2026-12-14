@@ -1064,3 +1064,16 @@ zu bezeichnen.
 - Next.js-Compile und TypeScript-Prüfung sind damit erfolgreich durchlaufen; der vorherige Fehler durch fehlende Pointer-/Focus-Handler ist behoben.
 - Deployment-URL: `https://re4ct-3kmguoga6-grospitz-wreck-its-projects.vercel.app` (Production-Alias `https://re4ct-git-main-grospitz-wreck-its-projects.vercel.app`).
 - Noch offen: echte iPhone-Prüfung von Touch-Gesten, Speichern/Wiederöffnen, PWA-Installation und Offline-Fallback. `READY` bestätigt den Build, nicht diese UX-Abnahme.
+
+
+## 48. Beitrags-Caption und spätere Gestaltungsebenen (14.12.2026)
+
+- Produktentscheidung nach Nutzerfeedback: Hook und CTA sind keine getrennten Pflichtfelder des Beitragsinhalts, sondern mögliche spätere Gestaltungsebenen. Gleiches gilt für Sticker und Verpixeln/Unkenntlichmachen. Diese Funktionen sollen später als optionale, separat auswählbare und editierbare Layer auf dem Bild/Carousel umgesetzt werden.
+- Der Kernbeitrag besteht aus Bild/Carousel plus einer Caption. Hashtags werden ergänzend eingegeben, beim Speichern weiterhin strukturiert im Hashtag-Feld gehalten und in der Preview direkt an den Caption-Text angehängt.
+- Studio-UI vereinfacht: Hook-/CTA-Eingaben und Text-Overlays aus der Preview entfernt; Caption und Hashtags sind unmittelbar zusammen angeordnet. Auf Mobile steht die Eingabe vor der Live-Preview, damit der Editor nicht erst unter einer großen Preview gesucht werden muss. Desktop bleibt zweispaltig.
+- Bildgesten bleiben auf der 4:5-Bildfläche; die übrige Karte/App bleibt normal scrollbar. Bildtransformation bekommt außerhalb des aktiven Bearbeitungsmodus eine kurze CSS-Transition; im aktiven Gestenmodus keine Transition, damit die Manipulation nicht hinterherläuft.
+- Server Action schreibt die alten Hook-/CTA-Spalten leer; Datenbankschema bleibt aus Kompatibilitätsgründen unverändert. Spätere Layer werden im Canvas-Dokument modelliert, nicht als separate Content-Pieces.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/actions.ts`.
+- Commit: `50ec2a6df909826f35f328bd7ee2f72a23fbd1c3` (`refactor: separate post caption from visual layers`).
+- Production-Deployment `dpl_5FqNEBMsJTraS6yfXP2Fvx6kiCgX` steht auf `READY`; Next.js-Compile und TypeScript-Prüfung erfolgreich, 19 statische Seiten wurden generiert. Kein iPhone-UX-Test durch den Agenten.
+- Nächster Test auf iPhone: Eingabereihenfolge (Titel → Caption → Hashtags → Medien/Ziele), Hashtags erscheinen direkt nach dem Caption-Text in der Preview, und Gesten greifen nur innerhalb der Bildfläche.
