@@ -1310,3 +1310,16 @@ zu bezeichnen.
 - Commits: `2dee0424fbfb68146b908b66636bca1fa43b17bd` (Dashboard) und `cfb78ba9f96c541734fe537f45a4ae6b770c13de` (Header).
 - Production-Deployments für beide Commits wurden gestartet; letzter Status bei Handover-Erstellung: Dashboard-Deployment BUILDING, Header-Deployment BUILDING. Build-/TypeScript-Ergebnis noch nicht bestätigt.
 - Offene Abnahme: Deployment READY abwarten, anschließend iPhone-Ansicht prüfen. Besonders prüfen, ob veröffentlichte Content-Pieces weiterhin ein `scheduled_at` behalten und deshalb korrekt im Wochenkalender liegen. Performance-Sektion ist bewusst noch nicht implementiert.
+
+
+## Dashboard / Brandbook / Social Accounts und Instagram-Test (14.12.2026)
+
+- Dashboard: Markenliste und Social-Accounts-Trigger am Seitenende entfernt. Social Accounts sind über die Burger-Navigation erreichbar; der Dialog wird auf dem Workspace-Dashboard bei `?open_social=1` geöffnet.
+- Brandverwaltung in eine eigene Route `/workspace/brandbook` verschoben. Navigationstext lautet „Brandbook“. Brand-Detailseiten bleiben unter `/workspace/brands/[brandId]`.
+- Social-Accounts-Dialog deutlich vergrößert (bis 760 px, höhere Typografie, größere Account-Zeilen). Plattformübersicht zeigt Instagram/Facebook in Markenfarben bei verbundenem und aktiviertem Konto; TikTok, YouTube und LinkedIn sind als kommende Integrationen grau.
+- Geänderte UI-Dateien: Workspace-Seite/Layout, Mobile-Navigation, Social-Accounts-Dialog, Brand-Create-Form; neue Brandbook-Route.
+- Instagram-Testbeitrag `6d712ece-4455-4af4-8fd8-bd8cac5d97d6`: Worker wurde tatsächlich ausgeführt, aber Veröffentlichung scheiterte VOR dem Publish-Aufruf beim Statusabruf des Instagram-Mediencontainers: Meta Graph API Fehler `(#100) Tried accessing nonexisting field (error_message)`. Der Code forderte ein nicht unterstütztes Feld an.
+- Fix in `src/app/api/cron/publish-content/route.ts`: Statusabfrage nutzt nur `status_code,status`; bei ERROR wird eine lokale Fehlermeldung verwendet. Commit `365c73e0868dce3af71f6f37dde46e57451c6bb7`.
+- Vor dem Fix: Publication job `a7ed25b1-c04b-43f5-bc53-f69db6099541`, attempts=1, status=failed; kein `external_post_id`, kein `published_at`. Es wurde kein Instagram-Post veröffentlicht.
+- Nächster Schritt nach erfolgreichem Production-Deployment: denselben Job kontrolliert auf pending zurücksetzen (kein neuer Post, kein Duplikat, da Meta publish endpoint nicht erreicht wurde) und tatsächlichen Instagram-Status bestätigen. Publishing bleibt auf genau diesen einen Beitrag allowlisted.
+- Letzter bekannter Production-Deploymentstatus während Handover: Build für Commit `365c73e...` noch ausstehend.

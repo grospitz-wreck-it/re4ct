@@ -1679,3 +1679,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Kalenderstatus sind semantisch eindeutig: geplant, Veröffentlichung läuft, veröffentlicht und Fehler müssen visuell unterscheidbar sein. Grün darf ausschließlich eine bestätigte Veröffentlichung signalisieren.
 - Performance wird als eigener, datenbasierter Bereich ergänzt, sobald belastbare Kennzahlen verfügbar sind. Keine dekorativen Platzhalter-KPIs.
 - Mobile Header, Logo und Menü müssen ausreichend groß und touchfreundlich sein.
+
+
+## Dashboard und Social Integrations (14.12.2026)
+
+- Dashboard-Startseite enthält operative Kernaktionen, nicht die gesamte Brand-Verwaltung oder Social-Account-Administration.
+- Brandverwaltung wird unter „Brandbook“ als eigener Bereich geführt.
+- Social Connections liegen zentral im Burger-Menü. Der Dialog ist großzügig dimensioniert und zeigt Plattformzustände: verbunden/aktiv farbig, nicht verbunden oder noch nicht verfügbar grau.
+- Instagram-Publishing: Statusabfrage eines Media Containers darf nur von Meta unterstützte Felder anfordern. Vor jedem Test sind Containerstatus, Publish-Aufruf, externe Post-ID und finaler DB-Status separat zu prüfen.
+- Verifizierter Fehler im ersten Testlauf: Meta Graph API (#100) wegen nicht vorhandenem Feld `error_message`; dadurch wurde `media_publish` nicht aufgerufen und es entstand kein Post. Fix: nur `status_code,status` abfragen.
