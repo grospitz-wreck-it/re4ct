@@ -35,5 +35,5 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
   }
   return <ContentStudio key={params.id||"new"} workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'}
     brands={brands||[]} accounts={accounts||[]} recent={recent||[]} initialPiece={initialPiece}
-    initialTargetIds={initialTargetIds} canEdit={canEdit} saved={params.saved==='1'} error={params.error}/>;
+    initialTargetIds={initialTargetIds} workspaceId={workspaceId} userId={user.id} canEdit={canEdit} saved={params.saved==='1'} error={params.error}/>;
 }

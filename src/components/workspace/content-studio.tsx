@@ -4,6 +4,7 @@ import {useFormStatus} from 'react-dom';
 import Link from 'next/link';
 import {ArrowLeft,ArrowUpRight,Check,CheckCircle,CaretDown,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,TextT} from '@phosphor-icons/react';
 import {saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
+import {ImageComposer} from '@/components/workspace/image-composer';
 
 type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null};
 type Account={id:string;account_type:'facebook_page'|'instagram_professional';name:string;username:string|null;is_enabled:boolean};
@@ -19,7 +20,8 @@ function SaveButton({mobile=false,disabled=false}:{mobile?:boolean;disabled?:boo
 }
 const accountName=(a:Account)=>a.account_type==='instagram_professional'?'@'+(a.username||a.name):a.name;
 
-export function ContentStudio({workspaceName,brands,accounts,recent,initialPiece,initialTargetIds,canEdit,saved,error}:{
+export function ContentStudio({workspaceName,workspaceId,userId,brands,accounts,recent,initialPiece,initialTargetIds,canEdit,saved,error}:{
+ workspaceId:string;userId:string;
  workspaceName:string;brands:Brand[];accounts:Account[];recent:Recent[];initialPiece:Piece|null;initialTargetIds:string[];canEdit:boolean;saved:boolean;error?:string;
 }) {
  const [title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag');
@@ -30,6 +32,7 @@ export function ContentStudio({workspaceName,brands,accounts,recent,initialPiece
  const [brandId,setBrandId]=useState(initialPiece?.brand_id||brands[0]?.id||'');
  const [targets,setTargets]=useState<string[]>(initialTargetIds);
  const [preview,setPreview]=useState<'instagram'|'facebook'>('instagram');
+ const [imageComposerOpen,setImageComposerOpen]=useState(false);
  const brand=brands.find(b=>b.id===brandId);
  const tags=useMemo(()=>hashtags.split(/[\s,;]+/).map(t=>t.trim()).filter(Boolean),[hashtags]);
  const errorText=error==='empty_caption'?'Schreib zuerst einen Beitragstext.':error==='read_only'?'Du hast nur Leserechte.':error==='invalid_brand'?'Diese Marke gehört nicht zu deinem Workspace.':error==='invalid_target'?'Ein ausgewähltes Konto ist nicht mehr verfügbar.':error==='targets_failed'?'Der Beitrag wurde gespeichert, aber die Zielkonten konnten nicht gespeichert werden.':error?'Speichern fehlgeschlagen. Bitte versuche es erneut.':'';
@@ -45,7 +48,7 @@ export function ContentStudio({workspaceName,brands,accounts,recent,initialPiece
     <div className="space-y-5">
      <section className="rounded-[28px] border border-black/[.07] bg-[#fffefa] p-4 shadow-sm sm:p-6">
       <div className="mb-4 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.2em] text-black/30">CAPTURE MODE</p><h2 className="mt-1 text-sm font-black">Was möchtest du erstellen?</h2></div><span className="rounded-full bg-[#ffe500] px-3 py-1.5 text-[9px] font-black">01 / 03</span></div>
-      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#f3f1ec] p-1.5"><button type="button" className="flex h-11 items-center justify-center gap-2 rounded-xl bg-[#171717] text-[11px] font-black text-white"><TextT size={16}/> Textpost</button><button type="button" disabled className="flex h-11 items-center justify-center gap-2 rounded-xl text-[11px] font-bold text-black/25"><ImageIcon size={16}/> Bild · bald</button><button type="button" disabled className="flex h-11 items-center justify-center gap-2 rounded-xl text-[11px] font-bold text-black/25">▦ Carousel · bald</button></div>
+      <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#f3f1ec] p-1.5"><button type="button" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#171717] text-[11px] font-black text-white"><TextT size={16}/> Textpost</button><button type="button" onClick={()=>setImageComposerOpen(true)} disabled={!canEdit} className="flex h-12 items-center justify-center gap-2 rounded-xl text-[11px] font-bold text-black/65 transition hover:bg-white"><ImageIcon size={16}/> Bildpost</button><button type="button" disabled className="flex h-12 items-center justify-center gap-2 rounded-xl text-[11px] font-bold text-black/25">▦ Carousel</button></div>
      </section>
      <section className="rounded-[28px] border border-black/[.07] bg-[#fffefa] p-4 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between"><div><p className="text-[9px] font-black tracking-[.2em] text-black/30">YOUR CONTENT</p><h2 className="mt-1 text-sm font-black">Sag, was du erzählen willst.</h2></div><MagicWand size={20} className="text-[#ff2e93]"/></div>
