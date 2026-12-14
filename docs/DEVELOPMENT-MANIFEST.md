@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.9 · **Stand:** 14.12.2026\
+**Version:** 2.0 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1322,3 +1322,90 @@ Es ändert nicht die Produktvision oder den MVP-Umfang aus Abschnitt 7.
 - Nach Anforderung von `business_management` wurde diese Permission tatsächlich gewährt und `/me/accounts` lieferte Page-ID `1445290815339554`.
 - Dies ist für das konkret getestete Business-Portfolio belegt; nicht pauschal für alle Meta-Konten verallgemeinern.
 - Meta-OAuth-Connect-/Callback-Routen bleiben serverseitig.
+
+
+# 37. Content Studio – Inline-first UX und Textpost-Vertical-Slice (14.12.2026)
+
+## Verbindliche UX-Leitlinie: Smartphone-Kamera als Bedienmodell
+
+Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kamera orientieren:
+- Hauptmodus und wichtigste Aktionen sofort sichtbar.
+- Direkt im Motiv bzw. Content arbeiten; Vorschau reagiert unmittelbar auf Eingaben.
+- Häufige Entscheidungen inline treffen: Marke, Zielkonten, Vorschaukanal, Text.
+- Erweiterte Einstellungen in klar benannten, aufklappbaren Bereichen.
+- Keine dauerhaften Werkzeug-Sidebars mit vollständiger Optionsflut.
+- Mobile zuerst: einspaltiger Ablauf, gut erreichbare Save-Aktion, Desktop nutzt zusätzliche Preview-Fläche.
+- Icons aus der vorhandenen Phosphor-Bibliothek; keine neue Icon-Library.
+- Nicht implementierte Modi sichtbar als „bald“ markieren, nicht als funktionierende Buttons ausgeben.
+- KI-Aktionen nur dann als aktive Controls zeigen, wenn sie serverseitig wirklich implementiert sind.
+- Native HTML-Disclosure-Elemente dürfen für progressive Details genutzt werden, müssen optisch zum Designsystem passen und per Tastatur bedienbar bleiben.
+
+## Erreichter erster Slice
+
+- Route `/[locale]/workspace/studio`.
+- Content-Piece-CRUD für Textposts.
+- Inline-Felder: interner Titel, Caption, Hook, CTA, Hashtags.
+- Live Preview im 4:5-Feed-Look, umschaltbar Instagram/Facebook.
+- Auswahl verbundener, aktivierter Social Accounts.
+- Brand-Auswahl mit Brand-Farbkontext.
+- Letzte Entwürfe wieder öffnen.
+- RLS-gesicherte Tabellen `content_pieces` und `content_piece_targets`.
+- Status beginnt als `draft`; kein Publishing- oder Scheduling-Claim.
+
+## Nächste Schritte der Roadmap
+
+### R1a – Textpost-Vertical-Slice (implementiert, noch User-Abnahmetest offen)
+- Textpost anlegen und speichern.
+- Zielkonten auswählen.
+- Vorschau inline aktualisieren.
+- gespeicherte Entwürfe erneut öffnen.
+- Nach Deployment: User testet Speichern und Wiederöffnen.
+
+### R1b – Visual Composer
+- Einzelbild-Upload in Supabase Storage / Object Storage mit tenant-sicherem Pfad und Policies.
+- Bild zuschneiden, skalieren, positionieren und ersetzen.
+- Carousel-Slides hinzufügen, sortieren und löschen.
+- Brand-Assets / Medienbibliothek.
+- Preview für Bild- und Carousel-Formate.
+- Export und Preview sollen dieselbe Dokumentstruktur verwenden.
+
+### R1c – Rich Content + AI
+- Caption-Editor mit Rich-Text-Unterstützung.
+- KI-Textaktionen (Hook, umformulieren, kürzen, CTA, Tonalität, Lokalisierung).
+- KI-Ergebnisse zunächst als Vorschlag; Übernahme nur nach expliziter Bestätigung.
+- Kein Chatbot als separate Hauptoberfläche; KI arbeitet kontextbezogen inline.
+
+### R2 – Planner und Meta Publishing
+- Statusmodell, Freigabe und Scheduling mit Zeitzonen.
+- Meta Publishing-Adapter und Capability-/Formatprüfung.
+- Async Jobs, Idempotency, Retries, Rate Limits und Jobstatus.
+- Kontrollierter echter Testpost vor Produktfreigabe.
+
+### R3 – Basis-Analytics
+- Native Meta Insights, Metrikdefinitionen und Content-Performance.
+- Plattform, Key, Einheit und Erfassungszeitpunkt je Kennzahl.
+
+### R4 – Ausbau
+- LinkedIn/TikTok nach API-/Review-Prüfung.
+- Video-Upload, Trim, Cover, Untertitel.
+- Agentur-Workspaces, erweiterte Insights und Freigaben.
+- KI-Redaktionsplanung, Performance-Empfehlungen und Creative-Experimente.
+
+## ADR-019 – Content Piece als persistentes Zentrum
+
+**Status:** Implementiert als erster Textpost-Slice.
+
+- `content_pieces` ist die zentrale Entität mit Workspace, optionaler Brand, Titel, Hook, Caption, CTA, Hashtags und Lifecycle-Status.
+- `content_piece_targets` verknüpft ein Content Piece mit Social Accounts.
+- Workspace-Mandantentrennung wird durch RLS durchgesetzt.
+- Schreibrechte nur Owner/Admin/Editor.
+- Content-Piece und Zielkonten sind getrennt modelliert, damit später mehrere Accounts pro Plattform unterstützt werden können.
+
+## Offene Verifikation
+
+- Echten Textpost als angemeldeter Nutzer anlegen.
+- Zielkonten Facebook und Instagram auswählen und persistieren.
+- Seite neu laden, Entwurf erneut öffnen und Daten vergleichen.
+- Viewer-Rolle kann nicht speichern.
+- Kein Cross-Workspace-Brand oder Social Account lässt sich zuordnen.
+- Lint/E2E-Test ergänzen, sobald der erste User-Flow abgenommen ist.

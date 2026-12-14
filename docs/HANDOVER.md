@@ -1,14 +1,17 @@
 # re4ct – Handover
 
-**Aktueller Stand:** 14.12.2026 – Meta/Facebook/Instagram-Verbindung erfolgreich in Production getestet  
+**Aktueller Stand:** 14.12.2026 – Content Studio Textpost-Vertical-Slice implementiert; Production-Build erfolgreich (finale Navigation-Korrektur im Deployment)  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Code-Commit:** `b889acc47371ddc91aec35c6c8cab58ff019f133` – `fix(meta): request business management permission`  
+**Letzter Feature-Commit:** `109417eec9503b839835450531fe6fcbc789fafd` – `feat: build inline-first text content studio`  
+**Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
+**Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
 **Letzter Dokumentations-Commit vor diesem Update:** `d276b45c408d8c65db3b3311ac49ea5053d00a85`  
-**Code-Deployment:** `dpl_9t7qYJmELhDd7soqRBcvoQVHxYpG` – READY, Production  
+**Content-Studio-Deployment:** `dpl_ByJ1K63wpELPqN7akzRDBTxk6qx7` – READY, Production (Commit `13ba5d4`)  
+**Neuester Navigation-Deployment:** `dpl_CYSpizRpXHobvQRPwyqBfZrqkQW5` – Status beim Handover-Update noch BUILDING  
 **Production-URL:** https://re4ct.vercel.app  
 **Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
-**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 1.9  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 2.0  
 **Produktdomain:** `https://re4ct.app` (Custom-Domain-Zuordnung weiterhin nicht bestätigt)
 
 > Dieser aktuelle Status hat Vorrang vor älteren, chronologischen Einträgen in den Abschnitten 1–22 weiter unten. Dort dokumentierte offene OAuth-Punkte sind inzwischen erledigt, soweit hier ausdrücklich als verifiziert markiert.
@@ -26,7 +29,56 @@ Stack:
 - Meta Graph API v27.0
 - Modularer Monolith; keine zusätzlichen Microservices oder Datenbanken
 
-## 2. Zuletzt praktisch bestätigter Stand
+## 2. Content Studio – aktueller Implementierungsstand (14.12.2026)
+
+### Produktumfang dieses ersten Slices
+- Neue Route: `/[locale]/workspace/studio`.
+- Textpost als erster tatsächlich unterstützter Content-Typ.
+- Inline editierbarer interner Titel, Beitragstext, Hook, CTA und Hashtags.
+- Live-Preview im 4:5 Feed-Look; umschaltbare Instagram-/Facebook-Ansicht.
+- Auswahl verbundener und aktivierter Facebook-/Instagram-Zielkonten.
+- Brand-Auswahl mit sichtbarer Brand-Farbpalette.
+- Feineinstellungen in nativen, zugänglichen Disclosure-Bereichen; Hauptaktionen bleiben sichtbar.
+- Kamera-inspirierter Capture-Mode. Bildpost und Carousel sind ausdrücklich als noch nicht verfügbar gekennzeichnet.
+- Letzte Entwürfe werden angezeigt und lassen sich erneut öffnen.
+- Desktop: Editor und Preview nebeneinander; mobil: einspaltig mit fixierter Save-Aktion am unteren Rand.
+- Navigation und Workspace-Hero führen zum Content Studio. Noch nicht implementierte Bereiche (Library, Planner, Performance) sind sichtbar, aber nicht verlinkt.
+
+### Datenmodell / Migration
+- Neue Tabellen: `public.content_pieces` und `public.content_piece_targets`.
+- Migration im Repository: `supabase/migrations/20261214124500_create_content_studio_foundation.sql`.
+- Tatsächliche Supabase-Migrationshistorie: `20261214114117_create_content_studio_foundation` (Zeitstempel weicht wie bei früheren Connector-Migrationen vom Repository-Dateinamen ab; nicht blind erneut anwenden).
+- Beide Tabellen haben RLS aktiviert.
+- Content-Pieces: Workspace-Mitglieder dürfen lesen; Owner/Admin/Editor dürfen anlegen, ändern und löschen.
+- Brand-Zuordnung wird auf denselben Workspace begrenzt.
+- Zielkonten dürfen nur auf Social Accounts desselben Workspace zeigen.
+- Supabase-Abfrage bestätigte beide Tabellen mit RLS=true und die sechs erwarteten Policies.
+
+### Code-Dateien
+- `src/app/[locale]/workspace/studio/page.tsx` – Workspace-/Brand-/Account-/Draft-Daten laden.
+- `src/app/[locale]/workspace/studio/actions.ts` – serverseitiges Speichern, Membership-/Brand-/Target-Prüfung.
+- `src/components/workspace/content-studio.tsx` – Inline-Editor und Live-Preview.
+- `src/app/[locale]/workspace/page.tsx` – Studio-Navigation und Hero-CTA.
+- `supabase/migrations/20261214124500_create_content_studio_foundation.sql`.
+
+### Build / Fehlerbehebung
+- Erstes Deployment `dpl_3aXYXynEGuhwZFhTAq7uBsa2vmgn` schlug fehl, weil `ChevronDown` kein verfügbarer Export in der installierten Phosphor-Icon-Version ist.
+- Auf `CaretDown` umgestellt.
+- Deployment `dpl_ByJ1K63wpELPqN7akzRDBTxk6qx7` wurde READY.
+- Next.js Build: erfolgreich; TypeScript: erfolgreich; 17 statische Seiten generiert; Route `/[locale]/workspace/studio` im Build-Output enthalten.
+- Navigation wurde danach korrigiert, sodass Library/Planner/Performance nicht fälschlich auf das Studio zeigen. Der zugehörige Deployment-Status muss noch READY bestätigt werden.
+- Kein separater ESLint- oder E2E-Test ausgeführt.
+- Noch kein realer Nutzer-Speicher-/Wiederöffnungs-Test des Textposts erfolgt.
+
+### Bewusste Grenzen dieses Slices
+- Kein KI-Textgenerator; keine KI-Funktion als Attrappe angezeigt.
+- Kein Bild-/Carousel-Editor, kein Upload und keine Medienbibliothek.
+- Keine automatische Hintergrundspeicherung; Speichern erfolgt bewusst über Save-Aktion.
+- Keine Publishing-/Scheduling-Aktion. Auswahl von Zielkonten wird bereits gespeichert, ist aber noch keine Veröffentlichung.
+- Vorschau ist eine gestalterische Annäherung, keine pixelgenaue native Plattformvorschau.
+- Die UI zeigt Zeichenanzahl, aber Plattformlimits/Validierung sind noch nicht vollständig umgesetzt.
+
+## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
 - Workspace `meineschranke` ist vorhanden.
@@ -56,7 +108,7 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 - Die aktuelle OAuth-Diagnose zeigte zusätzlich `business_management` als tatsächlich gewährt. **Achtung:** Dieser Scope fehlt noch in der `scopes`-Metadatenliste, die der Callback beim Speichern setzt. Vor dem nächsten Reconnect sollte diese Liste mit den tatsächlich gewährten Scopes abgeglichen werden.
 - Keine Access Tokens oder Secrets auslesen, anzeigen oder in Logs/Dokumentation speichern.
 
-## 3. Meta OAuth – Ursache und Lösung
+## 4. Meta OAuth – Ursache und Lösung
 
 ### Beobachtete Fehlerkette
 1. Frühe Versuche scheiterten an einem fehlenden Browser-State-Cookie.
@@ -95,7 +147,7 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 - `supabase/migrations/20261214111715_create_social_oauth_states.sql`
 - `supabase/migrations/20261214103000_add_social_accounts.sql`
 
-## 4. Build-, Deploy- und Teststatus
+## 5. Build-, Deploy- und Teststatus
 
 - Code-Commit `b889acc47371ddc91aec35c6c8cab58ff019f133` ist als Production-Deployment `dpl_9t7qYJmELhDd7soqRBcvoQVHxYpG` READY.
 - Der unmittelbar folgende Deployment-Eintrag für den Dokumentationscommit war beim letzten Check BUILDING; keine Build-Ergebnisse für diesen reinen Docs-Commit vorwegnehmen.
@@ -105,7 +157,7 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 - Separater Lint-/Unit-/E2E-Test wurde in diesem Zyklus nicht ausgeführt.
 - Publishing, tatsächlicher Postversand, Insights-Synchronisierung und Token-Reconnect wurden nicht getestet bzw. sind noch nicht implementiert.
 
-## 5. Bekannte Einschränkungen / Risiken
+## 6. Bekannte Einschränkungen / Risiken
 
 - Publishing ist noch nicht implementiert. Verbundene Konten bedeuten noch keine erfolgreiche Veröffentlichung.
 - Es gibt noch keine Plattform-/Account-Auswahl an einem Content-Piece und keinen Publishing-Job-Flow.
@@ -118,9 +170,11 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 - LinkedIn/TikTok noch nicht integriert.
 - Content Studio, Planner, Publishing und Analytics sind noch nicht als vollständiger End-to-End-Flow vorhanden.
 
-## 6. Roadmap – nächster sinnvoller Implementierungsplan
+## 7. Roadmap – nächster sinnvoller Implementierungsplan
 
-### Sprint A – Social Connector abschließen
+### Sprint A – Social Connector abschließen (Restarbeiten nachrangig)
+
+### Sprint B – Content Studio Vertical Slice (Textpost-Grundlage erreicht; jetzt Bild/Carousel erweitern)
 1. Tatsächlich gewährte Scopes vollständig und korrekt in `social_account_tokens.scopes` speichern (inkl. `business_management`).
 2. Meta-Verbindungsstatus, Reconnect und Ablauf-/Fehlerzustände robust machen.
 3. Account-Auswahl (Facebook/Instagram/beide) im Content-Piece vorbereiten.
@@ -128,13 +182,12 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 5. Sicherstellen, dass Meta API-Fehler verständlich und ohne Secret-Leaks dargestellt werden.
 
 ### Sprint B – Content Studio Vertical Slice
-1. Content-Piece-Datenmodell und CRUD.
-2. Textpost zuerst, danach Einzelbild und Carousel.
-3. Rich-Text-Caption (Tiptap), Hook/Body/CTA/Hashtags.
-4. Medien-Upload und Bibliothek mit Storage, nicht DB-Blobs.
-5. Live-Preview, Autosave, Versionen, Undo/Redo.
-6. KI-Aktionen als Vorschläge, nie stilles Überschreiben.
-7. Facebook-/Instagram-Varianten und Zielkonten am Content-Piece auswählen.
+1. Textpost-Datenmodell und CRUD sind angelegt; echter Nutzer-Speichertest steht aus.
+2. Als Nächstes Einzelbild und Carousel, Medien-Upload und Bibliothek mit Object Storage.
+3. Rich-Text-Caption (Tiptap), Hook/Body/CTA/Hashtags ausbauen.
+4. Live-Preview präzisieren, Autosave, Versionen, Undo/Redo.
+5. KI-Aktionen als Vorschläge, nie stilles Überschreiben.
+6. Plattformvarianten und Zielkonten am Content-Piece vervollständigen.
 
 ### Sprint C – Publishing und Planner
 1. Meta Publishing-Adapter und Capability-/Formatvalidierung.
@@ -155,7 +208,7 @@ Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Inst
 - Agentur-Mandantenübersicht und erweiterte Freigaben.
 - Spätere Differenzierung: KI-Redaktionsplanung, Performance-Empfehlungen, Creative-Experimente, Paid Social, White Label/API.
 
-## 7. Startanweisung für den Folge-Chat
+## 8. Startanweisung für den Folge-Chat
 
 Zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel-Deployment und Supabase-Migrationshistorie prüfen. Den erfolgreichen Meta-Verbindungsstatus nicht erneut als offen behandeln. Als nächste kleine Aufgabe die gespeicherten Scope-Metadaten korrigieren und danach mit dem Content-Piece-/Content-Studio-Vertical-Slice beginnen. Vor jeder Migration Schema und History abgleichen. Keine Secrets auslesen oder dokumentieren. Nach jedem Implementierungszyklus Handover aktualisieren.
 
