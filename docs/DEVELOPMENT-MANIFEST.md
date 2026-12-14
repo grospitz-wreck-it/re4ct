@@ -1729,3 +1729,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Publishing-Worker unterstützt IG Feed, IG Carousel, IG Story, Facebook Foto/Text und Facebook Carousel. 9:16 Stories sind im aktuellen Rollout ausschließlich Instagram-Ziele.
 - Publishing ist nicht mehr auf eine einzelne Test-ID begrenzt. Nur Content-Pieces, die nach dem expliziten Go-live-Zeitpunkt `2026-12-14T19:14:54.359Z` erstellt wurden und deren Termin fällig ist, werden vom Worker aufgenommen. Alte Testtermine werden nicht nachträglich ausgelöst.
 - Production Build READY: `dpl_8o3kCc7wj2ycXcE371pjHNfxBpC4`. Echter Plattformtest pro Format/Carousel bleibt ausstehend.
+
+
+### Produktionsabnahme Formate & Carousel (14.12.2026)
+
+- Finaler Production-Commit `eef91310d801f9908be170cc9692ad77ce741456`; Deployment `dpl_9kwGbMGhnU2yRzqemibQ7FN2oZjF1` steht auf READY.
+- Build-Log bestätigt Next.js Compile, TypeScript-Prüfung, Generierung aller 25 statischen Seiten und Deployment-Abschluss.
+- Vorherige fehlgeschlagene Zwischenbuilds wurden durch den finalen READY-Stand ersetzt. Der zuletzt ausgelieferte Stand enthält die Format-/Carousel-Korrekturen und die aktualisierte Worker-Logik.
+- Noch keine echten Plattformtests für 1:1, 16:9, 9:16 Story oder Carousel durchgeführt. Build-Status ist keine Meta-Abnahme. Vor dem ersten Live-Post jedes Format kontrolliert testen.

@@ -1373,3 +1373,13 @@ zu bezeichnen.
 - Production-Deployment `dpl_8o3kCc7wj2ycXcE371pjHNfxBpC4`, READY; Next.js Compile, TypeScript und statische Generierung erfolgreich.
 - Commit wird als eine Feature-Änderung mit UI, Server Action, Worker und Dokumentation zusammengeführt.
 - Noch offen: echte End-to-End-Testposts für 1:1, 16:9, 9:16 Story, Instagram Carousel und Facebook Carousel. READY bestätigt Build, nicht Plattformabnahme.
+
+
+### Formate & Carousel – finaler Build (14.12.2026)
+
+- Live-Stand: `re4ct.app`, Production-Deployment `dpl_9kwGbMGhnU2yRzqemibQ7FN2oZjF1`, Commit `eef91310d801f9908be170cc9692ad77ce741456`, Status READY.
+- Content Studio: Formatwahl 4:5 / 1:1 / 16:9 / 9:16 und Modus Einzelbild / Carousel (2–10 Bilder). Live-Vorschau folgt dem Format; Slides lassen sich einzeln anwählen und in der Reihenfolge bewegen.
+- Beim Planen werden die Medien passend zur Zielauflösung gerendert. Server Action prüft Format, Maße, Slide-Anzahl und Story-/Carousel-Kombination. Worker verarbeitet Instagram Feed, Story und Carousel sowie Facebook Einzelbild und Carousel.
+- Keine Datenbankmigration nötig: bestehende JSONB-Felder `canvas_document` und `publication_media` werden weiterverwendet.
+- Build-Log: Next.js Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten generiert, Deployment abgeschlossen.
+- Offen: echte End-to-End-Abnahme der Formate/Carousel auf Instagram und Facebook. Noch nicht als plattformseitig verifiziert bezeichnen.
