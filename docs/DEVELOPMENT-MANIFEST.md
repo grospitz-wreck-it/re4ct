@@ -1556,3 +1556,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Interne Workspace-Links und Planner-Navigation verwenden `src/i18n/navigation.ts` auf Basis von `createNavigation(routing)`; Locale-Kontext bleibt bei interner Navigation erhalten.
 - Mobile Workspace-Header berücksichtigt `env(safe-area-inset-top)`, hat einen erhöhten Sticky-Layer und einen klar erkennbaren Menübutton.
 - iPhone-/PWA-E2E-Test noch offen. Ein zuvor gemeldeter schwarzer Fehler beim Öffnen eines terminierten Beitrags ist ohne clientseitigen Stacktrace noch nicht als behoben verifiziert.
+
+
+## Planner-Navigation und mobile Bedienung – 14.12.2026
+
+- Planner-Karten erzwingen für den Übergang in den Editor eine vollständige Browsernavigation über die locale-aufgelöste Ziel-URL. Dies umgeht einen möglichen Fehler im clientseitigen Router-Übergang; die Ursache des gemeldeten iPhone-Ladefehlers ist noch nicht endgültig bewiesen.
+- Mobile Workspace-Navigation als eigenes Client-Element mit Logo, Workspace-Kontext, Icon-Menü, Outside-Tap-Dismiss und Escape-Unterstützung.
+- Bild-Add-on-Popover schließt bei Tap außerhalb und Escape.
+- Vercel Production Deployment `dpl_B1W4Q4v4X2uo17nztAArcmi4WA8u` für Commit `5631b33107d06246624ac8b4fc6fc1de80c33c37` ist READY. Next.js Build und TypeScript erfolgreich, 22/22 statische Seiten generiert.
+- Reale iPhone-/PWA-Abnahme des Klickpfads und der Outside-Tap-Gesten bleibt offen.
