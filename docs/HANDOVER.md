@@ -948,3 +948,66 @@ Wichtig: Der Dialog ist jetzt erreichbar und die DB-/Storage-Grundlage ist
 in Production vorhanden. Ein erfolgreicher Upload oder ein vollständig
 persistierter Bildpost ist damit noch nicht als End-to-End-verifiziert
 zu bezeichnen.
+
+
+## 44. Unified Content Studio + Cloudflare R2 Integration (14.12.2026)
+
+### Ziel und Produktentscheidung
+- Text und Medien gehören in einem Content-Piece zusammen. Kein separater Bildpost-Composer und keine zweite Content-Piece-Erstellung.
+- Ein Beitrag kann Caption und bis zu zehn Bilder enthalten. Ein Bild wird als Einzelmotiv, mehrere Bilder als Carousel-Vorschau dargestellt. Carousel bleibt Präsentationsform derselben Medienliste.
+- Video bleibt im Datenmodell/UX bewusst später; Upload/Transcoding ist nicht Bestandteil dieses Slices.
+- Neue Medienobjekte liegen in Cloudflare R2. Supabase hält Content-Piece, Asset-Metadaten und Canvas-Dokument. Bestehende Supabase-Storage-Assets bleiben mit Provider-Markierung lesbar.
+
+### Implementierte Codeänderungen
+- \`src/lib/r2.ts\`: server-only S3-kompatibler R2-Client, kurzlebige signierte PUT- und GET-URLs, HEAD-Verifikation und Objektlöschung.
+- \`src/app/api/media/upload-url/route.ts\`: authentifizierte Upload-Vorbereitung; Workspace-Mitgliedschaft/Rolle, MIME-Type, Dateigröße, Content-Piece-Zuordnung.
+- \`src/app/api/media/complete/route.ts\`: prüft Objekt per R2 HEAD, legt bei neuem Entwurf das Content-Piece und Asset-Metadaten an und liefert signierte Lese-URL.
+- \`src/app/api/media/[assetId]/route.ts\`: autorisiertes Löschen aus R2 bzw. Legacy-Supabase-Storage plus Asset-Metadaten.
+- \`src/app/[locale]/workspace/studio/page.tsx\`: lädt Assets eines Entwurfs und stellt signierte Bild-URLs bereit.
+- \`src/app/[locale]/workspace/studio/actions.ts\`: speichert Text und Medienreferenzen gemeinsam, validiert Asset-Zugehörigkeit und erhält Canvas-Dokument; leere Caption ist bei Bildbeiträgen zulässig.
+- \`src/components/workspace/content-studio.tsx\`: einheitliche Studio-Oberfläche, Medien hinzufügen (Kamera/Galerie), bis zu zehn Bilder, Reihenfolge, Zoom/Drehung, Thumbnail-Auswahl, Carousel-Navigation und gemeinsame Live-Preview; mobile Save-Aktion im Formular.
+- \`src/components/workspace/image-composer.tsx\`: wird nicht mehr vom Studio verwendet; Legacy-Datei bleibt vorerst im Repository, damit kein unkontrolliertes Löschen historischer Implementierung erfolgt.
+- \`package.json\`: AWS SDK S3 Client und Presigner ergänzt.
+- \`.env.example\`: R2-Variablen ergänzt.
+
+### Datenbank
+- Live-Migration \`add_r2_media_provider\` erfolgreich angewendet.
+- \`public.content_media_assets.storage_provider\`: Werte \`supabase\` oder \`r2\`; Default \`supabase\` hält bestehende Assets kompatibel.
+- Repository-Migration: \`supabase/migrations/20261214190000_add_r2_media_provider.sql\`.
+- Bestehende Supabase-Storage-Bucket- und Policies werden nicht gelöscht; Altbestände bleiben lesbar.
+- Die vorherige Migration \`20261214123625_add_mobile_image_composer_storage\` bleibt unverändert.
+
+### Cloudflare / Vercel
+- R2-Bucket: \`re4ct-media\`, privat.
+- R2-CORS zuvor für \`https://re4ct.vercel.app\` und \`http://localhost:3000\` konfiguriert; Custom-Domain-Origin \`https://re4ct.app\` muss vor Nutzung auf der Custom Domain ergänzt und verifiziert werden.
+- Vercel-Variablen geprüft: \`CLOUDFLARE_ACCOUNT_ID\`, \`R2_BUCKET_NAME\`, \`R2_ENDPOINT\`, \`R2_ACCESS_KEY_ID\`, \`R2_SECRET_ACCESS_KEY\` sind für Production und Preview vorhanden. Werte wurden nicht ausgelesen.
+- Development-Ziel ist nicht konfiguriert; lokale \`.env.local\` benötigt die fünf Variablen.
+- Secrets bleiben ausschließlich in Vercel; keine Werte in Git oder Chat.
+
+### Qualität / Buildstatus
+- Repository wurde über GitHub API gelesen und Änderungen als Git-Objekte vorbereitet.
+- Ein lokaler Build konnte in dieser Ausführungsumgebung nicht gestartet werden; GitHub-Clone scheiterte an fehlender DNS-/Netzwerkauflösung.
+- Kein lokales \`npm run lint\`, \`npm run typecheck\` oder \`npm run build\` ausgeführt.
+- Kein echter Browser-Upload, R2-Signaturtest, Smartphone-/Touchtest oder End-to-End-Wiederöffnen ausgeführt.
+- Die Live-Supabase-Migration wurde erfolgreich angewendet. Schema und bestehende RLS-Policies wurden vor der Änderung abgefragt.
+- Vor Production-Freigabe müssen Vercel-Build, TypeScript, Lint und realer Upload-/Lese-/Löschtest erfolgreich sein. Fehlgeschlagene Uploads und Orphan-Cleanup sind gezielt zu testen.
+
+### Bekannte Grenzen / offene Punkte
+- Die Medienvorschau nutzt signierte GET-URLs mit 1 Stunde Gültigkeit. Ein länger geöffneter Editor muss bei Ablauf neu laden.
+- Die Bilddarstellung ist derzeit eine einfache Cover-Vorschau; ein vollständiger Crop-/Canvas-Editor mit Drag-Positionierung und Undo/Redo ist nicht Bestandteil dieses Slices.
+- Der aktuelle Preview-Ausschnitt nutzt Bild-Zoom/Drehung; vollständige plattformgenaue Render-/Export-Pipeline fehlt.
+- Der Client setzt die Medienliste beim erfolgreichen Upload sofort lokal fort. Bei partiellen Mehrfach-Uploads muss die angezeigte Fehlermeldung beachtet werden; bereits erfolgreich hochgeladene Bilder bleiben erhalten.
+- R2-Upload-URLs sind 5 Minuten gültig; Lese-URLs 1 Stunde.
+- Content-Type und Content-Length werden beim signierten Upload gebunden und nach Upload per HEAD gegen Metadaten geprüft.
+- Vor Nutzung von \`re4ct.app\` CORS um \`https://re4ct.app\` erweitern.
+- AWS-SDK-Abhängigkeiten wurden in \`package.json\` ergänzt; im Repository war kein Lockfile im Root sichtbar. Vercel muss die Installation im Build validieren.
+- Legacy Supabase Storage wird erst nach erfolgreicher Migration/Prüfung der Altbestände entfernt.
+
+### Nächster Schritt
+1. Vercel-Deployment dieses zusammenhängenden Commits auf READY prüfen.
+2. Build-/Lint-/Typecheck-Fehler beheben, falls vorhanden.
+3. Auf Production einen Testentwurf erstellen: ein Bild hochladen, zweiten Slide ergänzen, Reihenfolge ändern, Caption speichern, Seite neu laden und beide Bilder prüfen, ein Bild löschen.
+4. CORS für \`https://re4ct.app\` ergänzen, bevor die Custom Domain den Studio-Upload nutzt.
+5. Nach erfolgreicher Abnahme Mobile-Touchtest durchführen und danach Crop/Undo/Redo als separaten Slice planen.
+
+**Startanweisung Folge-Chat:** Zuerst dieses Handover und \`docs/DEVELOPMENT-MANIFEST.md\` lesen. Dann \`src/lib/r2.ts\`, die drei \`src/app/api/media/**\`-Routen, Studio-\`page.tsx\`, \`actions.ts\` und \`content-studio.tsx\` prüfen. Als Erstes Vercel-Deploymentstatus und Build-Logs des Commits kontrollieren; nicht erneut die Migration anwenden.

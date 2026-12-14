@@ -1,0 +1,3 @@
+alter table public.content_media_assets add column if not exists storage_provider text not null default 'supabase';
+alter table public.content_media_assets add constraint content_media_assets_storage_provider_check check (storage_provider in ('supabase','r2'));
+comment on column public.content_media_assets.storage_provider is 'Object storage provider. Existing assets remain in Supabase Storage until migrated; new uploads use Cloudflare R2.';
