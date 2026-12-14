@@ -389,3 +389,42 @@ Korrektur:
 - Manifest auf Version 1.5 angehoben.
 
 Build des Folgecommits muss noch READY erreichen; erst dann erneut OAuth testen.
+
+
+## 18. Meta OAuth – Production-Log beweist fehlendes Cookie; Redirect-Fix (14.12.2026)
+
+### Beleg aus Production Runtime Logs
+Neuester Callback um 11:11:50 UTC:
+`reason=missing_state_cookie`
+`hasCode=true`, `hasReturnedState=true`, `hasStateCookie=false`
+Host: `re4ct.vercel.app`, Pfad: `/api/social/meta/callback`.
+
+Das belegt: Meta liefert Code und State zurück; Callback erreicht
+korrekte kanonische Hostdomain; Browser sendet unser State-Cookie nicht.
+Es ist kein aktueller Hinweis auf ungültige Scopes oder App Secret.
+
+### Code-Ursache / Korrektur
+Code Review zeigte, dass Connect zuerst `cookies().set(...)` aufrief und
+anschließend eine separate `NextResponse.redirect(url)` zurückgab.
+Das Cookie wird nun direkt auf der tatsächlich zurückgegebenen
+Redirect-Response gesetzt:
+`const response = NextResponse.redirect(url)`;
+`response.cookies.set('__Host-re4ct_meta_oauth_state', ...)`;
+`return response`.
+
+Attribute bleiben Secure, HttpOnly, SameSite=Lax, Path=/, Max-Age 600.
+State-Prüfung bleibt strikt; kein Bypass und keine Abschwächung.
+
+### Build / Test
+Commit `e280ad7` ist READY, aber der aktuelle Redirect-Cookie-Fix ist
+ein Folgecommit und muss separat gebaut werden. Erst nach READY erneut
+OAuth starten. Im nächsten Runtime-Log muss `hasStateCookie=true`
+stehen. Bei korrektem State kann die nächste Fehlerstufe Token-Austausch,
+Graph API oder Supabase Persistenz sein.
+
+### Offene Verifikation
+- Production Set-Cookie-Header im Browser-Netzwerk-Tab prüfen, falls
+  weiterhin `missing_state_cookie` erscheint.
+- Nach erfolgreicher Verbindung Kontenliste und DB-Persistenz prüfen.
+- OAuth-Callback muss State-Cookie bei erfolgreichem/fehlgeschlagenem
+  Ablauf löschen; kurze Cookie-Laufzeit begrenzt verbleibenden Zustand.

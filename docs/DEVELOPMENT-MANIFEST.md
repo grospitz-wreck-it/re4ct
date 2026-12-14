@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.5 · **Stand:** 14.12.2026\
+**Version:** 1.6 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1174,3 +1174,16 @@ keine doppelten Erklärungen oder redundanten Buttons.
 - After the diagnostic guard, explicit non-null guards narrow `code`,
   `state` and cookie state for TypeScript before token exchange.
 - No OAuth behavior is weakened; invalid or missing values still abort.
+
+
+# 31. Meta OAuth State Cookie – Cookie direkt auf Redirect-Response setzen
+
+- Connect-Route erstellt zuerst die Meta-Redirect-Response und setzt
+  danach `__Host-re4ct_meta_oauth_state` explizit mit
+  `response.cookies.set(...)` auf genau dieser Response.
+- Nicht mehr `cookies().set()` vor dem Erzeugen einer separaten
+  `NextResponse.redirect()` verwenden.
+- Zweck: Sicherstellen, dass der Browser tatsächlich einen
+  `Set-Cookie`-Header zusammen mit der 302-Weiterleitung erhält.
+- Attribute bleiben `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`.
+- Callback-State-Vergleich bleibt unverändert und fail-closed.
