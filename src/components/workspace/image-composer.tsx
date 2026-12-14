@@ -10,7 +10,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(''),[piece,setPiece]=useState(''),[asset,setAsset]=useState('');
  const [dims,setDims]=useState({width:0,height:0}),[scale,setScale]=useState(1),[rotation,setRotation]=useState(0),[offset,setOffset]=useState({x:0,y:0});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[saved,setSaved]=useState(false);
- const drag=useRef<{id:number;x:number;y:number;ox:number;oy:number}|null>(null);
+ const drag=useRef<{id:number;x:number;y:number;ox:number;oy:number}|null>(null);\n const pinch=useRef<{distance:number;scale:number}|null>(null);
  async function pick(f?:File){
   if(!f)return;setMessage('');setSaved(false);
   if(!types[f.type]){setMessage('Bitte JPEG, PNG, WebP oder AVIF wählen.');return;}
@@ -19,7 +19,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
   catch{setMessage('Das Bild konnte nicht gelesen werden.');return;}
   if(url)URL.revokeObjectURL(url);setUrl(URL.createObjectURL(f));setFile(f);setPiece('');setAsset('');setScale(1);setRotation(0);setOffset({x:0,y:0});
  }
- function down(e:React.PointerEvent<HTMLDivElement>){if(!file||busy)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};}
+ function touchStart(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pinch.current={distance:Math.hypot(dx,dy),scale};}}\n function touchMove(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2&&pinch.current){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;setScale(Math.min(3,Math.max(.25,pinch.current.scale*Math.hypot(dx,dy)/pinch.current.distance)));}}\n function down(e:React.PointerEvent<HTMLDivElement>){if(!file||busy)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};}
  function move(e:React.PointerEvent<HTMLDivElement>){const d=drag.current;if(d&&d.id===e.pointerId)setOffset({x:d.ox+e.clientX-d.x,y:d.oy+e.clientY-d.y});}
  async function save(){
   if(!file||busy)return;setBusy(true);setMessage('Bild wird sicher gespeichert …');
@@ -43,7 +43,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
    <div className="flex w-full max-w-[620px] justify-between px-1 text-[10px] font-bold text-white/45"><span>ARBEITSFLÄCHE</span><span>{file?dims.width+' × '+dims.height:'Noch kein Bild'}</span></div>
    <div className="relative flex min-h-0 w-full max-w-[620px] flex-1 items-center justify-center overflow-hidden rounded-[24px] bg-[#292929] p-3 sm:p-5">
     <div className="relative aspect-[4/5] h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl bg-[#f7f5f0] shadow-2xl" style={{height:'min(100%, 76vh)'}}>
-     <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} style={{touchAction:'none'}}>
+     <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={()=>pinch.current=null} style={{touchAction:'none'}}>
       {url?<img src={url} alt="Bild auf der Arbeitsfläche" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-h-full max-w-full select-none object-contain" style={{transform:'translate(calc(-50% + '+offset.x+'px),calc(-50% + '+offset.y+'px)) rotate('+rotation+'deg) scale('+scale+')'}}/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-[#171717]"><span className="grid size-14 place-items-center rounded-2xl bg-[#ffe500]"><ImageIcon size={28}/></span><p className="text-sm font-black">Dein Bild. Deine Bühne.</p><p className="max-w-[220px] text-[11px] leading-5 text-black/45">Foto aufnehmen oder aus deiner Galerie wählen.</p></div>}
      </div>
     </div>
