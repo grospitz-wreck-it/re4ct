@@ -14,7 +14,7 @@ export async function saveContentPiece(formData:FormData){
  const requestedSchedule=String(formData.get('scheduled_at')||'').trim();
  const rawPublicationMedia=String(formData.get('publication_media')||'').trim();
  let publicationMedia:{storage_path:string;storage_provider:'supabase';mime_type:'image/jpeg';width:1080;height:1350}|null=null;
- try{publicationMedia=rawPublicationMedia?JSON.parse(rawPublicationMedia):null;}catch{redirect('/workspace/studio?error=render_missing');}
+ try{const parsed=rawPublicationMedia?JSON.parse(rawPublicationMedia):null;if(parsed!==null&&(!parsed||typeof parsed!=='object'||typeof parsed.storage_path!=='string'||parsed.storage_provider!=='supabase'||parsed.mime_type!=='image/jpeg'||parsed.width!==1080||parsed.height!==1350))redirect('/workspace/studio?error=render_missing');publicationMedia=parsed;}catch{redirect('/workspace/studio?error=render_missing');}
  const scheduledAt=requestedSchedule?new Date(requestedSchedule):null;
  if(requestedSchedule&&(Number.isNaN(scheduledAt!.getTime())||scheduledAt!.getTime()<=Date.now()))redirect('/workspace/studio?error=invalid_schedule');
  let mediaIds:string[]=[],canvasDocument:Record<string,unknown>|null=null;
