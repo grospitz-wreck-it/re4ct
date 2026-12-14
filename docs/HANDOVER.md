@@ -120,7 +120,7 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 
 - Ausgangsstand: Commit `12dee8faccf998a0bebeac7dbeec064d074e9304` auf `main`; Repository enthielt nur Dokumentation.
 - Implementierung wurde in einer Vercel-Code-Sandbox (`re4ct-foundation`, Region `fra1`, Node 22) erstellt und geprüft.
-- Code wurde in einem Commit auf GitHub `main` gespeichert: `22b89bc99508f9d1cc2ba16b5ad08fd29e664023`.
+- Code wurde in mehreren Korrektur-Commits auf GitHub `main` gespeichert; aktueller Stand: `e5b332ceb5678dd49990094a3b2f12121f96c799`.
 
 ### Umgesetzt
 
@@ -177,16 +177,24 @@ Nachkontrolle ergab vier Tabellen im Schema `public`, alle mit RLS aktiviert. No
 - Teamverwaltung und UI für Rollen-/Mitgliederänderungen fehlen.
 - Passwort-Reset-Flow fehlt.
 - Die Workspace-Abfrage wählt aktuell die erste Mitgliedschaft; Workspace-Switcher ist noch nicht implementiert.
-- Vercel-Production-Deployment muss nach Korrektur des Lockfile-Artefakts erneut geprüft werden.
-- GitHub Actions wurde angelegt, ein Workflow-Lauf ist noch nicht nachgewiesen.
+- Vercel-Production-Deployment für Commit `e5b332c` ist `READY`; URL: `https://re4ct-50omrkcm2-grospitz-wreck-its-projects.vercel.app`. Vercel-Alias `re4ct.vercel.app` ist gesetzt; die Custom Domain `re4ct.app` war in der Deployment-Aliasliste nicht enthalten und muss separat geprüft werden.
+- GitHub Actions CI ist aktiv. Der Lauf für Commit `33ccbc0` (gleicher App-Code, nach Lockfile-Entfernung) war erfolgreich; der Lauf für `e5b332c` ist zum Zeitpunkt dieses Handover noch in Arbeit.
 
 ### Nächster sinnvoller Schritt
 
-1. Beschädigtes `package-lock.json` aus dem GitHub-Commit entfernen oder korrekt neu erzeugen; CI auf die gewählte Installationsstrategie abstimmen.
-2. Vercel-Deployment erneut prüfen.
+1. CI-Lauf für `e5b332c` abschließen lassen.
+2. Custom Domain `re4ct.app` und DNS/SSL-Zuordnung prüfen.
 3. Registrierung mit echtem Benutzer testen, Workspace anlegen, Marke anlegen und RLS-Zugriffe verifizieren.
 4. Brand-Kit-/Brand-Voice-Bearbeitung und Workspace-Mitgliederverwaltung vervollständigen.
 
 ### Startanweisung Folge-Chat
 
 Zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann Deployment-/CI-Status prüfen. Nicht erneut initialisieren. Als Nächstes Lockfile/Build bereinigen und echte Auth-/RLS-Smoke-Tests durchführen.
+
+
+### Nachtrag – Lockfile und Migration-Alignment
+
+- Das initiale `package-lock.json` war beim Transfer unvollständig; es wurde aus dem Repository entfernt. Vercel und CI installieren derzeit über `npm install`. Ein Lockfile kann später in einem verifizierten vollständigen Commit ergänzt werden.
+- GitHub Actions verwendet daher kein `cache: npm`, da ohne Lockfile kein npm-Cache-Key berechnet werden kann.
+- Die Dateinamen der Migrationen 3 und 4 wurden auf die bereits in Supabase registrierten Versionen `20261214090252` und `20261214090331` angepasst. Damit stimmen Repository und Supabase-Migrationshistorie überein.
+- Vier Datenbankmigrationen sind angewendet; vier öffentliche Tabellen mit aktivierter RLS sind vorhanden.
