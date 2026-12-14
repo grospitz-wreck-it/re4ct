@@ -1333,3 +1333,11 @@ zu bezeichnen.
 - Cron-Intervall ist */5 Minuten; nächster regulärer Versuch nach Reset ab 19:40 Uhr MEZ. Veröffentlichung noch nicht bestätigt.
 - Zusätzliche Korrektur: Desktop-Brandbook-Link zeigt auf `/workspace/brandbook`; Social-Dialog lädt Accountliste und zeigt Plattformzustände.
 - Aktuelle Code-Commits in dieser Runde: `fbd64f1`, `33e0388`, `365c73e`, `70ee77a`, `37fa8e9`. Build für `37fa8e9` ist READY.
+
+
+### Final UI polish after production build (14.12.2026)
+
+- Social Accounts Dialog schließt jetzt immer mit Bereinigung des `open_social` Query-Parameters, damit es aus dem Burger-Menü wiederholt geöffnet werden kann.
+- Production-Deployment für diesen Fix: `dpl_D5Nn54kToDP4JrDL1KUnzpEQS8VL`, Commit `7c5558fa6274742999824486992bd2b4fddf5dfd`, READY.
+- Brandbook-Desktop-Link zeigt auf `/workspace/brandbook`; Social-Accounts-Menülink öffnet das Dialogfenster über `?open_social=1`.
+- Instagram-Testjob wurde nach bestätigtem Vor-Publish-Fehler kontrolliert zurückgesetzt: pending, attempts=0, keine externe Post-ID. Nach Deployment des Worker-Fixes wartet er auf den nächsten Cron-Lauf; tatsächliche Veröffentlichung noch nicht bestätigt.

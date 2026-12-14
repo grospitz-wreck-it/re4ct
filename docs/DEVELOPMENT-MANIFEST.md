@@ -1696,3 +1696,10 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Fehlerbehebung deployed: Statusfelder nur `status_code,status`; Status ERROR bekommt lokale Fehlermeldung.
 - Nur den exakt allowlisteten Testjob mit fehlender `external_post_id` zurück auf pending setzen; vor einem Retry immer DB-Status prüfen.
 - Brandbook ist eigenständige Route und wird aus Navigation geöffnet; Social Accounts werden ausschließlich über Navigation geöffnet. Dashboard bleibt ohne Marken- und Social-Accounts-Listen.
+
+
+### Navigation-Finalisierung (14.12.2026)
+
+- Social-Accounts-Dialog entfernt beim Schließen den Query-Parameter `open_social`, damit wiederholtes Öffnen über die Navigation funktioniert.
+- Brandbook-Link führt auf `/workspace/brandbook` (Desktop und Mobile).
+- Production-Build `7c5558f` READY.
