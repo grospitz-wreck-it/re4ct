@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.4 · **Stand:** 14.12.2026\
+**Version:** 1.5 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1166,3 +1166,11 @@ keine doppelten Erklärungen oder redundanten Buttons.
 - Log enthält ausschließlich Grund, Host, Pfad, boolesche Präsenz und
   String-Längen. Niemals Cookie-/State-Wert, Authorization Code oder Token.
 - CSRF-Prüfung bleibt fail-closed; keine Umgehung und kein Fallback.
+
+
+# 30. TypeScript Narrowing in Meta OAuth Callback
+
+- State validation remains fail-closed and logs a specific safe diagnostic.
+- After the diagnostic guard, explicit non-null guards narrow `code`,
+  `state` and cookie state for TypeScript before token exchange.
+- No OAuth behavior is weakened; invalid or missing values still abort.

@@ -373,3 +373,19 @@ Versuchs noch nicht belegt.
 ### Status
 Noch keine erfolgreiche Meta-Kontoverbindung bestätigt. Keine
 Datenbankmigration und keine neuen Secrets. Kein erneuter Test vor READY.
+
+
+## 17. Build-Fix nach OAuth-State-Diagnose – 14.12.2026
+
+Der erste Build des Diagnose-Commits `ef88825` schlug nach erfolgreicher
+Kompilierung in der TypeScript-Prüfung fehl:
+`callback/route.ts(67,38): string | null is not assignable to string`.
+Ursache: TypeScript leitete die Non-null-Garantie nicht aus der separat
+berechneten `stateFailure`-Variable ab.
+
+Korrektur:
+- Explizite Non-null-Guard nach dem fail-closed Diagnoseblock.
+- Keine Änderung am State-Vergleich, keine Abschwächung des CSRF-Schutzes.
+- Manifest auf Version 1.5 angehoben.
+
+Build des Folgecommits muss noch READY erreichen; erst dann erneut OAuth testen.

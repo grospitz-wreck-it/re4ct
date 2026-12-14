@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
     }));
     return fail('oauth_state');
   }
+  if (!code || !state || !expectedState) return fail('oauth_state');
   const supabase = await createClient();
   if (!supabase) return fail('config');
   const {data:{user}} = await supabase.auth.getUser();
