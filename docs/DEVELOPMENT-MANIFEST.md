@@ -1670,3 +1670,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Offene Abnahme: realer iPhone-Flow, Storage-RLS-Upload, DB-Prüfung von `publication_media` und erst danach der eng allowlistete Instagram-Test. Auto-Publishing bleibt aus.
 
 - Folgekorrektur nach dem erfolgreichen Build: Render-Pending-Zustand am Save-Button, Brand-Hintergrundfarbe im Export und strengere Laufzeitvalidierung des `publication_media`-JSON. Build für den Folgecommit steht aus.
+
+
+## Workspace-Dashboard – UX-Leitlinie (14.12.2026)
+
+- Der Workspace-Einstieg priorisiert den Redaktionsplan. Begrüßungs-/Marketing-Hero und dekorative, nicht handlungsorientierte Flächen verdrängen keine operative Übersicht.
+- Direkt am Kalender steht ein klarer Einstieg zur Erstellung neuen Contents.
+- Kalenderstatus sind semantisch eindeutig: geplant, Veröffentlichung läuft, veröffentlicht und Fehler müssen visuell unterscheidbar sein. Grün darf ausschließlich eine bestätigte Veröffentlichung signalisieren.
+- Performance wird als eigener, datenbasierter Bereich ergänzt, sobald belastbare Kennzahlen verfügbar sind. Keine dekorativen Platzhalter-KPIs.
+- Mobile Header, Logo und Menü müssen ausreichend groß und touchfreundlich sein.

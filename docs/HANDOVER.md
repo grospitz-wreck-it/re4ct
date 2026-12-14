@@ -1297,3 +1297,16 @@ zu bezeichnen.
 
 - Nach dem erfolgreichen Production-Build wurde die Save-Rückmeldung während des Render-Exports ergänzt (Button gesperrt/Spinner) und die Render-Hintergrundfarbe an das aktive Brand Kit angeglichen. Die Server-Action prüft das JSON-Metadatenformat zusätzlich zur Pfadprüfung.
 - Diese kleine Nachschärfung ist im nächsten Production-Build zu verifizieren; bis dahin bleibt der bereits erfolgreiche Stand `0ed791f` deployed.
+
+
+## Workspace-Dashboard UX-Iteration (14.12.2026)
+
+- Dashboard-Einstieg reduziert: Begrüßungsheadline, Workspace-Status und dominanter „Creative Flow“-Hero aus dem Bereich oberhalb/nach dem Planner entfernt.
+- Redaktionsplan steht jetzt direkt im sichtbaren Arbeitsbereich; darunter kompakter CTA „Neuen Content erstellen“. Markenverwaltung bleibt darunter erreichbar.
+- Wochenkalender lädt geplante, laufende, veröffentlichte und fehlgeschlagene Content-Pieces. Statuspunkte: Pink = geplant, Grün = veröffentlicht, Amber = Veröffentlichung läuft, Rot = Fehler. Die grüne Anzeige basiert ausschließlich auf `content_pieces.status='published'`, nicht auf einer bloßen Planung.
+- Social-Account-Verwaltung bleibt über die Navigation erreichbar; der Dialog wurde aus dem oberen Dashboard-Einstieg herausgenommen.
+- Mobile Header-Höhe auf 76 px erhöht; Logo auf 44 px und Menübutton auf 52 px vergrößert.
+- Geänderte Dateien: `src/app/[locale]/workspace/page.tsx`, `src/components/workspace/dashboard-week.tsx`, `src/components/workspace/workspace-mobile-nav.tsx`, `src/app/[locale]/workspace/layout.tsx`.
+- Commits: `2dee0424fbfb68146b908b66636bca1fa43b17bd` (Dashboard) und `cfb78ba9f96c541734fe537f45a4ae6b770c13de` (Header).
+- Production-Deployments für beide Commits wurden gestartet; letzter Status bei Handover-Erstellung: Dashboard-Deployment BUILDING, Header-Deployment BUILDING. Build-/TypeScript-Ergebnis noch nicht bestätigt.
+- Offene Abnahme: Deployment READY abwarten, anschließend iPhone-Ansicht prüfen. Besonders prüfen, ob veröffentlichte Content-Pieces weiterhin ein `scheduled_at` behalten und deshalb korrekt im Wochenkalender liegen. Performance-Sektion ist bewusst noch nicht implementiert.
