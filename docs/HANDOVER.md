@@ -1019,3 +1019,10 @@ zu bezeichnen.
 - npm-Installation hat 26 Pakete ergänzt und eines entfernt; AWS SDK-Abhängigkeiten wurden aufgelöst.
 - ESLint wurde nicht separat ausgeführt. Kein lokaler Build möglich (GitHub-Clone in der Ausführungsumgebung scheiterte an DNS); Vercel-Production-Build ist die tatsächlich ausgeführte Build-Prüfung.
 - Keine reale R2-Upload-/Read-/Delete-Abnahme und kein Mobile-Browser-Test. Deployment READY ist kein Nachweis der R2-Laufzeitberechtigung.
+
+
+### CORS-Nachtrag (14.12.2026)
+- R2-CORS-Regel \`re4ct-app-upload\` wurde nach Abschnitt 44 erweitert und per GET erneut verifiziert.
+- Erlaubte Origins: \`https://re4ct.vercel.app\`, \`https://re4ct.app\`, \`http://localhost:3000\`.
+- Methoden: GET, HEAD, PUT; erlaubte Header: Content-Type, Authorization, x-amz-*; Expose: ETag; Max-Age: 3600 Sekunden.
+- Custom-Domain-CORS ist damit konfiguriert; ein echter Browser-Upload bleibt Teil der Abnahme.
