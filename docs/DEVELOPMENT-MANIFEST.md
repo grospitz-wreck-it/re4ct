@@ -1,5 +1,13 @@
 # re4ct --- Development Manifest
 
+## Workspace-Branding und Kalendernavigation – Korrekturregeln
+- Hintergrundgestaltung ist ein durchgehendes Workspace-Motiv über den gesamten Viewport/Workspace, nicht auf einzelne Karten begrenzt. Organische SVG-Pfade/Wellen statt einfacher Kreise oder abgeschnittener Blob-Kreise.
+- Monatszahl im Redaktionsplan ist ein zentrales typografisches Element: sehr groß, dezent, klar lesbar auf dunklem Hintergrund. Monatskürzel kursiv daneben; Kalender-Icon rechts. Keine kleine oder abgeschnittene Ziffer.
+- Kalenderkarte selbst bleibt dunkel. Gelbe/pinke Wellen dürfen die dunkle Fläche nicht so überdecken, dass die Monatsziffer an Kontrast verliert.
+- Touch-Wochenwechsel soll sich wie Google Kalender anfühlen: benachbarte Wochen sind als angrenzende Slides vorhanden und bewegen sich während des Swipes sichtbar horizontal. Erst nach abgeschlossener Transition wird die zentrale Woche aktualisiert. Kein Sprung erst nach Pointer-up.
+- Pfeile und Touch müssen dieselbe Slide-Transition nutzen; Pointer capture / Cancel behandeln.
+
+
 ## Home / Redaktionsplan – visuelle und Interaktionsregeln
 - Der Home-Redaktionsplan nutzt eine dunkle, kontrastreiche Hero-Fläche, eine große zurückhaltende Monatsziffer und ein separates, kursives Monatskürzel. Die Ziffer ist ein typografisches Gestaltungselement, keine normale Datumszahl.
 - Sieben Tageskacheln mit klarer Active-/Today-Hierarchie und farbcodierten Statuspunkten.
