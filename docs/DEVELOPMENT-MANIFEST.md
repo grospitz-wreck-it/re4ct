@@ -1580,5 +1580,5 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 
 - Homepage-Query aliasiert Social-Ziele jetzt als `targets`, passend zum erwarteten Datentyp in `DashboardWeek`.
 - Defensive Absicherung: Plattform-Icons rendern auch bei fehlender Relation ohne Exception.
-- Vercel-Build des Query-Alias-Fixes: `dpl_DJnwoEnNJfRnbhiTasoZioJFVr5s` READY, Compile/TypeScript erfolgreich. Zusätzliche defensive Änderung liegt in Commit `59d104ce80b642ac14bed3ddd4fd3465810c4a3e`; vollständige Verifikation des finalen kombinierten Stands erfolgt mit dem nächsten Production-Deployment.
+- Vollständiger finaler Stand (Query-Alias plus defensive Absicherung): Vercel Deployment `dpl_CcmGZtVuBqaa1LzCc6m8rpNm4gmf` für Commit `f4d57a84781489f4f4aadb0f2fbfaa8d92fa7586` = READY; Next.js Compile, TypeScript und statische Generierung 22/22 erfolgreich.
 - Reale iPhone-Prüfung bleibt offen.
