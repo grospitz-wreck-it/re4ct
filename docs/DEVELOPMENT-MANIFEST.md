@@ -1230,3 +1230,12 @@ keine doppelten Erklärungen oder redundanten Buttons.
 - Page Discovery benötigt insbesondere pages_show_list und pages_read_engagement.
 - Diagnose-Commit: 1748a30dcaa9c536ef95d74b4086807cde89ce6f.
 - Reale OAuth-Prüfung erst nach erfolgreichem Production Build.
+
+
+# 35. Meta OAuth – Business Management Permission
+
+- Meta-Konsole zeigte business_management als „Bereit zum Testen“.
+- OAuth-Anfrage fordert business_management zusätzlich zu den bisherigen Page-/Instagram-Permissions an.
+- Callback-Diagnose zeigt explizit, ob business_management vom Token gewährt wurde.
+- Commit b889acc47371ddc91aec35c6c8cab58ff019f133.
+- Vor dem nächsten OAuth-Test Production READY abwarten.

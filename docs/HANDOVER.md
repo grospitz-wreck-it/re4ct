@@ -555,3 +555,14 @@ Erforderliche Page-Permissions für die Seitenauflistung: pages_show_list und pa
 3. Runtime-Logs nach Meta OAuth permission diagnostic, Meta managed pages diagnostic und ggf. Meta Graph API request failed auswerten.
 4. Anhand der konkreten Antwort entscheiden, ob Meta-Permissions, Page-Task-Zuweisung, Token-Exchange oder Graph-API-Abfrage angepasst werden müssen.
 5. Nach erfolgreicher Verbindung DB und UI prüfen; Tokens nicht auslesen.
+
+
+## 22. Meta OAuth – Business Management Permission ergänzt (14.12.2026)
+
+- Meta Developer Console Screenshot zeigt business_management als „Bereit zum Testen“.
+- Vorherige OAuth-Anfrage forderte business_management nicht an, obwohl pages_show_list und pages_read_engagement gewährt waren und /me/accounts leer blieb.
+- OAuth scope um business_management erweitert.
+- Callback-Diagnose protokolliert jetzt zusätzlich, ob business_management tatsächlich gewährt wurde.
+- Commit: b889acc47371ddc91aec35c6c8cab58ff019f133.
+- Production Build/TypeScript und erneuter OAuth-Test stehen noch aus. Erst nach Deployment READY testen.
+- Keine Datenbankmigration. Keine Tokens/Secrets protokolliert.
