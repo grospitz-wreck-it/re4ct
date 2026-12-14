@@ -1,5 +1,11 @@
 # re4ct --- Development Manifest
 
+## Workspace-Hintergrund und Monatsziffer
+- Brand-Wellen liegen auf einer viewport-festen Hintergrundebene des Workspace-Layouts, nicht in der Home- oder Aktionskarte. Sie müssen beim vertikalen Scrollen sichtbar bleiben.
+- Monatsziffer sitzt im Kalender-Header zwischen Titel und Kalender-Icon und wird nach unten weich ausgeblendet, bevor sie Tageskacheln visuell dominiert.
+- Hintergrundformen sind fließende Wellen, keine kreisförmigen Blobs. Bei Änderungen auf iOS-Scrollverhalten achten.
+
+
 ## Workspace-Branding und Kalendernavigation – Korrekturregeln
 - Hintergrundgestaltung ist ein durchgehendes Workspace-Motiv über den gesamten Viewport/Workspace, nicht auf einzelne Karten begrenzt. Organische SVG-Pfade/Wellen statt einfacher Kreise oder abgeschnittener Blob-Kreise.
 - Monatszahl im Redaktionsplan ist ein zentrales typografisches Element: sehr groß, dezent, klar lesbar auf dunklem Hintergrund. Monatskürzel kursiv daneben; Kalender-Icon rechts. Keine kleine oder abgeschnittene Ziffer.
