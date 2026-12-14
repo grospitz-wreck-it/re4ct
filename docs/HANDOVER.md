@@ -1026,3 +1026,9 @@ zu bezeichnen.
 - Erlaubte Origins: \`https://re4ct.vercel.app\`, \`https://re4ct.app\`, \`http://localhost:3000\`.
 - Methoden: GET, HEAD, PUT; erlaubte Header: Content-Type, Authorization, x-amz-*; Expose: ETag; Max-Age: 3600 Sekunden.
 - Custom-Domain-CORS ist damit konfiguriert; ein echter Browser-Upload bleibt Teil der Abnahme.
+
+
+### Mehrfach-Upload-Fix (14.12.2026)
+- Korrektur im Content Studio: Bei Auswahl mehrerer Dateien wird die vom ersten Upload erzeugte Content-Piece-ID innerhalb derselben Upload-Schleife weiterverwendet. Zuvor hätte ein Mehrfach-Upload mehrere getrennte Content-Pieces anlegen können.
+- Die maximale Anzahl von zehn Bildern wird auch innerhalb einer Mehrfachauswahl eingehalten; die aktive Slide-Auswahl folgt den tatsächlich hinzugefügten Medien.
+- Dieser Fix benötigt einen erneuten Vercel-Build. Der vorangegangene Feature-Build war READY; der neue Buildstatus ist nach dem Commit zu prüfen.

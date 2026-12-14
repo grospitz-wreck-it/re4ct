@@ -26,21 +26,24 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  async function uploadFiles(files:FileList|null){
   if(!files?.length||uploading)return;
   setUploading(true);setMessage('');
+  let currentPieceId=pieceId,addedCount=0;
   try{
    for(const file of Array.from(files)){
-    if(media.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
+    if(media.length+addedCount>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
     if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw new Error('Bitte JPEG, PNG, WebP oder AVIF wählen.');
     if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
     const bitmap=await createImageBitmap(file);const width=bitmap.width,height=bitmap.height;bitmap.close();
     if(width>12000||height>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
-    const request=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspaceId,contentPieceId:pieceId||null,contentType:file.type,byteSize:file.size})});
+    const request=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspaceId,contentPieceId:currentPieceId||null,contentType:file.type,byteSize:file.size})});
     const prepared=await request.json();if(!request.ok)throw new Error(prepared.error||'Upload konnte nicht vorbereitet werden.');
     const put=await fetch(prepared.uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});if(!put.ok)throw new Error('Übertragung zu R2 fehlgeschlagen.');
+    currentPieceId=prepared.contentPieceId;
     const completed=await fetch('/api/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({workspaceId,contentPieceId:prepared.contentPieceId,assetId:prepared.assetId,storagePath:prepared.storagePath,mimeType:file.type,byteSize:file.size,width,height,title:title||file.name.replace(/\.[^.]+$/,'')})});
     const result=await completed.json();if(!completed.ok)throw new Error(result.error||'Bild konnte nicht gespeichert werden.');
-    setPieceId(prepared.contentPieceId);
+    setPieceId(currentPieceId);
     setMedia(old=>[...old,{id:result.asset.id,url:result.asset.url,mimeType:file.type,byteSize:file.size,width,height,scale:1,rotation:0}]);
-    setActive(media.length);
+    addedCount++;
+    setActive(media.length+addedCount-1);
    }
    setMessage('Bild sicher in R2 gespeichert.');
   }catch(e){setMessage(e instanceof Error?e.message:'Upload fehlgeschlagen.');}
