@@ -1653,3 +1653,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Der freigegebene Testbeitrag `Neuer Beitrag` hat aktuell `publication_media=NULL`; gespeichertes Original ist 1284×2778 (9:16). Instagram Feed erfordert mindestens 4:5.
 - Publishing wurde vorsorglich wieder deaktiviert (`META_PUBLISHING_ENABLED=false`). Kein Job und kein Live-Post wurde ausgelöst; keine Runtime-Cron-Ausführung im geprüften Fenster.
 - Fortsetzung erst nach Speichern des Composer-Publikationsrenders (1080×1350) und Prüfung von `publication_media`; dann kann ausschließlich die bereits allowlistete Test-ID wieder freigegeben werden.
+
+
+## Planner – automatische 4:5-Erzeugung im regulären Speichervorgang (14.12.2026)
+
+- Geplante Einzelbildposts exportieren beim regulären Studio-Submit automatisch die sichtbare 4:5-Komposition als JPEG 1080×1350.
+- Authentifizierter Media-Source-Endpunkt prüft Nutzer und Workspace-Mitgliedschaft; unterstützt R2-Objekte und private Supabase-Storage-Assets.
+- Render wird in `content-media` gespeichert und über `publication_media` persistiert; Server Action prüft Renderpfad und feste Export-Metadaten.
+- Geplante Instagram-Textposts und geplante Mehrbildposts werden serverseitig abgewiesen, solange der Publisher dafür keine Unterstützung hat.
+- Build-/Deployment-Verifikation steht aus. Publishing-Feature-Flag bleibt aus; keine Live-Veröffentlichung.

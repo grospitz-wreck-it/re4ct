@@ -23,3 +23,8 @@ export async function verifyR2Object(key:string){
 export async function deleteR2Object(key:string){
  return getR2Client().send(new DeleteObjectCommand({Bucket:bucket!,Key:key}));
 }
+export async function getR2ObjectBytes(key:string){
+ const result=await getR2Client().send(new GetObjectCommand({Bucket:bucket!,Key:key}));
+ if(!result.Body)throw new Error('R2-Objekt hat keinen Inhalt.');
+ return result.Body.transformToByteArray();
+}

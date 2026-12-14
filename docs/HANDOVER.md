@@ -1279,3 +1279,13 @@ zu bezeichnen.
 - Deshalb wurde `META_PUBLISHING_ENABLED` unmittelbar wieder auf `false` gesetzt. Es wurden keine Jobs angelegt und keine Meta-Veröffentlichung ausgelöst; Runtime-Logs zeigten im geprüften Zeitraum keine Cron-Ausführung.
 - Nacharbeit: Beitrag im Studio/Composer öffnen, 4:5-Export (1080×1350) erzeugen und speichern. Danach DB-Feld `publication_media` prüfen; erst dann Testflag für die eine freigegebene ID erneut aktivieren.
 - Aktuelle Env-Änderung benötigt ein Folge-Deployment, damit der pausierte Zustand in der Runtime aktiv ist.
+
+
+## 61. Planner-Render direkt beim Speichern – Implementierung (14.12.2026)
+
+- Regulärer Studio-Speichervorgang erzeugt beim Planen eines einzelnen Bildposts automatisch einen JPEG-Render mit 1080×1350 (4:5), statt den separaten ImageComposer vorauszusetzen.
+- Quelle wird über eine authentifizierte, workspace-geprüfte API geladen; R2- und Supabase-Storage werden unterstützt. Der Export übernimmt Cover-Crop, Zoom, Rotation und Position aus der Live-Vorschau.
+- Render wird im privaten Supabase-Bucket `content-media` gespeichert und als `content_pieces.publication_media` an die Server Action übergeben.
+- Server Action validiert Pfad und Render-Metadaten. Instagram-Textposts und derzeit nicht unterstützte Mehrbild-Scheduler-Posts werden vor dem Speichern abgewiesen.
+- Publishing bleibt bis zur erfolgreichen Datenbankprüfung und einem separat freigegebenen Instagram-Test deaktiviert.
+- Code-Änderung erstellt; Production-Build steht noch aus. Keine Geräte-E2E-Abnahme behauptet.
