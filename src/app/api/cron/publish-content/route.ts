@@ -37,9 +37,9 @@ async function publishInstagram(accountId:string,token:string,imageUrl:string,ca
  const container=await graph<{id:string}>(`${accountId}/media`,token,{image_url:imageUrl,caption},'POST');
  let ready=false;
  for(let attempt=0;attempt<8;attempt++){
-  const status=await graph<{status_code?:string;status?:string;error_message?:string}>(container.id,token,{fields:'status_code,status,error_message'});
+  const status=await graph<{status_code?:string;status?:string;error_message?:string}>(container.id,token,{fields:'status_code,status'});
   if(status.status_code==='FINISHED'){ready=true;break;}
-  if(status.status_code==='ERROR')throw graphError(status.error_message||'Instagram konnte das Bild nicht verarbeiten.',422);
+  if(status.status_code==='ERROR')throw graphError('Instagram konnte das Bild nicht verarbeiten.',422);
   if(status.status_code==='EXPIRED')throw graphError('Der Instagram-Mediencontainer ist abgelaufen. Bitte erneut versuchen.',422);
   await new Promise(resolve=>setTimeout(resolve,1500));
  }
