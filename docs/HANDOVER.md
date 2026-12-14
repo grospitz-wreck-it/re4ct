@@ -1032,3 +1032,16 @@ zu bezeichnen.
 - Korrektur im Content Studio: Bei Auswahl mehrerer Dateien wird die vom ersten Upload erzeugte Content-Piece-ID innerhalb derselben Upload-Schleife weiterverwendet. Zuvor hätte ein Mehrfach-Upload mehrere getrennte Content-Pieces anlegen können.
 - Die maximale Anzahl von zehn Bildern wird auch innerhalb einer Mehrfachauswahl eingehalten; die aktive Slide-Auswahl folgt den tatsächlich hinzugefügten Medien.
 - Dieser Fix benötigt einen erneuten Vercel-Build. Der vorangegangene Feature-Build war READY; der neue Buildstatus ist nach dem Commit zu prüfen.
+
+
+## 45. Upload-Fehlerdiagnose und neutrale Medien-UI (14.12.2026)
+
+- Nutzer meldet im Studio \`Failed to fetch\` beim Bild-Upload und beanstandet die sichtbare Nennung des Storage-Anbieters.
+- Diagnose: Der Nutzer hat den deployment-spezifischen Preview-Host \`re4ct-pg4vgluqd-grospitz-wreck-its-projects.vercel.app\` geöffnet. Dieser Origin war nicht in der R2-CORS-Allowlist enthalten. Die Anwendung selbst und der signierte Upload-Request konnten deshalb im Browser an der Cross-Origin-Prüfung scheitern.
+- R2-CORS-Allowlist wurde ergänzt und per GET verifiziert um:
+  - \`https://re4ct-pg4vgluqd-grospitz-wreck-its-projects.vercel.app\`
+  - \`https://re4ct-git-main-grospitz-wreck-its-projects.vercel.app\`
+- Bereits erlaubt bleiben \`https://re4ct.app\`, \`https://re4ct.vercel.app\` und \`http://localhost:3000\`.
+- Frontendtext nennt keine Storage-Technologie mehr: Status zeigt nur noch die Anzahl der Bilder. Erfolgsstatus ist „Bild hinzugefügt.“.
+- Browserseitiger Netzwerk-/CORS-Fehler wird abgefangen und mit einer verständlichen Meldung versehen, die auf die stabile App-Domain verweist.
+- Diese Codeänderung benötigt einen neuen Production-Build. CORS-Konfiguration ist live, aber ein echter Browser-Upload muss nach dem Build bestätigt werden.
