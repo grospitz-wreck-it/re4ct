@@ -1582,3 +1582,45 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Defensive Absicherung: Plattform-Icons rendern auch bei fehlender Relation ohne Exception.
 - Vollständiger finaler Stand (Query-Alias plus defensive Absicherung): Vercel Deployment `dpl_CcmGZtVuBqaa1LzCc6m8rpNm4gmf` für Commit `f4d57a84781489f4f4aadb0f2fbfaa8d92fa7586` = READY; Next.js Compile, TypeScript und statische Generierung 22/22 erfolgreich.
 - Reale iPhone-Prüfung bleibt offen.
+
+# 44. Planner – Meta Publishing pro Zielkonto (14.12.2026)
+
+## Architektur und Statusmodell
+- Neue Tabelle `content_piece_publications`: ein Job pro `content_piece_target_id`; eindeutiger Constraint verhindert doppelte Jobanlage.
+- Status je Ziel: `pending`, `publishing`, `retry_wait`, `published`, `failed`, `needs_review`.
+- Versuche, nächster Versuch, externe Post-ID, Fehler und Veröffentlichungszeit werden pro Konto gespeichert.
+- RLS aktiviert; Tabelle ist für `anon` und `authenticated` vollständig gesperrt und ausschließlich serverseitig über `service_role` zugänglich.
+- Der Parent-Status des Content-Pieces wird aus den Zieljobs abgeleitet: alle veröffentlicht → `published`; aktive Teiljobs → `publishing`; vollständig terminal mit mindestens einem Fehler → `failed`.
+- Ein abgebrochener Worker kann nicht sicher wissen, ob Meta bereits veröffentlicht hat. Solche Jobs werden nicht automatisch wiederholt, sondern auf `needs_review` gesetzt. Gleiches gilt für unklare Netzwerkabbrüche.
+- Wiederholbare Fehler (z. B. Rate Limit/Serverfehler) verwenden exponentielles Backoff mit maximal fünf Versuchen. Permanente 4xx-Fehler werden nicht blind wiederholt.
+
+## Scheduler und Schutz
+- Vercel Cron: `/api/cron/publish-content`, alle fünf Minuten.
+- Authentifizierung über bestehenden `CRON_SECRET`.
+- Harte Aktivierungssperre: Nur `META_PUBLISHING_ENABLED=true` startet die Verarbeitung. Variable ist nicht gesetzt; Worker bleibt deaktiviert. Das verhindert, dass bestehende überfällige Posts unbeabsichtigt veröffentlicht werden.
+- Bestehende überfällige Inhalte werden nicht beim Deploy verändert.
+- Pro Cronlauf maximal drei Publishing-Jobs; bei mehr Last verteilt sich die Verarbeitung auf weitere Läufe.
+
+## Meta Adapter v27.0
+- Facebook Page: Bild über `/{page-id}/photos`, Text über `/{page-id}/feed`.
+- Instagram Professional: Bildcontainer über `/{ig-user-id}/media`, Statusprüfung, danach `/{ig-user-id}/media_publish`.
+- Instagram-Textposts ohne Bild sind im aktuellen Slice nicht unterstützt.
+- Social Tokens bleiben verschlüsselt in `social_account_tokens`; Entschlüsselung ausschließlich serverseitig.
+- R2- bzw. Supabase-Storage-Medien werden über kurzlebige signierte URLs an Meta übergeben.
+- OAuth-Permissions werden im Callback diagnostiziert; tatsächlicher Publish-Zugriff ist noch nicht mit einem echten Post verifiziert.
+
+## 4:5-Render für Bildposts
+- Originaldatei bleibt in `content_media_assets` und dient als editierbare Quelle.
+- Der Composer exportiert die sichtbare Arbeitsfläche als JPEG 1080×1350 (4:5), inklusive Position, Zoom und Rotation.
+- Der Pfad und Metadaten liegen in `content_pieces.publication_media`; der Publisher nutzt diesen Render vor dem Original.
+- Migration: `20261214183100_add_publication_media_render_to_content_pieces.sql`.
+- Bereits bestehende Bildposts ohne Render bleiben auf dem Originalpfad. Instagram-Seitenverhältnis außerhalb 4:5 bis 1,91:1 wird abgewiesen.
+
+## Verifikationsstand (14.12.2026)
+- Migration `content_piece_publications` live angewendet; Tabelle vorhanden, RLS=true, 0 Jobs.
+- `publication_media`-Spalte live hinzugefügt.
+- Deployment `dpl_6EYtRrchq4GuCU3R4VsgNBERJRQX`, Commit `51a1eaf`: READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
+- Der Folgecommit mit 4:5-Export wartet auf Build.
+- Kein echter Meta-Post veröffentlicht oder verifiziert. Der Testbeitrag `Test 2` bleibt unverändert fällig; Worker-Sperre bleibt aktiv.
+- Offene Abnahme: iPhone-Canvas-Export, Signed-URL-Abruf durch Meta, reale Berechtigungen, ein kontrollierter Instagram-Test, danach Facebook-Test und Fehler-/Retry-UI.
+
