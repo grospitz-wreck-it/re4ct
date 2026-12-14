@@ -1394,3 +1394,17 @@ zu bezeichnen.
 - Reorder-Funktion verschiebt Slides in der Medienliste und erhält die aktuell ausgewählte Slide anhand ihrer Asset-ID.
 - Code-Commits: `4a18a22801ba6718b70043affe64570b75f05a99` (UI) und `484534ac849ddd264e71eb2a815c615a3a8ebb8d` (Drag-State-Fix).
 - Production-Deployment für Fix `dpl_9mHazdUncMnkf8rAbAZzRzdZSZj2`; Status beim Dokumentieren noch BUILDING, vorheriger Commit-Build schlug fehl wegen fehlendem Drag-State-Ref. READY muss vor Nutzer-Test verifiziert werden.
+
+
+### Studio UX – Carousel Touch, Gesten und Lesbarkeit (14.12.2026)
+
+- Thumbnail-Slides haben eine feste Breite von 76 px und schrumpfen bei zehn Bildern nicht mehr; die Leiste ist horizontal durchsuchbar.
+- Touch-Verhalten: horizontale Bewegung scrollt die Thumbnail-Leiste; Tap wählt einen Slide; Long-Press (380 ms) aktiviert Drag & Drop; anschließendes Ziehen verschiebt die Reihenfolge. Vertikale Bewegung bricht den Long-Press ab, damit das Seitenscrolling möglich bleibt.
+- Desktop behält natives Drag & Drop.
+- Preview-Canvas nimmt außerhalb des Bildbearbeitungsmodus keine Pointer-Gesten entgegen. Im Bildbearbeitungsmodus sind Gesten auf die Vorschau begrenzt.
+- Globale App-Gesten sind auf vertikales Seitenscrolling begrenzt; horizontales Overflow wird auf App-Ebene abgeschnitten.
+- Typografie im Content Studio angehoben: bisherige 9/10/11-px Labels und Hilfstexte mindestens auf 12 px (Tailwind `text-xs`).
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/globals.css`.
+- Relevante Commits: `6d1d08c`, `ecf9d5d`, `9664d48`, `ef13646`, `fdb814a`.
+- Deployment für letzten Code-Commit: `dpl_EJpnxdcGdbbWH1SXNF7Jhyj9nGHF`; Status beim Handover-Update erneut prüfen.
+- Einschränkung: Touch-Interaktion ist implementiert, aber kein automatisierter iOS/Android-Gerätetest durchgeführt. Nach Deployment auf echtem Gerät testen (Swipe, Tap, Long-Press, Reorder, vertikales Scrollen, Zoom-Gesten).
