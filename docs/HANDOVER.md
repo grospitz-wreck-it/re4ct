@@ -1177,3 +1177,15 @@ zu bezeichnen.
 - Build/Deployment: Vercel Production-Deployment `dpl_7mNTUk2GJFrAVScLh6UbdQYLK5Yu` für Code-Commit `9f998aec0d61e037e4eac5094a0626bb1364b4ac` = `READY`; Next.js 16.5.1 Build, Kompilierung und TypeScript-Prüfung erfolgreich, Route `/[locale]/workspace/planner` enthalten. Build-Log meldet `Build Completed` und `Deployment completed`. Separate ESLint-Ausführung und iPhone-E2E-Test nicht erfolgt.
 - Nächster Schritt: auf iPhone `re4ct.app` neu laden; einen zukünftigen Testbeitrag mit Caption oder Medium und mindestens einem Zielkonto planen; anschließend Planner-Karte, Bearbeiten, Terminänderung und Entfernen prüfen.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; für Planner-/Scheduling-Arbeiten die drei oben genannten Dateien prüfen.
+
+
+## 56. Mobile Workspace-Navigation und Planner-Links (14.12.2026)
+
+- Ursache/Beobachtung: Workspace- und Planner-Links nutzten teilweise rohe Next.js-Pfade statt next-intl-Navigation. Das kann beim Wechsel aus einer nicht standardmäßigen Locale den Locale-Kontext verlieren. Die mobile Workspace-Kopfzeile berücksichtigte bei `viewport-fit=cover` nicht den iOS-Safe-Area-Abstand oben.
+- Änderungen: `src/i18n/navigation.ts` ergänzt (gemeinsame Navigation via `createNavigation(routing)`). Planner-Kalender, Content Studio und Workspace-Layout verwenden nun die locale-bewusste `Link`-/Router-Implementierung.
+- Mobile Header: Safe-Area-Padding oben ergänzt, Höhe entsprechend erweitert, Sticky-Layer auf z-50 angehoben. Menübutton auf Mobilgeräten mit Listen-Icon und klarer Beschriftung „Menü“ versehen.
+- Build: Vercel Production-Deployment `dpl_HCmPE6dcE4nVMLFUV8jaGZ1gKAHJ` für Commit `1d890d9200925630c0ae634ebee8fb110b724a96` = `READY`. Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich, 22/22 statische Seiten generiert; Planner- und Studio-Routen enthalten.
+- Runtime-Logs zeigten keinen zugehörigen Serverfehler; der bekannte Meta-OAuth-Fehler ist ein separater Vorgang. Ein clientseitiger Browser-Stacktrace für den schwarzen Fehler liegt nicht vor.
+- Nicht ausgeführt: echter iPhone-/PWA-Test und End-to-End-Test zum Öffnen eines gespeicherten terminierten Beitrags. Deshalb ist die Behebung des schwarzen Fehlers noch nicht bestätigt.
+- Nächster Schritt: auf iPhone/PWA neu laden, Sichtbarkeit des Headers sowie Menü öffnen prüfen und eine Planner-Karte öffnen. Falls der schwarze Fehler bleibt, Screenshot mit vollständigem Fehlertext bzw. Bildschirmaufnahme und genaue URL sichern; dann anhand des Client-Fehlers gezielt beheben.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Betroffene Dateien: `src/i18n/navigation.ts`, `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/planner-calendar.tsx`, `src/components/workspace/content-studio.tsx`.
