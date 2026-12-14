@@ -1460,3 +1460,16 @@ zu bezeichnen.
 - Relevante Commits: `6d1d08c`, `ecf9d5d`, `9664d48`, `ef13646`, `fdb814a`.
 - Deployment für letzten Code-Commit: `dpl_EJpnxdcGdbbWH1SXNF7Jhyj9nGHF`; Status beim Handover-Update erneut prüfen.
 - Einschränkung: Touch-Interaktion ist implementiert, aber kein automatisierter iOS/Android-Gerätetest durchgeführt. Nach Deployment auf echtem Gerät testen (Swipe, Tap, Long-Press, Reorder, vertikales Scrollen, Zoom-Gesten).
+
+
+### Content Studio – direkte Canvas-Manipulation (14.12.2026)
+
+- Bild-Layer kann direkt in der Live-Preview per Pointer verschoben werden; Zwei-Finger-Gesten verschieben/skalieren/rotieren das Bild. Der separate „Bild anpassen“-Schalter ist für die grundlegende Bildmanipulation nicht mehr erforderlich.
+- Text-, CTA-, Sticker- und Pixel-Layer können direkt in der Preview ausgewählt und verschoben werden. Ein sichtbarer Griff am ausgewählten Element verändert dessen Größe.
+- Pixel-Layer zeigt in der Preview keine „PIXEL“-Beschriftung mehr, sondern eine visuelle Rasterfläche. Hinweis: Diese Vorschau ist noch kein pixelgenauer Abgleich mit dem Canvas-Export; die Render-Pipeline muss als nächster Schritt vereinheitlicht werden.
+- Sticker-Auswahl wurde von System-Emojis auf grafische Symbolzeichen umgestellt. Das ist eine Übergangslösung, noch keine kuratierte SVG-Sticker-Bibliothek.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/canvas-effects-panel.tsx`.
+- Commits: `c36a4e7`, `cb5e144`.
+- Production-Deployment: `dpl_ED1UYEivWeaEajz9F8aRYvnu283G`, READY, Commit `cb5e144f2a2d01e2e5534aada7508a68289d0a0b`.
+- Build erfolgreich (Next.js 16.5.1, TypeScript und Deployment-Abschluss). Kein automatisierter iOS-/Android-Touchtest.
+- Nächste Schritte: echte SVG-Sticker-Sammlung mit geklärter Lizenz lokal bündeln; Pixelierungs-Preview und Export auf denselben Renderer bringen; kontextabhängige Mobile-Toolbar statt dauerhaft sichtbarer Regler; Pointer-Gesten auf realem iPhone/Android testen.
