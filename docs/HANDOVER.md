@@ -1114,3 +1114,15 @@ zu bezeichnen.
 - Korrektur-Commit: `b90da5fc1b6efeba0deb12560deb2e9b30ac8c02` (`fix: render draft delete action in studio cards`). Production-Deployment `dpl_7XHxZJ2ZvZhK8QX8gc7zCqvFJEQs` = `READY`; Next.js compile, TypeScript und 19/19 statische Seiten erfolgreich.
 - Kein Live-Löschtest durchgeführt. Nutzer soll die Seite einmal vollständig neu laden; Button befindet sich auf jeder Entwurfskarte am unteren Rand unter einer Trennlinie.
 - Nächster Schritt: Nutzer bestätigt Sichtbarkeit und testet Löschung zunächst mit einem entbehrlichen Testentwurf.
+
+
+## 52. Swipe-Aktionen für Entwürfe und Bild-Add-on-Menü (14.12.2026)
+
+- UX-Anforderung: keine zusätzliche Löschen-Zeile unter jeder Entwurfskarte und keine grüne Erfolgsnotification nach dem Löschen. Stattdessen native Swipe-Aktionen: nach rechts wischen legt links eine rote Löschen-Fläche mit Papierkorb frei; nach links wischen legt rechts eine gelbe Archivieren-Fläche mit Archiv-Icon frei. Die Aktion wird durch Tippen auf die eingeblendete Fläche bestätigt; Löschen fragt zusätzlich per Browser-Confirm nach.
+- Umsetzung: kompakte SwipeDraftCard mit Pointer-Gesten und `touch-pan-y`, Vordergrundkarte verschiebt sich horizontal; die Karte bleibt geschlossen in ihrer bisherigen Höhe. `deleteDraftContentPiece` leitet nach Erfolg ohne grüne `deleted`-Notification zurück ins Studio.
+- Archivierung: `content_pieces.archived_at timestamptz` ergänzt; Migration `20261214193000_add_content_piece_archiving.sql` wurde live auf Supabase angewendet. `archiveDraftContentPiece` setzt `archived_at` nur für Entwürfe im eigenen Workspace mit berechtigter Rolle. Die Studio-Liste filtert auf `status='draft'` und `archived_at IS NULL`; archivierte Beiträge bleiben in der Datenbank erhalten und werden nicht gelöscht.
+- Bild-Add-ons: pinkes Stift-Icon oben rechts auf der Bildfläche öffnet ein Popup-Menü mit Farblook/Vignette, Bereiche verpixeln, Sticker, Text-Layer und CTA-Presets. Diese Einträge sind aktuell bewusst deaktiviert und als „BALD“ markiert; die Funktionen selbst sind noch nicht implementiert.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/actions.ts`, `src/app/[locale]/workspace/studio/page.tsx`; neue Migration oben.
+- Commits: `280d7ff` (Archiv-Spalte/Action/Query + Notification entfernt), `9eea33f` (Swipe-Karten), `2ef2143` (Add-on-Menü), `2f4775b`/`1f9d805` (Archiv-Icon-Exportkorrektur).
+- Build `dpl_2TE7dkENBsy6Lon3nffH6Q7BfPQH` schlug wegen nicht existierendem Phosphor-Export `ArchiveBox` fehl. Im Folge-Commit wurde der gültige Export `ArchiveBoxIcon` verwendet und auch die JSX-Komponente angepasst. Neuer Production-Build `dpl_F4C6v9cq1zNTBZRmWLw8BCmW6qHn` läuft; beim letzten Statusabruf noch `BUILDING`, TypeScript-Ergebnis steht aus.
+- Nächster Schritt: Buildstatus prüfen, ggf. TS-/Buildfehler korrigieren, Handover ergänzen. Nach READY iPhone testen: Swipe rechts/links, Schließen der Aktion, Löschen, Archivieren und Stift-Popup. Kein echter iPhone-Test durch den Agenten.
