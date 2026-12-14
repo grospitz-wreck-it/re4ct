@@ -1,2 +1,0 @@
-import Link from 'next/link';
-export default function NotFound() { return <main className="grid min-h-screen place-items-center bg-[#f7f5f0] p-6 text-center"><div><p className="text-sm font-black tracking-[.2em] text-[#ff2e93]">404 / LOST IN THE FEED</p><h1 className="mt-4 text-6xl font-black tracking-[-.07em]">Nothing here.</h1><Link className="mt-8 inline-flex rounded-full bg-[#171717] px-6 py-3 text-sm font-bold text-white" href="/">Back home</Link></div></main>; }
