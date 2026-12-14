@@ -1089,3 +1089,17 @@ zu bezeichnen.
 - Commit: `cd7518fbb1693c3c8fd723a2b47f7468803d2d6b` (`refine: place mobile preview below post input`).
 - Production-Deployment `dpl_3AMWKKDiMyKwXyF31kXTG3suTcpz` ist `READY`; Next.js-Compile und TypeScript-Prüfung erfolgreich, 19/19 statische Seiten generiert. Kein echter iPhone-UX-Test durch den Agenten.
 - Nächster Schritt: Nutzer prüft mobile Reihenfolge, ob die Zielkonten/Marke standardmäßig eingeklappt sind und ob die Preview nach dem Medien-Upload unmittelbar erreichbar ist. Planner separat spezifizieren und implementieren, wenn die Basis-UX abgenommen ist.
+
+
+## 50. Entwürfe löschen und Editor-Roadmap (14.12.2026)
+
+- Entwürfe in der Studio-Übersicht sind jetzt einzeln löschbar; vor dem Löschen erscheint eine Browser-Sicherheitsabfrage. Löschberechtigt sind Owner/Admin/Editor. Die Server Action prüft Workspace-Zugehörigkeit und den Status `draft`; geplante, freigegebene oder veröffentlichte Inhalte können über diese Aktion nicht gelöscht werden.
+- Vor dem Löschen des Content-Piece werden alle zugehörigen Medienobjekte aus Cloudflare R2 bzw. dem Legacy-Supabase-Storage entfernt. Erst danach wird der Content-Piece-Datensatz gelöscht; referenzierte Asset-Metadaten und Ziele werden per bestehender FK-CASCADE entfernt. Bei Storage-Fehler wird der Datensatz nicht entfernt und die Aktion meldet einen Fehler.
+- Die Liste „Deine letzten Entwürfe“ filtert jetzt explizit auf `status='draft'`. Damit verschwinden Beiträge künftig automatisch aus dieser Liste, sobald der Planner sie erfolgreich auf `scheduled` setzt. Der Planner muss den Content-Piece-Status erst nach erfolgreicher Speicherung des Planungsvorgangs umstellen; bei fehlgeschlagener Planung bleibt `draft` erhalten. Geplante Inhalte gehören dann in die Planner-Ansicht.
+- Geänderte Dateien: `src/app/[locale]/workspace/studio/actions.ts`, `src/app/[locale]/workspace/studio/page.tsx`, `src/components/workspace/content-studio.tsx`.
+- Commit: `57e9b973869f398eea1a1a1b6b62128472098cb0` (`feat: add safe deletion for content drafts`).
+- Production-Deployment `dpl_45TtupuRWyxMUhnQWXcWbX2a47f7` steht auf `READY`; Next.js-Compile, TypeScript und Generierung von 19/19 statischen Seiten erfolgreich. Keine lokale Lint-/Test-Ausführung und kein Live-Löschtest durchgeführt.
+- Neue Editor-Anforderung aufgenommen: nicht-destruktive Bildkorrekturen (Helligkeit/Kontrast/Sättigung/Farbtemperatur, Vignette), frei positionierbare Pixelierungsbereiche, Sticker, Text-Layer und anpassbare CTA-Presets. Diese Funktionen gehören in ein einheitliches Layer-/Canvas-Dokument pro Bild/Slide, nicht in separate Content-Pieces.
+- Technische Leitplanke für den nächsten Editor-Zyklus: zuerst Canvas-Dokumentmodell und Renderer so erweitern, dass Preview und späterer Export dieselbe Darstellung verwenden. Filter und Vignette als Bildattribute; Pixelierungsbereiche, Sticker, Text und CTA als typisierte Overlay-Layer mit Position, Größe, Rotation, Reihenfolge und Sichtbarkeit. Originalbild im R2 bleibt unverändert. Undo/Redo und mobile Touch-Manipulation von Anfang an berücksichtigen.
+- Empfohlene Implementierungsreihenfolge: (1) Renderer/Layer-Modell + Undo/Redo, (2) Farbkorrektur/Vignette, (3) Text/Sticker/CTA-Presets, (4) frei aufziehbare Pixelierungsbereiche. Pixelierung zuletzt, weil sie echte lokale Bildregionen und einen verlässlichen Export-Renderer benötigt.
+- Nächster Schritt: Nutzer testet Entwurfslöschung. Danach Editor in zusammenhängenden Scheiben umsetzen; nicht alle Effekte als lose CSS-Controls in den bestehenden Preview-Code stecken.
