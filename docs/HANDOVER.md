@@ -1,5 +1,23 @@
 # re4ct – Handover
 
+## Content-Studio Effekte – Feature-Rundumschlag
+- `src/components/workspace/canvas-effects-panel.tsx`: funktionsfähiges Panel mit Farblook-Presets (Original/Warm/Pop/Mono/Film), Helligkeit, Kontrast, Sättigung, Wärme und Vignette.
+- Stift-Menü aktiviert: Farblook, Unkenntlichkeitsbereich, Sticker, Text-Layer und CTA erzeugen/öffnen Editor-Funktionen statt „BALD“-Platzhalter.
+- `canvas_document` Version 3 speichert per-Bild-Korrekturen und globale Overlay-Layer; Originalbilder bleiben unverändert. Layer können ausgewählt, inhaltlich angepasst, ein-/ausgeblendet und gelöscht werden.
+- Undo/Redo mit begrenztem Verlauf; Bildlook-Änderungen und Layer-Operationen werden in der Vorschau und im geplanten Publikationsrender berücksichtigt.
+- Studio lädt gespeicherte Bildkorrekturen beim Wiederöffnen. Server begrenzt auf 10 Medien und 40 Overlay-Layer.
+- Pixelbereich wird in der Preview als Blur-/Maskenfläche dargestellt und beim Export pixeliert. iPhone-/Android-Interaktion und Meta-Export bleiben gesondert zu prüfen.
+
+
+## Content-Studio Effekte – Feature-Rundumschlag
+- `src/components/workspace/canvas-effects-panel.tsx`: funktionsfähiges Panel mit Farblook-Presets (Original/Warm/Pop/Mono/Film), Helligkeit, Kontrast, Sättigung, Wärme und Vignette.
+- Stift-Menü ist aktiviert: Farblook, Unkenntlichkeitsbereich, Sticker, Text-Layer und CTA erzeugen/öffnen echte Editor-Funktionen statt „BALD“-Platzhalter.
+- `canvas_document` Version 3 speichert per-Bild-Korrekturen und globale Overlay-Layer; Originalbilder bleiben unverändert. Layer können ausgewählt, inhaltlich angepasst, ein-/ausgeblendet und gelöscht werden.
+- Preview und geplanter Export rendern Farbkorrekturen und Overlays. Pixelbereich wird in der Preview als Blur-/Maskenfläche dargestellt und beim Export pixeliert.
+- Studio lädt gespeicherte Bildkorrekturen beim Wiederöffnen. Server begrenzt auf 10 Medien und 40 Overlay-Layer.
+- Build- und Deploymentstatus folgt nach Feature-Commit. iPhone-/Android-Interaktion und Meta-Export bleiben gesondert zu prüfen.
+
+
 ## Home-Feinschliff: Monatsziffer und persistenter Hintergrund (14.12.2026)
 - Commit `adcc9cf977d425e7c72dee5266b5df77fdd014db`: Monatsziffer im Dashboard-Header nach links in den Zwischenraum zwischen Titel und Kalender-Icon verschoben; mit CSS-Maske nach unten ausgefadet, damit die Ziffer die Tageskacheln nicht überlagert.
 - Commit `efb3f7aaef8e3b02e2e9d1780d54d579ab0319ce`: Workspace-Hintergrundgrafik im Layout als fixed SVG über die gesamte Viewport-Höhe angelegt. Pinke/gelbe Wellen bleiben beim Scrollen sichtbar; Header und Inhalt liegen darüber.

@@ -20,6 +20,8 @@ export async function saveContentPiece(formData:FormData){
  let mediaIds:string[]=[],canvasDocument:Record<string,unknown>|null=null;
  try{mediaIds=JSON.parse(String(formData.get('media_asset_ids')||'[]'));canvasDocument=JSON.parse(String(formData.get('canvas_document')||'null'));}catch{redirect('/workspace/studio?error=invalid_media');}
  if(!Array.isArray(mediaIds)||mediaIds.some(v=>typeof v!=='string')||mediaIds.length>10)redirect('/workspace/studio?error=invalid_media');
+ if(canvasDocument&&(!Array.isArray((canvasDocument as any).elements)||(canvasDocument as any).elements.length>10||((canvasDocument as any).layers!==undefined&&!Array.isArray((canvasDocument as any).layers))||((canvasDocument as any).layers||[]).length>40))redirect('/workspace/studio?error=invalid_media');
+ if(canvasDocument&&(!Array.isArray((canvasDocument as any).elements)||(canvasDocument as any).elements.length>10||!Array.isArray((canvasDocument as any).layers)||(canvasDocument as any).layers.length>40))redirect('/workspace/studio?error=invalid_media');
  if(!caption&&!mediaIds.length)redirect('/workspace/studio?error=empty_caption');
  if(scheduledAt&&!targetIds.length)redirect('/workspace/studio?error=no_targets');
  const format=String((canvasDocument as any)?.format||'portrait'),mode=String((canvasDocument as any)?.mode||'single');

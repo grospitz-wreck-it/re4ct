@@ -1,5 +1,21 @@
 # re4ct --- Development Manifest
 
+## Canvas Effects / Effekte-Menü
+- Effekte nicht-destruktiv halten: Originaldateien bleiben unverändert; Anpassungen und Layer im `canvas_document` persistieren.
+- Per-Bild-Adjustments: Helligkeit, Kontrast, Sättigung, Wärme, Vignette und benannte Presets. Preview und Export müssen dieselben Einstellungen verwenden.
+- Overlay-Layer: `text`, `sticker`, `cta`, `pixelate`; gemeinsame Felder für ID, Position, Größe, Rotation, zIndex, Sichtbarkeit; inhaltsspezifische Eigenschaften editierbar.
+- Mobile-first: Effekte über das vorhandene Stift-Menü öffnen; zusammenhängendes Panel mit Presets, Reglern, Ebenenliste, Sichtbarkeit, Löschen sowie Undo/Redo. Keine „BALD“-Platzhalter.
+- `canvas_document` Version 3; maximal 10 Bild-Elemente und 40 Overlay-Layer serverseitig begrenzen.
+
+
+## Canvas Effects / Effekte-Menü
+- Effekte nicht-destruktiv halten: Originaldateien bleiben unverändert; Anpassungen und Layer im `canvas_document` persistieren.
+- Per-Bild-Adjustments: Helligkeit, Kontrast, Sättigung, Wärme, Vignette und benannte Presets. Preview und Export müssen dieselben Einstellungen verwenden.
+- Overlay-Layer: `text`, `sticker`, `cta`, `pixelate`; gemeinsame Felder für ID, Position, Größe, Rotation, zIndex, Sichtbarkeit; inhaltsspezifische Eigenschaften editierbar.
+- Das bestehende Stift-Menü darf keine „BALD“-Platzhalter enthalten, wenn die Funktion angeboten wird. Controls mobile-first als zusammenhängendes Panel.
+- `canvas_document` Version 3; maximal 10 Bild-Elemente und 40 Overlay-Layer serverseitig begrenzen.
+
+
 ## Workspace-Hintergrund und Monatsziffer
 - Brand-Wellen liegen auf einer viewport-festen Hintergrundebene des Workspace-Layouts, nicht in der Home- oder Aktionskarte. Sie müssen beim vertikalen Scrollen sichtbar bleiben.
 - Monatsziffer sitzt im Kalender-Header zwischen Titel und Kalender-Icon und wird nach unten weich ausgeblendet, bevor sie Tageskacheln visuell dominiert.
