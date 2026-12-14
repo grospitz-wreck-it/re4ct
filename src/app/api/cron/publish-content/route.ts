@@ -67,7 +67,7 @@ export async function GET(request:Request){
  // A worker that died after contacting Meta may have published successfully. Never auto-retry an ambiguous in-flight job.
  const stuckBefore=new Date(Date.now()-15*60*1000).toISOString();
  await db.from('content_piece_publications').update({status:'needs_review',last_error:'Worker wurde während der Veröffentlichung unterbrochen. Bitte das Zielkonto prüfen, bevor erneut veröffentlicht wird.'}).eq('status','publishing').lt('started_at',stuckBefore);
- const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status').eq('status','scheduled').lte('scheduled_at',now).limit(25);
+ const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status,publication_media').eq('status','scheduled').lte('scheduled_at',now).limit(25);
  if(pieceError)return NextResponse.json({error:'Scheduled content query failed'},{status:500});
  let created=0,processed=0,published=0,failed=0,review=0;
  for(const piece of pieces||[]){
@@ -88,7 +88,7 @@ export async function GET(request:Request){
   processed++;
   try{
    const [{data:piece,error:contentError},{data:account,error:accountError},{data:tokenRow,error:tokenError}]=await Promise.all([
-    db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,workspace_id').eq('id',job.content_piece_id).single(),
+    db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,workspace_id,publication_media').eq('id',job.content_piece_id).single(),
     db.from('social_accounts').select('id,account_type,provider_account_id,page_id,name,is_enabled').eq('id',job.social_account_id).single(),
     db.from('social_account_tokens').select('access_token_ciphertext,token_expires_at').eq('social_account_id',job.social_account_id).single()
    ]);
@@ -98,13 +98,18 @@ export async function GET(request:Request){
    const token=decryptSocialToken(tokenRow.access_token_ciphertext);
    let imageUrl:string|null=null;
    if(piece.content_type==='image_post'){
-    const {data:asset,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();
-    if(assetError||!asset)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);
-    if(account.account_type==='instagram_professional'){
-     const ratio=asset.width/asset.height;
-     if(ratio<0.8||ratio>1.91)throw graphError('Instagram-Feed-Bilder müssen ein Seitenverhältnis zwischen 4:5 und 1,91:1 haben. Bitte das Bild im Composer passend zuschneiden.',422);
+    const publicationMedia=piece.publication_media as {storage_path?:string;storage_provider?:string;mime_type?:string;width?:number;height?:number}|null;
+    let asset=publicationMedia?.storage_path?publicationMedia:null;
+    if(!asset){
+     const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();
+     if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);
+     asset=original;
     }
-    imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;
+    if(account.account_type==='instagram_professional'){
+     const ratio=Number(asset.width)/Number(asset.height);
+     if(ratio<0.8||ratio>1.91)throw graphError('Instagram-Feed-Bilder müssen ein Seitenverhältnis zwischen 4:5 und 1,91:1 haben. Bitte im Composer ein 4:5-Veröffentlichungsbild erzeugen.',422);
+    }
+    imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path!):(await db.storage.from('content-media').createSignedUrl(asset.storage_path!,3600)).data?.signedUrl||null;
     if(!imageUrl)throw graphError('Das Bild konnte nicht für Meta bereitgestellt werden.',500);
    }
    const caption=formatCaption(piece);

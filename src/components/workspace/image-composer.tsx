@@ -10,6 +10,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(''),[piece,setPiece]=useState(''),[asset,setAsset]=useState('');
  const [dims,setDims]=useState({width:0,height:0}),[scale,setScale]=useState(1),[rotation,setRotation]=useState(0),[offset,setOffset]=useState({x:0,y:0});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[saved,setSaved]=useState(false);
+ const canvasRef=useRef<HTMLDivElement>(null);
  const drag=useRef<{id:number;x:number;y:number;ox:number;oy:number}|null>(null);
  const pinch=useRef<{distance:number;scale:number}|null>(null);
  async function pick(f?:File){
@@ -25,7 +26,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
  function down(e:React.PointerEvent<HTMLDivElement>){if(!file||busy)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};}
  function move(e:React.PointerEvent<HTMLDivElement>){const d=drag.current;if(d&&d.id===e.pointerId)setOffset({x:d.ox+e.clientX-d.x,y:d.oy+e.clientY-d.y});}
  async function save(){
-  if(!file||busy)return;setBusy(true);setMessage('Bild wird sicher gespeichert …');
+  if(!file||busy||saved)return;setBusy(true);setMessage('Bild wird sicher gespeichert …');
   const db=createClient();let pid=piece,aid=asset,path='';
   try{
    if(!pid){const {data,error}=await db.from('content_pieces').insert({workspace_id:workspaceId,created_by:userId,title:file.name.replace(/\\.[^.]+$/,'').slice(0,160)||'Bildpost',content_type:'image_post',status:'draft',canvas_document:{version:1,width:1080,height:1350,elements:[]}}).select('id').single();if(error||!data)throw new Error('Bildpost konnte nicht angelegt werden.');pid=data.id;setPiece(pid);}
@@ -33,8 +34,19 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
     const {error:metaError}=await db.from('content_media_assets').insert({id:aid,workspace_id:workspaceId,content_piece_id:pid,created_by:userId,storage_path:path,mime_type:file.type,byte_size:file.size,width:dims.width,height:dims.height});
     if(metaError){await db.storage.from('content-media').remove([path]);throw new Error('Bild wurde übertragen, Asset-Metadaten konnten nicht gespeichert werden.');}setAsset(aid);
    }
+   const rect=canvasRef.current?.getBoundingClientRect();if(!rect?.width)throw new Error('Arbeitsfläche ist nicht verfügbar.');
+   const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+   const context=canvas.getContext('2d');if(!context){bitmap.close();throw new Error('Bildexport wird auf diesem Gerät nicht unterstützt.');}
+   context.fillStyle='#f7f5f0';context.fillRect(0,0,1080,1350);
+   const fit=Math.min(1080/dims.width,1350/dims.height),pixelRatio=1080/rect.width;
+   context.translate(540+offset.x*pixelRatio,675+offset.y*pixelRatio);context.rotate(rotation*Math.PI/180);context.scale(scale,scale);
+   context.drawImage(bitmap,-dims.width*fit/2,-dims.height*fit/2,dims.width*fit,dims.height*fit);bitmap.close();
+   const rendered=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Bildexport fehlgeschlagen.')),'image/jpeg',.92));
+   const publicationPath=workspaceId+'/'+pid+'/publish-'+crypto.randomUUID()+'.jpg';
+   const {error:renderUploadError}=await db.storage.from('content-media').upload(publicationPath,rendered,{contentType:'image/jpeg',upsert:false});
+   if(renderUploadError)throw new Error('Das zugeschnittene Veröffentlichungsbild konnte nicht gespeichert werden: '+renderUploadError.message);
    const doc={version:1,width:1080,height:1350,elements:[{id:aid,type:'image',assetId:aid,x:offset.x,y:offset.y,width:dims.width,height:dims.height,rotation,scale,zIndex:1}]};
-   const {error}=await db.from('content_pieces').update({canvas_document:doc}).eq('id',pid).eq('workspace_id',workspaceId);if(error)throw new Error('Bild hochgeladen, aber Layout konnte nicht gespeichert werden.');
+   const {error}=await db.from('content_pieces').update({canvas_document:doc,publication_media:{storage_path:publicationPath,storage_provider:'supabase',mime_type:'image/jpeg',width:1080,height:1350}}).eq('id',pid).eq('workspace_id',workspaceId);if(error){await db.storage.from('content-media').remove([publicationPath]);throw new Error('Bild hochgeladen, aber Layout konnte nicht gespeichert werden.');}
    setSaved(true);setMessage('Bildpost gespeichert.');router.refresh();
   }catch(e){setMessage(e instanceof Error?e.message:'Speichern fehlgeschlagen.');}
   finally{setBusy(false);}
@@ -45,7 +57,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
   <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-3 py-3">
    <div className="flex w-full max-w-[620px] justify-between px-1 text-[10px] font-bold text-white/45"><span>ARBEITSFLÄCHE</span><span>{file?dims.width+' × '+dims.height:'Noch kein Bild'}</span></div>
    <div className="relative flex min-h-0 w-full max-w-[620px] flex-1 items-center justify-center overflow-hidden rounded-[24px] bg-[#292929] p-3 sm:p-5">
-    <div className="relative aspect-[4/5] h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl bg-[#f7f5f0] shadow-2xl" style={{height:'min(100%, 76vh)'}}>
+    <div ref={canvasRef} className="relative aspect-[4/5] h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl bg-[#f7f5f0] shadow-2xl" style={{height:'min(100%, 76vh)'}}>
      <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={()=>pinch.current=null} style={{touchAction:'none'}}>
       {url?<img src={url} alt="Bild auf der Arbeitsfläche" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-h-full max-w-full select-none object-contain" style={{transform:'translate(calc(-50% + '+offset.x+'px),calc(-50% + '+offset.y+'px)) rotate('+rotation+'deg) scale('+scale+')'}}/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-[#171717]"><span className="grid size-14 place-items-center rounded-2xl bg-[#ffe500]"><ImageIcon size={28}/></span><p className="text-sm font-black">Dein Bild. Deine Bühne.</p><p className="max-w-[220px] text-[11px] leading-5 text-black/45">Foto aufnehmen oder aus deiner Galerie wählen.</p></div>}
      </div>
