@@ -1737,3 +1737,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Build-Log bestätigt Next.js Compile, TypeScript-Prüfung, Generierung aller 25 statischen Seiten und Deployment-Abschluss.
 - Vorherige fehlgeschlagene Zwischenbuilds wurden durch den finalen READY-Stand ersetzt. Der zuletzt ausgelieferte Stand enthält die Format-/Carousel-Korrekturen und die aktualisierte Worker-Logik.
 - Noch keine echten Plattformtests für 1:1, 16:9, 9:16 Story oder Carousel durchgeführt. Build-Status ist keine Meta-Abnahme. Vor dem ersten Live-Post jedes Format kontrolliert testen.
+
+
+### Carousel UX – Drag & Drop (14.12.2026)
+
+- Reihenfolge der Slides wird per Drag & Drop geändert, nicht über Pfeile.
+- Thumbnail-Leiste ist die Sortierfläche. Reihenfolge wird durch die Medien-Array-Reihenfolge gespeichert und beim Render/Publish in genau dieser Reihenfolge verwendet.
+- Desktop HTML Drag & Drop, Touch Pointer-Drag.
+- Deployment `dpl_9mHazdUncMnkf8rAbAZzRzdZSZj2` war beim Dokumentations-Update noch im Build; vor Test READY prüfen.
