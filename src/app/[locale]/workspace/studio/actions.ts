@@ -50,14 +50,9 @@ export async function deleteDraftContentPiece(formData:FormData){
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
  if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
- const {data:piece}=await supabase.from('content_pieces').select('id,status').eq('id',id).eq('workspace_id',membership.workspace_id).maybeSingle();
- if(!piece)redirect('/workspace/studio?error=delete_failed');if(piece.status!=='draft')redirect('/workspace/studio?error=not_draft');
- const {data:assets,error:assetsError}=await supabase.from('content_media_assets').select('storage_path,storage_provider').eq('content_piece_id',id).eq('workspace_id',membership.workspace_id);
- if(assetsError)redirect('/workspace/studio?error=delete_failed');
- try{for(const asset of assets||[]){if(asset.storage_provider==='r2')await deleteR2Object(asset.storage_path);else{const {error}=await supabase.storage.from('content-media').remove([asset.storage_path]);if(error)throw error;}}}
- catch(error){console.error('Draft media cleanup failed:',error instanceof Error?error.message:'unknown');redirect('/workspace/studio?error=delete_failed');}
- const {error}=await supabase.from('content_pieces').delete().eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft');
- if(error)redirect('/workspace/studio?error=delete_failed');revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio');
+ const {data,error}=await supabase.from('content_pieces').update({deleted_at:new Date().toISOString(),archived_at:null}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).select('id').maybeSingle();
+ if(error||!data)redirect('/workspace/studio?error=delete_failed');
+ revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio');
 }
 
 
@@ -67,7 +62,19 @@ export async function archiveDraftContentPiece(formData:FormData){
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
  if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
- const {data,error}=await supabase.from('content_pieces').update({archived_at:new Date().toISOString()}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').is('archived_at',null).select('id').maybeSingle();
+ const {data,error}=await supabase.from('content_pieces').update({archived_at:new Date().toISOString()}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
  if(error||!data)redirect('/workspace/studio?error=archive_failed');
+ revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio');
+}
+
+
+export async function restoreDraftContentPiece(formData:FormData){
+ const id=String(formData.get('id')||'').trim();if(!id)redirect('/workspace/studio?error=restore_failed');
+ const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
+ const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
+ const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
+ const {data,error}=await supabase.from('content_pieces').update({deleted_at:null,archived_at:null}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').not('deleted_at','is',null).select('id').maybeSingle();
+ if(error||!data)redirect('/workspace/studio?error=restore_failed');
  revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio');
 }
