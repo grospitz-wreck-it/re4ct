@@ -1289,3 +1289,5 @@ zu bezeichnen.
 - Server Action validiert Pfad und Render-Metadaten. Instagram-Textposts und derzeit nicht unterstützte Mehrbild-Scheduler-Posts werden vor dem Speichern abgewiesen.
 - Publishing bleibt bis zur erfolgreichen Datenbankprüfung und einem separat freigegebenen Instagram-Test deaktiviert.
 - Code-Änderung erstellt; Production-Build steht noch aus. Keine Geräte-E2E-Abnahme behauptet.
+
+- Build 1 für Commit `63c32fcc39e9543781fcd257ffbb4687ea2a15d5` kompilierte, scheiterte anschließend aber im TypeScript-Check an einer fehlenden State-Deklaration für den Render-Pending-Zustand. Korrektur ist im Folgecommit enthalten; keine erfolgreiche Auslieferung dieses ersten Builds behaupten.

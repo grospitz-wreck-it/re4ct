@@ -1662,3 +1662,5 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Render wird in `content-media` gespeichert und über `publication_media` persistiert; Server Action prüft Renderpfad und feste Export-Metadaten.
 - Geplante Instagram-Textposts und geplante Mehrbildposts werden serverseitig abgewiesen, solange der Publisher dafür keine Unterstützung hat.
 - Build-/Deployment-Verifikation steht aus. Publishing-Feature-Flag bleibt aus; keine Live-Veröffentlichung.
+
+- Erster Build von Commit `63c32fcc39e9543781fcd257ffbb4687ea2a15d5`: Compile erfolgreich, TypeScript-Check wegen fehlender `preparingRender`-State-Deklaration fehlgeschlagen. Korrektur im Folgecommit; Production-Status noch offen.
