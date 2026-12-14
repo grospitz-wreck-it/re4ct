@@ -428,3 +428,57 @@ Graph API oder Supabase Persistenz sein.
 - Nach erfolgreicher Verbindung Kontenliste und DB-Persistenz prüfen.
 - OAuth-Callback muss State-Cookie bei erfolgreichem/fehlgeschlagenem
   Ablauf löschen; kurze Cookie-Laufzeit begrenzt verbleibenden Zustand.
+
+
+## 19. Meta OAuth – serverseitiger One-Time-State statt Browser-Cookie (14.12.2026)
+
+### Ursache
+Mehrere Production-Callbacks auf `re4ct.vercel.app` meldeten
+`missing_state_cookie`, obwohl Meta sowohl Authorization Code als auch
+State zurücklieferte. Der Cookie-Ansatz wurde nach zwei unterschiedlichen
+Setzmethoden verworfen; weitere Wiederholung wäre nicht sinnvoll.
+
+### Supabase-Migration
+Migration `20261214111715_create_social_oauth_states` wurde auf dem
+Production-Projekt `jdtiwgwnxoslrmzewwwn` angewendet.
+Tabelle `public.social_oauth_states`:
+- SHA-256-Hash des State als Primärschlüssel (Klartext-State wird nicht gespeichert)
+- `user_id`, `workspace_id`, `created_at`, `expires_at`, `consumed_at`
+- RLS aktiviert
+- Rechte für PUBLIC, anon und authenticated entzogen
+- ausschließlich service_role darf serverseitig zugreifen
+- FK-Cascades bei Löschung von User/Workspace
+- Index auf expires_at
+
+### Codeänderungen
+- `src/lib/social/meta.ts`: `hashOAuthState` (SHA-256).
+- `src/app/api/social/meta/connect/route.ts`:
+  - authentifizierten User und Owner/Admin/Editor-Mitgliedschaft prüfen
+  - State erzeugen und nur dessen SHA-256-Hash in Supabase speichern
+  - an User und Workspace binden, 10 Minuten gültig
+  - abgelaufene Einträge opportunistisch löschen
+  - keine State-Cookies mehr setzen
+- `src/app/api/social/meta/callback/route.ts`:
+  - Code und State verlangen
+  - State atomar nur einmal und nur vor Ablauf verbrauchen
+  - User-Session muss dem gebundenen User entsprechen
+  - Workspace-Mitgliedschaft und Rolle erneut prüfen
+  - erst danach Meta Code/Token austauschen und Konten speichern
+- Keine neuen Environment Variables; bestehende serverseitige
+  `SUPABASE_SECRET_KEY` wird über den vorhandenen Admin Client verwendet.
+
+### Sicherheitsmodell
+Der State bleibt kryptografisch zufällig (32 Bytes), wird nur gehasht
+persistiert und nach einmaligem Verbrauch als verbraucht markiert.
+Ein zweiter Callback, ein abgelaufener State oder ein anderer User wird
+fail-closed abgewiesen. Keine Abhängigkeit von Drittanbieter-Cookies
+oder dem eigenen State-Cookie im Browser.
+
+### Verifikation / offene Punkte
+- Migration erfolgreich angewendet und in Supabase-Migrationsliste sichtbar.
+- Tabellenexistenz und RLS/Grants nach Anwendung prüfen.
+- Production Build für den Code-Commit steht noch aus.
+- OAuth-E2E-Test steht noch aus: erfolgreicher State-Verbrauch, Meta Token
+  Exchange, Page/Instagram Discovery, verschlüsselte Token-Speicherung und
+  Anzeige im Dialog.
+- Nach READY genau einen OAuth-Versuch durchführen und Runtime-Logs prüfen.

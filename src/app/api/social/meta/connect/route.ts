@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
-import {createOAuthState} from '@/lib/social/meta';
+import {createOAuthState, hashOAuthState} from '@/lib/social/meta';
+import {createAdminClient} from '@/lib/supabase/admin';
 
 const GRAPH_VERSION = 'v27.0';
 
@@ -21,6 +22,20 @@ export async function GET(request: Request) {
   const appId = process.env.META_APP_ID;
   if (!appId) return fail('meta_config');
   const state = createOAuthState();
+  const admin = createAdminClient();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + 10 * 60 * 1000).toISOString();
+  await admin.from('social_oauth_states').delete().lt('expires_at', now.toISOString());
+  const {error: stateInsertError} = await admin.from('social_oauth_states').insert({
+    state_hash: hashOAuthState(state),
+    user_id: user.id,
+    workspace_id: membership.workspace_id,
+    expires_at: expiresAt
+  });
+  if (stateInsertError) {
+    console.error('Meta OAuth state persistence failed:', stateInsertError.message);
+    return fail('oauth_state_store');
+  }
   const redirectUri = process.env.META_REDIRECT_URI || new URL('/api/social/meta/callback', request.url).toString();
   const url = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
   url.searchParams.set('client_id', appId);
@@ -28,7 +43,5 @@ export async function GET(request: Request) {
   url.searchParams.set('state', state);
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', ['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish'].join(','));
-  const response = NextResponse.redirect(url);
-  response.cookies.set('__Host-re4ct_meta_oauth_state', state, {httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 600});
-  return response;
+  return NextResponse.redirect(url);
 }

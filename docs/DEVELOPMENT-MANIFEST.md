@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.6 · **Stand:** 14.12.2026\
+**Version:** 1.7 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1187,3 +1187,24 @@ keine doppelten Erklärungen oder redundanten Buttons.
   `Set-Cookie`-Header zusammen mit der 302-Weiterleitung erhält.
 - Attribute bleiben `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`.
 - Callback-State-Vergleich bleibt unverändert und fail-closed.
+
+
+# 32. Meta OAuth State Store – serverseitig in Supabase
+
+- Der Browser-State-Cookie wurde vollständig aus dem Meta OAuth-Flow entfernt.
+- Connect erzeugt weiterhin einen kryptografisch zufälligen 256-Bit-State.
+- Gespeichert wird ausschließlich SHA-256(state), nie der Klartext-State.
+- State-Datensatz bindet den OAuth-Vorgang an `user_id` und `workspace_id`.
+- Ablaufzeit: 10 Minuten.
+- Callback verbraucht den Datensatz atomar per UPDATE mit Bedingungen
+  `consumed_at IS NULL` und `expires_at > now()`.
+- Nur ein Callback kann einen Datensatz erfolgreich verbrauchen; Replay,
+  Ablauf und fehlende Datensätze werden abgewiesen.
+- Tabelle `public.social_oauth_states`: RLS aktiviert, keine Rechte für
+  PUBLIC/anon/authenticated; nur serverseitige `service_role`-Zugriffe.
+- Die Supabase Secret API Key bleibt ausschließlich serverseitig in
+  `SUPABASE_SECRET_KEY`; niemals in Browser-Code.
+- Nach erfolgreichem State-Verbrauch wird die aktuelle Supabase-Session
+  geprüft und muss derselben User-ID wie der gespeicherte Vorgang gehören.
+- Membership wird für genau den gebundenen Workspace erneut geprüft.
+- Keine Cookie-Abhängigkeit, kein CSRF-Bypass, kein OAuth-State-Logging.

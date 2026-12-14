@@ -1,5 +1,5 @@
 import 'server-only';
-import {createCipheriv, createDecipheriv, randomBytes} from 'node:crypto';
+import {createCipheriv, createDecipheriv, createHash, randomBytes} from 'node:crypto';
 
 function encryptionKey() {
   const value = process.env.SOCIAL_TOKEN_ENCRYPTION_KEY;
@@ -25,3 +25,7 @@ export function decryptSocialToken(value: string) {
 }
 
 export function createOAuthState() { return randomBytes(32).toString('hex'); }
+
+export function hashOAuthState(state: string) {
+  return createHash('sha256').update(state, 'utf8').digest('hex');
+}

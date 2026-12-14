@@ -1,8 +1,7 @@
 import {NextRequest, NextResponse} from 'next/server';
-import {cookies} from 'next/headers';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
-import {encryptSocialToken} from '@/lib/social/meta';
+import {encryptSocialToken, hashOAuthState} from '@/lib/social/meta';
 
 const GRAPH_VERSION = 'v27.0';
 type GraphPage = {id:string;name:string;access_token:string;picture?:{data?:{url?:string}};instagram_business_account?:{id:string;username?:string;profile_picture_url?:string}};
@@ -23,39 +22,58 @@ export async function GET(request: NextRequest) {
   };
   const code = request.nextUrl.searchParams.get('code');
   const state = request.nextUrl.searchParams.get('state');
-  const cookieStore = await cookies();
-  const expectedState = cookieStore.get('__Host-re4ct_meta_oauth_state')?.value;
-  cookieStore.delete('__Host-re4ct_meta_oauth_state');
-  const stateFailure = !code
-    ? 'missing_code'
-    : !state
-      ? 'missing_returned_state'
-      : !expectedState
-        ? 'missing_state_cookie'
-        : state !== expectedState
-          ? 'state_mismatch'
-          : null;
-  if (stateFailure) {
-    console.warn('Meta OAuth state validation failed:', JSON.stringify({
-      reason: stateFailure,
+  if (!code || !state) {
+    console.warn('Meta OAuth callback missing parameters:', JSON.stringify({
       host: request.nextUrl.host,
-      callbackPath: request.nextUrl.pathname,
       hasCode: Boolean(code),
-      hasReturnedState: Boolean(state),
-      hasStateCookie: Boolean(expectedState),
-      returnedStateLength: state?.length ?? 0,
-      cookieStateLength: expectedState?.length ?? 0
+      hasReturnedState: Boolean(state)
     }));
     return fail('oauth_state');
   }
-  if (!code || !state || !expectedState) return fail('oauth_state');
+
+  let admin;
+  try {
+    admin = createAdminClient();
+  } catch (error) {
+    console.error('Meta OAuth state store unavailable:', error instanceof Error ? error.message : 'unknown error');
+    return fail('config');
+  }
+
+  const {data: stateRecord, error: stateConsumeError} = await admin
+    .from('social_oauth_states')
+    .update({consumed_at: new Date().toISOString()})
+    .eq('state_hash', hashOAuthState(state))
+    .is('consumed_at', null)
+    .gt('expires_at', new Date().toISOString())
+    .select('user_id,workspace_id')
+    .maybeSingle();
+
+  if (stateConsumeError || !stateRecord) {
+    console.warn('Meta OAuth state rejected:', JSON.stringify({
+      reason: stateConsumeError ? 'state_store_error' : 'state_missing_expired_or_replayed',
+      host: request.nextUrl.host,
+      hasCode: true,
+      hasReturnedState: true
+    }));
+    return fail('oauth_state');
+  }
+
   const supabase = await createClient();
   if (!supabase) return fail('config');
   const {data:{user}} = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL('/login', origin));
-  const {data: memberships} = await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1);
-  const membership = memberships?.[0];
-  if (!membership || !['owner','admin','editor'].includes(membership.role)) return fail('forbidden');
+  if (user.id !== stateRecord.user_id) {
+    console.warn('Meta OAuth state user mismatch:', JSON.stringify({host: request.nextUrl.host}));
+    return fail('oauth_state');
+  }
+
+  const {data: membership, error: membershipError} = await supabase
+    .from('workspace_memberships')
+    .select('workspace_id,role')
+    .eq('workspace_id', stateRecord.workspace_id)
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (membershipError || !membership || !['owner','admin','editor'].includes(membership.role)) return fail('forbidden');
   const appId = process.env.META_APP_ID;
   const appSecret = process.env.META_APP_SECRET;
   if (!appId || !appSecret) return fail('meta_config');
@@ -78,7 +96,6 @@ export async function GET(request: NextRequest) {
     pagesUrl.searchParams.set('access_token',longToken.access_token);
     const pageData = await graph<{data:GraphPage[]}>(pagesUrl);
     if (!pageData.data?.length) return fail('no_pages');
-    const admin = createAdminClient();
     const expiresAt = longToken.expires_in ? new Date(Date.now()+longToken.expires_in*1000).toISOString() : null;
     const scopes = ['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish'];
     for (const page of pageData.data) {
