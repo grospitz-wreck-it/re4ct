@@ -1164,3 +1164,16 @@ zu bezeichnen.
 - Nicht ausgeführt: separate ESLint-Prüfung, echter Browser-/iPhone-Interaktionstest und End-to-End-Test mit einem echten terminierten Beitrag. Publishing wird durch diesen Block noch nicht ausgelöst; der Planner verwaltet zunächst den Termin und den Status.
 - Nächster Schritt: mit einem Testbeitrag beide Plattformen auswählen, im Studio Termin setzen, speichern, im Dashboard und Planner prüfen; anschließend Slot-Plus, Wochen-/Monatsnavigation, Terminänderung und Entfernen auf Desktop und Smartphone testen. Danach Publishing-Worker/Dispatcher separat integrieren.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Für die Planner-Prüfung zuerst `planner-calendar.tsx`, `dashboard-week.tsx`, `workspace/planner/page.tsx` und `studio/actions.ts` öffnen.
+
+
+## 55. Planner UX und Scheduling-Validierung (14.12.2026)
+
+- Mobile Wochenansicht neu aufgebaut: sieben kompakte Tages-Tabs statt eines 900px breiten, horizontal abgeschnittenen Stundenrasters. Der ausgewählte Tag zeigt seine geplanten Beiträge als Karten; bei leerem Tag gibt es einen direkten Einstieg in die Planung. Desktop nutzt dieselbe Tagesauswahl und Kartenlogik; Monatsansicht bleibt als Kalenderübersicht erhalten.
+- Kalenderkarten zeigen Uhrzeit und Zielplattformen. Der Kalender ist kompakter und vermeidet 16 große leere Stundenzeilen pro Tag. Monatszellen bleiben auf kleinen Displays bedienbar.
+- Studio-Speichern unterscheidet jetzt Entwurf und Planung: bei gesetztem Termin heißt die Aktion „Beitrag planen“; nach erfolgreichem Speichern wird die Planungsbestätigung angezeigt. Vergangene Termine deaktivieren die Aktion und werden erklärt.
+- Serverseitige Validierung verlangt für geplante Beiträge mindestens ein ausgewähltes Zielkonto. Leere Beiträge bleiben unzulässig; Entwürfe ohne Termin benötigen weiterhin kein Zielkonto.
+- Keine Datenbankmigration und keine neuen Environment-Variablen.
+- Geänderte Dateien: `src/components/workspace/planner-calendar.tsx`, `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/actions.ts`.
+- Build/Deployment: Implementierung vorbereitet; Ergebnis wird nach dem folgenden Vercel-Build ergänzt. Kein iPhone-E2E-Test ausgeführt.
+- Nächster Schritt: Production-Buildstatus prüfen, danach einen zukünftigen Testbeitrag mit mindestens einem Zielkonto planen und im Planner kontrollieren.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; für Planner-/Scheduling-Arbeiten die drei oben genannten Dateien prüfen.
