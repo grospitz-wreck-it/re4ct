@@ -1,4 +1,14 @@
 
+## Content Studio – Desktop-Grid wiederhergestellt (14.12.2026)
+- Nutzerfeedback anhand Screenshot: Desktop fiel nach vorherigem Umbau wieder in eine einspaltige Vollbreiten-Form zurück. Ursache: `form`-Element hatte `className="w-full min-w-0"`; die bisherigen `xl:col-start-*` Klassen der Kinder konnten ohne Grid nicht greifen.
+- Commit `2107ce00f2129237afa053b03a4601e107187106` (`fix: restore two-column desktop content studio`) stellt das responsive Grid wieder her.
+- Ab `xl`: linke Spalte `minmax(0,1fr)`, rechte Preview-Spalte `minmax(520px,620px)`; ab `2xl` rechte Spalte `minmax(580px,720px)`. Gap ab 2xl 24px.
+- Content, Zielkonten und Brand Context bleiben links in Zeilen 1–3. Preview, Planung und ergänzende Preview-Infos sind rechts in derselben Spalte.
+- Preview-Spalte ab `xl` sticky mit `top:84px`, am Mobile weiterhin normale einspaltige Reihenfolge. Keine Formularfelder aus dem Submit entfernt.
+- Vercel Production Deployment `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` für Commit `2107ce0`: zuletzt `BUILDING`; Build/READY muss nachgeprüft werden.
+- Visuelle Abnahme nach Deployment: Desktop-Browserbreite 1440/1920 und Mobile weiterhin offen.
+
+
 ### Finaler Production-Build erfolgreich (14.12.2026)
 - Korrigierter Code-Commit `961af2a1c374b095f5f912f26e900a461bbb4a5f` (`fix: use available rotate handle icon`) ist **Production READY**.
 - Vercel Deployment `dpl_Dpm9cKkZvdBGTj3GoUejjn2KDb9q` – **READY**, Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.

@@ -39,3 +39,8 @@
 - Rotation, Skalierung, Drag, Layer-Lock, Visibility, CTA-Formen, Pixel Preview/Export, Carousel-Reihenfolge und Speichern/Wiederöffnen testen.
 - Lint, Typecheck, relevante Tests und Production-Build ausführen; nach jedem Build docs/HANDOVER.md vollständig aktualisieren.
 - Keine Aussage READY oder pixelgenau ohne passende Build-/Render-/Geräteprüfung.
+
+## Content Studio – Desktop-Layout (14.12.2026)
+- Desktop muss zweispaltig bleiben: links Content-/Metadaten-Form, rechts Live-Preview und Planung. Ursache des Regression war ein fehlendes `display:grid` am Form-Element; Grid-Column-Placement auf Children allein reicht nicht.
+- Commit `2107ce0` stellt das responsive Grid wieder her: ab xl linke flexible Content-Spalte und rechte 520–620px Preview; ab 2xl 580–720px Preview; rechte Spalte sticky. Mobile bleibt einspaltig.
+- Vercel Deployment `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` zum Dokumentationszeitpunkt BUILDING. UX-Visuelltest nach READY erforderlich.
