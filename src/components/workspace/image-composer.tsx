@@ -1,7 +1,7 @@
 'use client';
 import {useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {ArrowCounterClockwise,Check,Image as ImageIcon,Minus,Plus,RotateCcw,UploadSimple,X} from '@phosphor-icons/react';
+import {ArrowCounterClockwise,Check,Image as ImageIcon,Minus,Plus,UploadSimple,X} from '@phosphor-icons/react';
 import {createClient} from '@/lib/supabase/client';
 type Props={workspaceId:string;userId:string;onClose:()=>void};
 const types:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
