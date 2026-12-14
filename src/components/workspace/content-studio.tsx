@@ -88,5 +88,6 @@ export function ContentStudio({workspaceName,workspaceId,userId,brands,accounts,
    {recent.length>0&&<section className="mt-10"><div className="mb-4"><p className="text-[9px] font-black tracking-[.2em] text-black/30">PICK UP WHERE YOU LEFT OFF</p><h2 className="mt-1 text-lg font-black">Deine letzten Entwürfe</h2></div><div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{recent.map(item=><Link key={item.id} href={'/workspace/studio?id='+item.id} className="group rounded-2xl border border-black/[.07] bg-[#fffefa] p-4 hover:border-[#ff2e93]/40"><div className="flex justify-between"><span className="rounded-full bg-[#f3f1ec] px-2.5 py-1 text-[9px] font-bold text-black/45">Entwurf</span><ArrowUpRight size={15}/></div><p className="mt-3 truncate text-xs font-black">{item.title}</p><p className="mt-1 line-clamp-2 min-h-8 text-[10px] leading-4 text-black/40">{item.caption||'Noch kein Text'}</p><p className="mt-3 text-[9px] text-black/30">{new Date(item.updated_at).toLocaleDateString('de-DE')}</p></Link>)}</div></section>}
   </main>
   <div className="fixed inset-x-0 bottom-0 z-20 border-t border-black/[.08] bg-[#f7f5f0]/95 p-3 backdrop-blur-xl sm:hidden"><SaveButton mobile disabled={!canEdit||!caption.trim()}/></div>
+  {imageComposerOpen&&<ImageComposer workspaceId={workspaceId} userId={userId} onClose={()=>setImageComposerOpen(false)}/>}
  </div>;
 }
