@@ -1590,7 +1590,7 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Status je Ziel: `pending`, `publishing`, `retry_wait`, `published`, `failed`, `needs_review`.
 - Versuche, nächster Versuch, externe Post-ID, Fehler und Veröffentlichungszeit werden pro Konto gespeichert.
 - RLS aktiviert; Tabelle ist für `anon` und `authenticated` vollständig gesperrt und ausschließlich serverseitig über `service_role` zugänglich.
-- Der Parent-Status des Content-Pieces wird aus den Zieljobs abgeleitet: alle veröffentlicht → `published`; aktive Teiljobs → `publishing`; vollständig terminal mit mindestens einem Fehler → `failed`.
+- Beim Claim des ersten Zieljobs wird der Parent sofort auf `publishing` gesetzt. Anschließend wird der Status aus den Zieljobs abgeleitet: alle veröffentlicht → `published`; aktive oder wartende Teiljobs → `publishing`; vollständig terminal mit mindestens einem Fehler → `failed`.
 - Ein abgebrochener Worker kann nicht sicher wissen, ob Meta bereits veröffentlicht hat. Solche Jobs werden nicht automatisch wiederholt, sondern auf `needs_review` gesetzt. Gleiches gilt für unklare Netzwerkabbrüche.
 - Wiederholbare Fehler (z. B. Rate Limit/Serverfehler) verwenden exponentielles Backoff mit maximal fünf Versuchen. Permanente 4xx-Fehler werden nicht blind wiederholt.
 
@@ -1631,3 +1631,8 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Der Planner zeigt anhand von `META_PUBLISHING_ENABLED`, ob automatische Veröffentlichung tatsächlich freigeschaltet ist. Standard ist aus.
 - Deployment `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw`, Commit `b56c0e708c53dc58d7cbf364e0938606b0ac777c` = READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
 - Scheduler-Konfiguration ist committed; im geprüften Runtime-Log-Zeitfenster war noch kein Cron-Aufruf sichtbar. Scheduler-Laufzeit bleibt zu verifizieren.
+
+## Ergänzung – Statusübergang und letzter Build
+- Der Parent-Status wechselt unmittelbar nach dem atomaren Job-Claim auf `publishing`, nicht erst nach dem Meta-API-Aufruf. So bleibt der Beitrag im Kalender sichtbar, während die Verarbeitung läuft.
+- Letztes Production-Deployment `dpl_B3CBCMuRhtcuLuEEhy2BX1ZwLZR8`, Commit `a10d6f73f14842b916359c1d357654e319b9bb73` = READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
+- Publishing-Feature-Flag bleibt aus. Kein Post wurde veröffentlicht. Der Cron-Aufruf selbst ist in den Runtime-Logs noch nicht nachgewiesen.

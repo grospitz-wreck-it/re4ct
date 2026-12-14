@@ -1,14 +1,14 @@
 # re4ct – Handover
 
-**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker, 4:5-Publikationsrender und Planner-Statusanzeige deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
+**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker, 4:5-Publikationsrender, Planner-Statusanzeige und Statusübergänge deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Feature-Commit:** `b56c0e708c53dc58d7cbf364e0938606b0ac777c` – `fix: show publishing activation state in planner`  
+**Letzter Feature-Commit:** `a10d6f73f14842b916359c1d357654e319b9bb73` – `fix: reflect active publishing in content status`  
 **Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
 **Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
-**Letzter Dokumentations-Commit vor diesem Update:** `a82e2ae28c1cee9dad4b58f53b8264b5e59ac69b`  
+**Letzter Dokumentations-Commit vor diesem Update:** `e30f9f42d152e498ad19c6606c432aa0c130d933`  
 **Content-Studio-Deployment:** `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY, Production (Commit `4c04ffc`)  
-**Neuester Planner-/Publishing-Deployment:** `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw` – READY, Commit `b56c0e7`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
+**Neuester Publishing-Deployment:** `dpl_B3CBCMuRhtcuLuEEhy2BX1ZwLZR8` – READY, Commit `a10d6f7`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
 **Production-URL:** https://re4ct.vercel.app  
 **Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
 **Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 2.0  
@@ -1254,3 +1254,9 @@ zu bezeichnen.
 - Der Planner zeigt serverseitig den aktuellen Zustand von `META_PUBLISHING_ENABLED`: aktiv oder noch nicht freigeschaltet.
 - Commit `b56c0e708c53dc58d7cbf364e0938606b0ac777c`, Deployment `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw` = **READY**. Compile/TypeScript erfolgreich, 23/23 Seiten.
 - Keine Runtime-Logs eines Cron-Aufrufs im geprüften Zeitraum sichtbar; tatsächliche Scheduler-Ausführung ist daher noch nicht bestätigt.
+
+### Publishing-Statusübergang – letzter Fix (14.12.2026)
+- Beim atomaren Claim eines Zieljobs wird das übergeordnete Content-Piece sofort auf `publishing` gesetzt. Es bleibt damit im Planner als laufend sichtbar, auch wenn weitere Ziele noch warten oder ein Retry geplant ist.
+- Deployment `dpl_B3CBCMuRhtcuLuEEhy2BX1ZwLZR8`, Commit `a10d6f73f14842b916359c1d357654e319b9bb73` = **READY**. Compile/TypeScript erfolgreich, 23/23 statische Seiten.
+- Production-Feature-Flag `META_PUBLISHING_ENABLED` ist weiterhin nicht gesetzt; keine automatische Veröffentlichung. Testbeitrag `Test 2` bleibt unverändert `scheduled`; Tabelle `content_piece_publications` enthält 0 Jobs.
+- Vercel Runtime-Logs zeigten im letzten geprüften Zeitraum keinen Cron-Aufruf. Die Ausführung des Vercel-Schedulers ist noch gesondert zu verifizieren.
