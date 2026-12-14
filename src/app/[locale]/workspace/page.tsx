@@ -32,8 +32,13 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const connectedTypes=new Set((accounts||[]).filter(account=>account.is_enabled).map(account=>account.account_type));
   const {data: calendarItems} = await supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100);
   const params = await searchParams;
-  return <div className="min-h-full bg-[#f7f5f0] text-[#171717]">
-    <div className="mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
+  return <div className="relative isolate min-h-screen overflow-hidden bg-[#f7f5f0] text-[#171717]">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 430 1400" preserveAspectRatio="none">
+      <path d="M0 0H430V104C390 91 352 72 316 52C275 29 240 18 204 0Z" fill="#ffe500"/>
+      <path d="M0 1192C70 1225 116 1260 171 1295C226 1330 271 1362 298 1400H0Z" fill="#f00078"/>
+      <path d="M430 1160C375 1184 333 1220 294 1262C256 1302 229 1350 214 1400H430Z" fill="#ffe500"/>
+    </svg>
+    <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
       <DashboardWeek items={(calendarItems||[]) as any}/>
       <section aria-label="Beitrag erstellen und Plattformen" className="relative isolate mt-4 overflow-hidden rounded-[30px] border border-white bg-[#fffefa] p-4 shadow-[0_14px_35px_rgba(27,31,45,.07)] sm:rounded-[34px] sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-[#ffe500]/90 blur-[1px]"/>
