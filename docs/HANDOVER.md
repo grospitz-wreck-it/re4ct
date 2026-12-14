@@ -1,5 +1,12 @@
 # re4ct – Handover
 
+## Home-Feinschliff: Monatsziffer und persistenter Hintergrund (14.12.2026)
+- Commit `adcc9cf977d425e7c72dee5266b5df77fdd014db`: Monatsziffer im Dashboard-Header nach links in den Zwischenraum zwischen Titel und Kalender-Icon verschoben; mit CSS-Maske nach unten ausgefadet, damit die Ziffer die Tageskacheln nicht überlagert.
+- Commit `efb3f7aaef8e3b02e2e9d1780d54d579ab0319ce`: Workspace-Hintergrundgrafik im Layout als fixed SVG über die gesamte Viewport-Höhe angelegt. Pinke/gelbe Wellen bleiben beim Scrollen sichtbar; Header und Inhalt liegen darüber.
+- Production-Deployment `dpl_FN17ZijV3eSwVLwZGweL2hhqdwcK` **READY**; Aliases `https://re4ct.app`, `https://re4ct.vercel.app`.
+- Build erfolgreich; visuelle Prüfung erfolgte anhand der iPhone-Screenshots, keine automatisierte echte Geräteprüfung.
+
+
 ## Designkorrektur Home / Kalender (14.12.2026)
 - Ursache der Abweichung vom Mockup: Die erste Umsetzung verwendete einen runden gelben CSS-Kreis, die Monatsziffer war zu klein/zu wenig kontrastreich und der Wochenwechsel sprang erst nach Pointer-up statt die Woche sichtbar zu verschieben.
 - `src/components/workspace/dashboard-week.tsx`: Monatsziffer jetzt groß (174px mobil / 218px ab sm), zurückhaltend grau auf dunkler Fläche; Monatskürzel kursiv daneben. Gelbe Kreisfläche aus der Kalenderkarte entfernt; organische SVG-Wellen statt Kreise.
