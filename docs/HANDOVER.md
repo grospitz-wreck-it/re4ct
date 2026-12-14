@@ -1,5 +1,14 @@
 # re4ct – Handover
 
+## Designkorrektur Home / Kalender (14.12.2026)
+- Ursache der Abweichung vom Mockup: Die erste Umsetzung verwendete einen runden gelben CSS-Kreis, die Monatsziffer war zu klein/zu wenig kontrastreich und der Wochenwechsel sprang erst nach Pointer-up statt die Woche sichtbar zu verschieben.
+- `src/components/workspace/dashboard-week.tsx`: Monatsziffer jetzt groß (174px mobil / 218px ab sm), zurückhaltend grau auf dunkler Fläche; Monatskürzel kursiv daneben. Gelbe Kreisfläche aus der Kalenderkarte entfernt; organische SVG-Wellen statt Kreise.
+- Wochenstreifen rendert drei Wochen nebeneinander. Touch-Swipe animiert den Track nach links/rechts (280ms) und setzt erst nach `transitionend` den neuen Wochenzustand; Pfeile nutzen denselben Animationspfad. Pointer capture stabilisiert das Touch-Ende.
+- `src/app/[locale]/workspace/layout.tsx`: gelbe/pinke SVG-Wellen liegen als durchgehender Hintergrund über dem gesamten Workspace einschließlich Header-Bereich, nicht nur innerhalb einzelner Karten. Home-Seite selbst bleibt transparent.
+- Finaler Code-Commit `a3adfe6317eaae00bdd23fe9f28a72bb532662bf`; Production-Deployment `dpl_9NjRYkdY7pYv2NNH6BpVBwRMrsqT` **READY** auf `https://re4ct.app`.
+- Build erfolgreich. Optische Kontrolle im echten iPhone-Browser und Feintuning der Wischphysik stehen noch aus.
+
+
 ## Dashboard-Redesign und Wochen-Swipe (14.12.2026)
 - Feature-Commit `20ee1dfd238cf847a27a3c47f121b12a557e7861` – Redaktionsplan als dunkle Hero-Karte mit typografischer Monatsziffer, Monatslabel und Statuspunkten.
 - Home-Card-Commit `6da875898a1c974a428a98bdf9801e2a5996626c` – Beitragserstellung und Plattformstatus im Pink/Gelb-Look der Designvorlage.
