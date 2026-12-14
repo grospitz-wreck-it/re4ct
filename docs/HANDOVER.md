@@ -1,25 +1,179 @@
 # re4ct – Handover
-Stand: 14.12.2026
-Code-Stand: 838f4fe (Brand Kit / Brand Voice)
-Dokumentations-Commit: ed4b645
-Vorheriger Verlauf: docs/HANDOVER-FOUNDATION.md
-Brand-Kit-Spezifikation: docs/BRAND-KIT-SPEC.md
-Manifest: docs/DEVELOPMENT-MANIFEST.md
 
-## Aktueller Stand
-- Next.js 16 / React 19 / Tailwind v4 / next-intl / Phosphor Icons.
-- Supabase Auth, Workspace, Rollen und RLS sind eingerichtet.
-- Brand Kit unter /workspace/brands/[brandId]: Profil, Logo-URL, vier Farben, Typografie, Live-Preview und Brand Voice.
-- Gemeinsames Speichern über RPC save_brand_kit; Owner/Admin/Editor bearbeiten, Viewer lesen.
-- Supabase-Migration 20261214092656_add_editable_brand_kit ist angewendet.
-- Typecheck, Lint, Build und GitHub-CI für Code-Commit 838f4fe erfolgreich.
-- Vercel Production für Code-Commit 838f4fe: READY. Deployment: https://re4ct-nv4vqnl0d-grospitz-wreck-its-projects.vercel.app
+**Stand:** 14.12.2026, 10:05 CET  
+**Repository:** https://github.com/grospitz-wreck-it/re4ct  
+**Branch:** `main`  
+**Letzter Code-Commit:** `089f89a1a92e6e0dfb1d92411140f8732b00c8b2` – `feat(social): add Meta account connections`  
+**Production-Deployment:** `dpl_3RN6KtFCzrfTmgbM1vLKfTrJqykj` – READY  
+**Production-URL:** https://re4ct.vercel.app  
+**Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.1)  
+**Vorheriger Grundlagenstand:** `docs/HANDOVER-FOUNDATION.md`  
+**Brand-Kit-Spezifikation:** `docs/BRAND-KIT-SPEC.md`
 
-## Noch offen
-- Reale Registrierung, Speichern und RLS mit Benutzerkonto testen. Deployment-Smoke-Test war durch Vercel SSO-Schutz blockiert.
-- Logo-Datei-Upload über R2/Medienbibliothek; aktuell nur Logo-URL.
-- Font-Auswahl an tatsächlich geladene Fonts anbinden.
-- re4ct.app als Custom Domain zuordnen.
+## 1. Produkt- und Architekturstatus
 
-## Nächster Schritt
-Mit echtem Konto Marke öffnen, Farben und Brand Voice ändern, speichern und nach Reload Persistenz prüfen. Danach Brand-Kit-Kontext an Content Studio anbinden.
+re4ct ist eine AI-native Content Performance Platform. Das Content-Piece bleibt das zentrale Produktobjekt. Der Ablauf ist Idee → Kreation → Bearbeitung → Varianten → Freigabe → Planung → Veröffentlichung → Performance.
+
+Bestehender Stack:
+- Next.js 16.5.1 / React 19.3.1 / TypeScript 5
+- Tailwind CSS v4, next-intl
+- Phosphor Icons (`@phosphor-icons/react`) – bestehende Implementierung; keine zusätzliche Icon-Library einführen
+- Supabase PostgreSQL/Auth/RLS, Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1
+- Vercel Production, GitHub `main` Auto-Deploy
+- Meta Graph API v27.0 als erster Social-Provider
+- modularer Monolith; keine zusätzlichen Microservices oder Datenbanken
+
+## 2. Was funktioniert und wurde praktisch bestätigt
+
+- Nutzerregistrierung und E-Mail-Bestätigung funktionieren. Der Nutzer hat den Bestätigungslink geöffnet und den Workspace erreicht.
+- Workspace `meineschranke` wurde im Screenshot als Owner angezeigt.
+- Vercel erkennt das Projekt als Next.js; Production-Alias `re4ct.vercel.app` ist vorhanden.
+- Brand Kit / Brand Voice sind implementiert; Speicherung erfolgt über `save_brand_kit`.
+- Social-Accounts-Seite ist unter `/workspace/social-accounts` erreichbar und in der Workspace-Navigation verlinkt.
+- Meta-OAuth-Connect- und Callback-Routen sind implementiert.
+- Die neue Production-Version für Commit `089f89a` wurde von Vercel erfolgreich gebaut und ist READY. Die Build-Ausgabe zeigt die Routen:
+  - `/api/social/meta/connect`
+  - `/api/social/meta/callback`
+  - `/[locale]/workspace/social-accounts`
+- TypeScript-Prüfung innerhalb von `next build` ist erfolgreich durchgelaufen.
+
+## 3. Implementierte Social-Connector-Funktion
+
+### UI
+- Social-Accounts-Übersicht mit Empty-, Connected-, Error- und Statusmeldungen.
+- Meta verbinden.
+- Facebook Pages und verknüpfte Instagram Professional Accounts anzeigen.
+- Konten aktivieren/pausieren.
+- Konten trennen.
+- Navigationseintrag `Social accounts` führt zur neuen Seite.
+
+### OAuth / Meta
+- Server Route Handler: `GET /api/social/meta/connect`.
+- Callback: `GET /api/social/meta/callback`.
+- OAuth-State ist kryptografisch zufällig, kurzlebig und in einem HttpOnly-/SameSite-Cookie abgelegt.
+- Angemeldeter Nutzer und Workspace-Rolle werden vor dem OAuth-Start und Callback serverseitig geprüft.
+- Authorization Code wird serverseitig getauscht; anschließend wird ein Long-Lived User Token angefordert.
+- Abfrage der verwaltbaren Seiten samt verknüpftem Instagram-Konto.
+- Graph API Version: `v27.0`.
+- Angeforderte Scopes:
+  - `pages_show_list`
+  - `pages_read_engagement`
+  - `pages_manage_posts`
+  - `instagram_basic`
+  - `instagram_content_publish`
+
+### Speicherung und Sicherheit
+- `social_accounts`: mandantenbezogene Kontometadaten.
+- `social_account_tokens`: separate Tabelle für verschlüsselte Zugangstokens.
+- Tokens werden mit AES-256-GCM und `SOCIAL_TOKEN_ENCRYPTION_KEY` verschlüsselt.
+- Token-Tabelle hat RLS aktiviert und ist für `anon` und `authenticated` vollständig gesperrt; Zugriff erfolgt nur serverseitig über einen server-only Supabase Admin Client.
+- Admin Client verwendet `SUPABASE_SECRET_KEY` ausschließlich serverseitig. Nutzeridentität und Workspace-Rolle werden vorher mit dem normalen Session-Client geprüft.
+- Metadaten-Tabelle hat RLS für Workspace-Mitglieder und schreibende Rollen Owner/Admin/Editor.
+- Trennen löscht Account und Credentials kaskadierend.
+- Es werden keine Tokenwerte an Client-Komponenten übergeben.
+
+## 4. Betroffene Dateien
+
+Neu:
+- `src/lib/social/meta.ts` – AES-256-GCM Tokenverschlüsselung.
+- `src/lib/supabase/admin.ts` – server-only Admin Client.
+- `src/app/api/social/meta/connect/route.ts` – OAuth-Start.
+- `src/app/api/social/meta/callback/route.ts` – Code-Austausch, Page-/IG-Ermittlung, Speicherung.
+- `src/app/[locale]/workspace/social-accounts/page.tsx` – Übersicht.
+- `src/app/[locale]/workspace/social-accounts/actions.ts` – Aktivieren/Pausieren/Trennen.
+- `supabase/migrations/20261214103000_add_social_accounts.sql` – versionierte Migration im Repository.
+
+Geändert:
+- `src/app/[locale]/workspace/page.tsx` – Social Accounts Navigation ist ein Link.
+- `docs/DEVELOPMENT-MANIFEST.md` – Version 1.1, Social-Connector-Spezifikation und ADR-017.
+
+## 5. Datenbank / Migration
+
+Supabase Production Migration wurde erfolgreich angewendet:
+- Migrationsname: `add_social_accounts`
+- tatsächliche Supabase-History-Version: `20261214100234`
+- Repository-Migrationsdatei: `supabase/migrations/20261214103000_add_social_accounts.sql`
+
+Verifiziert:
+- `social_accounts` existiert.
+- `social_account_tokens` existiert.
+- Migration erscheint in `list_migrations`.
+
+Hinweis: Die Dateizeitmarke im Repository (`20261214103000`) stimmt nicht mit der vom Supabase-MCP-Apply erzeugten History-Version (`20261214100234`) überein. Vor künftigen Migrationen Schema-/History-Drift prüfen; die Migration nicht blind erneut anwenden.
+
+## 6. Vercel-Konfiguration
+
+Projekt: `re4ct`, ID `prj_93g8kK7swZ3r2T8Gx7J56amuj98p`.
+
+Bereits bestehende Variablen (keine Werte dokumentieren):
+- `NEXT_PUBLIC_APP_URL`
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+- `SUPABASE_SECRET_KEY`
+- `OPENAI_API_KEY`
+- `META_APP_ID`
+- `META_APP_SECRET`
+- `SOCIAL_TOKEN_ENCRYPTION_KEY`
+
+Neu:
+- `META_REDIRECT_URI` – Production-only, aktuell `https://re4ct.vercel.app/api/social/meta/callback`.
+
+Wichtig: Die letzte Anpassung von `META_REDIRECT_URI` wurde nach dem Start des aktuellen Builds vorgenommen. Ein erneutes Production-Deployment ist erforderlich, damit die laufende Anwendung sicher den aktualisierten Wert verwendet.
+
+Keine Secret-Werte in Git, Dokumentation oder Chat speichern.
+
+## 7. Build, Tests und Sicherheitsprüfung
+
+Tatsächlich ausgeführt:
+- Vercel Production Build für Commit `089f89a`: erfolgreich, READY.
+- Next.js Build: `Compiled successfully`.
+- TypeScript innerhalb des Builds: erfolgreich.
+- Supabase Migration: erfolgreich.
+- DB-Abfrage auf Vorhandensein beider Tabellen: erfolgreich.
+- Supabase Security Issues: keine neuen Social-Tabellen-Probleme zurückgemeldet; bestehende Warnungen betreffen bereits vorhandene SECURITY DEFINER-Funktionen und deaktivierten Leaked-Password-Schutz. Diese sind nicht Teil dieser Migration.
+- Separater `npm run lint`: in diesem Zyklus nicht ausgeführt.
+- Automatisierter OAuth-End-to-End-Test: nicht ausgeführt.
+- Echter Meta-Verbindungsdurchlauf mit Facebook-/Instagram-Konten: noch nicht bestätigt.
+
+## 8. Externe Meta-Konfiguration – notwendiger nächster Handgriff
+
+In Meta Developer Console muss die exakte OAuth Redirect URI eingetragen werden:
+
+`https://re4ct.vercel.app/api/social/meta/callback`
+
+Zusätzlich prüfen:
+- Facebook Login Produkt ist in der Meta App eingerichtet.
+- OAuth-Client-/Web-OAuth-Einstellungen und gültige OAuth Redirect URI sind aktiv.
+- App Domains enthalten `re4ct.vercel.app` (später zusätzlich `re4ct.app`).
+- Die angeforderten Permissions sind im App-Modus für die testenden Nutzer verfügbar.
+- Für externe Nutzer sind je nach Permission App Review und Advanced Access erforderlich.
+- Business Verification und App Review sind gegebenenfalls erforderlich.
+
+Meta unterstützt über den verwendeten Instagram-API-mit-Facebook-Login-Weg nur Professional Accounts (Business/Creator), die mit einer Facebook Page verbunden sind. Private Instagram-Konten werden nicht erkannt.
+
+## 9. Bekannte Einschränkungen / Risiken
+
+- Die Verbindung wurde noch nicht mit einem realen Meta-Konto end-to-end verifiziert.
+- Die Meta Developer Console wurde nicht durch uns konfiguriert; Redirect URI muss dort ergänzt werden.
+- Es wird aktuell jede zurückgegebene Facebook Page automatisch importiert. Die Auswahl erfolgt nach dem Import über Aktivieren/Pausieren. Eine Auswahlmaske vor dem Speichern ist noch offen.
+- Große Page-Listen: Graph API Pagination fehlt.
+- Reconnect, Ablauf-/Widerrufsstatus, Token-Erneuerung und Meta-seitiger Berechtigungswiderruf fehlen.
+- Die gespeicherte Token-Expiry wird konservativ vom Long-Lived User Token abgeleitet; Page-Token-Lebensdauer ist separat zu verifizieren.
+- Publishing ist nicht implementiert. Die Verbindung allein erlaubt noch keine Veröffentlichung.
+- `re4ct.app` ist weiterhin nicht als Custom Domain bestätigt/zugeordnet; derzeit existiert `re4ct.vercel.app`.
+- Die Social-Seite nutzt aktuell deutsche Texte direkt in der Komponente; vollständige next-intl-Lokalisierung ist nachzuziehen.
+
+## 10. Nächste Schritte – in Reihenfolge
+
+1. Vercel Production nach der Änderung von `META_REDIRECT_URI` erneut deployen.
+2. Exakte Redirect URI in der Meta Developer Console eintragen.
+3. In re4ct als Owner auf `/workspace/social-accounts` gehen und Meta verbinden.
+4. Facebook Page und Instagram Professional Account testen; Datenbankeinträge, UI und Tokenverschlüsselung verifizieren, ohne Tokens auszulesen.
+5. Fehlerfälle testen: Abbruch, verweigerte Scopes, keine Pages, fehlende IG-Verknüpfung, erneute Verbindung.
+6. Graph API Pagination, Reconnect und Ablaufstatus ergänzen.
+7. Danach Publishing-Adapter und Job-Flow planen; erst dann Beiträge veröffentlichen.
+
+## 11. Startanweisung für den Folge-Chat
+
+Zuerst `docs/HANDOVER.md` und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel Deployment und Supabase-Migrationshistorie prüfen. Keine Migration erneut anwenden, ohne History/Schema abzugleichen. Als Erstes die Meta Redirect URI in Meta konfigurieren und einen echten OAuth-Durchlauf verifizieren. Vorhandene Nutzeränderungen nicht überschreiben.
