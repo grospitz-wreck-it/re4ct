@@ -1565,3 +1565,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Bild-Add-on-Popover schließt bei Tap außerhalb und Escape.
 - Vercel Production Deployment `dpl_B1W4Q4v4X2uo17nztAArcmi4WA8u` für Commit `5631b33107d06246624ac8b4fc6fc1de80c33c37` ist READY. Next.js Build und TypeScript erfolgreich, 22/22 statische Seiten generiert.
 - Reale iPhone-/PWA-Abnahme des Klickpfads und der Outside-Tap-Gesten bleibt offen.
+
+
+## Planner-Navigation und mobile Header – 14.12.2026 (Iteration 2)
+
+- Erzwungene Full-Page-Navigation aus Planner-Karten entfernt. Planner-Karten verwenden next-intl-`Link`; Dashboard-Wochenübersicht und Workspace-Startseite nutzen ebenfalls locale-aware Links.
+- Studio-Route hat nun eigene Lade-, Fehler- und Not-found-Zustände, um Server-/Renderfehler mit Retry und Rückweg zum Planner sichtbar zu machen.
+- Mobile Header kompakter und konsistenter: Logo links, Workspace-Name dezent rechts, reduzierter Menübutton; Safe Area bleibt berücksichtigt. Menü schließt bei Tap außerhalb und Escape.
+- Deployment `dpl_2gM1r7mXXFP284rCgUfxV71zxTor` für Commit `2f7bf486c7bd58c96701bb6c7b15962d35c8807e` = READY. Build/TypeScript erfolgreich.
+- iPhone-E2E-Test des Öffnens geplanter Beiträge bleibt offen; Ursache des nativen iOS-Fehlerbildschirms ist noch nicht bestätigt.
