@@ -32,4 +32,8 @@ body { background: var(--background); color: var(--foreground); font-family: Ari
 .animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
 .animate-pulse-pink { animation: pulse-pink 2.8s ease-out infinite; }
 .animate-orbit { animation: orbit 12s linear infinite; }
-.shimmer { background: linear-gradient(100deg, transparent 20%, rgba(255,255,¶»§q«^
+.shimmer { background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.55) 45%, transparent 70%); background-size: 200% 100%; animation: shimmer 3.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

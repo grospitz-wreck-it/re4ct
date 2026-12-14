@@ -29,4 +29,23 @@ Use semantic CSS variables rather than scattering hex values. Pink and yellow sh
 - Tailwind CSS v4 is the styling foundation.
 - shadcn/ui-compatible patterns with Radix primitives; every control must be styled, keyboard accessible and have visible focus/error/disabled states.
 - No unstyled browser-default controls or native select menus.
-- Progressive disclosure: compact controls, contextu¶»§q«^
+- Progressive disclosure: compact controls, contextual popovers and focused dialogs.
+
+## Icons
+
+- Phosphor Icons is the only primary icon family.
+- Bold is the default UI weight; Duotone is reserved for selected highlights.
+- No emoji, Unicode glyphs or CSS-drawn substitutes as product icons.
+- Icon-only actions require an accessible name and tooltip where needed.
+
+## Motion
+
+- Use small, purposeful transitions for AI generation, upload/publishing, success feedback and selected hover/active states.
+- Prefer CSS animations on Phosphor SVGs before adding a motion dependency.
+- Never communicate status through motion alone; respect `prefers-reduced-motion`.
+- Avoid constant decorative movement.
+
+## Accessibility
+
+- Keyboard interaction, focus visibility, semantic labels, error descriptions and sufficient contrast are required.
+- Reduced-motion preference is respected globally.
