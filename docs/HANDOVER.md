@@ -1,5 +1,15 @@
 # re4ct – Handover
 
+## Dashboard-Redesign und Wochen-Swipe (14.12.2026)
+- Feature-Commit `20ee1dfd238cf847a27a3c47f121b12a557e7861` – Redaktionsplan als dunkle Hero-Karte mit typografischer Monatsziffer, Monatslabel und Statuspunkten.
+- Home-Card-Commit `6da875898a1c974a428a98bdf9801e2a5996626c` – Beitragserstellung und Plattformstatus im Pink/Gelb-Look der Designvorlage.
+- Finaler Build-Commit `f24272ccdc0ddae607a4f56bd4a7d4a847c9a2ec`; Production-Deployment `dpl_25oanpzGmdtVuSa8a9GE1uDbDCJj` = **READY**, Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Dashboard-Woche ist horizontal per Touch wischbar; Pfeile ergänzen die Bedienung. Monatsnummer/-label folgen dem Monat des Donnerstags der dargestellten ISO-Woche (eindeutige Zuordnung bei Monatswechseln).
+- Home lädt geplante Inhalte mit einem erweiterten Zeitraum von vier Monaten zurück bis fünf Monate voraus, damit Wochenwechsel Daten zeigen.
+- Farbflächen sind responsive CSS-Verläufe/-Formen; keine separaten BG-Bilddateien erforderlich.
+- Build erfolgreich; reale iOS-/Android-Touchprüfung steht noch aus.
+
+
 ## UI-Fix Carousel-Breite (14.12.2026)
 - Commit `952a27690d77896f80c0c0b0798c02be937105b2` – `fix: constrain carousel thumbnails to editor width`.
 - Production-Deployment `dpl_6Av7JyEMNTF4cJpNRxTHuAEmZ9Ff` ist **READY**; Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
