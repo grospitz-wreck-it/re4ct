@@ -95,3 +95,18 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Danach **Sprint 1**: Workspace, Memberships/Rollen, RLS, Brand Management, Brand Kit/Brand Voice und Locale/Zeitzone.
 - Den vom Nutzer gewünschten Einstieg in Sprint 1 nicht mit einer ungeprüften Neuinitialisierung verwechseln: Sprint 0 ist im bisherigen Manifest weiterhin die notwendige technische Voraussetzung.
 - Dieser Dokumentationszyklus enthält keinen App-Code und keinen ausgeführten Build; kein Build-Erfolg behaupten.
+
+
+## Ergänzung 14.12.2026 – Icon- und Motion-System
+
+- Phosphor Icons ist als einzige primäre Icon-Familie festgelegt: Bold für die reguläre UI, Duotone als gezielter Akzent.
+- Animierte Icons sind ausdrücklich erwünscht, aber sparsam und zweckgebunden. Erste Einsatzfelder: AI-Aktionen, Upload/Publishing, Erfolgsmeldungen und ausgewählte Interaktionen.
+- Standardweg: vorhandene Phosphor-SVGs mit CSS-Animationen bzw. den bereits eingesetzten Motion-Mitteln animieren. Dadurch bleibt die Icon-Familie konsistent und eine zusätzliche Icon-Abhängigkeit entfällt.
+- Lottie/Rive oder externe Animation-Assets bleiben optionale spätere Werkzeuge; Lizenz, Performance und Reduced-Motion-Verhalten vorher prüfen.
+- Keine Umsetzung von Animationen als bloße Dekoration oder dauerhafte Bewegung.
+
+## Nächster Schritt
+
+- Sprint 0 bleibt der notwendige technische Einstieg, da im Repository weiterhin noch kein App-Code vorhanden ist.
+- Beim Aufbau der UI-Grundlage Phosphor React einbinden und zentrale Motion-Tokens/Utilities für kurze, reduzierte Interaktionen vorsehen. Keine separate Animationsbibliothek hinzufügen, solange CSS ausreicht.
+- Keine App-Code-Änderung und kein Build in diesem Dokumentationsschritt.

@@ -996,10 +996,14 @@ Die visuelle Welt von re4ct ist bewusst laut, mutig und eigenständig: **grelles
 
 - Tailwind CSS wird von Beginn an als primäre Styling-Grundlage verwendet; kein späterer nachträglicher CSS-Großumbau.
 - shadcn/ui dient als Komponentenbasis, sofern es zum vorhandenen Stack passt. Komponenten werden konsequent im re4ct-Designsystem gestaltet.
-- **Lucide** ist das bevorzugte freie Icon-Set. Icons als konsistente SVG-Icons einsetzen, nicht Unicode-Zeichen, Emoji oder selbst gezeichnete CSS-Ersatzsymbole als UI-Icons.
-- Nur kostenlose, lizenzrechtlich passende Icon-Sets/Assets verwenden. Lizenz und Herkunft zusätzlicher Assets prüfen.
+- **Phosphor Icons** ist das verbindliche primäre Icon-Set. Bevorzugte Stile: **Bold** als Standard für Navigation und Aktionen; **Duotone** gezielt für Highlights, Status und besondere Funktionen.
+- Keine Mischung mit Lucide oder anderen konkurrierenden Icon-Familien. Keine Emoji, Unicode-Zeichen oder CSS-gezeichneten Pseudo-Icons als UI-Icons.
+- **Animierte Icons gehören punktuell zur Marken- und Interaktionssprache.** Bevorzugt werden Phosphor-Icons, die über CSS/Motion-Transitions animiert werden. So bleibt die Formensprache konsistent und es entsteht keine zweite Pflicht-Iconbibliothek.
+- Animationen gezielt einsetzen: AI-Generierung/Funkeln, Upload und Publishing, Erfolg/Bestätigung sowie ausgewählte Hover-/Active-Interaktionen. Keine dauernd zappelnden Icons und keine Animation ohne funktionalen Anlass.
+- Für komplexere, eigens gestaltete Animationen können später Lottie/Rive- oder geeignete Icon-Assets eingesetzt werden; Lizenz, kommerzielle Nutzbarkeit, Ladegewicht und Barrierefreiheit sind vorher zu prüfen. Kein zusätzlicher Animations-Stack ohne konkreten Mehrwert.
+- Bewegungen kurz, subtil und performant halten. prefers-reduced-motion respektieren; Status darf nie ausschließlich durch Bewegung vermittelt werden.
 - Icon-only-Controls benötigen Tooltips oder zugängliche Beschriftungen und klare Fokus-/Hover-/Active-Zustände.
-- Keine Mischung aus unterschiedlichen Icon-Stilen.
+- Nur kostenlose, lizenzrechtlich passende Icon-Sets/Assets verwenden. Lizenz und Herkunft zusätzlicher Assets prüfen.
 
 ## Visuelle Abnahme
 
