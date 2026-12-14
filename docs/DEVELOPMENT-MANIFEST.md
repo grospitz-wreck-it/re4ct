@@ -1745,3 +1745,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Thumbnail-Leiste ist die Sortierfläche. Reihenfolge wird durch die Medien-Array-Reihenfolge gespeichert und beim Render/Publish in genau dieser Reihenfolge verwendet.
 - Desktop HTML Drag & Drop, Touch Pointer-Drag.
 - Deployment `dpl_9mHazdUncMnkf8rAbAZzRzdZSZj2` war beim Dokumentations-Update noch im Build; vor Test READY prüfen.
+
+
+### Content Studio – Touch- und Lesbarkeitsregeln
+
+- Carousel-Thumbnails bleiben auf Touch-Geräten gleich groß und horizontal scrollbar.
+- Touch-Sortierung folgt dem vertrauten Long-Press-Muster: Scrollen und Auswählen bleiben getrennt vom Drag-Modus.
+- Vorschau-Gesten dürfen nicht die gesamte PWA bewegen oder zoomen; Manipulation bleibt auf den aktiven Bildbearbeitungsbereich begrenzt.
+- Studio-Hilfstexte und Metadaten sollen nicht unter 12 px liegen.
