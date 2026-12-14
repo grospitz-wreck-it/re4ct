@@ -13,8 +13,8 @@ export async function saveContentPiece(formData:FormData){
  const targetIds=[...new Set(formData.getAll('target_account_ids').map(String).filter(Boolean))];
  const requestedSchedule=String(formData.get('scheduled_at')||'').trim();
  const rawPublicationMedia=String(formData.get('publication_media')||'').trim();
- let publicationMedia:{storage_path:string;storage_provider:'supabase';mime_type:'image/jpeg';width:1080;height:1350}|null=null;
- try{const parsed=rawPublicationMedia?JSON.parse(rawPublicationMedia):null;if(parsed!==null&&(!parsed||typeof parsed!=='object'||typeof parsed.storage_path!=='string'||parsed.storage_provider!=='supabase'||parsed.mime_type!=='image/jpeg'||parsed.width!==1080||parsed.height!==1350))redirect('/workspace/studio?error=render_missing');publicationMedia=parsed;}catch{redirect('/workspace/studio?error=render_missing');}
+ let publicationMedia:{format:'portrait'|'square'|'landscape'|'story';mode:'single'|'carousel';width:number;height:number;slides:{storage_path:string;storage_provider:'supabase';mime_type:'image/jpeg';width:number;height:number}[]}|null=null;
+ try{const parsed=rawPublicationMedia?JSON.parse(rawPublicationMedia):null;if(parsed!==null&&(!parsed||typeof parsed!=='object'||!['portrait','square','landscape','story'].includes(parsed.format)||!['single','carousel'].includes(parsed.mode)||!Array.isArray(parsed.slides)||parsed.slides.length<1||parsed.slides.length>10||!Number.isInteger(parsed.width)||!Number.isInteger(parsed.height)||parsed.slides.some((slide:any)=>!slide||typeof slide.storage_path!=='string'||slide.storage_provider!=='supabase'||slide.mime_type!=='image/jpeg'||slide.width!==parsed.width||slide.height!==parsed.height)))redirect('/workspace/studio?error=render_missing');publicationMedia=parsed;}catch{redirect('/workspace/studio?error=render_missing');}
  const scheduledAt=requestedSchedule?new Date(requestedSchedule):null;
  if(requestedSchedule&&(Number.isNaN(scheduledAt!.getTime())||scheduledAt!.getTime()<=Date.now()))redirect('/workspace/studio?error=invalid_schedule');
  let mediaIds:string[]=[],canvasDocument:Record<string,unknown>|null=null;
@@ -22,8 +22,12 @@ export async function saveContentPiece(formData:FormData){
  if(!Array.isArray(mediaIds)||mediaIds.some(v=>typeof v!=='string')||mediaIds.length>10)redirect('/workspace/studio?error=invalid_media');
  if(!caption&&!mediaIds.length)redirect('/workspace/studio?error=empty_caption');
  if(scheduledAt&&!targetIds.length)redirect('/workspace/studio?error=no_targets');
- if(scheduledAt&&mediaIds.length>1)redirect('/workspace/studio?error=carousel_not_supported');
- if(scheduledAt&&mediaIds.length===1&&!publicationMedia)redirect('/workspace/studio?error=render_missing');
+ const format=String((canvasDocument as any)?.format||'portrait'),mode=String((canvasDocument as any)?.mode||'single');
+ const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
+ if(!dimensions[format]||(publicationMedia&&(publicationMedia.width!==dimensions[format][0]||publicationMedia.height!==dimensions[format][1])))redirect('/workspace/studio?error=render_missing');
+ if(scheduledAt&&format==='story'&&mode==='carousel')redirect('/workspace/studio?error=invalid_format');
+ if(scheduledAt&&mediaIds.length>0&&!publicationMedia)redirect('/workspace/studio?error=render_missing');
+ if(scheduledAt&&publicationMedia&&(publicationMedia.slides.length!==mediaIds.length||(mode==='carousel'&&(mediaIds.length<2||publicationMedia.mode!=='carousel'))||(mode==='single'&&mediaIds.length!==1)))redirect('/workspace/studio?error=invalid_carousel');
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
@@ -31,6 +35,7 @@ export async function saveContentPiece(formData:FormData){
  if(!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  if(brandId){const {data:brand}=await supabase.from('brands').select('id').eq('id',brandId).eq('workspace_id',membership.workspace_id).maybeSingle();if(!brand)redirect('/workspace/studio?error=invalid_brand');}
  if(targetIds.length){const {data:valid}=await supabase.from('social_accounts').select('id,account_type').eq('workspace_id',membership.workspace_id).eq('is_enabled',true).in('id',targetIds);if((valid||[]).length!==targetIds.length)redirect('/workspace/studio?error=invalid_target');
+  if(scheduledAt&&format==='story'&&(valid||[]).some(a=>a.account_type!=='instagram_professional'))redirect('/workspace/studio?error=invalid_format');
   if(scheduledAt&&mediaIds.length===0&&(valid||[]).some(a=>a.account_type==='instagram_professional'))redirect('/workspace/studio?error=instagram_image_required');}
  let pieceId=id;
  if(mediaIds.length){
@@ -38,7 +43,7 @@ export async function saveContentPiece(formData:FormData){
   const {data:assets}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',pieceId).in('id',mediaIds);
   if((assets||[]).length!==mediaIds.length)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=invalid_media');
  }
- if(publicationMedia&&(!pieceId||!publicationMedia.storage_path.startsWith(membership.workspace_id+'/'+pieceId+'/publish-')||publicationMedia.storage_provider!=='supabase'||publicationMedia.mime_type!=='image/jpeg'||publicationMedia.width!==1080||publicationMedia.height!==1350))redirect('/workspace/studio?error=render_missing');
+ if(publicationMedia&&(!pieceId||publicationMedia.slides.some(slide=>!slide.storage_path.startsWith(membership.workspace_id+'/'+pieceId+'/publish-'))))redirect('/workspace/studio?error=render_missing');
  const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook:'',caption,cta:'',hashtags,content_type:mediaIds.length?'image_post':'text_post',status:scheduledAt?'scheduled':'draft',scheduled_at:scheduledAt?.toISOString()||null,publication_media:scheduledAt?publicationMedia:null,...(canvasDocument?{canvas_document:canvasDocument}:{})};
  if(pieceId){
   const {data,error}=await supabase.from('content_pieces').update(payload).eq('id',pieceId).eq('workspace_id',membership.workspace_id).is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();

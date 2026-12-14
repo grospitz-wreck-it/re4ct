@@ -1360,3 +1360,16 @@ zu bezeichnen.
 - Plattformen sind in einer einzigen Sechser-Reihe angeordnet, kleinere Icons/Kacheln (24 px Icon, 5 px Check-Badge), statt zwei großen Reihen.
 - Section-Padding auf 16 px, Abstände reduziert; bleibt responsiv und nutzt Tailwind sowie Phosphor-Icons. Datengetriebene Connected States unverändert.
 - Code-Commit: `49dd99c00e6d3f5687e7f70ca861347ff831e131`. Build/Production-Deployment noch zu bestätigen.
+
+
+## Formate und Carousel im Content Studio (14.12.2026)
+
+- Content Studio bietet Formatwahl 4:5 Feed (Standard), 1:1, 16:9 und 9:16 Story sowie Einzelbild/Carousel (2–10 Slides). Formatwechsel aktualisiert die Live-Vorschau; Slides können in der Reihenfolge bearbeitet und auf Mobile/Desktop ausgewählt bzw. sortiert werden.
+- Beim Planen werden alle Slides in der gewählten Zielauflösung als JPEG im privaten Supabase-Bucket `content-media` gerendert. Metadaten liegen im vorhandenen JSONB-Feld `content_pieces.publication_media`; Format, Modus und Maße werden im vorhandenen JSONB-Feld `canvas_document` gespeichert.
+- DB-Schema geprüft: `canvas_document` und `publication_media` sind bereits JSONB, `content_type` ist Text. Keine neue Tabelle oder Migration notwendig; bestehende Tabellen werden rückwärtskompatibel weiterverwendet.
+- Server Action validiert Format, Maße, Slide-Anzahl, Storage-Pfade und Zielkonten. 9:16 Story ist derzeit nur für Instagram und nur als Einzelbild verfügbar. 4:5, 1:1 und 16:9 sind Feed-Formate.
+- Worker: Instagram Einzelbild und Carousel (2–10 Child-Container), Instagram Story (9:16), Facebook Einzelbild/Text sowie Facebook Fotoalbum-Carousel. Die Graph-API-Container werden vor dem Publish auf FINISHED geprüft.
+- Publishing-Allowlist entfernt. Reguläre Freigabe gilt für neu erstellte geplante Beiträge ab Go-live-Zeitpunkt `2026-12-14T19:14:54.359Z`. Vorher erstellte Alt-/Test-Termine bleiben ausgeschlossen. Feature-Flag `META_PUBLISHING_ENABLED=true` bleibt erforderlich; alte `META_PUBLISHING_TEST_POST_ID`-Env ist im Code nicht mehr relevant.
+- Production-Deployment `dpl_8o3kCc7wj2ycXcE371pjHNfxBpC4`, READY; Next.js Compile, TypeScript und statische Generierung erfolgreich.
+- Commit wird als eine Feature-Änderung mit UI, Server Action, Worker und Dokumentation zusammengeführt.
+- Noch offen: echte End-to-End-Testposts für 1:1, 16:9, 9:16 Story, Instagram Carousel und Facebook Carousel. READY bestätigt Build, nicht Plattformabnahme.

@@ -33,8 +33,11 @@ function formatCaption(piece:{caption:string;hashtags:string[]}) {
  const tags=(piece.hashtags||[]).map(tag=>'#'+String(tag).replace(/^#+/,'')).filter(Boolean).join(' ');
  return [piece.caption?.trim(),tags].filter(Boolean).join('\n\n');
 }
-async function publishInstagram(accountId:string,token:string,imageUrl:string,caption:string){
- const container=await graph<{id:string}>(`${accountId}/media`,token,{image_url:imageUrl,caption},'POST');
+async function waitForInstagramContainer(containerId:string,token:string){
+ let ready=false;for(let attempt=0;attempt<8;attempt++){const status=await graph<{status_code?:string;status?:string}>(containerId,token,{fields:'status_code,status'});if(status.status_code==='FINISHED'){ready=true;break;}if(status.status_code==='ERROR')throw graphError('Instagram konnte den Mediencontainer nicht verarbeiten.',422);if(status.status_code==='EXPIRED')throw graphError('Der Instagram-Mediencontainer ist abgelaufen. Bitte erneut versuchen.',422);await new Promise(resolve=>setTimeout(resolve,1500));}if(!ready)throw graphError('Instagram verarbeitet den Mediencontainer noch. Veröffentlichung wird erneut geprüft.',503);
+}
+async function publishInstagram(accountId:string,token:string,imageUrl:string,caption:string,story=false){
+ const container=await graph<{id:string}>(`${accountId}/media`,token,{image_url:imageUrl,caption,...(story?{media_type:'STORIES'}:{})},'POST');
  let ready=false;
  for(let attempt=0;attempt<8;attempt++){
   const status=await graph<{status_code?:string;status?:string;error_message?:string}>(container.id,token,{fields:'status_code,status'});
@@ -46,6 +49,14 @@ async function publishInstagram(accountId:string,token:string,imageUrl:string,ca
  if(!ready)throw graphError('Instagram verarbeitet das Bild noch. Veröffentlichung wird sicherheitshalber geprüft, statt doppelt gestartet.',503);
  const result=await graph<{id:string}>(`${accountId}/media_publish`,token,{creation_id:container.id},'POST');
  return result.id;
+}
+async function publishInstagramCarousel(accountId:string,token:string,imageUrls:string[],caption:string){
+ const childIds:string[]=[];for(const imageUrl of imageUrls){const child=await graph<{id:string}>(`${accountId}/media`,token,{image_url:imageUrl,is_carousel_item:'true'},'POST');await waitForInstagramContainer(child.id,token);childIds.push(child.id);}
+ const parent=await graph<{id:string}>(`${accountId}/media`,token,{media_type:'CAROUSEL',children:childIds.join(','),caption},'POST');await waitForInstagramContainer(parent.id,token);const result=await graph<{id:string}>(`${accountId}/media_publish`,token,{creation_id:parent.id},'POST');return result.id;
+}
+async function publishFacebookCarousel(pageId:string,token:string,imageUrls:string[],caption:string){
+ const attached:string[]=[];for(const imageUrl of imageUrls){const photo=await graph<{id:string}>(`${pageId}/photos`,token,{url:imageUrl,published:'false'},'POST');attached.push(JSON.stringify({media_fbid:photo.id}));}
+ const result=await graph<{id:string}>(`${pageId}/feed`,token,{message:caption,attached_media:'['+attached.join(',')+']'},'POST');return result.id;
 }
 async function publishFacebook(pageId:string,token:string,imageUrl:string|null,caption:string){
  if(imageUrl){
@@ -60,17 +71,17 @@ export async function GET(request:Request){
  const secret=process.env.CRON_SECRET;
  if(!secret||request.headers.get('authorization')!==`Bearer ${secret}`)return NextResponse.json({error:'Unauthorized'},{status:401});
  if(process.env.META_PUBLISHING_ENABLED!=='true')return NextResponse.json({ok:true,disabled:true,message:'Publishing is disabled until explicitly enabled.'});
- const testPostId=process.env.META_PUBLISHING_TEST_POST_ID;
- if(!testPostId)return NextResponse.json({ok:true,disabled:true,message:'Publishing requires an explicit test post allowlist.'});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
  if(!url||!key)return NextResponse.json({error:'Supabase service configuration missing'},{status:500});
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
  const now=new Date().toISOString();
+ const livePublishingSince='2026-12-14T19:14:54.359Z'; // Exclude legacy test schedules created before the explicit go-live approval.
  // A worker that died after contacting Meta may have published successfully. Never auto-retry an ambiguous in-flight job.
  const stuckBefore=new Date(Date.now()-15*60*1000).toISOString();
  await db.from('content_piece_publications').update({status:'needs_review',last_error:'Worker wurde während der Veröffentlichung unterbrochen. Bitte das Zielkonto prüfen, bevor erneut veröffentlicht wird.'}).eq('status','publishing').lt('started_at',stuckBefore);
- const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status,publication_media').eq('status','scheduled').eq('id',testPostId).lte('scheduled_at',now).limit(25);
+ const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status,publication_media').in('status',['scheduled','publishing']).gte('created_at',livePublishingSince).lte('scheduled_at',now).limit(25);
  if(pieceError)return NextResponse.json({error:'Scheduled content query failed'},{status:500});
+ const livePieceIds=(pieces||[]).map(piece=>piece.id);
  let created=0,processed=0,published=0,failed=0,review=0;
  for(const piece of pieces||[]){
   const {data:targets,error:targetError}=await db.from('content_piece_targets').select('id,social_account_id').eq('content_piece_id',piece.id);
@@ -82,7 +93,7 @@ export async function GET(request:Request){
   const {data:inserted}=await db.from('content_piece_publications').upsert(activeTargets.map(t=>({content_piece_id:piece.id,content_piece_target_id:t.id,social_account_id:t.social_account_id})),{onConflict:'content_piece_target_id',ignoreDuplicates:true}).select('id');
   created+=(inserted||[]).length;
  }
- const {data:jobs,error:jobsError}=await db.from('content_piece_publications').select('id,content_piece_id,content_piece_target_id,social_account_id,attempts').eq('content_piece_id',testPostId).in('status',['pending','retry_wait']).lte('next_attempt_at',now).order('created_at',{ascending:true}).limit(3);
+ const {data:jobs,error:jobsError}=await db.from('content_piece_publications').select('id,content_piece_id,content_piece_target_id,social_account_id,attempts').in('content_piece_id',livePieceIds).in('status',['pending','retry_wait']).lte('next_attempt_at',now).order('created_at',{ascending:true}).limit(3);
  if(jobsError)return NextResponse.json({error:'Publication jobs query failed'},{status:500});
  for(const job of jobs||[]){
   const {data:claimed}=await db.from('content_piece_publications').update({status:'publishing',attempts:job.attempts+1,started_at:new Date().toISOString(),last_error:null}).eq('id',job.id).in('status',['pending','retry_wait']).lte('next_attempt_at',now).select('id').maybeSingle();
@@ -99,29 +110,25 @@ export async function GET(request:Request){
    if(!account.is_enabled)throw graphError('Das ausgewählte Social-Konto ist deaktiviert.',422);
    if(tokenRow.token_expires_at&&new Date(tokenRow.token_expires_at).getTime()<=Date.now())throw graphError('Die Meta-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.',401);
    const token=decryptSocialToken(tokenRow.access_token_ciphertext);
-   let imageUrl:string|null=null;
-   if(piece.content_type==='image_post'){
-    const publicationMedia=piece.publication_media as {storage_path?:string;storage_provider?:string;mime_type?:string;width?:number;height?:number}|null;
-    let asset=publicationMedia?.storage_path?publicationMedia:null;
-    if(!asset){
-     const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();
-     if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);
-     asset=original;
-    }
-    if(account.account_type==='instagram_professional'){
-     const ratio=Number(asset.width)/Number(asset.height);
-     if(ratio<0.8||ratio>1.91)throw graphError('Instagram-Feed-Bilder müssen ein Seitenverhältnis zwischen 4:5 und 1,91:1 haben. Bitte im Composer ein 4:5-Veröffentlichungsbild erzeugen.',422);
-    }
-    imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path!):(await db.storage.from('content-media').createSignedUrl(asset.storage_path!,3600)).data?.signedUrl||null;
-    if(!imageUrl)throw graphError('Das Bild konnte nicht für Meta bereitgestellt werden.',500);
+   const publicationMedia=piece.publication_media as {format?:string;mode?:string;width?:number;height?:number;slides?:{storage_path:string;storage_provider:string;width:number;height:number}[];storage_path?:string;storage_provider?:string}|null;
+   let slides=publicationMedia?.slides||[];
+   if(!slides.length&&piece.content_type==='image_post'){
+    if(publicationMedia?.storage_path)slides=[{storage_path:publicationMedia.storage_path,storage_provider:publicationMedia.storage_provider||'supabase',width:publicationMedia.width||1080,height:publicationMedia.height||1350}];
+    else{const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);slides=[original];}
    }
+   const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für Meta bereitgestellt werden.',500);imageUrls.push(imageUrl);}
+   const isStory=publicationMedia?.format==='story';
+   const isCarousel=publicationMedia?.mode==='carousel'||piece.content_type==='carousel_post'||imageUrls.length>1;
+   if(isStory&&account.account_type!=='instagram_professional')throw graphError('9:16 Story-Format ist derzeit nur für Instagram verfügbar.',422);
+   if(isCarousel&&imageUrls.length<2)throw graphError('Ein Carousel benötigt mindestens zwei Bilder.',422);
+   if(account.account_type==='instagram_professional'&&!isStory){for(const slide of slides){const ratio=Number(slide.width)/Number(slide.height);if(ratio<0.8||ratio>1.91)throw graphError('Instagram-Feed-Bilder müssen zwischen 4:5 und 1,91:1 liegen.',422);}}
    const caption=formatCaption(piece);
    let externalId:string;
    if(account.account_type==='instagram_professional'){
-    if(!imageUrl)throw graphError('Instagram-Feed benötigt aktuell ein Bild. Text-only-Beiträge werden noch nicht unterstützt.',422);
-    externalId=await publishInstagram(account.provider_account_id,token,imageUrl,caption);
+    if(!imageUrls.length)throw graphError('Instagram benötigt ein Bild oder Carousel.',422);
+    externalId=isCarousel?await publishInstagramCarousel(account.provider_account_id,token,imageUrls,caption):await publishInstagram(account.provider_account_id,token,imageUrls[0],caption,isStory);
    }else if(account.account_type==='facebook_page'){
-    externalId=await publishFacebook(account.page_id||account.provider_account_id,token,imageUrl,caption);
+    externalId=isCarousel?await publishFacebookCarousel(account.page_id||account.provider_account_id,token,imageUrls,caption):await publishFacebook(account.page_id||account.provider_account_id,token,imageUrls[0]||null,caption);
    }else throw graphError('Dieser Kontotyp wird noch nicht unterstützt.',422);
    await db.from('content_piece_publications').update({status:'published',external_post_id:externalId,published_at:new Date().toISOString(),last_error:null}).eq('id',job.id);
    published++;

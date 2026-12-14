@@ -1719,3 +1719,13 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 
 - „Beitrag erstellen“ ist ein kompakter Dashboard-Aktionsblock, nicht ein zweiter Hero-Bereich. Auf Mobile: Logo + CTA in einer Zeile, darunter eine Reihe kleiner Plattform-Icons.
 - Connected/active Zustände bleiben dynamisch aus Social Accounts; unverbundene/nicht integrierte Plattformen bleiben grau.
+
+
+## Content-Formate und Carousel Publishing (14.12.2026)
+
+- Formatdefinitionen im Content Studio: 4:5 (1080×1350, Standard Feed), 1:1 (1080×1080), 16:9 (1920×1080) und 9:16 (1080×1920, Instagram Story).
+- Modus: Einzelbild oder Carousel mit 2 bis 10 Slides. Reihenfolge entspricht der Upload-/Sortierreihenfolge. Jede Slide wird einzeln im gewählten Seitenverhältnis gerendert.
+- Speicherung ohne Schemaänderung: Format/Modus im bestehenden `canvas_document JSONB`, gerenderte Slide-Metadaten im bestehenden `publication_media JSONB`. Keine Migration erforderlich.
+- Publishing-Worker unterstützt IG Feed, IG Carousel, IG Story, Facebook Foto/Text und Facebook Carousel. 9:16 Stories sind im aktuellen Rollout ausschließlich Instagram-Ziele.
+- Publishing ist nicht mehr auf eine einzelne Test-ID begrenzt. Nur Content-Pieces, die nach dem expliziten Go-live-Zeitpunkt `2026-12-14T19:14:54.359Z` erstellt wurden und deren Termin fällig ist, werden vom Worker aufgenommen. Alte Testtermine werden nicht nachträglich ausgelöst.
+- Production Build READY: `dpl_8o3kCc7wj2ycXcE371pjHNfxBpC4`. Echter Plattformtest pro Format/Carousel bleibt ausstehend.
