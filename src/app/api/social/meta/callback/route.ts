@@ -25,8 +25,29 @@ export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get('state');
   const cookieStore = await cookies();
   const expectedState = cookieStore.get('__Host-re4ct_meta_oauth_state')?.value;
-  cookieStore.delete('re4ct_meta_oauth_state');
-  if (!code || !state || !expectedState || state !== expectedState) return fail('oauth_state');
+  cookieStore.delete('__Host-re4ct_meta_oauth_state');
+  const stateFailure = !code
+    ? 'missing_code'
+    : !state
+      ? 'missing_returned_state'
+      : !expectedState
+        ? 'missing_state_cookie'
+        : state !== expectedState
+          ? 'state_mismatch'
+          : null;
+  if (stateFailure) {
+    console.warn('Meta OAuth state validation failed:', JSON.stringify({
+      reason: stateFailure,
+      host: request.nextUrl.host,
+      callbackPath: request.nextUrl.pathname,
+      hasCode: Boolean(code),
+      hasReturnedState: Boolean(state),
+      hasStateCookie: Boolean(expectedState),
+      returnedStateLength: state?.length ?? 0,
+      cookieStateLength: expectedState?.length ?? 0
+    }));
+    return fail('oauth_state');
+  }
   const supabase = await createClient();
   if (!supabase) return fail('config');
   const {data:{user}} = await supabase.auth.getUser();

@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.3 · **Stand:** 14.12.2026\
+**Version:** 1.4 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1155,3 +1155,14 @@ keine doppelten Erklärungen oder redundanten Buttons.
   State-Werte, Authorization Code oder Tokens.
 - State bleibt kryptografisch zufällig und wird weiterhin strikt verglichen.
 - Keine Abschwächung des CSRF-Schutzes, kein Entfernen des State-Abgleichs.
+
+
+# 29. Meta OAuth Callback – State-Diagnose tatsächlich implementiert
+
+- Callback löscht nach dem Lesen exakt `__Host-re4ct_meta_oauth_state`.
+- Fehlende/abweichende State-Daten werden unterschieden:
+  `missing_code`, `missing_returned_state`, `missing_state_cookie`,
+  `state_mismatch`.
+- Log enthält ausschließlich Grund, Host, Pfad, boolesche Präsenz und
+  String-Längen. Niemals Cookie-/State-Wert, Authorization Code oder Token.
+- CSRF-Prüfung bleibt fail-closed; keine Umgehung und kein Fallback.

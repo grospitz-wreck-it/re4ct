@@ -1,9 +1,9 @@
 # re4ct – Handover
 
-**Stand:** 14.12.2026, nach Umsetzung Social-Dialog  
+**Stand:** 14.12.2026, Meta OAuth Callback Diagnose nach Nutzer-Rückmeldung  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter vorheriger Code-Commit:** `16815988851efe326e788dc69334b8fd9748cc8d` – `feat(brand): apply supplied re4ct logo assets`; Social-Dialog-Änderung folgt als neuer Commit.  
+**Letzter bestätigter Code-Commit:** `fd094ee7a7b341a0a36ef8661c3275fb3b15d063` – `fix(meta): harden OAuth state cookie and diagnostics`; aktueller Diagnose-Fix folgt.  
 **Production-Deployment:** `dpl_98pUkWDEcYN2NaQShgBFCg73Wdxo` – READY (Commit `f4587e2`)  
 **Production-URL:** https://re4ct.vercel.app  
 **Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
@@ -318,3 +318,58 @@ Nach Deploy erforderlich:
 2. Runtime-Log prüfen: `missing_state_cookie`,
    `state_mismatch`, `missing_returned_state` oder `missing_code`.
 3. Erst danach weitere Meta-Token-/Berechtigungsdiagnose.
+
+
+## 16. Meta OAuth – Nutzer bestätigt Facebook-Verknüpfung, re4ct meldet Sicherheitsprüfung (14.12.2026)
+
+### Beobachtung
+Der Nutzer durchläuft den Facebook-Dialog. Facebook zeigt eine erfolgreiche
+Verknüpfung an. Anschließend kehrt der Browser zu re4ct zurück; dort wird
+im Social-Accounts-Modal weiterhin angezeigt:
+„Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut verbinden.“
+
+Damit ist der Facebook-Consent-Dialog erfolgreich abgeschlossen, aber der
+gesamte OAuth-Roundtrip und das Speichern der Konten sind nicht bestätigt.
+
+### Runtime-Log-Stand
+Die letzte verfügbare Vercel-Abfrage (30 Minuten, alle Levels) zeigte nur
+einen älteren Eintrag vom 10:35 UTC:
+`Meta OAuth callback failed: Error validating client secret.`
+Für den vom Nutzer zuletzt gemeldeten Versuch wurde kein neuer Runtime-Log-
+Eintrag zurückgegeben. Daher ist der konkrete Fehlergrund des letzten
+Versuchs noch nicht belegt.
+
+### Code-Review
+- Connect-Route setzt `__Host-re4ct_meta_oauth_state` mit
+  `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`.
+- Callback liest dieses Cookie korrekt.
+- Callback löschte bisher versehentlich den alten Namen
+  `re4ct_meta_oauth_state`, nicht den neuen Host-Cookie.
+- Die vorherige Änderung hatte in der Dokumentation State-Diagnose
+  angekündigt, die tatsächliche Callback-Datei enthielt diese Diagnose
+  aber noch nicht. Diese Abweichung wird mit dem Folge-Commit behoben.
+- Aktuell kein Nachweis, ob Meta zum Callback denselben Host nutzt oder ob
+  das Cookie im Browser mitgesendet wurde.
+
+### Folgekorrektur
+- Exakt den neuen `__Host-` Cookie löschen.
+- Fehlende Parameter und Cookie-Abweichung in getrennte Diagnosegründe
+  aufteilen.
+- Sichere Logs: reason, host, callback path, booleans und Längen.
+- Keine sensiblen OAuth-Werte loggen.
+- State-Vergleich bleibt zwingend und fail-closed.
+
+### Nächste Verifikation
+1. Production-Build READY abwarten.
+2. OAuth über exakt `https://re4ct.vercel.app` starten.
+3. Einmal Facebook-Verbindung abschließen.
+4. Runtime-Log prüfen. `missing_state_cookie` bedeutet Cookie nicht
+   angekommen; `state_mismatch` bedeutet Werte stimmen nicht überein;
+   `missing_returned_state` oder `missing_code` zeigen unvollständige
+   Meta-Rückgabe.
+5. Wenn State korrekt ist, danach Token-Austausch, Graph API und Supabase
+   Speicherung getrennt diagnostizieren.
+
+### Status
+Noch keine erfolgreiche Meta-Kontoverbindung bestätigt. Keine
+Datenbankmigration und keine neuen Secrets. Kein erneuter Test vor READY.
