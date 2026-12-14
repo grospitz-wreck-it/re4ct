@@ -4,7 +4,7 @@
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
 **Letzter Code-Commit:** `089f89a1a92e6e0dfb1d92411140f8732b00c8b2` – `feat(social): add Meta account connections`  
-**Production-Deployment:** `dpl_3RN6KtFCzrfTmgbM1vLKfTrJqykj` – READY  
+**Production-Deployment:** `dpl_C5me5w2dJAia6KRthUjrfvMSyD9W` – READY (Docs-Commit `bb32c9b`)  
 **Production-URL:** https://re4ct.vercel.app  
 **Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
 **Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.1)  
@@ -119,7 +119,7 @@ Bereits bestehende Variablen (keine Werte dokumentieren):
 Neu:
 - `META_REDIRECT_URI` – Production-only, aktuell `https://re4ct.vercel.app/api/social/meta/callback`.
 
-Wichtig: Die letzte Anpassung von `META_REDIRECT_URI` wurde nach dem Start des aktuellen Builds vorgenommen. Ein erneutes Production-Deployment ist erforderlich, damit die laufende Anwendung sicher den aktualisierten Wert verwendet.
+Die aktuelle READY-Production-Version für Docs-Commit `bb32c9b` wurde nach der Anpassung von `META_REDIRECT_URI` gebaut und enthält den aktuellen Wert. Für diesen Variablenwechsel ist kein weiterer Redeploy erforderlich. Für OAuth muss der Nutzer die kanonische Host-Adresse `https://re4ct.vercel.app` verwenden, damit die Supabase-Session-Cookies auf derselben Domain beim Meta-Callback ankommen.
 
 Keine Secret-Werte in Git, Dokumentation oder Chat speichern.
 
@@ -166,13 +166,12 @@ Meta unterstützt über den verwendeten Instagram-API-mit-Facebook-Login-Weg nur
 
 ## 10. Nächste Schritte – in Reihenfolge
 
-1. Vercel Production nach der Änderung von `META_REDIRECT_URI` erneut deployen.
-2. Exakte Redirect URI in der Meta Developer Console eintragen.
-3. In re4ct als Owner auf `/workspace/social-accounts` gehen und Meta verbinden.
-4. Facebook Page und Instagram Professional Account testen; Datenbankeinträge, UI und Tokenverschlüsselung verifizieren, ohne Tokens auszulesen.
-5. Fehlerfälle testen: Abbruch, verweigerte Scopes, keine Pages, fehlende IG-Verknüpfung, erneute Verbindung.
-6. Graph API Pagination, Reconnect und Ablaufstatus ergänzen.
-7. Danach Publishing-Adapter und Job-Flow planen; erst dann Beiträge veröffentlichen.
+1. Exakte Redirect URI in der Meta Developer Console eintragen.
+2. In re4ct unter `https://re4ct.vercel.app/workspace/social-accounts` als Owner Meta verbinden.
+3. Facebook Page und Instagram Professional Account testen; Datenbankeinträge, UI und Tokenverschlüsselung verifizieren, ohne Tokens auszulesen.
+4. Fehlerfälle testen: Abbruch, verweigerte Scopes, keine Pages, fehlende IG-Verknüpfung, erneute Verbindung.
+5. Graph API Pagination, Reconnect und Ablaufstatus ergänzen.
+6. Danach Publishing-Adapter und Job-Flow planen; erst dann Beiträge veröffentlichen.
 
 ## 11. Startanweisung für den Folge-Chat
 
