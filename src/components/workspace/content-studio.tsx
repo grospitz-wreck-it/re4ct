@@ -2,8 +2,8 @@
 import {useMemo,useRef,useState} from 'react';
 import {useFormStatus} from 'react-dom';
 import Link from 'next/link';
-import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,ArrowUp,ArrowDown} from '@phosphor-icons/react';
-import {deleteDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
+import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,ArrowUp,ArrowDown,ArchiveBox,PencilSimple,Sun,Sticker,ShieldCheck,CursorText} from '@phosphor-icons/react';
+import {archiveDraftContentPiece,deleteDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 
 type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null};
 type Account={id:string;account_type:'facebook_page'|'instagram_professional';name:string;username:string|null;is_enabled:boolean};
@@ -16,14 +16,14 @@ function SaveButton({mobile=false,disabled=false}:{mobile?:boolean;disabled?:boo
 const accountName=(a:Account)=>a.account_type==='instagram_professional'?'@'+(a.username||a.name):a.name;
 export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,initialPiece,initialMedia,initialTargetIds,canEdit,saved,deleted,error}:{workspaceId:string;workspaceName:string;brands:Brand[];accounts:Account[];recent:Recent[];initialPiece:Piece|null;initialMedia:Media[];initialTargetIds:string[];canEdit:boolean;saved:boolean;deleted:boolean;error?:string}){
  const [pieceId,setPieceId]=useState(initialPiece?.id||''),[title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag'),[caption,setCaption]=useState(initialPiece?.caption||''),[hashtags,setHashtags]=useState((initialPiece?.hashtags||[]).map(t=>'#'+t).join(' '));
- const [editingImage,setEditingImage]=useState(false);
+ const [editingImage,setEditingImage]=useState(false),[addonMenu,setAddonMenu]=useState(false);
  const [brandId,setBrandId]=useState(initialPiece?.brand_id||brands[0]?.id||''),[targets,setTargets]=useState<string[]>(initialTargetIds),[preview,setPreview]=useState<'instagram'|'facebook'>('instagram'),[media,setMedia]=useState<Media[]>(initialMedia),[active,setActive]=useState(0),[uploading,setUploading]=useState(false),[message,setMessage]=useState('');
  const gallery=useRef<HTMLInputElement>(null),camera=useRef<HTMLInputElement>(null);
  const captionInput=useRef<HTMLTextAreaElement>(null);
  const pointers=useRef<Map<number,{x:number;y:number}>>(new Map());
  const gesture=useRef<{mode:'drag'|'transform';startX:number;startY:number;originX:number;originY:number;distance:number;angle:number;scale:number;rotation:number}|null>(null);
  const brand=brands.find(b=>b.id===brandId),tags=useMemo(()=>hashtags.split(/[\s,;]+/).map(t=>t.trim().replace(/^#/,'')).filter(Boolean),[hashtags]),postCaption=[caption.trim(),tags.map(t=>'#'+t).join(' ')].filter(Boolean).join(' ');
- const errorText=error==='empty_caption'?'Schreib einen Beitragstext oder füge ein Bild hinzu.':error==='read_only'?'Du hast nur Leserechte.':error==='invalid_brand'?'Diese Marke gehört nicht zu deinem Workspace.':error==='invalid_target'?'Ein ausgewähltes Konto ist nicht mehr verfügbar.':error==='targets_failed'?'Der Beitrag wurde gespeichert, aber Zielkonten konnten nicht gespeichert werden.':error==='invalid_media'?'Die Medien konnten nicht zugeordnet werden. Bitte erneut laden.':error==='delete_failed'?'Der Entwurf konnte nicht gelöscht werden. Bitte erneut versuchen.':error==='not_draft'?'Nur Entwürfe können hier gelöscht werden.':error?'Speichern fehlgeschlagen. Bitte versuche es erneut.':'';
+ const errorText=error==='empty_caption'?'Schreib einen Beitragstext oder füge ein Bild hinzu.':error==='read_only'?'Du hast nur Leserechte.':error==='invalid_brand'?'Diese Marke gehört nicht zu deinem Workspace.':error==='invalid_target'?'Ein ausgewähltes Konto ist nicht mehr verfügbar.':error==='targets_failed'?'Der Beitrag wurde gespeichert, aber Zielkonten konnten nicht gespeichert werden.':error==='invalid_media'?'Die Medien konnten nicht zugeordnet werden. Bitte erneut laden.':error==='delete_failed'?'Der Entwurf konnte nicht gelöscht werden. Bitte erneut versuchen.':error==='not_draft'?'Nur Entwürfe können hier gelöscht werden.':error==='archive_failed'?'Der Entwurf konnte nicht archiviert werden.':error?'Speichern fehlgeschlagen. Bitte versuche es erneut.':'';
  const elements=media.map((m,index)=>({id:m.id,assetId:m.id,type:'image',x:m.x,y:m.y,width:m.width,height:m.height,scale:m.scale,rotation:m.rotation,zIndex:index+1}));
  const canvasDocument={version:1,width:1080,height:1350,elements};
  const toggle=(id:string)=>setTargets(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
@@ -67,7 +67,7 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  return <div className="min-h-screen bg-[#f7f5f0] text-[#171717]">
   <main className="mx-auto max-w-none px-3 pb-24 pt-4 sm:px-5 sm:pt-5">
    <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] font-black tracking-[.22em] text-[#e9167b]">CREATE SOMETHING THAT MOVES · {workspaceName.toUpperCase()}</p><h1 className="mt-1 text-3xl font-black tracking-[-.065em] sm:text-4xl">{initialPiece?'Beitrag bearbeiten':'Deine nächste Idee.'}</h1><p className="mt-2 text-xs text-black/40">Ein Beitrag. Text, Bilder und Carousel-Slides gehören zusammen.</p></div><Link href="/workspace/studio" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-2.5 text-[11px] font-bold"><Plus size={15}/> Neuer Entwurf</Link></div>
-   {deleted&&<div role="status" className="mb-5 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800">Entwurf gelöscht.</div>}{saved&&<div role="status" className="mb-5 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800"><CheckCircle size={17}/> Entwurf gespeichert.</div>}
+   {saved&&<div role="status" className="mb-5 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800"><CheckCircle size={17}/> Entwurf gespeichert.</div>}
    {errorText&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{errorText}</div>}
    {!canEdit&&<div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">Du hast in diesem Workspace nur Lesezugriff.</div>}
    <form id="content-form" action={saveContentPiece} className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_390px]">
