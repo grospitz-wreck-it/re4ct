@@ -1,15 +1,169 @@
 # re4ct – Handover
 
-**Stand:** 14.12.2026, Meta OAuth Callback Diagnose nach Nutzer-Rückmeldung  
+**Aktueller Stand:** 14.12.2026 – Meta/Facebook/Instagram-Verbindung erfolgreich in Production getestet  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter bestätigter Code-Commit:** `fd094ee7a7b341a0a36ef8661c3275fb3b15d063` – `fix(meta): harden OAuth state cookie and diagnostics`; aktueller Diagnose-Fix folgt.  
-**Production-Deployment:** `dpl_98pUkWDEcYN2NaQShgBFCg73Wdxo` – READY (Commit `f4587e2`)  
+**Letzter Code-Commit:** `b889acc47371ddc91aec35c6c8cab58ff019f133` – `fix(meta): request business management permission`  
+**Letzter Dokumentations-Commit vor diesem Update:** `d276b45c408d8c65db3b3311ac49ea5053d00a85`  
+**Code-Deployment:** `dpl_9t7qYJmELhDd7soqRBcvoQVHxYpG` – READY, Production  
 **Production-URL:** https://re4ct.vercel.app  
-**Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
-**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.2)  
-**Vorheriger Grundlagenstand:** `docs/HANDOVER-FOUNDATION.md`  
-**Brand-Kit-Spezifikation:** `docs/BRAND-KIT-SPEC.md`
+**Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 1.9  
+**Produktdomain:** `https://re4ct.app` (Custom-Domain-Zuordnung weiterhin nicht bestätigt)
+
+> Dieser aktuelle Status hat Vorrang vor älteren, chronologischen Einträgen in den Abschnitten 1–22 weiter unten. Dort dokumentierte offene OAuth-Punkte sind inzwischen erledigt, soweit hier ausdrücklich als verifiziert markiert.
+
+## 1. Aktueller Produkt- und Architekturstatus
+
+re4ct ist eine AI-native Content Performance Platform. Das Content-Piece ist das zentrale Produktobjekt. Lifecycle: Idee → Kreation → Bearbeitung → Plattformvarianten → Freigabe → Planung → Veröffentlichung → Performance → Optimierung.
+
+Stack:
+- Next.js 16.5.1 / React 19.3.1 / TypeScript 5
+- Tailwind CSS v4, next-intl
+- Phosphor Icons (`@phosphor-icons/react`)
+- Supabase PostgreSQL/Auth/RLS als Source of Truth
+- Vercel Production, GitHub `main` Auto-Deploy
+- Meta Graph API v27.0
+- Modularer Monolith; keine zusätzlichen Microservices oder Datenbanken
+
+## 2. Zuletzt praktisch bestätigter Stand
+
+- Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
+- Workspace `meineschranke` ist vorhanden.
+- Brand Kit / Brand Voice sind implementiert; Speichern über `save_brand_kit`.
+- Social Accounts werden in einem kompakten Workspace-Dialog verwaltet.
+- Meta OAuth ist in Production erfolgreich durchlaufen.
+- Facebook-Seite und verknüpftes Instagram Professional-Konto wurden erkannt, verschlüsselt gespeichert und im Dialog angezeigt.
+- UI zeigte „Meta-Konten erfolgreich verbunden“ und „2 verbundene Konten“.
+- Supabase-Abfrage bestätigte beide `social_accounts`-Zeilen mit `is_enabled=true`.
+- Separate Abfrage bestätigte zu beiden Konten vorhandene Token-Datensätze. Tokenwerte wurden nicht ausgelesen.
+- Das tatsächliche Veröffentlichen eines Beitrags wurde noch nicht getestet; Publishing ist noch nicht implementiert.
+
+### Verifizierte Meta-Konten
+
+| Typ | Anzeigename | Provider-ID | Status |
+|---|---|---|---|
+| Facebook Page | meineschranke | `1445290815339554` | Verbunden, aktiviert |
+| Instagram Professional | @meineschranke | `17841438687718841` | Verbunden, aktiviert |
+
+Beide Konten gehören zum Workspace `9adeadcf-8836-42c0-a392-22626542f190`. Instagram ist über die Facebook-Seite `1445290815339554` verknüpft.
+
+### Token-Metadaten
+
+- Für beide Konten existiert ein Eintrag in `social_account_tokens`.
+- Tokenablauf laut DB-Metadaten: 12.02.2027, 10:35 UTC.
+- Gespeicherte Scope-Metadaten: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`.
+- Die aktuelle OAuth-Diagnose zeigte zusätzlich `business_management` als tatsächlich gewährt. **Achtung:** Dieser Scope fehlt noch in der `scopes`-Metadatenliste, die der Callback beim Speichern setzt. Vor dem nächsten Reconnect sollte diese Liste mit den tatsächlich gewährten Scopes abgeglichen werden.
+- Keine Access Tokens oder Secrets auslesen, anzeigen oder in Logs/Dokumentation speichern.
+
+## 3. Meta OAuth – Ursache und Lösung
+
+### Beobachtete Fehlerkette
+1. Frühe Versuche scheiterten an einem fehlenden Browser-State-Cookie.
+2. Der Flow wurde deshalb auf einen serverseitigen One-Time-State in Supabase umgestellt.
+3. Danach waren User-Identität und erforderliche Page-Permissions vorhanden, aber `/me/accounts` lieferte zunächst 0 Seiten.
+4. Meta Developer Console zeigte `business_management` als „Bereit zum Testen“. Die Anwendung forderte diesen Scope zunächst nicht an.
+5. Nach Ergänzung von `business_management` in der OAuth-Scope-Liste wurde die Permission tatsächlich gewährt und `/me/accounts` lieferte die Facebook-Seite.
+
+### Erfolgreicher Production-Log – 14.12.2026, 11:34:12 UTC
+- Deployment: `dpl_D59cuEfNKox3EZuJarsL95retMHc`
+- `business_managementGranted: true`
+- `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish` sowie `business_management` waren gewährt.
+- `/me/accounts`: `pageCount: 1`, Page-ID `1445290815339554`.
+- Keine fehlenden erforderlichen Page-Permissions.
+- Anschließend wurden Facebook Page und Instagram Professional Account gespeichert.
+
+### Aktueller OAuth-Sicherheitsablauf
+- Connect erzeugt kryptografisch zufälligen 256-Bit-State.
+- Nur SHA-256(State) wird in `social_oauth_states` persistiert; Klartext-State wird nicht gespeichert.
+- State ist an User und Workspace gebunden und 10 Minuten gültig.
+- Callback verbraucht State atomar einmalig und prüft danach User-Session sowie Workspace-Rolle.
+- RLS aktiviert; keine Rechte für PUBLIC/anon/authenticated; serverseitiger Service-Role-Zugriff.
+- Keine Browser-State-Cookie-Abhängigkeit.
+- Tokens werden mit AES-256-GCM und `SOCIAL_TOKEN_ENCRYPTION_KEY` verschlüsselt und getrennt in `social_account_tokens` gespeichert.
+- OAuth Secrets und Supabase Secret Key bleiben server-only.
+- Sichere Logs enthalten keine Tokens, Codes oder Klartext-State-Werte.
+
+### Relevante Code-Dateien
+- `src/app/api/social/meta/connect/route.ts`
+- `src/app/api/social/meta/callback/route.ts`
+- `src/lib/social/meta.ts`
+- `src/lib/supabase/admin.ts`
+- `src/components/workspace/social-accounts-dialog.tsx`
+- `src/app/[locale]/workspace/page.tsx`
+- `src/app/[locale]/workspace/social-accounts/actions.ts`
+- `supabase/migrations/20261214111715_create_social_oauth_states.sql`
+- `supabase/migrations/20261214103000_add_social_accounts.sql`
+
+## 4. Build-, Deploy- und Teststatus
+
+- Code-Commit `b889acc47371ddc91aec35c6c8cab58ff019f133` ist als Production-Deployment `dpl_9t7qYJmELhDd7soqRBcvoQVHxYpG` READY.
+- Der unmittelbar folgende Deployment-Eintrag für den Dokumentationscommit war beim letzten Check BUILDING; keine Build-Ergebnisse für diesen reinen Docs-Commit vorwegnehmen.
+- Der Meta OAuth Callback auf Deployment `dpl_D59cuEfNKox3EZuJarsL95retMHc` wurde erfolgreich durchlaufen.
+- Supabase-DB-Abfragen bestätigten Konten und verschlüsselte Token-Datensätze.
+- Keine neue Datenbankmigration für die Business-Management-Scope-Ergänzung.
+- Separater Lint-/Unit-/E2E-Test wurde in diesem Zyklus nicht ausgeführt.
+- Publishing, tatsächlicher Postversand, Insights-Synchronisierung und Token-Reconnect wurden nicht getestet bzw. sind noch nicht implementiert.
+
+## 5. Bekannte Einschränkungen / Risiken
+
+- Publishing ist noch nicht implementiert. Verbundene Konten bedeuten noch keine erfolgreiche Veröffentlichung.
+- Es gibt noch keine Plattform-/Account-Auswahl an einem Content-Piece und keinen Publishing-Job-Flow.
+- Meta Page-Pagination, Reconnect, Ablauf-/Widerrufsstatus und Meta-seitiger Berechtigungswiderruf fehlen.
+- Die Scope-Metadaten beim Token-Speichern sollten `business_management` ergänzen bzw. aus den tatsächlichen Grants abgeleitet werden.
+- Social-Dialog-Texte sind noch nicht vollständig über next-intl lokalisiert.
+- Logo-Upload im Brand Kit fehlt; Logo wird aktuell per URL gepflegt.
+- Brand-Kit-Fontauswahl speichert Werte, lädt die Fonts aber noch nicht tatsächlich.
+- `re4ct.app` ist noch nicht als Vercel Custom Domain bestätigt/zugeordnet.
+- LinkedIn/TikTok noch nicht integriert.
+- Content Studio, Planner, Publishing und Analytics sind noch nicht als vollständiger End-to-End-Flow vorhanden.
+
+## 6. Roadmap – nächster sinnvoller Implementierungsplan
+
+### Sprint A – Social Connector abschließen
+1. Tatsächlich gewährte Scopes vollständig und korrekt in `social_account_tokens.scopes` speichern (inkl. `business_management`).
+2. Meta-Verbindungsstatus, Reconnect und Ablauf-/Fehlerzustände robust machen.
+3. Account-Auswahl (Facebook/Instagram/beide) im Content-Piece vorbereiten.
+4. Publishing-Berechtigungen/App Review/Advanced Access für den gewünschten Live-Betrieb prüfen.
+5. Sicherstellen, dass Meta API-Fehler verständlich und ohne Secret-Leaks dargestellt werden.
+
+### Sprint B – Content Studio Vertical Slice
+1. Content-Piece-Datenmodell und CRUD.
+2. Textpost zuerst, danach Einzelbild und Carousel.
+3. Rich-Text-Caption (Tiptap), Hook/Body/CTA/Hashtags.
+4. Medien-Upload und Bibliothek mit Storage, nicht DB-Blobs.
+5. Live-Preview, Autosave, Versionen, Undo/Redo.
+6. KI-Aktionen als Vorschläge, nie stilles Überschreiben.
+7. Facebook-/Instagram-Varianten und Zielkonten am Content-Piece auswählen.
+
+### Sprint C – Publishing und Planner
+1. Meta Publishing-Adapter und Capability-/Formatvalidierung.
+2. Asynchrone Jobs mit Status, Retries, Idempotency und Rate Limits.
+3. Kalender-/Listenansicht, Zeitzonen, Draft/Approved/Scheduled/Publishing/Published/Failed.
+4. Freigabe vor Veröffentlichung; keine automatische Veröffentlichung ohne Nutzerfreigabe.
+5. Echten Testbeitrag zuerst in kontrolliertem Testkonto veröffentlichen.
+
+### Sprint D – Basis-Analytics
+1. Verfügbare native Meta Insights abrufen.
+2. Metriken mit Plattform, Schlüssel, Einheit und Erfassungszeitpunkt speichern.
+3. Performance am Content-Piece darstellen.
+4. Keine unklaren plattformübergreifenden Kennzahlen.
+
+### Danach
+- LinkedIn/TikTok erst nach API-/Review-Prüfung.
+- Erweiterte Insights, Video-Upload/Trim/Cover/Untertitel.
+- Agentur-Mandantenübersicht und erweiterte Freigaben.
+- Spätere Differenzierung: KI-Redaktionsplanung, Performance-Empfehlungen, Creative-Experimente, Paid Social, White Label/API.
+
+## 7. Startanweisung für den Folge-Chat
+
+Zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel-Deployment und Supabase-Migrationshistorie prüfen. Den erfolgreichen Meta-Verbindungsstatus nicht erneut als offen behandeln. Als nächste kleine Aufgabe die gespeicherten Scope-Metadaten korrigieren und danach mit dem Content-Piece-/Content-Studio-Vertical-Slice beginnen. Vor jeder Migration Schema und History abgleichen. Keine Secrets auslesen oder dokumentieren. Nach jedem Implementierungszyklus Handover aktualisieren.
+
+---
+
+## Historische Chronik
+
+Die nachfolgenden Abschnitte 1–22 dokumentieren frühere Implementierungszyklen. Einzelne Aussagen zu offenen OAuth-Tests, Cookies und fehlender Meta-Verbindung sind historische Momentaufnahmen und werden durch den aktuellen Status oben ersetzt.
 
 ## 1. Produkt- und Architekturstatus
 

@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.8 · **Stand:** 14.12.2026\
+**Version:** 1.9 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1026,7 +1026,7 @@ Content-Verwaltung.
 - Token-Rotation und Verschlüsselungsschlüssel-Rotation benötigen
   einen dokumentierten, verlustfreien Ablauf.
 
-## Aktueller Implementierungsstand
+## Aktueller Implementierungsstand (historische Momentaufnahme; aktueller Status siehe Roadmap-Update am Dokumentende)
 
 Stand 14.12.2026, Social-Dialog-Update Commit `f4587e22f3481bd3e2cb522b1ccc652bdf30d98d`:
 
@@ -1239,3 +1239,86 @@ keine doppelten Erklärungen oder redundanten Buttons.
 - Callback-Diagnose zeigt explizit, ob business_management vom Token gewährt wurde.
 - Commit b889acc47371ddc91aec35c6c8cab58ff019f133.
 - Vor dem nächsten OAuth-Test Production READY abwarten.
+
+
+# 36. Roadmap- und Status-Update (14.12.2026)
+
+Dieses Update konkretisiert die Reihenfolge der nächsten Entwicklungszyklen.
+Es ändert nicht die Produktvision oder den MVP-Umfang aus Abschnitt 7.
+
+## Erreicht / praktisch verifiziert
+
+- Authentifizierung, E-Mail-Bestätigung und Workspace-Onboarding wurden praktisch durchlaufen.
+- Workspace und Rollenmodell sind vorhanden; Brand Kit / Brand Voice sind implementiert.
+- Meta OAuth ist in Production erfolgreich getestet.
+- Facebook Page `meineschranke` (ID `1445290815339554`) und Instagram Professional `@meineschranke` (ID `17841438687718841`) wurden gespeichert und erscheinen im Social-Accounts-Dialog.
+- Token-Ciphertext-Datensätze existieren für beide Konten; Tokenwerte bleiben server-only.
+- Der OAuth-Flow verwendet serverseitigen, einmaligen Supabase-State statt Browser-Cookie.
+- Im getesteten Meta-Business-Setup war `business_management` zusätzlich zu den Page-/Instagram-Permissions erforderlich, damit `/me/accounts` die verwaltete Page zurückgab.
+
+## Noch nicht erreicht
+
+- Content Studio End-to-End
+- Medien-Upload und Medienbibliothek
+- Plattformvarianten an einem Content-Piece
+- Account-Auswahl pro Beitrag
+- Planner / Freigaben / Scheduling
+- Asynchrones Publishing und echter Test-Post
+- Basis-Analytics / Insights
+- Reconnect, Token-Ablauf-/Widerrufsbehandlung und Pagination für Meta
+- LinkedIn/TikTok
+- Vercel Custom Domain `re4ct.app`
+
+## Verbindliche nächste Reihenfolge
+
+### R0 – Meta-Connector abrunden (klein, vor Content Studio)
+- Scope-Metadaten beim Speichern mit tatsächlich gewährten Permissions synchronisieren; aktuell fehlt `business_management` in der gespeicherten `scopes`-Liste, obwohl der OAuth-Callback es als gewährt protokolliert.
+- Reconnect und Status bei Ablauf/Widerruf planen; keine Tokenwerte in UI/Logs.
+- Page-Pagination und verständliche Fehlerzustände ergänzen.
+- Meta App Review/Advanced Access und tatsächliche Publishing-Freigaben vor öffentlichem Publishing verifizieren.
+
+### R1 – Content Studio Vertical Slice (nächster großer Produktmeilenstein)
+- Content-Piece als zentrales Objekt: anlegen, speichern, erneut öffnen.
+- Zuerst Textpost, danach Einzelbild und Carousel.
+- Caption-Editor mit Tiptap; Hook, Haupttext, CTA und Hashtags editierbar.
+- KI-Erstellung und Bearbeitung als Vorschläge mit expliziter Übernahme.
+- Medien-Upload/Bibliothek über Object Storage, keine Binärdaten in PostgreSQL.
+- Live-Preview, Autosave, Versionierung, Undo/Redo.
+- Facebook-/Instagram-Varianten und Auswahl der verbundenen Zielkonten.
+
+### R2 – Planner und Meta Publishing
+- Kalender- und Listenansicht, Zeitzonen und Statusmodell.
+- Freigabeprozess vor Veröffentlichung.
+- Meta-Publishing-Adapter mit Capability-/Formatprüfung.
+- Async Jobs, Idempotency, Retries, Rate Limits und nachvollziehbare Job-Status.
+- Erst kontrollierter Test-Post, danach Freigabe für reguläre Nutzung.
+
+### R3 – Basis-Analytics
+- Native Meta Insights abrufen, soweit API und Kontotyp es erlauben.
+- Metrikdefinitionen mit Plattform, Key, Einheit und Erfassungszeitpunkt.
+- Performance direkt am Content-Piece.
+- Keine unklaren oder scheinbar vergleichbaren plattformübergreifenden KPIs.
+
+### R4 – Ausbau nach MVP
+- LinkedIn/TikTok nach API-/Review-Prüfung.
+- Video-Upload, Trim, Cover und Untertitel.
+- Erweiterte Insights, Content-Vergleiche, Agentur-Workspaces.
+- Danach KI-Redaktionsplanung, Performance-Empfehlungen, Creative-Experimente, Paid Social, White Label/API.
+
+## Roadmap-Regeln
+
+- Der nächste Schritt ist immer ein kleiner, abgeschlossener Vertical Slice, kein paralleler Bau aller Module.
+- Social Accounts sind nun ein verifizierter Connector-Baustein, nicht das zentrale Produktobjekt.
+- Content-Piece und Content Studio haben ab jetzt Vorrang vor weiteren Connector-Integrationen.
+- Publishing darf erst als fertig bezeichnet werden, wenn ein echter Post kontrolliert veröffentlicht und sein Ergebnis verifiziert wurde.
+- App-Review-/Advanced-Access-Status ist separat von erfolgreichem OAuth zu dokumentieren.
+- Fortschritt wird nur als „erreicht“ markiert, wenn er durch Code, Deployment, DB oder einen realen Nutzerablauf nachgewiesen ist.
+
+## ADR-018 – Meta Business Management Scope im getesteten Page-Discovery-Flow
+
+**Status:** In Production praktisch bestätigt (14.12.2026).
+
+- Ausgangslage: User-Token hatte `pages_show_list` und `pages_read_engagement`, aber `/me/accounts` lieferte 0 Seiten.
+- Nach Anforderung von `business_management` wurde diese Permission tatsächlich gewährt und `/me/accounts` lieferte Page-ID `1445290815339554`.
+- Dies ist für das konkret getestete Business-Portfolio belegt; nicht pauschal für alle Meta-Konten verallgemeinern.
+- Meta-OAuth-Connect-/Callback-Routen bleiben serverseitig.
