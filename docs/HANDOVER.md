@@ -1,5 +1,13 @@
 # re4ct – Handover
 
+## UI-Fix Carousel-Breite (14.12.2026)
+- Commit `952a27690d77896f80c0c0b0798c02be937105b2` – `fix: constrain carousel thumbnails to editor width`.
+- Production-Deployment `dpl_6Av7JyEMNTF4cJpNRxTHuAEmZ9Ff` ist **READY**; Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Ursache: Die Carousel-Thumbnail-Zeile konnte über intrinsische Mindestbreiten ihre Grid-/Flex-Eltern verbreitern.
+- Fix: `min-w-0`/`w-full`/`max-w-full` an Form, Grid-Content, Medienkarte und Thumbnail-Viewport; `overflow-x-clip` am Studio-Main. Nur der Thumbnail-Viewport scrollt horizontal, Slides behalten feste Breite.
+- Build/Deployment verifiziert. Manuelle Geräteprüfung auf iOS/Android steht weiterhin aus.
+
+
 **Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker, 4:5-Publikationsrender, Planner-Statusanzeige und Statusübergänge deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
