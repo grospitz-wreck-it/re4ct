@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import {useRouter} from 'next/navigation';
+import {Link, useRouter} from '@/i18n/navigation';
+
 import {useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,Plus,InstagramLogo,FacebookLogo,Clock,CalendarBlank} from '@phosphor-icons/react';
 
