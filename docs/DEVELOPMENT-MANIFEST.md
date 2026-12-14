@@ -1808,3 +1808,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Pixelierung muss visuell in Preview und Export übereinstimmen. Keine Platzhalterbeschriftung auf dem Bild; Auswahlfläche und Stärke direkt auf dem Motiv steuerbar.
 - Mobile: kontextabhängige, kompakte Werkzeugleiste statt einer langen Reglerliste. Desktop: dieselben Funktionen mit Maus und sichtbaren Handles.
 - Build READY ist keine Touch-E2E-Abnahme. Auf iOS Safari/PWA und Android Chrome/PWA mit echten Fingergesten testen.
+
+
+### Content Studio – direkte Elementsteuerung
+
+- Ausgewählte Layer müssen in der Preview über drei direkte Griffe manipulierbar sein: Verschieben am Element, Skalieren am Eckgriff, Drehen am oberen Griff.
+- Jede Ebene ist in der Ebenenliste einzeln sperrbar/entsperrbar. Schlossstatus verhindert alle Manipulationsgesten, Sichtbarkeit bleibt separat.
+- Keine dauerhaft sichtbare Reglerwand unter der Preview. Bildlook und fortgeschrittene Einstellungen sind einklappbar; Elementoptionen erscheinen nur für den ausgewählten Layer.
+- CTA-Formen sind auswählbar und müssen in Preview und Export übereinstimmen.
+- Pixelierung muss als erkennbares Mosaik auf der Bildfläche sichtbar sein. Langfristig muss dieselbe Pixelierungslogik in Preview und Export laufen.
