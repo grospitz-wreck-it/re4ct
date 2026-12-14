@@ -1409,3 +1409,22 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Viewer-Rolle kann nicht speichern.
 - Kein Cross-Workspace-Brand oder Social Account lässt sich zuordnen.
 - Lint/E2E-Test ergänzen, sobald der erste User-Flow abgenommen ist.
+
+
+# 38. Studio UI – kompakte Caption und Modal-Architektur (14.12.2026)
+
+## Nutzerfeedback umgesetzt
+- Caption-Textfeld visuell deutlich verkleinern (4 Zeilen, ca. 104 px).
+- Caption statt „Dein Beitragstext“.
+- Zusatzfelder unter „Caption-Optionen“ (Hook, CTA, Hashtags).
+- Vorschau bleibt permanent sichtbar und live aktualisiert.
+
+## Editor-Navigation / Transformation
+- Kein eigener Subpage für den visuellen Editor.
+- Desktop: Modal über dem Studio.
+- Mobile: nahezu Fullscreen Bottom-Sheet mit internem Scrollen.
+- Transformationen (X/Y, Scale/Größe, Rotation) gelten nur für echte Visual-Canvas-Elemente, nicht für Caption-Text.
+- Element-Tools erscheinen kontextbezogen nach Auswahl eines Canvas-Elements.
+- Bildpost-Composer ist der erste Implementierungsschritt; Carousel nutzt später dieselbe Canvas-/Transformationslogik.
+- Keine Attrappen-Controls: Transform-Popup erst dann aktivieren, wenn Bild-/Canvas-Elemente tatsächlich existieren.
+

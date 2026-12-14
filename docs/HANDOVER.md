@@ -78,6 +78,27 @@ Stack:
 - Vorschau ist eine gestalterische Annäherung, keine pixelgenaue native Plattformvorschau.
 - Die UI zeigt Zeichenanzahl, aber Plattformlimits/Validierung sind noch nicht vollständig umgesetzt.
 
+
+## 2a. Feedback-Runde: reduzierte Textfläche und visueller Composer (14.12.2026)
+
+- Nutzerfeedback zum ersten Production-Screenshot: Preview ist sehr gelungen; Textfelder sind zu dominant.
+- Caption-Eingabe wird auf vier Zeilen / ca. 104 px reduziert und nicht mehr frei in der Höhe gezogen.
+- Feldlabel heißt fachlich korrekt „Caption“.
+- Zusatzfelder Hook, CTA und Hashtags liegen in „Caption-Optionen“ statt „Feinschliff“.
+- Live-Preview und Plattformumschaltung bleiben unverändert sichtbar.
+
+### Architekturentscheidung: kein eigener Editor-Subpage-Flow
+
+- Das Studio bleibt eine zusammenhängende Arbeitsfläche unter `/workspace/studio`.
+- Visuelle Bearbeitung wird als kontextbezogener Composer-Dialog über dem bestehenden Studio eingebaut.
+- Desktop: zentriertes Modal mit großer Canvas-/Preview-Fläche und kompakter Werkzeugleiste.
+- Mobile: nahezu Fullscreen-Bottom-Sheet bzw. Sheet mit eigener Scrollfläche; kein separater Seitenwechsel.
+- Element-Werkzeuge erscheinen erst bei Auswahl eines echten visuellen Elements.
+- Position X/Y, Größe/Scale und Rotation gehören zum Visual-Element-Modell, nicht zum Caption-Textmodell.
+- Für Textposts gibt es keine freien Transformationswerkzeuge, da Caption/Hook/CTA Plattformtext sind und keine Layoutobjekte.
+- Nächster visueller Slice: Bildpost mit Upload, Canvas-Element, Auswahl/Drag, Resize/Rotate und persistierter Transformationsgeometrie. Danach dieselbe Engine für Carousel-Slides wiederverwenden.
+- Kein statisches/funktionsloses Transform-Popup vor Implementierung der Canvas-Elemente.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
