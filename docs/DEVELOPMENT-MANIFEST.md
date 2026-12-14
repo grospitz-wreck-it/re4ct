@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.7 · **Stand:** 14.12.2026\
+**Version:** 1.8 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1208,3 +1208,15 @@ keine doppelten Erklärungen oder redundanten Buttons.
   geprüft und muss derselben User-ID wie der gespeicherte Vorgang gehören.
 - Membership wird für genau den gebundenen Workspace erneut geprüft.
 - Keine Cookie-Abhängigkeit, kein CSRF-Bypass, kein OAuth-State-Logging.
+
+
+# 33. OAuth server-side State Store – verified deployment
+
+- Supabase Production migration `20261214111715_create_social_oauth_states`
+  is applied.
+- Verification query confirms RLS enabled, service_role has access,
+  authenticated and anon have no table privileges.
+- Production deployment for implementation commit `7a11953` is READY.
+- Next.js production build: compilation successful, TypeScript successful,
+  static generation 15/15 successful.
+- OAuth end-to-end roundtrip still requires a real user-initiated test.

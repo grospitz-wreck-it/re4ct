@@ -482,3 +482,43 @@ oder dem eigenen State-Cookie im Browser.
   Exchange, Page/Instagram Discovery, verschlüsselte Token-Speicherung und
   Anzeige im Dialog.
 - Nach READY genau einen OAuth-Versuch durchführen und Runtime-Logs prüfen.
+
+
+## 20. Meta OAuth State Store – Build and DB verification (14.12.2026)
+
+### Implemented
+- Migration `20261214111715_create_social_oauth_states` applied to
+  Supabase project `jdtiwgwnxoslrmzewwwn`.
+- Code commit: `7a119538eacc0c4dfa81c2bcfa1c35e009d9f6c1`.
+- Deployment: `dpl_ABcWAkvBzvT3XUc3gEj1rGupk2YE`, Production READY.
+- Files changed:
+  - `src/app/api/social/meta/connect/route.ts`
+  - `src/app/api/social/meta/callback/route.ts`
+  - `src/lib/social/meta.ts`
+  - `supabase/migrations/20261214111715_create_social_oauth_states.sql`
+  - `docs/DEVELOPMENT-MANIFEST.md`
+  - `docs/HANDOVER.md`
+
+### Verification results
+- Supabase migration list includes `20261214111715`.
+- SQL privilege check:
+  - RLS enabled: true
+  - service_role access: true
+  - authenticated access: false
+  - anon access: false
+- Supabase security advisor reports `rls_enabled_no_policy` as INFO
+  for this table. This is intentional: it is server-only and has no
+  client policies. Existing `social_account_tokens` uses the same
+  server-only access pattern.
+- Vercel build:
+  - Next.js 16.5.1 compilation successful.
+  - TypeScript successful.
+  - Static pages generated: 15/15.
+  - Deployment state: READY.
+
+### Remaining test
+No OAuth attempt has yet been performed against this new build. Ask the
+user to perform one connection attempt after READY. Then inspect Production
+runtime logs for state consume result, Meta token exchange, Page discovery,
+and account/token persistence. Do not claim Meta is connected until the
+account rows are present and visible in the Social Accounts dialog.
