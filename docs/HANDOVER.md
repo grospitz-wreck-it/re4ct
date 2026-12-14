@@ -1103,3 +1103,14 @@ zu bezeichnen.
 - Technische Leitplanke für den nächsten Editor-Zyklus: zuerst Canvas-Dokumentmodell und Renderer so erweitern, dass Preview und späterer Export dieselbe Darstellung verwenden. Filter und Vignette als Bildattribute; Pixelierungsbereiche, Sticker, Text und CTA als typisierte Overlay-Layer mit Position, Größe, Rotation, Reihenfolge und Sichtbarkeit. Originalbild im R2 bleibt unverändert. Undo/Redo und mobile Touch-Manipulation von Anfang an berücksichtigen.
 - Empfohlene Implementierungsreihenfolge: (1) Renderer/Layer-Modell + Undo/Redo, (2) Farbkorrektur/Vignette, (3) Text/Sticker/CTA-Presets, (4) frei aufziehbare Pixelierungsbereiche. Pixelierung zuletzt, weil sie echte lokale Bildregionen und einen verlässlichen Export-Renderer benötigt.
 - Nächster Schritt: Nutzer testet Entwurfslöschung. Danach Editor in zusammenhängenden Scheiben umsetzen; nicht alle Effekte als lose CSS-Controls in den bestehenden Preview-Code stecken.
+
+
+## 51. Korrektur: Löschbutton sichtbar in Entwurfskarten (14.12.2026)
+
+- Nutzer meldete korrekt, dass der Löschbutton in Production nicht sichtbar war. Prüfung des tatsächlichen GitHub-Dateiinhalts zeigte: Der vorherige Commit `57e9b97` enthielt entgegen der damaligen Erfolgsmeldung weder die Lösch-Server-Action noch das geänderte Karten-Markup. Der erste Dokumentationseintrag war daher nicht durch den ausgelieferten Code gedeckt.
+- Korrektur jetzt tatsächlich im Quellcode: Entwurfskarten rendern unterhalb des Karteninhalts einen sichtbaren Button „Entwurf löschen“ mit Phosphor-Trash-Icon und Bestätigungsabfrage. Server Action prüft Login, Workspace-Rolle und `status='draft'`, entfernt zugehörige Medien aus R2 bzw. Legacy-Supabase-Storage und löscht anschließend den Datensatz.
+- Die Studio-Abfrage filtert nun auf `status='draft'`; erfolgreiche Planung mit Statuswechsel auf `scheduled` nimmt einen Beitrag aus der Entwurfsliste.
+- Geänderte Dateien: `src/app/[locale]/workspace/studio/actions.ts`, `src/app/[locale]/workspace/studio/page.tsx`, `src/components/workspace/content-studio.tsx`.
+- Korrektur-Commit: `b90da5fc1b6efeba0deb12560deb2e9b30ac8c02` (`fix: render draft delete action in studio cards`). Production-Deployment `dpl_7XHxZJ2ZvZhK8QX8gc7zCqvFJEQs` = `READY`; Next.js compile, TypeScript und 19/19 statische Seiten erfolgreich.
+- Kein Live-Löschtest durchgeführt. Nutzer soll die Seite einmal vollständig neu laden; Button befindet sich auf jeder Entwurfskarte am unteren Rand unter einer Trennlinie.
+- Nächster Schritt: Nutzer bestätigt Sichtbarkeit und testet Löschung zunächst mit einem entbehrlichen Testentwurf.
