@@ -1352,3 +1352,11 @@ zu bezeichnen.
 - Damit ist der erste echte Instagram-Publishing-Durchlauf über re4ct bestätigt. Kalenderstatus kann auf Basis `published` grün anzeigen.
 - Publishing-Worker weiterhin auf genau diesen Testbeitrag allowlisted; vor Freigabe weiterer Beiträge Allowlist-/Testmodus-Strategie bewusst ändern und verifizieren.
 - Production-Deployment für aktuellen Stand: `dpl_Eo1nBzrL1myaRLdSTJo1wHXa7zDg`, READY, Commit `dbcb6c45fcca9bd7a718152e8b3a349a4a0219ce`.
+
+
+### Dashboard CTA kompaktisiert (14.12.2026)
+
+- Nach iPhone-Feedback war der „Beitrag erstellen“-Bereich zu dominant. Höhe und visuelles Gewicht reduziert: Logo und CTA stehen jetzt nebeneinander, Logo max. 104 px breit auf Mobile; CTA min. 48 px hoch und kompaktere Typografie.
+- Plattformen sind in einer einzigen Sechser-Reihe angeordnet, kleinere Icons/Kacheln (24 px Icon, 5 px Check-Badge), statt zwei großen Reihen.
+- Section-Padding auf 16 px, Abstände reduziert; bleibt responsiv und nutzt Tailwind sowie Phosphor-Icons. Datengetriebene Connected States unverändert.
+- Code-Commit: `49dd99c00e6d3f5687e7f70ca861347ff831e131`. Build/Production-Deployment noch zu bestätigen.

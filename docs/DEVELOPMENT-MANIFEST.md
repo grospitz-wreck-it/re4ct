@@ -1713,3 +1713,9 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Instagram-Ziel `@meineschranke`; Facebook wurde bei diesem Test nicht adressiert.
 - Grün im Kalender ausschließlich nach bestätigtem `published`-Status.
 - Die Test-Allowlist begrenzt den Worker aktuell weiterhin auf diesen einen Beitrag. Vor allgemeiner Freigabe einen kontrollierten Rollout-Mechanismus festlegen.
+
+
+### Home CTA Gewichtung (14.12.2026)
+
+- „Beitrag erstellen“ ist ein kompakter Dashboard-Aktionsblock, nicht ein zweiter Hero-Bereich. Auf Mobile: Logo + CTA in einer Zeile, darunter eine Reihe kleiner Plattform-Icons.
+- Connected/active Zustände bleiben dynamisch aus Social Accounts; unverbundene/nicht integrierte Plattformen bleiben grau.
