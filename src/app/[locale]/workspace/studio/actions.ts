@@ -2,6 +2,7 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
+import {deleteR2Object} from '@/lib/r2';
 
 function splitHashtags(value:string){return value.split(/[\s,;]+/).map(tag=>tag.trim().replace(/^#/,'')).filter(tag=>tag&&/^[\p{L}\p{N}_]+$/u.test(tag)).slice(0,30);}
 export async function saveContentPiece(formData:FormData){
@@ -41,4 +42,20 @@ export async function saveContentPiece(formData:FormData){
  if(targetIds.length){const {error}=await supabase.from('content_piece_targets').insert(targetIds.map(social_account_id=>({content_piece_id:pieceId!,social_account_id})));if(error)redirect('/workspace/studio?id='+encodeURIComponent(pieceId!)+'&error=targets_failed');}
  revalidatePath('/workspace/studio');revalidatePath('/workspace');
  redirect('/workspace/studio?id='+encodeURIComponent(pieceId!)+'&saved=1');
+}
+
+export async function deleteDraftContentPiece(formData:FormData){
+ const id=String(formData.get('id')||'').trim();if(!id)redirect('/workspace/studio?error=delete_failed');
+ const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
+ const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
+ const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
+ const {data:piece}=await supabase.from('content_pieces').select('id,status').eq('id',id).eq('workspace_id',membership.workspace_id).maybeSingle();
+ if(!piece)redirect('/workspace/studio?error=delete_failed');if(piece.status!=='draft')redirect('/workspace/studio?error=not_draft');
+ const {data:assets,error:assetsError}=await supabase.from('content_media_assets').select('storage_path,storage_provider').eq('content_piece_id',id).eq('workspace_id',membership.workspace_id);
+ if(assetsError)redirect('/workspace/studio?error=delete_failed');
+ try{for(const asset of assets||[]){if(asset.storage_provider==='r2')await deleteR2Object(asset.storage_path);else{const {error}=await supabase.storage.from('content-media').remove([asset.storage_path]);if(error)throw error;}}}
+ catch(error){console.error('Draft media cleanup failed:',error instanceof Error?error.message:'unknown');redirect('/workspace/studio?error=delete_failed');}
+ const {error}=await supabase.from('content_pieces').delete().eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft');
+ if(error)redirect('/workspace/studio?error=delete_failed');revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio?deleted=1');
 }

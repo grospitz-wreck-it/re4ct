@@ -13,7 +13,7 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
  const [{data:brands},{data:accounts},{data:recent}]=await Promise.all([
   supabase.from('brands').select('id,name,primary_color,secondary_color,accent_color,background_color,logo_url').eq('workspace_id',workspaceId).order('created_at',{ascending:false}),
   supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',workspaceId).eq('is_enabled',true).order('created_at',{ascending:false}),
-  supabase.from('content_pieces').select('id,title,status,updated_at,caption').eq('workspace_id',workspaceId).order('updated_at',{ascending:false}).limit(8)
+  supabase.from('content_pieces').select('id,title,status,updated_at,caption').eq('workspace_id',workspaceId).eq('status','draft').order('updated_at',{ascending:false}).limit(8)
  ]);
  let initialPiece:any=null,initialTargetIds:string[]=[],initialMedia:any[]=[];
  if(params.id){
