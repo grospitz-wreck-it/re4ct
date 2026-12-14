@@ -1341,3 +1341,14 @@ zu bezeichnen.
 - Production-Deployment für diesen Fix: `dpl_D5Nn54kToDP4JrDL1KUnzpEQS8VL`, Commit `7c5558fa6274742999824486992bd2b4fddf5dfd`, READY.
 - Brandbook-Desktop-Link zeigt auf `/workspace/brandbook`; Social-Accounts-Menülink öffnet das Dialogfenster über `?open_social=1`.
 - Instagram-Testjob wurde nach bestätigtem Vor-Publish-Fehler kontrolliert zurückgesetzt: pending, attempts=0, keine externe Post-ID. Nach Deployment des Worker-Fixes wartet er auf den nächsten Cron-Lauf; tatsächliche Veröffentlichung noch nicht bestätigt.
+
+
+### Erster bestätigter Instagram-Live-Publish (14.12.2026)
+
+- Erfolgreiche DB-Verifikation für Content-Piece `6d712ece-4455-4af4-8fd8-bd8cac5d97d6`, Titel `Neuer Beitragjejejej`.
+- Ziel: Instagram Professional `@meineschranke` (Account-ID `ab018b59-7341-4aec-aee0-83624159bd08`); kein Facebook-Ziel.
+- `content_pieces.status = published`; `published_at = 2026-12-14 18:40:17.685+00 UTC` (19:40:17.685 MEZ).
+- Publication Job `a7ed25b1-c04b-43f5-bc53-f69db6099541`: `status = published`, `attempts = 1`, `external_post_id = 18081636218446537`, `last_error = null`, `published_at = 2026-12-14 18:40:17.685+00 UTC`.
+- Damit ist der erste echte Instagram-Publishing-Durchlauf über re4ct bestätigt. Kalenderstatus kann auf Basis `published` grün anzeigen.
+- Publishing-Worker weiterhin auf genau diesen Testbeitrag allowlisted; vor Freigabe weiterer Beiträge Allowlist-/Testmodus-Strategie bewusst ändern und verifizieren.
+- Production-Deployment für aktuellen Stand: `dpl_Eo1nBzrL1myaRLdSTJo1wHXa7zDg`, READY, Commit `dbcb6c45fcca9bd7a718152e8b3a349a4a0219ce`.

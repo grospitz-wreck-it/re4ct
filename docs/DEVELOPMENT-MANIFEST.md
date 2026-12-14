@@ -1703,3 +1703,13 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Social-Accounts-Dialog entfernt beim Schließen den Query-Parameter `open_social`, damit wiederholtes Öffnen über die Navigation funktioniert.
 - Brandbook-Link führt auf `/workspace/brandbook` (Desktop und Mobile).
 - Production-Build `7c5558f` READY.
+
+
+### Erster erfolgreicher Live-Publish (14.12.2026)
+
+- End-to-end Instagram-Veröffentlichung aus re4ct durch Datenbankstatus bestätigt.
+- Content-Piece `6d712ece-4455-4af4-8fd8-bd8cac5d97d6`: Status `published`, Zeit `2026-12-14 18:40:17.685+00 UTC`.
+- Job `a7ed25b1-c04b-43f5-bc53-f69db6099541`: Status `published`, ein Versuch, keine Fehlermeldung, externe Meta-ID `18081636218446537`.
+- Instagram-Ziel `@meineschranke`; Facebook wurde bei diesem Test nicht adressiert.
+- Grün im Kalender ausschließlich nach bestätigtem `published`-Status.
+- Die Test-Allowlist begrenzt den Worker aktuell weiterhin auf diesen einen Beitrag. Vor allgemeiner Freigabe einen kontrollierten Rollout-Mechanismus festlegen.
