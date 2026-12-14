@@ -868,7 +868,7 @@ hatte keine sichtbare Wirkung.
 
 ### Supabase-Verifikation
 Die Migration für den Bildpost-Composer ist in Production vorhanden:
-- Migration `20261214123625_add_mobile_image_composer_storage) gelistet.
+- Migration `20261214123625_add_mobile_image_composer_storage` gelistet.
 - Tabelle `public.content_media_assets` existiert mit RLS aktiviert.
 - `content_pieces.content_type` akzeptiert `text_post` und `image_post`.
 - `canvas_document` ist vorhanden.
@@ -876,6 +876,12 @@ Die Migration für den Bildpost-Composer ist in Production vorhanden:
   und JPEG/PNG/WebP/AVIF als erlaubten MIME-Types.
 - Vier Storage-Policies für Lesen durch Workspace-Mitglieder sowie
   Upload/Update/Löschen durch Workspace-Editoren sind vorhanden.
+- Hinweis zur Migrationshistorie: Die SQL-Datei im Repository heißt
+  `20261214170000_add_mobile_image_composer_storage.sql`, während Supabase
+  die angewendete Migration unter Version `20261214123625` listet. Das
+  Production-Schema und Bucket/Policies sind vorhanden; Dateiname und
+  History-Version müssen vor einer späteren Migration-Synchronisierung
+  abgeglichen werden. Die Migration nicht erneut anwenden.
 
 ### Build-Verifikation
 - Vercel Production Deployment:
