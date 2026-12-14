@@ -1216,3 +1216,12 @@ zu bezeichnen.
 - Vercel Runtime Errors/Logs für den vorigen Zeitraum zeigten keinen passenden Fehler. Der native iOS-Fehler liefert keinen URL-/Stacktrace; Ursache daher noch nicht final bewiesen.
 - Nächster Schritt: auf iPhone die App neu öffnen und einen Planner-Eintrag erneut antippen. Falls die native Fehleransicht wiederkommt, die vollständige URL aus der Safari-Adressleiste nach dem Öffnen mitteilen (oder Bildschirmfoto mit sichtbarer URL). Dann lässt sich unterscheiden, ob Locale-Routing, Request/Service Worker oder Server-Rendern scheitert.
 - E2E-Abnahme auf echtem iPhone steht weiterhin aus. Build READY ist ausdrücklich kein Nachweis für funktionierenden iPhone-Klickpfad.
+
+
+## 59. Fix: kompakter Startseiten-Planer (14.12.2026)
+
+- Ursache des schwarzen Bildschirms eingegrenzt: Die Workspace-Startseite selektierte Social-Ziele als `content_piece_targets(...)`, während `DashboardWeek` `p.targets.map(...)` renderte. Beim Öffnen/Auswählen eines Tages mit Beitrag war `p.targets` deshalb `undefined`; der Client-Render konnte abstürzen. Der Monatsplan nutzt einen anderen Datenpfad und war nicht betroffen.
+- Fix in `src/app/[locale]/workspace/page.tsx`: Supabase-Select aliasiert die Relation jetzt als `targets:content_piece_targets(...)`, passend zum Typ und zur Komponente.
+- Defensive Absicherung in `src/components/workspace/dashboard-week.tsx`: Plattform-Rendering nutzt zusätzlich `(p.targets||[])`, damit fehlende/null Relationen keinen Render-Crash mehr auslösen.
+- Build nach Codeänderungen: Vercel Deployment `dpl_DJnwoEnNJfRnbhiTasoZioJFVr5s` für Commit `c0907e93a03378adc8efda1c7b55d61aa104da1c` = READY; Next.js Compile und TypeScript erfolgreich. Dieser Build enthält den Query-Alias-Fix. Die defensive Absicherung liegt im nachfolgenden Commit `59d104ce80b642ac14bed3ddd4fd3465810c4a3e`; vollständige Production-Verifikation des kombinierten Stands folgt mit dem nächsten Deployment.
+- E2E-Abnahme auf dem iPhone steht aus. Nach Deployment bitte Startseiten-Kachel antippen und prüfen, ob der Beitrag geöffnet wird.
