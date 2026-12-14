@@ -1,13 +1,13 @@
 # re4ct – Handover
 
-**Aktueller Stand:** 14.12.2026 – Content Studio Textpost-Vertical-Slice implementiert; Production-Build erfolgreich (finale Navigation-Korrektur im Deployment)  
+**Aktueller Stand:** 14.12.2026 – Textpost-Studio und Bildpost-Composer-Dialog verdrahtet; Production-Build READY; Upload-E2E-Abnahme steht aus  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Feature-Commit:** `109417eec9503b839835450531fe6fcbc789fafd` – `feat: build inline-first text content studio`  
+**Letzter Feature-Commit:** `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2` – `fix: render image composer when selected`  
 **Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
 **Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
 **Letzter Dokumentations-Commit vor diesem Update:** `d276b45c408d8c65db3b3311ac49ea5053d00a85`  
-**Content-Studio-Deployment:** `dpl_ByJ1K63wpELPqN7akzRDBTxk6qx7` – READY, Production (Commit `13ba5d4`)  
+**Content-Studio-Deployment:** `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY, Production (Commit `4c04ffc`)  
 **Neuester Navigation-Deployment:** `dpl_CYSpizRpXHobvQRPwyqBfZrqkQW5` – Status beim Handover-Update noch BUILDING  
 **Production-URL:** https://re4ct.vercel.app  
 **Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
@@ -847,3 +847,51 @@ Erforderliche Page-Permissions für die Seitenauflistung: pages_show_list und pa
 - Commit: b889acc47371ddc91aec35c6c8cab58ff019f133.
 - Production Build/TypeScript und erneuter OAuth-Test stehen noch aus. Erst nach Deployment READY testen.
 - Keine Datenbankmigration. Keine Tokens/Secrets protokolliert.
+
+
+## 42. Bildpost-Composer sichtbar machen – Production Build READY (14.12.2026)
+
+### Ursache
+Der Bildpost-Button setzte in `content-studio.tsx` bereits
+`imageComposerOpen=true`. Die Komponente `ImageComposer` wurde im JSX
+aber nirgends gerendert. Der Klick änderte daher nur internen State und
+hatte keine sichtbare Wirkung.
+
+### Korrektur
+- `ImageComposer` wird jetzt bei `imageComposerOpen` am Ende des
+  Content Studio eingeblendet.
+- `workspaceId` und `userId` werden an den Composer übergeben.
+- Schließen des Composers setzt den Open-State wieder zurück.
+- Keine neue Dependency und keine Änderung am Textpost-Save-Flow.
+- Code-Commit: `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2`
+  (`fix: render image composer when selected`).
+
+### Supabase-Verifikation
+Die Migration für den Bildpost-Composer ist in Production vorhanden:
+- Migration `20261214123625_add_mobile_image_composer_storage) gelistet.
+- Tabelle `public.content_media_assets` existiert mit RLS aktiviert.
+- `content_pieces.content_type` akzeptiert `text_post` und `image_post`.
+- `canvas_document` ist vorhanden.
+- Privater Storage-Bucket `content-media` existiert mit 10-MB-Limit
+  und JPEG/PNG/WebP/AVIF als erlaubten MIME-Types.
+- Vier Storage-Policies für Lesen durch Workspace-Mitglieder sowie
+  Upload/Update/Löschen durch Workspace-Editoren sind vorhanden.
+
+### Build-Verifikation
+- Vercel Production Deployment:
+  `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY.
+- Commit: `4c04ffcf0d6b134e5e30b3450be7b06a33f8b1a2`.
+- Next.js Build abgeschlossen; TypeScript-Prüfung bestanden.
+- Statische Seiten: 17/17 generiert.
+
+### Noch offen – echter Nutzerfluss
+- Bildpost-Dialog auf Mobile und Desktop öffnen.
+- Foto aufnehmen bzw. Galerie-Datei wählen.
+- Bild verschieben, skalieren und drehen.
+- Upload ausführen und Asset-Metadaten sowie Canvas-Dokument persistieren.
+- Danach Seite neu laden und Persistenz/Anzeige prüfen.
+
+Wichtig: Der Dialog ist jetzt erreichbar und die DB-/Storage-Grundlage ist
+in Production vorhanden. Ein erfolgreicher Upload oder ein vollständig
+persistierter Bildpost ist damit noch nicht als End-to-End-verifiziert
+zu bezeichnen.
