@@ -1203,3 +1203,16 @@ zu bezeichnen.
 - Nicht erfolgt: echter iPhone-/PWA-Test des Planner-Klicks und der Popover-Dismiss-Geste. READY-Build ist kein E2E-Nachweis.
 - Nächster Schritt: auf iPhone/PWA vollständig neu laden, geplante Karte öffnen, Menü und Bild-Add-on-Popover jeweils durch Tap außerhalb schließen. Falls die Kalenderkarte weiterhin nicht lädt, die exakte Ziel-URL nach dem Tap mitteilen; dann den serverseitigen Request gezielt eingrenzen.
 - Folge-Chat: dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` zuerst lesen.
+
+
+## 58. Planner-Fehlerdiagnose und Header-Überarbeitung (14.12.2026)
+
+- Nutzer bestätigt, dass das Öffnen eines terminierten Beitrags auf iPhone weiterhin in einer nativen schwarzen iOS-Fehleransicht endet („This page couldn't load“). Frühere Locale- und Full-Page-Navigation-Workarounds waren nicht ausreichend.
+- Korrektur: erzwungene `window.location.assign`-Navigation aus Planner-Karten entfernt; Planner verwendet wieder next-intl-`Link` für clientseitige Navigation mit Locale-Kontext. Zusätzlich `DashboardWeek` und Workspace-Startseite von rohen `next/link`-Pfade auf `@/i18n/navigation` umgestellt.
+- Studio-Route erhält eigene `loading.tsx`, `error.tsx` und `not-found.tsx`: Ladezustand, verständliche Fehleransicht mit Retry/Planner-Link und klare Meldung bei nicht auffindbarem Beitrag. So werden Next.js-Server-/Renderfehler nicht mehr als unverständlicher leerer Bildschirm dargestellt.
+- Mobile Header neu gestaltet und auf 60px Inhaltszeile (zzgl. iOS Safe Area) reduziert: Logo links, Workspace-Name dezent rechts, kompakter eckiger Menübutton. Menü bleibt per Tap außerhalb und Escape schließbar.
+- Dateien: `src/components/workspace/planner-calendar.tsx`, `src/components/workspace/dashboard-week.tsx`, `src/app/[locale]/workspace/page.tsx`, `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/workspace-mobile-nav.tsx`, `src/app/[locale]/workspace/studio/{loading,error,not-found}.tsx`.
+- Build/Deployment: Vercel Production `dpl_2gM1r7mXXFP284rCgUfxV71zxTor`, Commit `2f7bf486c7bd58c96701bb6c7b15962d35c8807e`, Status `READY`. Next.js Build erfolgreich, TypeScript-Prüfung erfolgreich, statische Generierung abgeschlossen.
+- Vercel Runtime Errors/Logs für den vorigen Zeitraum zeigten keinen passenden Fehler. Der native iOS-Fehler liefert keinen URL-/Stacktrace; Ursache daher noch nicht final bewiesen.
+- Nächster Schritt: auf iPhone die App neu öffnen und einen Planner-Eintrag erneut antippen. Falls die native Fehleransicht wiederkommt, die vollständige URL aus der Safari-Adressleiste nach dem Öffnen mitteilen (oder Bildschirmfoto mit sichtbarer URL). Dann lässt sich unterscheiden, ob Locale-Routing, Request/Service Worker oder Server-Rendern scheitert.
+- E2E-Abnahme auf echtem iPhone steht weiterhin aus. Build READY ist ausdrücklich kein Nachweis für funktionierenden iPhone-Klickpfad.
