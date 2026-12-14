@@ -1670,3 +1670,9 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Offene Abnahme: realer iPhone-Flow, Storage-RLS-Upload, DB-Prüfung von `publication_media` und erst danach der eng allowlistete Instagram-Test. Auto-Publishing bleibt aus.
 
 - Folgekorrektur nach dem erfolgreichen Build: Render-Pending-Zustand am Save-Button, Brand-Hintergrundfarbe im Export und strengere Laufzeitvalidierung des `publication_media`-JSON. Build für den Folgecommit steht aus.
+
+
+## 14.12.2026 – Planungs-Submit fail-closed
+- Der Composer schreibt den Termin vor dem durch den Render-Upload ausgelösten erneuten Submit explizit in das Formularfeld.
+- Submit-Intent wird als `schedule` bzw. `draft` übertragen. Server Action lehnt `schedule` ohne `scheduled_at` sichtbar ab; stilles Speichern als Draft ist ausgeschlossen.
+- Kein Live-Publishing aktiviert. iPhone-End-to-End-Verifikation nach Deployment erforderlich.
