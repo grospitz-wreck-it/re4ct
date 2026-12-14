@@ -1459,3 +1459,29 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 3. Logo-Inventur über alle Produktbereiche und Aktualisierung verbleibender veralteter Assets.
 4. Draft-Reopen real mit Nutzerkonto testen und E2E-Regression ergänzen.
 5. Danach Bildpost-Composer/Upload und Canvas-Elemente vertikal implementieren.
+
+
+# 41. Save Pending-State und Visual Composer – nächster Implementierungszyklus (14.12.2026)
+
+## Erledigt
+- Save-Button im Content Studio zeigt während der Server Action einen Spinner und „Wird gespeichert …“.
+- Button wird während der Übertragung deaktiviert.
+- Gemeinsame Save-Komponente wird auf Desktop und Mobile verwendet.
+- Code-Commit `daa4a184350e67efcd91cf4816b003a4dd61c0a3`; Production Deployment `dpl_AoMgy2jGfLNoYtJuwjfieVvcDmBL` READY.
+
+## Noch offen im UX-Polish
+- Pending-/Success-/Error-Zustände für Social Connect, Pause/Activate, Disconnect und spätere Uploads.
+- Mobile Akkordeons für Zielkonten, Brand-Kontext und Preview wurden noch nicht umgesetzt.
+- Systematische Logo-Inventur und Austausch verbleibender veralteter Varianten.
+- Draft-Reopen mit echtem Nutzerkonto testen.
+
+## Visual Composer – technische Leitplanken
+- Supabase Storage Private Bucket, nicht öffentliche URLs für Workspace-Medien.
+- Storage-RLS muss den Zugriff auf den Workspace-Pfad und die tatsächliche Workspace-Mitgliedschaft begrenzen. Nicht pauschal nur `TO authenticated` zulassen.
+- User-JWT Uploads werden durch Storage-RLS geprüft. Standard Upload für kleine Assets; bei größeren Uploads oder instabilen Netzwerken resumable TUS prüfen.
+- Bilddateien in Object Storage, Metadaten/Canvas-JSON in PostgreSQL; keine Bild-Binärdaten in Postgres.
+- Canvas-Dokument ist gemeinsame Quelle für Editor-Rendering, Preview und Export.
+- Elementmodell enthält stabile ID, Typ, Asset-Referenz, x/y, width/height, rotation, z-index und ggf. Text-/Style-Daten.
+- Modal auf Desktop, nahezu Fullscreen-Sheet auf Mobile.
+- Erste Iteration fokussiert auf Single Image: Upload, Auswahl, Drag, Resize, Rotation, persistieren. Carousel nutzt danach dieselbe Engine.
+- Noch keine Storage-Buckets, Policies oder Bild-Composer-Komponenten angelegt.

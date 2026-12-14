@@ -132,6 +132,26 @@ Stack:
 - Nächste sinnvolle UI-Schritte: (1) echte Loading-/Success-/Error-Reaktionen an asynchronen Buttons, (2) mobile Disclosure-Gruppen für Zielkonten, Brand-Kontext und Preview, (3) systematische Logo-Inventur über Marketing/Auth/Workspace, (4) Draft-Reopen als angemeldeter Nutzer testen.
 - Anschließend Bildpost-Composer mit Upload und persistierter Canvas-Geometrie angehen; keine Publishing- oder KI-Funktion als fertig darstellen, solange sie nicht umgesetzt und getestet ist.
 
+
+
+## 41. UX-Feedback: Speichern mit Pending-State (14.12.2026)
+
+- Content-Studio Save-Aktion verwendet jetzt `useFormStatus` aus React DOM.
+- Während der Server Action wird der Button deaktiviert, ein Spinner angezeigt und der Text auf „Wird gespeichert …“ gesetzt.
+- Desktop- und mobile Save-Aktion verwenden dieselbe Komponente; dadurch ist die Reaktion in beiden Layouts konsistent.
+- Code-Commit: `daa4a184350e67efcd91cf4816b003a4dd61c0a3`.
+- Production-Deployment: `dpl_AoMgy2jGfLNoYtJuwjfieVvcDmBL`, Status **READY**, Alias `https://re4ct.vercel.app`.
+- Das ist der erste gezielte asynchrone Pending-State. Weitere Aktionen (Social Connect, Enable/Disable, Disconnect, Upload) benötigen eigene Pending-/Success-/Error-Zustände.
+- Der Versuch, Mobile-Disclosure-Wrapper in derselben Änderung zu ergänzen, wurde vor dem Commit verworfen, da die Patch-Anker nicht zuverlässig passten. Keine mobile Accordion-Änderung behaupten.
+
+### Nächster Implementierungsblock – Visual Composer
+- Storage-Dokumentation aktuell geprüft: private Buckets benötigen passende RLS-Policies; Uploads mit User-JWT werden anhand der Storage-Policies geprüft. Standard Upload ist für kleine Dateien bis ca. 6 MB empfohlen; größere/instabile Uploads sollen resumable via TUS erfolgen.
+- Vorgeschlagene Umsetzung: privater Workspace-Medienbucket, Workspace-Pfadkonvention und Mitgliedschafts-/Rollenprüfung; keine öffentlichen URLs für private Assets.
+- Vor Migration zuerst vorhandene Buckets und Storage-Policies inspizieren; noch kein Bucket und keine Storage-Policy angelegt.
+- Bildpost-Datenmodell soll Bildasset plus Canvas-Document-JSON mit Elementpositionen, Skalierung, Rotation und Ebenenreihenfolge unterstützen. Export und Preview nutzen dieselbe Dokumentstruktur.
+- Bild-Composer als Modal über dem Studio; mobile nahezu Fullscreen-Sheet. Erste Version: ein Bild, Auswahl, Drag, Resize, Rotation, Undo/Redo-Basis und persistieren.
+- Carousel folgt auf derselben Engine.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
