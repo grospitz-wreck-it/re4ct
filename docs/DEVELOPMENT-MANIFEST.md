@@ -1428,3 +1428,16 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Bildpost-Composer ist der erste Implementierungsschritt; Carousel nutzt später dieselbe Canvas-/Transformationslogik.
 - Keine Attrappen-Controls: Transform-Popup erst dann aktivieren, wenn Bild-/Canvas-Elemente tatsächlich existieren.
 
+
+
+# 39. Gemeinsames Workspace-Layout, Draft-Reopen und Button-Feedback (14.12.2026)
+
+- Workspace-Rahmen zentral in `src/app/[locale]/workspace/layout.tsx`.
+- Desktop: feste linke Navigation, gemeinsamer Header, verfügbare Inhaltsfläche statt seitenweise Fullscreen-Layouts.
+- Desktop Content Studio: zweispaltig, Editor plus sticky Live Preview; reduzierte Seitenabstände und größere nutzbare Breite.
+- Mobile: aufklappbare Hauptnavigation; Caption-Optionen und weitere Einstellungen als Disclosure-Bereiche. Nächster UX-Schritt ist, Zielkonten, Brand-Kontext und Preview ebenfalls als mobile Akkordeons auszubauen.
+- Hauptlogo im Workspace-Rahmen deutlich vergrößert; Logo-Datei zentral `/brand/react-logo.webp`.
+- Brand Kit und Content Studio nutzen den gemeinsamen Header und entfernen ihre eigenen konkurrierenden Header.
+- Draft-Wechsel erzwingt Remount von `ContentStudio` über `key={params.id||"new"}`, damit Server-seitig geladene Werte in die controlled inputs übernommen werden.
+- Globale Button-Rückmeldung über active scale, transition, focus-visible und disabled cursor in `src/app/globals.css`.
+- Kein automatischer Erfolg behauptet: E2E- und Browser-Test noch offen.

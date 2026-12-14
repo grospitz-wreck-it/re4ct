@@ -99,6 +99,24 @@ Stack:
 - Nächster visueller Slice: Bildpost mit Upload, Canvas-Element, Auswahl/Drag, Resize/Rotate und persistierter Transformationsgeometrie. Danach dieselbe Engine für Carousel-Slides wiederverwenden.
 - Kein statisches/funktionsloses Transform-Popup vor Implementierung der Canvas-Elemente.
 
+
+## Workspace Shell und Responsive UI (14.12.2026)
+
+- Neues gemeinsames Layout: `src/app/[locale]/workspace/layout.tsx`.
+- Desktop: persistente linke Navigation (224 px), ein gemeinsamer Header, Inhaltsfläche nutzt den restlichen Viewport.
+- Das re4ct-Hauptlogo in der Desktop-Sidebar ist deutlich größer (54 px hoch); mobile Kopfzeile nutzt dieselbe Logo-Datei.
+- Mobile: Navigation ist in einem aufklappbaren Menü erreichbar.
+- Workspace-Startseite von ihrer bisherigen doppelten Sidebar/Header-Struktur befreit.
+- Content Studio und Brand Kit hängen nun im gemeinsamen Workspace-Rahmen; deren doppelte Kopfzeilen wurden entfernt.
+- Content Studio nutzt die verfügbare Breite mit Editor/Preview nebeneinander, Preview bleibt rechts sticky; kleinere Außenabstände und kompaktere Preview-Spalte.
+- Draft-Reopen-Fix: `ContentStudio` erhält einen Key aus der Draft-ID; beim Wechsel zu einem gespeicherten Entwurf wird die Editor-Instanz mit den geladenen Serverdaten neu initialisiert. Ursache war, dass React useState die Initialwerte beim Wechsel der Query-Parameter nicht erneut übernimmt.
+- Globales haptisches Feedback: Buttons skalieren beim Drücken leicht, erhalten sichtbaren Tastatur-Fokus und zeigen Disabled-Zustände konsistent.
+- Social Accounts Dialog bleibt auf der Workspace-Startseite verfügbar; Navigation führt mit `open_social=1` dorthin.
+- Erster Deploymentversuch `dpl_GsUh7dcHNyrJEX25d1KkEeAiDMjx` schlug wegen eines verbliebenen `</main>`-Tags in der Startseite fehl. Korrigiert in Commit `4ff2cf576fb194bf50ca21cbc9237151c4498f46`.
+- Korrigierter Build `dpl_B36djwmLGtrAJ1VtnR8SECBPwrza`: Next.js compile und TypeScript erfolgreich, 17 statische Seiten generiert; Deployment zum Zeitpunkt des Handover-Updates noch in Deploying-Outputs-Phase. READY-Status danach separat bestätigen.
+- Noch offen: Mobile Inhaltsbereiche (Zielkonten/Brand/Preview) weiter als eigenständige Akkordeons optimieren; derzeit sind Caption-Optionen und weitere Einstellungen bereits aufklappbar. Brand Kit Form-Sections sind noch nicht in mobile Disclosure-Gruppen überführt.
+- Kein E2E-Test des Draft-Reopen-Verhaltens oder Browser-Viewport-Test durchgeführt.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
