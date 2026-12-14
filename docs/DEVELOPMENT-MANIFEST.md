@@ -1,5 +1,12 @@
 # re4ct --- Development Manifest
 
+## UI-Regel: Horizontale Medienleisten
+- Horizontale Thumbnail-/Carousel-Listen müssen innerhalb der verfügbaren Containerbreite bleiben und dürfen niemals die Breite ihrer Seite, Grid- oder Flex-Eltern bestimmen.
+- In verschachtelten Grid-/Flex-Layouts `min-w-0` für schrumpfbare Kinder setzen; Scroll-Viewport mit `w-full min-w-0 max-w-full overflow-x-auto` begrenzen.
+- Nur der Medien-Viewport scrollt horizontal; zusätzliche Elemente bleiben außerhalb des sichtbaren Ausschnitts und werden per Wischgeste erreicht.
+- Nach Layoutänderungen mit mehreren Medien prüfen, dass kein horizontaler Overflow der gesamten Seite entsteht.
+
+
 **Version:** 2.2 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
