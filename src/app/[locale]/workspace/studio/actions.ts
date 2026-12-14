@@ -8,9 +8,7 @@ export async function saveContentPiece(formData:FormData){
  const id=String(formData.get('id')||'').trim();
  const title=String(formData.get('title')||'Neuer Beitrag').trim().slice(0,160)||'Neuer Beitrag';
  const brandId=String(formData.get('brand_id')||'').trim()||null;
- const hook=String(formData.get('hook')||'').trim().slice(0,500);
  const caption=String(formData.get('caption')||'').trim().slice(0,10000);
- const cta=String(formData.get('cta')||'').trim().slice(0,500);
  const hashtags=splitHashtags(String(formData.get('hashtags')||''));
  const targetIds=[...new Set(formData.getAll('target_account_ids').map(String).filter(Boolean))];
  let mediaIds:string[]=[],canvasDocument:Record<string,unknown>|null=null;
@@ -30,7 +28,7 @@ export async function saveContentPiece(formData:FormData){
   const {data:assets}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',pieceId).in('id',mediaIds);
   if((assets||[]).length!==mediaIds.length)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=invalid_media');
  }
- const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook,caption,cta,hashtags,content_type:mediaIds.length?'image_post':'text_post',status:'draft',...(canvasDocument?{canvas_document:canvasDocument}:{})};
+ const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook:'',caption,cta:'',hashtags,content_type:mediaIds.length?'image_post':'text_post',status:'draft',...(canvasDocument?{canvas_document:canvasDocument}:{})};
  if(pieceId){
   const {data,error}=await supabase.from('content_pieces').update(payload).eq('id',pieceId).eq('workspace_id',membership.workspace_id).select('id').maybeSingle();
   if(error||!data)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=save_failed');
