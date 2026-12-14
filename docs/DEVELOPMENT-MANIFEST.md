@@ -1688,3 +1688,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Social Connections liegen zentral im Burger-Menü. Der Dialog ist großzügig dimensioniert und zeigt Plattformzustände: verbunden/aktiv farbig, nicht verbunden oder noch nicht verfügbar grau.
 - Instagram-Publishing: Statusabfrage eines Media Containers darf nur von Meta unterstützte Felder anfordern. Vor jedem Test sind Containerstatus, Publish-Aufruf, externe Post-ID und finaler DB-Status separat zu prüfen.
 - Verifizierter Fehler im ersten Testlauf: Meta Graph API (#100) wegen nicht vorhandenem Feld `error_message`; dadurch wurde `media_publish` nicht aufgerufen und es entstand kein Post. Fix: nur `status_code,status` abfragen.
+
+
+### Testkorrektur / UI-Finalisierung (14.12.2026)
+
+- Der erste Instagram-Test scheiterte beim Abruf des Mediencontainer-Status, weil Meta das Feld `error_message` dort nicht kennt. Kein `media_publish`-Aufruf, kein Post.
+- Fehlerbehebung deployed: Statusfelder nur `status_code,status`; Status ERROR bekommt lokale Fehlermeldung.
+- Nur den exakt allowlisteten Testjob mit fehlender `external_post_id` zurück auf pending setzen; vor einem Retry immer DB-Status prüfen.
+- Brandbook ist eigenständige Route und wird aus Navigation geöffnet; Social Accounts werden ausschließlich über Navigation geöffnet. Dashboard bleibt ohne Marken- und Social-Accounts-Listen.

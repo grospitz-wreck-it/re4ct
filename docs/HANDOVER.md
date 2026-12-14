@@ -1323,3 +1323,13 @@ zu bezeichnen.
 - Vor dem Fix: Publication job `a7ed25b1-c04b-43f5-bc53-f69db6099541`, attempts=1, status=failed; kein `external_post_id`, kein `published_at`. Es wurde kein Instagram-Post veröffentlicht.
 - Nächster Schritt nach erfolgreichem Production-Deployment: denselben Job kontrolliert auf pending zurücksetzen (kein neuer Post, kein Duplikat, da Meta publish endpoint nicht erreicht wurde) und tatsächlichen Instagram-Status bestätigen. Publishing bleibt auf genau diesen einen Beitrag allowlisted.
 - Letzter bekannter Production-Deploymentstatus während Handover: Build für Commit `365c73e...` noch ausstehend.
+
+
+### Follow-up nach erstem Instagram-Test und Brandbook-Redesign
+
+- Meta-API-Ursache behoben: Instagram Container Status-Abfrage verwendet nur `status_code,status`; das nicht unterstützte Feld `error_message` wurde entfernt.
+- Production-Deployment für UI + Worker-Fix: `dpl_H3y4WJ9rX2pFy37DMRm7QJ26Q4RH`, Commit `37fa8e9d366dbf9f27f7482f5b188b2dcd3b69bc`, READY.
+- Der fehlgeschlagene Job wurde nur dann auf pending zurückgesetzt, wenn `external_post_id IS NULL`; attempts=0, Fehlertext gelöscht. Content-Piece wieder auf scheduled gesetzt. Aktueller DB-Zustand nach Reset: job pending, kein external_post_id, kein published_at.
+- Cron-Intervall ist */5 Minuten; nächster regulärer Versuch nach Reset ab 19:40 Uhr MEZ. Veröffentlichung noch nicht bestätigt.
+- Zusätzliche Korrektur: Desktop-Brandbook-Link zeigt auf `/workspace/brandbook`; Social-Dialog lädt Accountliste und zeigt Plattformzustände.
+- Aktuelle Code-Commits in dieser Runde: `fbd64f1`, `33e0388`, `365c73e`, `70ee77a`, `37fa8e9`. Build für `37fa8e9` ist READY.
