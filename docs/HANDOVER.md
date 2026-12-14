@@ -1189,3 +1189,17 @@ zu bezeichnen.
 - Nicht ausgeführt: echter iPhone-/PWA-Test und End-to-End-Test zum Öffnen eines gespeicherten terminierten Beitrags. Deshalb ist die Behebung des schwarzen Fehlers noch nicht bestätigt.
 - Nächster Schritt: auf iPhone/PWA neu laden, Sichtbarkeit des Headers sowie Menü öffnen prüfen und eine Planner-Karte öffnen. Falls der schwarze Fehler bleibt, Screenshot mit vollständigem Fehlertext bzw. Bildschirmaufnahme und genaue URL sichern; dann anhand des Client-Fehlers gezielt beheben.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Betroffene Dateien: `src/i18n/navigation.ts`, `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/planner-calendar.tsx`, `src/components/workspace/content-studio.tsx`.
+
+
+## 57. Planner-Navigation, Mobile Header und Outside-Dismiss (14.12.2026)
+
+- Nutzer meldet weiterhin einen vollständigen Seitenladefehler beim Öffnen eines geplanten Kalendereintrags (iPhone-Screenshot: „This page couldn’t load“). Der vorherige Locale-Link-Fix hat den Fehler nicht nachweislich behoben.
+- Planner-Karten in Wochen- und Monatsansicht erzwingen nun eine vollständige Browsernavigation über die bereits locale-aufgelöste Link-URL, statt den clientseitigen Next-Router-Übergang zu verwenden. Das ist ein robuster Workaround; die eigentliche Ursache des ursprünglichen Ladefehlers ist mangels clientseitigem Stacktrace weiterhin nicht abschließend identifiziert.
+- Mobile Workspace-Kopfzeile neu gestaltet: kompakter Logo-/Workspace-Bereich, klarer runder Menübutton, hochwertiges Dropdown mit Icons, Hintergrund-Dismiss und Escape-Taste. Menü schließt nach Auswahl eines Navigationsziels.
+- Bild-Add-on-Popover im Content Studio schließt nun bei Tap außerhalb und bei Escape.
+- Neue Datei: `src/components/workspace/workspace-mobile-nav.tsx`.
+- Geändert: `src/components/workspace/planner-calendar.tsx`, `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/content-studio.tsx`.
+- Build/Deployment: Vercel Production `dpl_B1W4Q4v4X2uo17nztAArcmi4WA8u`, Commit `5631b33107d06246624ac8b4fc6fc1de80c33c37`, Status `READY`. Next.js 16.5.1 kompiliert erfolgreich, TypeScript-Prüfung erfolgreich, 22/22 statische Seiten generiert; Planner- und Studio-Routen vorhanden.
+- Nicht erfolgt: echter iPhone-/PWA-Test des Planner-Klicks und der Popover-Dismiss-Geste. READY-Build ist kein E2E-Nachweis.
+- Nächster Schritt: auf iPhone/PWA vollständig neu laden, geplante Karte öffnen, Menü und Bild-Add-on-Popover jeweils durch Tap außerhalb schließen. Falls die Kalenderkarte weiterhin nicht lädt, die exakte Ziel-URL nach dem Tap mitteilen; dann den serverseitigen Request gezielt eingrenzen.
+- Folge-Chat: dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` zuerst lesen.
