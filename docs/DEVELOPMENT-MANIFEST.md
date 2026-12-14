@@ -1485,3 +1485,30 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Modal auf Desktop, nahezu Fullscreen-Sheet auf Mobile.
 - Erste Iteration fokussiert auf Single Image: Upload, Auswahl, Drag, Resize, Rotation, persistieren. Carousel nutzt danach dieselbe Engine.
 - Noch keine Storage-Buckets, Policies oder Bild-Composer-Komponenten angelegt.
+
+
+# 42. Mobile-first Bildcomposer – technischer erster Slice (14.12.2026)
+
+## Verbindliche Mobile-first-Prinzipien
+- Mobile ist das primäre Interaktionsmodell; Desktop erweitert dasselbe Modell.
+- Keine Desktop-Muster als Ausgangspunkt: keine permanenten Inspector-Seitenleisten im mobilen Composer, keine Hover-Abhängigkeiten.
+- Touch-Ziele groß und daumenfreundlich, Werkzeuge kontextbezogen, Safe Areas und dynamische Viewport-Höhen berücksichtigen.
+- Kernflows zuerst auf Smartphone und mit Touch testen; reale Gerätetests bleiben Pflicht vor Abnahme.
+
+## Implementierter Slice
+- Fullscreen-Komponente `src/components/workspace/image-composer.tsx`, vom Studio über Bildpost-Modus geöffnet.
+- Kameraaufnahme und Galerieauswahl getrennt; JPEG/PNG/WebP/AVIF, max. 10 MB, max. 12.000 px.
+- 4:5 Canvas 1080×1350, Drag per Pointer, Pinch-Zoom per Touch, +/- Zoom, Rotations-Slider, Reset und Bildwechsel.
+- Private Storage Upload und Speicherung von Asset-Metadaten plus Canvas JSON; keine neue Abhängigkeit.
+
+## Datenbank und Sicherheit
+- Repo-Migration `20261214170000_add_mobile_image_composer_storage.sql`; live Supabase migration version `20261214123625`.
+- Privater Bucket `content-media`, MIME allowlist, 10 MB Limit.
+- Storage-RLS prüft Workspace-Mitgliedschaft, Rolle und Zuordnung zum Content Piece anhand des Pfads.
+- Tabelle `content_media_assets` mit RLS; Content Pieces um `image_post` und `canvas_document` erweitert.
+- SQL-Verifikation erfolgreich; keine neuen Composer-bezogenen Security-Advisor-Findings.
+
+## Buildstatus und offene Punkte
+- Finales Deployment `dpl_7WfHMNsLNuFGBsCys3Lx5ns7JE5D` READY, Code-Commit `234855de07b3e539c1a1554e005fc86595e53df8`; Compile/TypeScript erfolgreich, 17 statische Seiten.
+- Reale Geräte-/Touchtests, Upload-Test und Storage-RLS-Negativtest sind offen.
+- Bildpost nach erneutem Laden wiederherstellen; Canvas-Koordinaten geräteunabhängig normalisieren; Preview/Export auf gleicher Dokumentstruktur; Crop, Undo/Redo, Text-/Shape-Elemente und Carousel ergänzen.

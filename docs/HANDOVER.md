@@ -152,6 +152,49 @@ Stack:
 - Bild-Composer als Modal über dem Studio; mobile nahezu Fullscreen-Sheet. Erste Version: ein Bild, Auswahl, Drag, Resize, Rotation, Undo/Redo-Basis und persistieren.
 - Carousel folgt auf derselben Engine.
 
+
+
+## 42. Mobile-first Image Composer – erster technischer Slice (14.12.2026)
+
+### Verbindliche UX-Leitlinie
+- Nutzer hat ausdrücklich festgelegt: Mobile ist das primäre Interaktionsmodell; Desktop ist eine Erweiterung, keine Vorlage.
+- Neue Oberflächen werden zuerst für Touch, kleine Viewports, Daumenreichweite, Safe Areas, virtuelle Tastatur und reduzierte verfügbare Fläche entworfen.
+- Keine Desktop-Seitenleisten oder Hover-Abhängigkeiten in mobilen Kernflows. Werkzeuge kontextbezogen und bei Bedarf anzeigen.
+- Desktop darf mehr Arbeitsfläche und Präzisionsoptionen erhalten, soll aber dieselbe Interaktionslogik verwenden.
+- Reale Smartphone-/Touchtests sind Pflicht vor Abnahme; für diesen Composer noch offen.
+
+### Implementiert
+- `src/components/workspace/image-composer.tsx`: Fullscreen-Bildcomposer, mobile-first auf allen Viewports, ohne Desktop-Inspector/Sidebar.
+- Getrennte Aktionen „Foto aufnehmen“ (Kamera-Capture) und „Aus Galerie“.
+- JPEG, PNG, WebP, AVIF; Client-Prüfung auf 10 MB und maximale Bilddimension 12.000 px.
+- 4:5-Arbeitsfläche (1080 × 1350), Bild per Pointer ziehen, per Touch-Pinch skalieren, über +/- Touch-Targets fein skalieren, Rotation per Slider, Reset und Bildwechsel.
+- Safe-Area-Padding, Touch-Fläche mit `touch-action:none`, große Controls.
+- Upload in privaten Supabase-Bucket `content-media`; Canvas-Dokument wird als JSONB am Content Piece gespeichert.
+- Bildpost wird als `content_type='image_post'` erstellt; Asset-Metadaten liegen in `content_media_assets`.
+- Keine zusätzlichen Frontend-Abhängigkeiten.
+
+### Supabase / Migration
+- Repo-Migration: `supabase/migrations/20261214170000_add_mobile_image_composer_storage.sql`.
+- Live-Migrationshistorie: `20261214123625_add_mobile_image_composer_storage`.
+- Bucket `content-media`: privat, max 10 MB, MIME allowlist JPEG/PNG/WebP/AVIF.
+- Storage-RLS prüft Workspace-ID und Content-Piece-ID im Pfad sowie Membership/Rolle (Mitglieder lesen; Owner/Admin/Editor schreiben/ändern/löschen).
+- `content_media_assets`: RLS aktiviert, Workspace-Mitglieder lesen, Owner/Admin/Editor einfügen/löschen.
+- `content_pieces.content_type` erlaubt `text_post` und `image_post`; `canvas_document` JSONB mit 1080×1350 Default.
+- SQL-Verifikation erfolgreich: Bucket privat und Limits korrekt; vier Storage-Policies sowie drei Asset-Policies vorhanden; Tabelle/Spalten vorhanden.
+- Security Advisor: keine neuen Composer-bezogenen Findings. Bestehende ältere Findings bleiben (mutable search_path bei set_updated_at, vorhandene SECURITY DEFINER EXECUTE-Rechte, Leaked-Password-Protection deaktiviert; INFO für service-only token/state tables ohne Policies).
+
+### Build / Deployment
+- Feature-Commit: `8919bf2d4357983c366e45c11db040e730bd930f`.
+- Zwischenbuilds scheiterten zunächst an einem nicht exportierten Phosphor-Icon und anschließend an literal eingefügten Newline-Escapes; korrigiert in Folge-Commits `acd7197db6eec160dd1042aed823189fa986eee2`, `3e9f5fe1df312378d96c65265ec0de76682d92fa`, `1e76bc1a46af0cb6f581596a13881e5acf7816ff`, `234855de07b3e539c1a1554e005fc86595e53df8`.
+- Finales Production-Deployment `dpl_7WfHMNsLNuFGBsCys3Lx5ns7JE5D` **READY**, Alias `https://re4ct.vercel.app`; Compile und TypeScript erfolgreich, 17 statische Seiten generiert.
+- Kein realer Upload, keine reale Storage-RLS-Positiv-/Negativprobe und kein echter Smartphone-/Browser-Gestentest erfolgt.
+
+### Grenzen / nächste Schritte
+- Erster Single-Image-Slice, noch kein vollständiger Design-Editor: keine Text-/Shape-/Sticker-Elemente, Ebenenverwaltung, Crop-Griffe, Undo/Redo, Exportpipeline oder Carousel.
+- Bildpost-Assets werden noch nicht nach erneutem Laden im Composer wiederhergestellt.
+- Transformationskoordinaten müssen vor Export geräteunabhängig normalisiert werden.
+- Nächste Schritte: echten mobilen Upload + Wiederöffnen testen; Dokumentkoordinaten normalisieren; Drag/Pinch/Rotation auf Geräten testen; Crop und Undo/Redo; danach Text-Overlays und Carousel.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
@@ -868,7 +911,7 @@ hatte keine sichtbare Wirkung.
 
 ### Supabase-Verifikation
 Die Migration für den Bildpost-Composer ist in Production vorhanden:
-- Migration `20261214123625_add_mobile_image_composer_storage` gelistet.
+- Migration `20261214123625_add_mobile_image_composer_storage) gelistet.
 - Tabelle `public.content_media_assets` existiert mit RLS aktiviert.
 - `content_pieces.content_type` akzeptiert `text_post` und `image_post`.
 - `canvas_document` ist vorhanden.
@@ -876,12 +919,6 @@ Die Migration für den Bildpost-Composer ist in Production vorhanden:
   und JPEG/PNG/WebP/AVIF als erlaubten MIME-Types.
 - Vier Storage-Policies für Lesen durch Workspace-Mitglieder sowie
   Upload/Update/Löschen durch Workspace-Editoren sind vorhanden.
-- Hinweis zur Migrationshistorie: Die SQL-Datei im Repository heißt
-  `20261214170000_add_mobile_image_composer_storage.sql`, während Supabase
-  die angewendete Migration unter Version `20261214123625` listet. Das
-  Production-Schema und Bucket/Policies sind vorhanden; Dateiname und
-  History-Version müssen vor einer späteren Migration-Synchronisierung
-  abgeglichen werden. Die Migration nicht erneut anwenden.
 
 ### Build-Verifikation
 - Vercel Production Deployment:
