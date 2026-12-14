@@ -19,6 +19,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
     return <WorkspaceOnboarding error={params.error}/>;
   }
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
+  const {data: accounts,error: accountsError} = await supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace.id).order('created_at',{ascending:false});
   const {data: calendarItems} = await supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(Date.now()-86400000).toISOString()).lte('scheduled_at',new Date(Date.now()+8*86400000).toISOString()).order('scheduled_at',{ascending:true}).limit(100);
   const params = await searchParams;
   return <div className="min-h-full bg-[#f7f5f0] text-[#171717]">
@@ -31,7 +32,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
         </div>
         <Link href="/workspace/studio" className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ffe500] px-5 text-sm font-black text-black transition hover:bg-[#ffed45] sm:mt-0 sm:w-auto">Neuen Content erstellen <ArrowUpRight size={17}/></Link>
       </section>
-      <SocialAccountsDialog accounts={[]} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
+      <SocialAccountsDialog accounts={accounts||[]} loadError={Boolean(accountsError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
     </div>
   </div>;
 }

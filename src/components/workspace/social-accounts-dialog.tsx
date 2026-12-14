@@ -2,7 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
-import {FacebookLogo,InstagramLogo,LinkSimple,X,CheckCircle,XCircle,ArrowSquareOut,PlugsConnected} from '@phosphor-icons/react';
+import {FacebookLogo,InstagramLogo,LinkSimple,X,CheckCircle,XCircle,ArrowSquareOut,PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo} from '@phosphor-icons/react';
 import {disconnectSocialAccount,setSocialAccountEnabled} from '@/app/[locale]/workspace/social-accounts/actions';
 
 type SocialAccount = {id:string;account_type:string;name:string;username:string|null;is_enabled:boolean};
@@ -67,6 +67,7 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
             <p className="mt-3 text-xs font-bold">Noch keine Konten verbunden</p>
             <p className="mx-auto mt-1 max-w-xs text-[11px] leading-5 text-black/45">Verbinde Meta einmalig. Wir übernehmen deine verwaltbaren Facebook-Seiten und verknüpften Instagram-Professional-Konten.</p>
           </div>}
+          <div className="mt-6 border-t border-black/[.07] pt-5"><p className="mb-3 text-xs font-black uppercase tracking-[.14em] text-black/40">Plattformen</p><div className="grid grid-cols-5 gap-2 sm:gap-3">{[{key:'instagram_professional',label:'Instagram',Icon:InstagramLogo,active:accounts.some(a=>a.account_type==='instagram_professional'&&a.is_enabled),color:'text-[#d62976]'},{key:'facebook_page',label:'Facebook',Icon:FacebookLogo,active:accounts.some(a=>a.account_type==='facebook_page'&&a.is_enabled),color:'text-[#1877f2]'},{key:'tiktok',label:'TikTok',Icon:TiktokLogo,active:false,color:'text-black'},{key:'youtube',label:'YouTube',Icon:YoutubeLogo,active:false,color:'text-[#e62117]'},{key:'linkedin',label:'LinkedIn',Icon:LinkedinLogo,active:false,color:'text-[#0a66c2]'}].map(({key,label,Icon,active,color})=><div key={key} className={'flex min-w-0 flex-col items-center gap-2 rounded-2xl p-3 '+(active?'bg-[#f7f5f0]':'bg-[#f7f5f0] text-black/25')}><Icon size={28} weight="fill" className={active?color:'text-black/25'}/><span className="text-[10px] font-semibold">{label}</span><span className={'text-[9px] font-bold '+(active?'text-emerald-600':'text-black/30')}>{active?'Connected':'Demnächst'}</span></div>)}</div></div>
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[.07] pt-4">
             <p className="max-w-[230px] text-[9px] leading-4 text-black/35">Nur Facebook-Seiten und Instagram Business-/Creator-Konten.</p>
             {canManage?<a href="/api/social/meta/connect" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[#ff2e93] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#e91e83]"><LinkSimple size={14}/>Meta verbinden <ArrowSquareOut size={13}/></a>:<span className="text-[10px] text-black/40">Nur Owner, Admins und Editors können verbinden.</span>}
