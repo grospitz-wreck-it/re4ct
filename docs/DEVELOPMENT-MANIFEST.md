@@ -1,3 +1,10 @@
+## Content Studio – Typografie und Abstände (14.12.2026)
+- Inspector unterstützt für Text und CTA jetzt Schriftgröße (10–160 px), sechs Schriftschnitte (400–900) und sechs Schriftfamilien (Arial, Georgia, Impact, Trebuchet MS, Verdana, Courier New). Alte gespeicherte Layer bleiben kompatibel; Standardwerte Arial/900.
+- Preview-DOM und Canvas-Publishing-Export verwenden dieselben Font-Family-/Weight-Werte. Text und CTA sind editierbar; Sticker bleiben Emoji-Grafiken.
+- Hashtag-Feld direkt unter Caption und Zeichenzähler verschoben.
+- Linke Studio-Spalte als vertikaler Flex-Stack mit 12px Abstand gruppiert; Content, Destinations und Brand Context stehen nicht mehr in drei getrennten Grid-Zeilen. Damit entfällt das durch die hohe rechte Preview-Spalte verursachte Stretching/Leerraum zwischen den linken Karten.
+- Build-/Deploymentstatus wird nach dem Commit ergänzt.
+
 
 ## Content Studio – Bedienlogik nach Nutzerfeedback (14.12.2026)
 - Kein doppeltes Bedienmodell: genau eine Toolbar für Add-Layer, Undo/Redo und Inspector-Zugang.
