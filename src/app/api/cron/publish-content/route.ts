@@ -60,6 +60,8 @@ export async function GET(request:Request){
  const secret=process.env.CRON_SECRET;
  if(!secret||request.headers.get('authorization')!==`Bearer ${secret}`)return NextResponse.json({error:'Unauthorized'},{status:401});
  if(process.env.META_PUBLISHING_ENABLED!=='true')return NextResponse.json({ok:true,disabled:true,message:'Publishing is disabled until explicitly enabled.'});
+ const testPostId=process.env.META_PUBLISHING_TEST_POST_ID;
+ if(!testPostId)return NextResponse.json({ok:true,disabled:true,message:'Publishing requires an explicit test post allowlist.'});
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
  if(!url||!key)return NextResponse.json({error:'Supabase service configuration missing'},{status:500});
  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
@@ -67,7 +69,7 @@ export async function GET(request:Request){
  // A worker that died after contacting Meta may have published successfully. Never auto-retry an ambiguous in-flight job.
  const stuckBefore=new Date(Date.now()-15*60*1000).toISOString();
  await db.from('content_piece_publications').update({status:'needs_review',last_error:'Worker wurde während der Veröffentlichung unterbrochen. Bitte das Zielkonto prüfen, bevor erneut veröffentlicht wird.'}).eq('status','publishing').lt('started_at',stuckBefore);
- const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status,publication_media').eq('status','scheduled').lte('scheduled_at',now).limit(25);
+ const {data:pieces,error:pieceError}=await db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,status,publication_media').eq('status','scheduled').eq('id',testPostId).lte('scheduled_at',now).limit(25);
  if(pieceError)return NextResponse.json({error:'Scheduled content query failed'},{status:500});
  let created=0,processed=0,published=0,failed=0,review=0;
  for(const piece of pieces||[]){
@@ -80,7 +82,7 @@ export async function GET(request:Request){
   const {data:inserted}=await db.from('content_piece_publications').upsert(activeTargets.map(t=>({content_piece_id:piece.id,content_piece_target_id:t.id,social_account_id:t.social_account_id})),{onConflict:'content_piece_target_id',ignoreDuplicates:true}).select('id');
   created+=(inserted||[]).length;
  }
- const {data:jobs,error:jobsError}=await db.from('content_piece_publications').select('id,content_piece_id,content_piece_target_id,social_account_id,attempts').in('status',['pending','retry_wait']).lte('next_attempt_at',now).order('created_at',{ascending:true}).limit(3);
+ const {data:jobs,error:jobsError}=await db.from('content_piece_publications').select('id,content_piece_id,content_piece_target_id,social_account_id,attempts').eq('content_piece_id',testPostId).in('status',['pending','retry_wait']).lte('next_attempt_at',now).order('created_at',{ascending:true}).limit(3);
  if(jobsError)return NextResponse.json({error:'Publication jobs query failed'},{status:500});
  for(const job of jobs||[]){
   const {data:claimed}=await db.from('content_piece_publications').update({status:'publishing',attempts:job.attempts+1,started_at:new Date().toISOString(),last_error:null}).eq('id',job.id).in('status',['pending','retry_wait']).lte('next_attempt_at',now).select('id').maybeSingle();
