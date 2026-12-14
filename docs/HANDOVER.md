@@ -1,4 +1,11 @@
 
+### Nachfix Icon-Export (14.12.2026)
+- Commit `f4d390f` ergänzte `X` und `RotateCw`, der Vercel-Build zeigte danach, dass `RotateCw` in der installierten `@phosphor-icons/react`-Version nicht exportiert wird.
+- Commit `961af2a1c374b095f5f912f26e900a461bbb4a5f` ersetzt `RotateCw` durch das bereits vorhandene `ArrowClockwise`.
+- Production Deployment `dpl_Dpm9cKkZvdBGTj3GoUejjn2KDb9q` für `961af2a` ist beim letzten Abruf noch `BUILDING`; Events/TypeScript-Ergebnis noch nicht verfügbar.
+- Nächster Schritt: Deploymentstatus prüfen. Erst bei READY und grüner TypeScript-/Next-Buildmeldung Produktion als ausgeliefert dokumentieren.
+
+
 ## Content Studio – Ein-Schritt-Korrektur Canvas / Gesten (14.12.2026)
 - Code-Commit `23c8e983814767c74e9cbd7e05fb4fe5f980d837` (`feat: unify canvas controls and image transforms`) und Import-Fix `f4d390f52de6c521d502ce772463f0cd31683445` (`fix: import canvas inspector icons`) auf `main`.
 - `src/components/workspace/content-studio.tsx`: altes schmales Desktop-Grid entfernt; Canvas-/Preview-Container kann jetzt bis 1080 px wachsen und das Preview-Aside bis 1320 px.
