@@ -1383,3 +1383,14 @@ zu bezeichnen.
 - Keine Datenbankmigration nötig: bestehende JSONB-Felder `canvas_document` und `publication_media` werden weiterverwendet.
 - Build-Log: Next.js Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten generiert, Deployment abgeschlossen.
 - Offen: echte End-to-End-Abnahme der Formate/Carousel auf Instagram und Facebook. Noch nicht als plattformseitig verifiziert bezeichnen.
+
+
+### Carousel-Reihenfolge per Drag & Drop (14.12.2026)
+
+- Pfeil-basierte Sortiersteuerung im Content Studio entfernt.
+- Slide-Thumbnails zeigen jetzt einen Drag-Griff (DotsSixVertical), Nummerierung und den Hinweis „Zum Sortieren ziehen“.
+- Desktop: HTML Drag & Drop mit Drop-Ziel auf den Slide-Thumbnails.
+- Touch: Pointer-basierte Umordnung beim Ziehen über die Thumbnail-Leiste.
+- Reorder-Funktion verschiebt Slides in der Medienliste und erhält die aktuell ausgewählte Slide anhand ihrer Asset-ID.
+- Code-Commits: `4a18a22801ba6718b70043affe64570b75f05a99` (UI) und `484534ac849ddd264e71eb2a815c615a3a8ebb8d` (Drag-State-Fix).
+- Production-Deployment für Fix `dpl_9mHazdUncMnkf8rAbAZzRzdZSZj2`; Status beim Dokumentieren noch BUILDING, vorheriger Commit-Build schlug fehl wegen fehlendem Drag-State-Ref. READY muss vor Nutzer-Test verifiziert werden.
