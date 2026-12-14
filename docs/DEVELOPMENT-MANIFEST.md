@@ -1817,3 +1817,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Keine dauerhaft sichtbare Reglerwand unter der Preview. Bildlook und fortgeschrittene Einstellungen sind einklappbar; Elementoptionen erscheinen nur für den ausgewählten Layer.
 - CTA-Formen sind auswählbar und müssen in Preview und Export übereinstimmen.
 - Pixelierung muss als erkennbares Mosaik auf der Bildfläche sichtbar sein. Langfristig muss dieselbe Pixelierungslogik in Preview und Export laufen.
+
+
+### Responsive Content Studio Layout
+
+- Der Canvas ist auf Mobilgeräten der erste und primäre Bereich des Editors; lange Beitragseinstellungen folgen darunter.
+- Desktop nutzt eine großzügige Vorschau-Spalte statt eines schmalen 360-px-Previews. Zielbreite bis ca. 600 px; Formularinhalte bleiben in der zweiten Spalte.
+- Keine große Add-on-Karte über dem Motiv. Es gibt nur eine kompakte Werkzeugleiste für Text, Sticker, CTA und Pixel direkt unter der Preview.
+- Ebenen und Eigenschaften erscheinen kontextabhängig nach Auswahl/Hinzufügen; nicht dauerhaft parallel zu einer zweiten Add-on-Navigation.
