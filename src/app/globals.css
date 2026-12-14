@@ -37,3 +37,10 @@ body { background: var(--background); color: var(--foreground); font-family: Ari
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* Tactile feedback and keyboard focus for interactive controls. */
+:where(button, [role="button"], input[type="submit"], input[type="button"]) { transition: transform .14s ease, box-shadow .14s ease, background-color .14s ease, border-color .14s ease, opacity .14s ease; }
+:where(button, [role="button"], input[type="submit"], input[type="button"]):active:not(:disabled) { transform: scale(.97); }
+:where(button, [role="button"], input[type="submit"], input[type="button"]):focus-visible { outline: 3px solid rgba(255,46,147,.35); outline-offset: 3px; }
+:where(button, [role="button"], input[type="submit"], input[type="button"]):disabled { cursor: not-allowed; }

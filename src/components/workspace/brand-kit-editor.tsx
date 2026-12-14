@@ -1,7 +1,7 @@
 'use client';
 
 import {useState} from 'react';
-import {ArrowLeft, Check, FloppyDisk, ImageSquare, Palette, TextAa, Waveform} from '@phosphor-icons/react';
+import {Check, FloppyDisk, ImageSquare, Palette, TextAa, Waveform} from '@phosphor-icons/react';
 import Link from 'next/link';
 import {saveBrandKit} from '@/app/[locale]/workspace/actions';
 import {Button} from '@/components/ui/button';
@@ -44,12 +44,7 @@ export function BrandKitEditor({brand,voice,canEdit,saved,error}:{brand:Brand;vo
   const [locale,setLocale] = useState(voice?.locale || brand.default_locale || 'de-DE');
   const disabled = !canEdit;
   const errorMessage = error === 'brand_validation' ? 'Bitte prüfe Name und Hex-Farben.' : error === 'brand_url' ? 'Bitte verwende vollständige URLs mit https:// oder http://.' : 'Speichern fehlgeschlagen. Bitte versuche es erneut.';
-  return <div className="min-h-screen bg-[#f7f5f0] text-[#171717]">
-    <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-black/[.07] bg-[#f7f5f0]/90 px-5 backdrop-blur-xl sm:px-8">
-      <Link href="/workspace" className="inline-flex items-center gap-2 text-xs font-bold text-black/55 transition hover:text-[#e9167b]"><ArrowLeft size={17}/> Zurück zum Workspace</Link>
-      <span className="text-[22px] font-black tracking-[-.09em]">re4ct<span className="text-[#ff2e93]">.</span></span>
-    </header>
-    <main className="mx-auto max-w-[1120px] px-5 py-8 sm:px-8 sm:py-12">
+  return <div className="min-h-[calc(100vh-60px)] bg-[#f7f5f0] text-[#171717]">\n    <main className="mx-auto max-w-none px-5 py-8 sm:px-8 sm:py-12">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
         <div><p className="text-[10px] font-black tracking-[.2em] text-[#e9167b]">BRAND UNIVERSE / BRAND KIT</p><h1 className="mt-2 text-4xl font-black tracking-[-.07em] sm:text-5xl">{brand.name}<span className="text-[#ff2e93]">.</span></h1><p className="mt-3 max-w-xl text-sm leading-6 text-black/45">Ein zentraler Ort für deinen visuellen Auftritt und die Stimme deiner Marke.</p></div>
         <div className="flex items-center gap-2 rounded-full border border-black/[.08] bg-white/70 px-3 py-2 text-[10px] font-bold text-black/45"><span className="size-1.5 rounded-full bg-emerald-500"/> BRAND KIT</div>

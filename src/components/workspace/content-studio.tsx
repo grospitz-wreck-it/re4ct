@@ -28,16 +28,12 @@ export function ContentStudio({workspaceName,brands,accounts,recent,initialPiece
  const errorText=error==='empty_caption'?'Schreib zuerst einen Beitragstext.':error==='read_only'?'Du hast nur Leserechte.':error==='invalid_brand'?'Diese Marke gehört nicht zu deinem Workspace.':error==='invalid_target'?'Ein ausgewähltes Konto ist nicht mehr verfügbar.':error==='targets_failed'?'Der Beitrag wurde gespeichert, aber die Zielkonten konnten nicht gespeichert werden.':error?'Speichern fehlgeschlagen. Bitte versuche es erneut.':'';
  const toggle=(id:string)=>setTargets(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  return <div className="min-h-screen bg-[#f7f5f0] text-[#171717]">
-  <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-black/[.07] bg-[#f7f5f0]/90 px-4 backdrop-blur-xl sm:px-7">
-   <div className="flex min-w-0 items-center gap-3"><Link href="/workspace" aria-label="Zurück" className="grid size-9 place-items-center rounded-full border border-black/10 bg-white/70"><ArrowLeft size={17}/></Link><div><p className="text-[10px] font-semibold text-black/35">{workspaceName} / CREATE</p><p className="text-sm font-black">Content Studio</p></div></div>
-   <div className="flex items-center gap-2"><span className="hidden rounded-full bg-white/70 px-3 py-2 text-[10px] font-bold text-black/40 sm:inline-flex">● Entwurf</span><button form="content-form" type="submit" disabled={!canEdit||!caption.trim()} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ff2e93] px-4 text-xs font-black text-white shadow-lg disabled:opacity-40"><FloppyDisk size={16}/> Speichern</button></div>
-  </header>
-  <main className="mx-auto max-w-[1400px] px-4 pb-28 pt-6 sm:px-7 sm:pt-8">
+  <main className="mx-auto max-w-none px-3 pb-24 pt-4 sm:px-5 sm:pt-5">
    <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] font-black tracking-[.22em] text-[#e9167b]">CREATE SOMETHING THAT MOVES</p><h1 className="mt-1 text-3xl font-black tracking-[-.065em] sm:text-4xl">{initialPiece?'Beitrag bearbeiten':'Deine nächste Idee.'}</h1><p className="mt-2 text-xs text-black/40">Wie bei einer Smartphone-Kamera: das Wichtigste direkt erreichbar, Details bei Bedarf.</p></div><Link href="/workspace/studio" className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-4 py-2.5 text-[11px] font-bold"><Plus size={15}/> Neuer Entwurf</Link></div>
    {saved&&<div role="status" className="mb-5 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-800"><CheckCircle size={17}/> Entwurf gespeichert.</div>}
    {errorText&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{errorText}</div>}
    {!canEdit&&<div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-xs text-amber-900">Du hast in diesem Workspace nur Lesezugriff.</div>}
-   <form id="content-form" action={saveContentPiece} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+   <form id="content-form" action={saveContentPiece} className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_390px]">
     <input type="hidden" name="id" value={initialPiece?.id||''}/>
     <div className="space-y-5">
      <section className="rounded-[28px] border border-black/[.07] bg-[#fffefa] p-4 shadow-sm sm:p-6">
