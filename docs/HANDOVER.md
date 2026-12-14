@@ -1260,3 +1260,15 @@ zu bezeichnen.
 - Deployment `dpl_B3CBCMuRhtcuLuEEhy2BX1ZwLZR8`, Commit `a10d6f73f14842b916359c1d357654e319b9bb73` = **READY**. Compile/TypeScript erfolgreich, 23/23 statische Seiten.
 - Production-Feature-Flag `META_PUBLISHING_ENABLED` ist weiterhin nicht gesetzt; keine automatische Veröffentlichung. Testbeitrag `Test 2` bleibt unverändert `scheduled`; Tabelle `content_piece_publications` enthält 0 Jobs.
 - Vercel Runtime-Logs zeigten im letzten geprüften Zeitraum keinen Cron-Aufruf. Die Ausführung des Vercel-Schedulers ist noch gesondert zu verifizieren.
+
+
+## 60. Kontrollierter Instagram-Test – Allowlist-Schutz (14.12.2026)
+
+- Nutzer hat den gezielten Test für den neuen Beitrag freigegeben.
+- Worker-Code in Commit `16fafe454bebeae21c4bd0c68a2912e4efff2e4e` erweitert: Ohne `META_PUBLISHING_TEST_POST_ID` bleibt Publishing gesperrt; sowohl Jobanlage als auch Jobverarbeitung sind auf genau diese Content-Piece-ID begrenzt.
+- Production-Deployment `dpl_4o6Ct7QSo2hvtffrGnDirM1P6Eye` = **READY**. Next.js Compile und TypeScript erfolgreich; Route `/api/cron/publish-content` im Build enthalten.
+- Live-Post `Neuer Beitrag`, ID `a8063ff6-5add-4ac4-99db-c4dd9d37229a`, Ziel ausschließlich Instagram `@meineschranke`, Status vor Aktivierung: `scheduled`; geplanter Zeitpunkt 17:28 UTC. Keine Publication-Jobs vorhanden.
+- `Test 2` (ID `97640bd1-8035-495c-96cb-d9501167fe08`) bleibt unverändert und ist durch die Worker-Allowlist ausgeschlossen.
+- Production-Env `META_PUBLISHING_ENABLED=true` und `META_PUBLISHING_TEST_POST_ID=a8063ff6-5add-4ac4-99db-c4dd9d37229a` wurden angelegt. Diese Env-Änderungen benötigen ein neues Deployment, bevor sie in der Runtime aktiv sind.
+- Nächster Schritt: Env-Änderungen durch neues Production-Deployment aktivieren; Cron/Runtime prüfen; anschließend ausschließlich den allowlisteten Instagram-Test verifizieren. Kein erfolgreicher Meta-Post ist bisher bestätigt.
+- Nach erfolgreichem Test Publishing-Flag und Allowlist wieder deaktivieren/entfernen, bis der Nutzer die reguläre Veröffentlichung explizit freigibt.
