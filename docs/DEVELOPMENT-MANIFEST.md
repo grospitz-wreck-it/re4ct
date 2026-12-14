@@ -967,3 +967,40 @@ aktualisiert.
 **Leitsatz: Wir bauen re4ct so schlank wie möglich, so leistungsfähig
 wie nötig und so einfach wie möglich bedienbar. Jede zusätzliche
 Komplexität muss ihren Produktnutzen rechtfertigen.**
+
+---
+
+# 24. Visuelle Identität und UI-Qualitätsstandard (verbindlich)
+
+Die visuelle Welt von re4ct ist bewusst laut, mutig und eigenständig: **grelles Pink und kräftiges Gelb** bilden die charakteristische Markenwelt. Das Ergebnis soll trotzdem hochwertig, präzise und professionell wirken – nicht beliebig, verspielt oder wie ein schnell zusammengestelltes Admin-Template.
+
+## Farb- und Gestaltungsrichtung
+
+- Primäre Markenfarben: leuchtendes Hot-Pink/Magenta und intensives Signalgelb.
+- Neutrale Flächen (z. B. warmes Off-White, sehr dunkles Anthrazit) strukturieren die Oberfläche und geben den Akzentfarben Raum.
+- Pink und Gelb gezielt für CTAs, aktive Zustände, Highlights, Status und markante Flächen einsetzen; nicht jede Fläche gleichzeitig grell einfärben.
+- Hoher Kontrast, klare Typografie, großzügige Abstände, starke Hierarchie und bewusst gestaltete Mikrointeraktionen.
+- Dark- und Light-Oberflächen dürfen eingesetzt werden, müssen aber Teil eines konsistenten Designsystems sein.
+- Farben als zentrale Design Tokens mit semantischen Rollen definieren; keine verstreuten Hex-Werte in Komponenten.
+
+## Keine Default-HTML-Oberfläche
+
+- Keine ungestalteten Browser-Standardfelder, nativen Select-Menüs oder Default-Buttons im Produkt.
+- Formulare, Inputs, Selects, Dropdowns, Dialoge, Menüs, Tabs, Tooltips und Zustände erhalten von Anfang an ein konsistentes, hochwertiges Styling.
+- Barrierefreiheit, Tastaturbedienung, Fokuszustände, Beschriftungen und Fehlermeldungen bleiben Pflicht.
+- Native Controls dürfen technisch dort eingesetzt werden, wo sie auf Mobile oder für Accessibility sinnvoll sind, müssen visuell aber in das Designsystem integriert sein.
+- Keine endlosen Formulare oder dauerhaft sichtbaren Optionsmenüs. Progressive Disclosure und kontextbezogene Controls bleiben verbindlich.
+- Vorhandene Komponentenbibliotheken nutzen und anpassen, statt jede Standardinteraktion neu zu bauen.
+
+## UI-Stack und Icons
+
+- Tailwind CSS wird von Beginn an als primäre Styling-Grundlage verwendet; kein späterer nachträglicher CSS-Großumbau.
+- shadcn/ui dient als Komponentenbasis, sofern es zum vorhandenen Stack passt. Komponenten werden konsequent im re4ct-Designsystem gestaltet.
+- **Lucide** ist das bevorzugte freie Icon-Set. Icons als konsistente SVG-Icons einsetzen, nicht Unicode-Zeichen, Emoji oder selbst gezeichnete CSS-Ersatzsymbole als UI-Icons.
+- Nur kostenlose, lizenzrechtlich passende Icon-Sets/Assets verwenden. Lizenz und Herkunft zusätzlicher Assets prüfen.
+- Icon-only-Controls benötigen Tooltips oder zugängliche Beschriftungen und klare Fokus-/Hover-/Active-Zustände.
+- Keine Mischung aus unterschiedlichen Icon-Stilen.
+
+## Visuelle Abnahme
+
+Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile. Insbesondere Formulare, Navigation, Menüs, Dialoge, Empty States, Ladezustände und Fehlermeldungen dürfen nicht wie ungestaltete HTML-Demos wirken.
