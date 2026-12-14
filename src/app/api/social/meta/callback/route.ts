@@ -110,6 +110,7 @@ export async function GET(request: NextRequest) {
       .filter(item => item.status === 'granted')
       .map(item => item.permission);
     const requiredPermissions = ['pages_show_list','pages_read_engagement'];
+    const optionalDiagnosticPermissions = ['business_management'];
     const missingPermissions = requiredPermissions.filter(permission => !grantedPermissions.includes(permission));
 
     const identityUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/me`);
@@ -122,7 +123,9 @@ export async function GET(request: NextRequest) {
       graphVersion: GRAPH_VERSION,
       metaUserIdPresent: Boolean(identity.id),
       grantedPermissions,
-      missingRequiredPermissions: missingPermissions
+      missingRequiredPermissions: missingPermissions,
+      businessManagementGranted: grantedPermissions.includes('business_management'),
+      businessManagementRequestedByApp: optionalDiagnosticPermissions.includes('business_management')
     }));
 
     const pagesUrl = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/me/accounts`);
@@ -133,7 +136,8 @@ export async function GET(request: NextRequest) {
       pageCount: pageData.data?.length ?? 0,
       pageIds: (pageData.data || []).map(page => page.id),
       hasMorePages: Boolean(pageData.paging?.next),
-      missingRequiredPermissions: missingPermissions
+      missingRequiredPermissions: missingPermissions,
+      businessManagementGranted: grantedPermissions.includes('business_management')
     }));
     if (!pageData.data?.length) {
       console.warn('Meta returned no managed pages:', JSON.stringify({
