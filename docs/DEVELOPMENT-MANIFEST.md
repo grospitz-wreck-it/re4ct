@@ -7,6 +7,7 @@
 - Bild und Layer brauchen konsistente direkte Manipulation, jeweils unter Beachtung des Lock-Status. Undo-Snapshot einmal pro Geste, nicht pro Pointermove.
 - Responsive Canvas muss Desktop-Breite ausnutzen; das Formular darf keine schmale Preview-Spalte erzwingen.
 - Vor dem Markieren als erledigt echte iPhone-Safari- und Desktop-Viewport-Prüfung durchführen.
+- 14.12.2026: Commit `23c8e98` ergänzte breitere Canvas, Inspector für Bildtransformation und konsolidierte Toolbar; Folgefix `f4d390f` ergänzt fehlende Icon-Imports. Zweiter Production-Build läuft/ist noch zu prüfen. Keine Geräteabnahme behaupten.
 
 # re4ct Development Manifest — Ergänzung Content Studio UX
 **Version:** 2.3 · **Stand:** 14.12.2026

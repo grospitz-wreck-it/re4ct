@@ -1,6 +1,6 @@
 
 ## Content Studio – Ein-Schritt-Korrektur Canvas / Gesten (14.12.2026)
-- Code-Commit `23c8e983814767c74e9cbd7e05fb4fe5f980d837` (`feat: unify canvas controls and image transforms`) auf `main`.
+- Code-Commit `23c8e983814767c74e9cbd7e05fb4fe5f980d837` (`feat: unify canvas controls and image transforms`) und Import-Fix `f4d390f52de6c521d502ce772463f0cd31683445` (`fix: import canvas inspector icons`) auf `main`.
 - `src/components/workspace/content-studio.tsx`: altes schmales Desktop-Grid entfernt; Canvas-/Preview-Container kann jetzt bis 1080 px wachsen und das Preview-Aside bis 1320 px.
 - Dauerhafter Desktop-Block mit separaten Zoom-/Drehreglern entfernt. Als kleine Aktionen bleiben Bild zurücksetzen und Bild löschen.
 - Werkzeug-Einstieg unter der Canvas auf eine kompakte Leiste mit Text, Sticker, CTA, Pixel, Undo/Redo und Inspector-Button reduziert. Das bisherige vollständige Panel wird in einem schließbaren Sheet/Modal gezeigt, das auch über Tap/Klick auf den Backdrop schließt.
@@ -10,7 +10,8 @@
 - WICHTIG: Das ist ein erster, gezielter Korrekturschritt. Pixel-Preview/Export sind noch nicht vereinheitlicht. Echte SVG-Sticker-Sammlung noch nicht eingebunden. Mobile-/Desktop-Visuelltest fehlt.
 
 ### Build-/Deploymentstatus dieses Commits
-- Vercel Production Deployment `dpl_AzdcZZwPXoQWhi33CuGmsRsimZJy`, Commit `23c8e98`, Stand der letzten Abfrage: `BUILDING`.
+- Erster Vercel Production Build `dpl_AzdcZZwPXoQWhi33CuGmsRsimZJy` für `23c8e98` schlug im TypeScript-Check fehl: fehlende Icon-Imports `RotateCw` und `X`. Kompilierung war erfolgreich.
+- Korrekturcommit `f4d390f52de6c521d502ce772463f0cd31683445` ergänzt beide Imports. Folge-Deployment `dpl_CCFk2kdwpbufnkQAxz6JDuVNctmz` ist beim letzten Check noch `BUILDING`; TypeScript-/Build-Ergebnis noch offen.
 - Build-Logs bisher nur: Repository geklont, Cache wiederhergestellt, `vercel build` gestartet, Abhängigkeiten installieren. Eine erfolgreiche Next.js-/TypeScript-Buildmeldung lag zum Dokumentationszeitpunkt noch nicht vor.
 - Daher KEINE erfolgreiche Build-/Production-Abnahme behaupten. Bei nächster Session Deploymentstatus/Buildlogs zuerst kontrollieren.
 - Nächste Tests: Desktop 1440/1920, iPhone Safari; eine Werkzeugleiste, Bilddrag, Zwei-Finger-Scale/Rotate, Elementdrag, Resize/Rotate-Griff, gesperrte Layer, Undo/Redo, Inspector-Schließen per X/Backdrop, Speichern/Wiederöffnen.
