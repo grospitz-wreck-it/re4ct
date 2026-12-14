@@ -1574,3 +1574,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Mobile Header kompakter und konsistenter: Logo links, Workspace-Name dezent rechts, reduzierter Menübutton; Safe Area bleibt berücksichtigt. Menü schließt bei Tap außerhalb und Escape.
 - Deployment `dpl_2gM1r7mXXFP284rCgUfxV71zxTor` für Commit `2f7bf486c7bd58c96701bb6c7b15962d35c8807e` = READY. Build/TypeScript erfolgreich.
 - iPhone-E2E-Test des Öffnens geplanter Beiträge bleibt offen; Ursache des nativen iOS-Fehlerbildschirms ist noch nicht bestätigt.
+
+
+## Kompakter Startseiten-Planer: Render-Crash behoben – 14.12.2026
+
+- Homepage-Query aliasiert Social-Ziele jetzt als `targets`, passend zum erwarteten Datentyp in `DashboardWeek`.
+- Defensive Absicherung: Plattform-Icons rendern auch bei fehlender Relation ohne Exception.
+- Vercel-Build des Query-Alias-Fixes: `dpl_DJnwoEnNJfRnbhiTasoZioJFVr5s` READY, Compile/TypeScript erfolgreich. Zusätzliche defensive Änderung liegt in Commit `59d104ce80b642ac14bed3ddd4fd3465810c4a3e`; vollständige Verifikation des finalen kombinierten Stands erfolgt mit dem nächsten Production-Deployment.
+- Reale iPhone-Prüfung bleibt offen.
