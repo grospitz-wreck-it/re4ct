@@ -1647,3 +1647,9 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Der ältere Beitrag „Test 2“ ist nicht Teil der Allowlist und bleibt unverändert.
 - Production-Env-Variablen `META_PUBLISHING_ENABLED=true` und `META_PUBLISHING_TEST_POST_ID` wurden angelegt; ein Folge-Deployment ist erforderlich, damit sie Runtime-seitig greifen.
 - Veröffentlichung noch nicht bestätigt; Cron-Lauf und Meta-Antwort stehen aus. Nach erfolgreichem Einzeltest Flags wieder deaktivieren und erst nach separater Freigabe den allgemeinen Betrieb einrichten.
+
+
+### Test pausiert – Bildformat/Export noch nicht bereit
+- Der freigegebene Testbeitrag `Neuer Beitrag` hat aktuell `publication_media=NULL`; gespeichertes Original ist 1284×2778 (9:16). Instagram Feed erfordert mindestens 4:5.
+- Publishing wurde vorsorglich wieder deaktiviert (`META_PUBLISHING_ENABLED=false`). Kein Job und kein Live-Post wurde ausgelöst; keine Runtime-Cron-Ausführung im geprüften Fenster.
+- Fortsetzung erst nach Speichern des Composer-Publikationsrenders (1080×1350) und Prüfung von `publication_media`; dann kann ausschließlich die bereits allowlistete Test-ID wieder freigegeben werden.
