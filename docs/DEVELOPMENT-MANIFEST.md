@@ -1798,3 +1798,13 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Touch-Sortierung folgt dem vertrauten Long-Press-Muster: Scrollen und Auswählen bleiben getrennt vom Drag-Modus.
 - Vorschau-Gesten dürfen nicht die gesamte PWA bewegen oder zoomen; Manipulation bleibt auf den aktiven Bildbearbeitungsbereich begrenzt.
 - Studio-Hilfstexte und Metadaten sollen nicht unter 12 px liegen.
+
+
+### Content Studio – Canvas als primäre Arbeitsfläche (14.12.2026)
+
+- Bild und Overlay-Elemente sollen direkt auf der Preview bearbeitet werden; keine Pflicht, erst einen separaten Bearbeitungsmodus einzuschalten.
+- Pointer-Interaktionen müssen Touch und Maus unterstützen. Ausgewählte Elemente bekommen klare Griffe für Größenänderung; Bildgesten dürfen nicht versehentlich Elemente verschieben.
+- Sticker sind als lizenzgeklärte, lokal verfügbare SVG-Assets umzusetzen. Unicode-/System-Emojis sind kein Ersatz für eine echte Sticker-Bibliothek.
+- Pixelierung muss visuell in Preview und Export übereinstimmen. Keine Platzhalterbeschriftung auf dem Bild; Auswahlfläche und Stärke direkt auf dem Motiv steuerbar.
+- Mobile: kontextabhängige, kompakte Werkzeugleiste statt einer langen Reglerliste. Desktop: dieselben Funktionen mit Maus und sichtbaren Handles.
+- Build READY ist keine Touch-E2E-Abnahme. Auf iOS Safari/PWA und Android Chrome/PWA mit echten Fingergesten testen.
