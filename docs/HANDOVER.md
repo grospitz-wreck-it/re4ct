@@ -1,34 +1,25 @@
-# re4ct — Handover
+# re4ct – Handover
+Stand: 14.12.2026
+Code-Stand: 838f4fe (Brand Kit / Brand Voice)
+Vorheriger Verlauf: docs/HANDOVER-FOUNDATION.md
+Brand-Kit-Spezifikation: docs/BRAND-KIT-SPEC.md
+Manifest: docs/DEVELOPMENT-MANIFEST.md
 
-**Stand:** 14.12.2026, 08:xx CET  
-**Repository:** https://github.com/grospitz-wreck-it/re4ct  
-**Branch:** main  
-**Letzter bekannter Commit vor diesem Handover:** Initial commit (60102878b09f53d3028f9e79d54159cf919c80f4)
+## Aktueller Stand
+- Next.js 16 / React 19 / Tailwind v4 / next-intl / Phosphor Icons.
+- Supabase Auth, Workspace, Rollen und RLS sind eingerichtet.
+- Brand Kit ist unter /workspace/brands/[brandId] bearbeitbar.
+- Markenprofil, Logo-URL, vier Farben, Typografie und Brand Voice werden gemeinsam per RPC save_brand_kit gespeichert.
+- Owner, Admin und Editor dürfen bearbeiten; Viewer lesen nur.
+- Migration 20261214092656_add_editable_brand_kit ist in Supabase angewendet.
+- Lokale Prüfungen: npm run typecheck, npm run lint und npm run build erfolgreich.
 
-## 1. Projektzustand
+## Noch offen
+- Vercel-Deployment für Code-Commit 838f4fe nach dem Transferfehler erneut prüfen.
+- Reale Registrierung, Speichern und RLS mit Benutzerkonto testen.
+- Logo-Datei-Upload über R2/Medienbibliothek; aktuell nur Logo-URL.
+- Font-Auswahl an tatsächlich geladene Fonts anbinden.
+- re4ct.app als Custom Domain zuordnen.
 
-- GitHub-Repository ist erreichbar, öffentlich und das verbundene GitHub-Konto besitzt Admin-/Push-Rechte.
-- Default-Branch: `main`.
-- Repository war beim Audit praktisch leer: nur `README.md` mit `# re4ct`.
-- Noch keine Anwendung, kein Package-Manager-Setup, keine CI-Workflows oder Supabase-Migrationen im Repository vorhanden.
-- Der Nutzer zeigte einen Vercel-Deployment-Eintrag, der als „Manually deployed“ und „No active routes“ angezeigt wurde. Eine automatische Git-Integration ist nicht verifiziert.
-
-## 2. Supabase
-
-- Projektname: `re4ct`
-- Projekt-Ref: `jdtiwgwnxoslrmzewwwn`
-- Region: `eu-west-1`
-- Status: `ACTIVE_HEALTHY`
-- PostgreSQL: 17
-- Tabellen im Schema `public`: keine
-- Migrationen: keine
-- Edge Functions: keine
-- Supabase Security-/Performance-/Health-Prüfung: abgeschlossen, keine Findings gemeldet.
-- `pgvector` ist verfügbar, aber nicht installiert. Für den ersten Vertical Slice nicht erforderlich.
-- Projekt-URL: `https://jdtiwgwnxoslrmzewwwn.supabase.co`
-- Ein Publishable Key ist vorhanden; Key-Werte werden nicht im Handover dokumentiert.
-
-## 3. In diesem Zyklus umgesetzt
-
-- Verbindliches Manifest in `docs/DEVELOPMENT-MANIFEST.md` aufgenommen.
-- Dieses Handover als zentrale Chat-Wechsel���q�^
+## Nächster Schritt
+Deployment und CI prüfen. Danach mit echtem Konto Marke öffnen, Farben und Brand Voice ändern, speichern und nach Reload Persistenz prüfen. Erst dann Brand-Kit-Kontext an Content Studio anbinden.
