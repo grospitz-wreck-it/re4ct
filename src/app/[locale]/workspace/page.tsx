@@ -1,5 +1,5 @@
 import {redirect} from 'next/navigation';
-import Link from 'next/link';
+import {Link} from '@/i18n/navigation';
 import Image from 'next/image';
 import {createClient} from '@/lib/supabase/server';
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
