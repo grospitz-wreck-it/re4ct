@@ -18,6 +18,7 @@ export async function saveContentPiece(formData:FormData){
  try{mediaIds=JSON.parse(String(formData.get('media_asset_ids')||'[]'));canvasDocument=JSON.parse(String(formData.get('canvas_document')||'null'));}catch{redirect('/workspace/studio?error=invalid_media');}
  if(!Array.isArray(mediaIds)||mediaIds.some(v=>typeof v!=='string')||mediaIds.length>10)redirect('/workspace/studio?error=invalid_media');
  if(!caption&&!mediaIds.length)redirect('/workspace/studio?error=empty_caption');
+ if(scheduledAt&&!targetIds.length)redirect('/workspace/studio?error=no_targets');
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
