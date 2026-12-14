@@ -117,6 +117,21 @@ Stack:
 - Noch offen: Mobile Inhaltsbereiche (Zielkonten/Brand/Preview) weiter als eigenständige Akkordeons optimieren; derzeit sind Caption-Optionen und weitere Einstellungen bereits aufklappbar. Brand Kit Form-Sections sind noch nicht in mobile Disclosure-Gruppen überführt.
 - Kein E2E-Test des Draft-Reopen-Verhaltens oder Browser-Viewport-Test durchgeführt.
 
+
+
+## 40. Workspace UI – Nutzerabnahme und nächster Stand (14.12.2026)
+
+- Nutzer hat die aktualisierte Workspace-Oberfläche geprüft und zurückgemeldet: „ok sieht gut aus“.
+- Damit ist die visuelle Grundrichtung des gemeinsamen Workspace-Shells vorläufig abgenommen.
+- Production-Deployment `dpl_B36djwmLGtrAJ1VtnR8SECBPwrza` ist **READY**; produktiver Alias `https://re4ct.vercel.app`.
+- Dieses Deployment enthält Commit `4ff2cf576fb194bf50ca21cbc9237151c4498f46`. Ein vorangegangener fehlerhafter Build (`dpl_GsUh7dcHNyrJEX25d1KkEeAiDMjx`) wurde durch Entfernen des übrig gebliebenen `</main>`-Tags korrigiert.
+- Nachfolgender Dokumentationsstand wird separat committed; der erfolgreiche App-Build bezieht sich auf den oben genannten Code-Commit.
+- Die globale Button-Rückmeldung ist eine visuelle Baseline (Pressed-Scale, Transition, Focus-Ring, Disabled-Cursor). Sie ersetzt noch keine individuellen Loading-/Success-/Error-Zustände bei asynchronen Aktionen.
+- Draft-Reopen-Fix ist implementiert, aber nicht mit automatisiertem E2E-Test abgesichert. Nutzerfeedback zur gesamten Oberfläche ist positiv; eine explizite Bestätigung des Draft-Ladefalls liegt nicht vor.
+- Logo-Update ist bislang für das zentrale Workspace-Hauptlogo (Desktop-Sidebar und mobile Kopfzeile) umgesetzt. Nicht alle Logo-Verwendungen in Marketing, Auth, Dialogen oder kleinen Brand-Motiven sind damit automatisch als aktualisiert verifiziert.
+- Nächste sinnvolle UI-Schritte: (1) echte Loading-/Success-/Error-Reaktionen an asynchronen Buttons, (2) mobile Disclosure-Gruppen für Zielkonten, Brand-Kontext und Preview, (3) systematische Logo-Inventur über Marketing/Auth/Workspace, (4) Draft-Reopen als angemeldeter Nutzer testen.
+- Anschließend Bildpost-Composer mit Upload und persistierter Canvas-Geometrie angehen; keine Publishing- oder KI-Funktion als fertig darstellen, solange sie nicht umgesetzt und getestet ist.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.

@@ -1441,3 +1441,21 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Draft-Wechsel erzwingt Remount von `ContentStudio` über `key={params.id||"new"}`, damit Server-seitig geladene Werte in die controlled inputs übernommen werden.
 - Globale Button-Rückmeldung über active scale, transition, focus-visible und disabled cursor in `src/app/globals.css`.
 - Kein automatischer Erfolg behauptet: E2E- und Browser-Test noch offen.
+
+
+# 40. Workspace UI – Nutzerabnahme und offene UX-Arbeiten (14.12.2026)
+
+- Der gemeinsame Workspace-Shell aus Abschnitt 39 ist in Production deployed; Nutzer hat die Oberfläche visuell geprüft und positiv bewertet („ok sieht gut aus“).
+- Verifiziertes Production-Deployment: `dpl_B36djwmLGtrAJ1VtnR8SECBPwrza`, READY, Alias `re4ct.vercel.app`, Code-Commit `4ff2cf576fb194bf50ca21cbc9237151c4498f46`.
+- Der Code-Build kompilierte erfolgreich, TypeScript war erfolgreich, 17 statische Seiten wurden generiert.
+- Die globale CSS-Rückmeldung deckt Pressed-Scale, Übergänge, sichtbaren Tastaturfokus und Disabled-Cursor ab. Sie ist kein Ersatz für asynchrone Loading-/Success-/Error-Zustände; diese sind für alle datenverändernden Aktionen noch systematisch zu ergänzen.
+- Draft-Reopen-Fix über `key={params.id||"new"}` ist implementiert. Noch offen: angemeldeter Nutzertest mit mehreren gespeicherten Drafts und automatisierter Regression.
+- Das zentrale Workspace-Logo ist größer und konsistent in Desktop-Sidebar sowie mobiler Kopfzeile eingesetzt. Ein vollständiger Abgleich sämtlicher Logo-Verwendungen (Marketing, Auth, Dialoge, kleine Brand-Motive) steht aus; keine projektweite Logo-Aktualisierung behaupten.
+
+## Nächste UX-Arbeiten
+
+1. Einheitliche asynchrone Button-Zustände (Loading, Erfolg, Fehler) an Save-, Connect-, Create- und weiteren Datenaktionen.
+2. Mobile Disclosure-Gruppen für Zielkonten, Brand-Kontext und Live-Preview.
+3. Logo-Inventur über alle Produktbereiche und Aktualisierung verbleibender veralteter Assets.
+4. Draft-Reopen real mit Nutzerkonto testen und E2E-Regression ergänzen.
+5. Danach Bildpost-Composer/Upload und Canvas-Elemente vertikal implementieren.
