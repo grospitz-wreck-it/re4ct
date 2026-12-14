@@ -1,14 +1,14 @@
 # re4ct – Handover
 
-**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker und per Zielkonto getrennte Veröffentlichungsjobs implementiert; Worker standardmäßig deaktiviert; 4:5-Publikationsrender im Composer ergänzt (aktueller Build ausstehend)  
+**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker und 4:5-Publikationsrender deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Feature-Commit:** `51a1eaf5b18adf87a3b04dfe811be3a0252e5f91` – `feat: add scheduled Meta publishing worker`  
+**Letzter Feature-Commit:** `7c87c2880dba6e610ca97edd08058dda448f9c0c` – `fix: publish rendered 4:5 composer image`  
 **Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
 **Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
-**Letzter Dokumentations-Commit vor diesem Update:** `ae72dacc55d1b461e54f56d45f06b83f080a945d`  
+**Letzter Dokumentations-Commit vor diesem Update:** `4dff5a8b0238c37bfd55685be1988181f2df38c8`  
 **Content-Studio-Deployment:** `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY, Production (Commit `4c04ffc`)  
-**Neuester Publishing-Worker-Deployment:** `dpl_6EYtRrchq4GuCU3R4VsgNBERJRQX` – READY, Commit `51a1eaf`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
+**Neuester Publishing-Deployment:** `dpl_FyKmUiotDB8KmSbdvjdYPf3kfHEk` – READY, Commit `7c87c28`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
 **Production-URL:** https://re4ct.vercel.app  
 **Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
 **Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 2.0  
@@ -28,13 +28,14 @@
 - Retries mit Backoff; unklare Netzwerkabbrüche und hängen gebliebene Publishing-Jobs werden auf `needs_review` gesetzt, damit keine Doppelposts automatisch entstehen.
 - Token werden serverseitig mit dem vorhandenen AES-256-GCM-Verfahren entschlüsselt; Media-URLs sind zeitlich begrenzte Signed URLs.
 
-### Aktueller Folgecommit – Build ausstehend
+### 4:5-Publikationsrender – deployed
 - Composer exportiert zusätzlich zum editierbaren Original ein flach gerendertes JPEG mit 1080×1350 Pixeln (4:5), das dieselbe sichtbare Positionierung, Skalierung und Rotation wie die Arbeitsfläche enthält.
 - Der Renderpfad wird in `content_pieces.publication_media` gespeichert; das Original bleibt für spätere Bearbeitung erhalten.
-- Migration `20261214183100_add_publication_media_render_to_content_pieces.sql` ergänzt die JSONB-Spalte. Die DDL wurde bereits live angewendet und geprüft.
+- Migration `20261214183100_add_publication_media_render_to_content_pieces.sql` ergänzt die JSONB-Spalte. Die DDL wurde live angewendet und geprüft.
+- Deployment `dpl_FyKmUiotDB8KmSbdvjdYPf3kfHEk` für Commit `7c87c2880dba6e610ca97edd08058dda448f9c0c` ist **READY**. Compile und TypeScript erfolgreich; 23/23 statische Seiten generiert.
 - Der Publisher bevorzugt das gerenderte Asset; vorhandene ältere Bildposts ohne Render nutzen vorerst das Original und werden bei nicht unterstütztem Instagram-Seitenverhältnis abgewiesen.
 - **Noch nicht live veröffentlicht:** Der Testbeitrag `Test 2` ist weiterhin fällig, aber der Worker ist deaktiviert. Sein Originalbild hat 2268×4032 (9:16); der neue 4:5-Export muss erst im Composer erzeugt werden.
-- Vor Aktivierung: Build READY prüfen, Render-Upload auf iPhone testen, tatsächliche Meta-Berechtigungen/API-Antworten prüfen und erst dann den ersten Beitrag gezielt freigeben.
+- Vor Aktivierung: Render-Upload auf iPhone testen, tatsächliche Meta-Berechtigungen/API-Antworten prüfen und erst dann den ersten Beitrag gezielt freigeben.
 - Noch kein echter Facebook-/Instagram-Post als erfolgreich verifiziert. Build READY ist keine Publishing-Abnahme.
 
 ## 1. Aktueller Produkt- und Architekturstatus

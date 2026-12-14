@@ -1620,7 +1620,7 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Migration `content_piece_publications` live angewendet; Tabelle vorhanden, RLS=true, 0 Jobs.
 - `publication_media`-Spalte live hinzugefügt.
 - Deployment `dpl_6EYtRrchq4GuCU3R4VsgNBERJRQX`, Commit `51a1eaf`: READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
-- Der Folgecommit mit 4:5-Export wartet auf Build.
+- 4:5-Export ist in Commit `7c87c2880dba6e610ca97edd08058dda448f9c0c` deployed; Deployment `dpl_FyKmUiotDB8KmSbdvjdYPf3kfHEk` = READY. Compile, TypeScript und 23/23 statische Seiten erfolgreich.
 - Kein echter Meta-Post veröffentlicht oder verifiziert. Der Testbeitrag `Test 2` bleibt unverändert fällig; Worker-Sperre bleibt aktiv.
-- Offene Abnahme: iPhone-Canvas-Export, Signed-URL-Abruf durch Meta, reale Berechtigungen, ein kontrollierter Instagram-Test, danach Facebook-Test und Fehler-/Retry-UI.
+- Offene Abnahme: iPhone-Canvas-Export, Signed-URL-Abruf durch Meta, reale Berechtigungen, ein kontrollierter Instagram-Test, danach Facebook-Test und Fehler-/Retry-UI. Kein echter Meta-Post ist bisher veröffentlicht/verifiziert.
 
