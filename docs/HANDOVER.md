@@ -1,3 +1,7 @@
+### Deployment-Abschluss Desktop-Grid
+- `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` bestätigt READY auf Production. Next.js compile und TypeScript erfolgreich, 25/25 statische Seiten; Build completed in 13s.
+- Der reine Doku-Folgecommit hält diesen Status fest; Produktionscode bleibt `2107ce0`.
+
 
 ## Content Studio – Desktop-Grid wiederhergestellt (14.12.2026)
 - Nutzerfeedback anhand Screenshot: Desktop fiel nach vorherigem Umbau wieder in eine einspaltige Vollbreiten-Form zurück. Ursache: `form`-Element hatte `className="w-full min-w-0"`; die bisherigen `xl:col-start-*` Klassen der Kinder konnten ohne Grid nicht greifen.
@@ -5,7 +9,7 @@
 - Ab `xl`: linke Spalte `minmax(0,1fr)`, rechte Preview-Spalte `minmax(520px,620px)`; ab `2xl` rechte Spalte `minmax(580px,720px)`. Gap ab 2xl 24px.
 - Content, Zielkonten und Brand Context bleiben links in Zeilen 1–3. Preview, Planung und ergänzende Preview-Infos sind rechts in derselben Spalte.
 - Preview-Spalte ab `xl` sticky mit `top:84px`, am Mobile weiterhin normale einspaltige Reihenfolge. Keine Formularfelder aus dem Submit entfernt.
-- Vercel Production Deployment `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` für Commit `2107ce0`: zuletzt `BUILDING`; Build/READY muss nachgeprüft werden.
+- Vercel Production Deployment `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` für Commit `2107ce0`: **READY**. Next.js compile, TypeScript und 25/25 statische Seiten erfolgreich; Build completed in 13s. Alias `https://re4ct.app`.
 - Visuelle Abnahme nach Deployment: Desktop-Browserbreite 1440/1920 und Mobile weiterhin offen.
 
 
