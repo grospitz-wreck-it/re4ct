@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get('code');
   const state = request.nextUrl.searchParams.get('state');
   const cookieStore = await cookies();
-  const expectedState = cookieStore.get('re4ct_meta_oauth_state')?.value;
+  const expectedState = cookieStore.get('__Host-re4ct_meta_oauth_state')?.value;
   cookieStore.delete('re4ct_meta_oauth_state');
   if (!code || !state || !expectedState || state !== expectedState) return fail('oauth_state');
   const supabase = await createClient();

@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.2 · **Stand:** 14.12.2026\
+**Version:** 1.3 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1144,3 +1144,14 @@ keine redundanten Connect-CTAs.
 Diese Regel gilt analog für weitere kompakte Integrations- und
 Einstellungsflächen: kontextuell öffnen, genau eine primäre Aktion,
 keine doppelten Erklärungen oder redundanten Buttons.
+
+# 28. Meta OAuth State Cookie – Host-Only Cookie & Diagnose
+
+- OAuth state cookie heißt `__Host-re4ct_meta_oauth_state`.
+- Attribute: `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600`.
+- Das `__Host-` Präfix erzwingt Secure, Path=/ und keinen Domain-Parameter.
+- Callback protokolliert bei fehlgeschlagener State-Prüfung nur Ursache,
+  Host, Callback-Pfad sowie Vorhandensein/Längen der Werte; niemals
+  State-Werte, Authorization Code oder Tokens.
+- State bleibt kryptografisch zufällig und wird weiterhin strikt verglichen.
+- Keine Abschwächung des CSRF-Schutzes, kein Entfernen des State-Abgleichs.

@@ -288,3 +288,33 @@ Build-Verifikation:
 - E2E-Test des Meta OAuth Roundtrip und visuelle Prüfung im Browser sind noch offen.
 
 Nächster Schritt: Production `/workspace` öffnen, Social accounts anklicken und Dialog auf Desktop/Mobile prüfen. Danach den Meta OAuth-Test durchführen.
+
+## 15. Meta OAuth – State-Cookie-Diagnose (14.12.2026)
+
+Nach dem Secret-Update erreicht der Nutzer weiterhin die UI-Meldung
+„Sicherheitsprüfung fehlgeschlagen“. Der Callback-Fehlercode `oauth_state`
+entsteht vor Token-Austausch und Account-Speicherung.
+
+Codeprüfung:
+- Connect setzt einen HttpOnly SameSite=Lax State-Cookie auf
+  `Path=/api/social/meta`.
+- Callback liest denselben Cookie-Namen am Callback-Pfad.
+- Kein aktueller Runtime-Log-Eintrag für den neuesten Versuch vorhanden;
+  ältere Runtime-Logs zeigten noch den früheren Client-Secret-Fehler.
+- META_REDIRECT_URI ist für Production auf
+  `https://re4ct.vercel.app/api/social/meta/callback` gesetzt.
+
+Korrektur:
+- Cookie wird auf host-only `__Host-re4ct_meta_oauth_state` mit
+  `Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=600` umgestellt.
+- Callback protokolliert sichere Diagnosefelder (Grund, Host, Pfad,
+  boolesche Präsenz und Längen), aber niemals State, Code oder Token.
+- Strikter State-Vergleich bleibt bestehen; CSRF-Schutz wird nicht
+  abgeschwächt.
+
+Nach Deploy erforderlich:
+1. OAuth genau einmal über die kanonische Domain `https://re4ct.vercel.app`
+   starten.
+2. Runtime-Log prüfen: `missing_state_cookie`,
+   `state_mismatch`, `missing_returned_state` oder `missing_code`.
+3. Erst danach weitere Meta-Token-/Berechtigungsdiagnose.

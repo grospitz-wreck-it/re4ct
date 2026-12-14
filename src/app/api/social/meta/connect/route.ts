@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   if (!appId) return fail('meta_config');
   const state = createOAuthState();
   const cookieStore = await cookies();
-  cookieStore.set('re4ct_meta_oauth_state', state, {httpOnly: true, secure: new URL(request.url).protocol === 'https:', sameSite: 'lax', path: '/api/social/meta', maxAge: 600});
+  cookieStore.set('__Host-re4ct_meta_oauth_state', state, {httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 600});
   const redirectUri = process.env.META_REDIRECT_URI || new URL('/api/social/meta/callback', request.url).toString();
   const url = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
   url.searchParams.set('client_id', appId);
