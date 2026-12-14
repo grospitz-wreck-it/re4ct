@@ -1297,10 +1297,3 @@ zu bezeichnen.
 
 - Nach dem erfolgreichen Production-Build wurde die Save-Rückmeldung während des Render-Exports ergänzt (Button gesperrt/Spinner) und die Render-Hintergrundfarbe an das aktive Brand Kit angeglichen. Die Server-Action prüft das JSON-Metadatenformat zusätzlich zur Pfadprüfung.
 - Diese kleine Nachschärfung ist im nächsten Production-Build zu verifizieren; bis dahin bleibt der bereits erfolgreiche Stand `0ed791f` deployed.
-
-
-## Planungs-Submit – Schutz gegen verlorenen Termin (14.12.2026)
-- Studio schreibt den ausgewählten ISO-Zeitpunkt unmittelbar vor dem zweiten Submit nach dem Bildexport direkt in das Hidden-Formularfeld.
-- Save-Buttons kennzeichnen den Submit explizit als `schedule` oder `draft`; die Server Action weist einen Planungs-Submit ohne Termin mit sichtbarem Fehler zurück, statt still einen Entwurf anzulegen.
-- Testdatensatz `dfe57918-f180-4d27-bb0a-fba630917cc5` blieb Draft mit `scheduled_at=NULL` und `publication_media=NULL`; unverändert.
-- Publishing bleibt deaktiviert. Reale iPhone-Verifikation steht nach Deployment aus.

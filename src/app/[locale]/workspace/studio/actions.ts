@@ -12,8 +12,6 @@ export async function saveContentPiece(formData:FormData){
  const hashtags=splitHashtags(String(formData.get('hashtags')||''));
  const targetIds=[...new Set(formData.getAll('target_account_ids').map(String).filter(Boolean))];
  const requestedSchedule=String(formData.get('scheduled_at')||'').trim();
- const submitIntent=String(formData.get('submit_intent')||'draft');
- if(submitIntent==='schedule'&&!requestedSchedule)redirect('/workspace/studio?error=missing_schedule');
  const rawPublicationMedia=String(formData.get('publication_media')||'').trim();
  let publicationMedia:{storage_path:string;storage_provider:'supabase';mime_type:'image/jpeg';width:1080;height:1350}|null=null;
  try{const parsed=rawPublicationMedia?JSON.parse(rawPublicationMedia):null;if(parsed!==null&&(!parsed||typeof parsed!=='object'||typeof parsed.storage_path!=='string'||parsed.storage_provider!=='supabase'||parsed.mime_type!=='image/jpeg'||parsed.width!==1080||parsed.height!==1350))redirect('/workspace/studio?error=render_missing');publicationMedia=parsed;}catch{redirect('/workspace/studio?error=render_missing');}
