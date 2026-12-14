@@ -1,5 +1,13 @@
 # re4ct --- Development Manifest
 
+## Home / Redaktionsplan – visuelle und Interaktionsregeln
+- Der Home-Redaktionsplan nutzt eine dunkle, kontrastreiche Hero-Fläche, eine große zurückhaltende Monatsziffer und ein separates, kursives Monatskürzel. Die Ziffer ist ein typografisches Gestaltungselement, keine normale Datumszahl.
+- Sieben Tageskacheln mit klarer Active-/Today-Hierarchie und farbcodierten Statuspunkten.
+- Wochenwechsel muss auf Touch horizontal wischbar sein; Pfeile sind ergänzende Alternative. Monatsziffer und Monatslabel müssen bei jedem Wochenwechsel synchron folgen. ISO-Woche wird dem Monat des Donnerstags zugeordnet, um Wochen über Monatsgrenzen konsistent zu behandeln.
+- Organische gelbe/pinke Hintergrundformen dürfen als responsive CSS-Verläufe umgesetzt werden; feste Rasterbilder sind nicht erforderlich, wenn CSS das Motiv scharf und skalierbar abbildet.
+- Die Home-Aktionskarte führt den Pink-Gelb-Kontrast und die verbundenen Plattformkacheln fort.
+
+
 ## UI-Regel: Horizontale Medienleisten
 - Horizontale Thumbnail-/Carousel-Listen müssen innerhalb der verfügbaren Containerbreite bleiben und dürfen niemals die Breite ihrer Seite, Grid- oder Flex-Eltern bestimmen.
 - In verschachtelten Grid-/Flex-Layouts `min-w-0` für schrumpfbare Kinder setzen; Scroll-Viewport mit `w-full min-w-0 max-w-full overflow-x-auto` begrenzen.
