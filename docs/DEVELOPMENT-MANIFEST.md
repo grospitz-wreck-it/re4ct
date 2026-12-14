@@ -1541,3 +1541,11 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Studio: Planungsfeld direkt unter der Live-Preview. Termin kann dort gesetzt oder entfernt werden.
 - Datenmodell: ein Content-Piece bleibt die zentrale Einheit. `content_pieces.scheduled_at` und `status='scheduled'` werden genutzt; Plattformziele bleiben in `content_piece_targets`. Im MVP gilt ein gemeinsamer Termin für alle ausgewählten Konten. Keine zweite Kalender- oder Content-Tabelle.
 - Mobile: Planner ist horizontal touch-scrollbar; Slot-Plus bleibt auf Touch-Geräten sichtbar. Desktop zeigt Plus-Aktionen beim Hover.
+
+
+## Planner UX – mobile Tagesagenda und Planungsvalidierung (14.12.2026)
+
+- Mobile Wochenansicht zeigt sieben kompakte Tages-Tabs und darunter die Beiträge des ausgewählten Tages; kein abgeschnittenes Desktop-Stundenraster.
+- Wochen- und Monatsansicht bleiben verfügbar. Beiträge zeigen Termin und Zielplattformen und lassen sich zum Bearbeiten öffnen.
+- Ein geplanter Beitrag benötigt mindestens ein Zielkonto sowie Caption oder Medium. Ein Termin in der Vergangenheit kann nicht gespeichert werden.
+- Bestehendes Datenmodell `content_pieces.scheduled_at`, `status='scheduled'` und `content_piece_targets` bleibt unverändert.
