@@ -1,3 +1,6 @@
+- Production Deployment `dpl_4TKrv7KwAkmDFHcUX8e3HzuzWnyf` für Code-Commit `9da6e9480a881245c758bd43ccf3d3dbc16ff122` ist **READY**. Next.js 16.5.1 Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten, Build Completed in 13s. Production-Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Visuelle Browser-/Geräteabnahme (Desktop/Mobile) ist noch nicht erfolgt.
+
 ## Canvas Inspector – Bildsteuerung und Ebenen-Zuordnung (14.12.2026)
 - Bildgröße und Bilddrehung bleiben im Werkzeug-Inspector permanent sichtbar, unabhängig davon, welche Ebene ausgewählt bzw. aufgeklappt ist. Werte werden über dieselbe Media-Update-/Undo-Logik geändert.
 - Ebenen-Eigenschaften erscheinen unmittelbar innerhalb des jeweiligen Ebenen-Eintrags, direkt unter dessen Kopfzeile. Kein separater Eigenschaftenblock mehr unterhalb der gesamten Ebenenliste.
