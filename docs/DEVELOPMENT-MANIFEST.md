@@ -1549,3 +1549,10 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Wochen- und Monatsansicht bleiben verfügbar. Beiträge zeigen Termin und Zielplattformen und lassen sich zum Bearbeiten öffnen.
 - Ein geplanter Beitrag benötigt mindestens ein Zielkonto sowie Caption oder Medium. Ein Termin in der Vergangenheit kann nicht gespeichert werden.
 - Bestehendes Datenmodell `content_pieces.scheduled_at`, `status='scheduled'` und `content_piece_targets` bleibt unverändert.
+
+
+## Mobile Workspace-Navigation und Locale-Routing (14.12.2026)
+
+- Interne Workspace-Links und Planner-Navigation verwenden `src/i18n/navigation.ts` auf Basis von `createNavigation(routing)`; Locale-Kontext bleibt bei interner Navigation erhalten.
+- Mobile Workspace-Header berücksichtigt `env(safe-area-inset-top)`, hat einen erhöhten Sticky-Layer und einen klar erkennbaren Menübutton.
+- iPhone-/PWA-E2E-Test noch offen. Ein zuvor gemeldeter schwarzer Fehler beim Öffnen eines terminierten Beitrags ist ohne clientseitigen Stacktrace noch nicht als behoben verifiziert.
