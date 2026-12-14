@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 2.1 · **Stand:** 14.12.2026\
+**Version:** 2.2 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -1531,3 +1531,13 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Bildbearbeitung erfolgt mobil primär über Touch-Gesten (Drag, Pinch-Zoom und Rotation); dauerhaft sichtbare Schieberegler sind kein Mobile-Standard.
 - Keine doppelte Darstellung desselben Mediums als Thumbnail-Leiste und große Vorschau auf kleinen Viewports.
 - PWA: installierbar, eigenständiges App-Fenster, App-Icon und Offline-Fallback. Authentifizierte Inhalte und API-Antworten werden nicht im Service-Worker-Cache gespeichert.
+
+
+## Planner UX-Ergänzung (Version 2.2)
+
+- Dashboard-Home: kompakte Wochenleiste mit sichtbarer Belegung. Tag-Auswahl per Hover auf Desktop und Tap auf Touch-Geräten öffnet eine kompakte Tagesliste mit Uhrzeit, Plattform-Icons und Titel.
+- Planner: eigener Kalender mit Wochen- und Monatsansicht. Wochenansicht zeigt Tage als Spalten und belegbare Stunden-Slots; Monat dient der Orientierung und Navigation. Vorhandene Beiträge erscheinen als kompakte Karten.
+- Jeder freie Slot bietet einen direkten Einstieg in die Content-Erstellung mit vorausgefülltem Termin.
+- Studio: Planungsfeld direkt unter der Live-Preview. Termin kann dort gesetzt oder entfernt werden.
+- Datenmodell: ein Content-Piece bleibt die zentrale Einheit. `content_pieces.scheduled_at` und `status='scheduled'` werden genutzt; Plattformziele bleiben in `content_piece_targets`. Im MVP gilt ein gemeinsamer Termin für alle ausgewählten Konten. Keine zweite Kalender- oder Content-Tabelle.
+- Mobile: Planner ist horizontal touch-scrollbar; Slot-Plus bleibt auf Touch-Geräten sichtbar. Desktop zeigt Plus-Aktionen beim Hover.

@@ -11,6 +11,9 @@ export async function saveContentPiece(formData:FormData){
  const caption=String(formData.get('caption')||'').trim().slice(0,10000);
  const hashtags=splitHashtags(String(formData.get('hashtags')||''));
  const targetIds=[...new Set(formData.getAll('target_account_ids').map(String).filter(Boolean))];
+ const requestedSchedule=String(formData.get('scheduled_at')||'').trim();
+ const scheduledAt=requestedSchedule?new Date(requestedSchedule):null;
+ if(requestedSchedule&&(Number.isNaN(scheduledAt!.getTime())||scheduledAt!.getTime()<=Date.now()))redirect('/workspace/studio?error=invalid_schedule');
  let mediaIds:string[]=[],canvasDocument:Record<string,unknown>|null=null;
  try{mediaIds=JSON.parse(String(formData.get('media_asset_ids')||'[]'));canvasDocument=JSON.parse(String(formData.get('canvas_document')||'null'));}catch{redirect('/workspace/studio?error=invalid_media');}
  if(!Array.isArray(mediaIds)||mediaIds.some(v=>typeof v!=='string')||mediaIds.length>10)redirect('/workspace/studio?error=invalid_media');
@@ -28,7 +31,7 @@ export async function saveContentPiece(formData:FormData){
   const {data:assets}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',pieceId).in('id',mediaIds);
   if((assets||[]).length!==mediaIds.length)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=invalid_media');
  }
- const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook:'',caption,cta:'',hashtags,content_type:mediaIds.length?'image_post':'text_post',status:'draft',...(canvasDocument?{canvas_document:canvasDocument}:{})};
+ const payload={workspace_id:membership.workspace_id,brand_id:brandId,title,hook:'',caption,cta:'',hashtags,content_type:mediaIds.length?'image_post':'text_post',status:scheduledAt?'scheduled':'draft',scheduled_at:scheduledAt?.toISOString()||null,...(canvasDocument?{canvas_document:canvasDocument}:{})};
  if(pieceId){
   const {data,error}=await supabase.from('content_pieces').update(payload).eq('id',pieceId).eq('workspace_id',membership.workspace_id).is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
   if(error||!data)redirect('/workspace/studio?id='+encodeURIComponent(pieceId)+'&error=save_failed');
@@ -39,7 +42,7 @@ export async function saveContentPiece(formData:FormData){
   if(error||!data)redirect('/workspace/studio?error=save_failed');pieceId=data.id;
  }
  if(targetIds.length){const {error}=await supabase.from('content_piece_targets').insert(targetIds.map(social_account_id=>({content_piece_id:pieceId!,social_account_id})));if(error)redirect('/workspace/studio?id='+encodeURIComponent(pieceId!)+'&error=targets_failed');}
- revalidatePath('/workspace/studio');revalidatePath('/workspace');
+ revalidatePath('/workspace/studio');revalidatePath('/workspace/planner');revalidatePath('/workspace');
  redirect('/workspace/studio?id='+encodeURIComponent(pieceId!)+'&saved=1');
 }
 
