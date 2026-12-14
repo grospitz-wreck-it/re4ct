@@ -1486,3 +1486,13 @@ zu bezeichnen.
 - Commits: `e414762` (kompakte Werkzeuge, Schloss, CTA-Formen), `ee5c524` (Drehgriff, Mosaik-Preview und Exportformen).
 - Deployment des Panel-Commits `dpl_9qR23xfF1wWNP3Lf8umPio5nHZWJ` READY. Für den nachfolgenden Canvas-Commit `ee5c524` ist ein eigener Production-Build noch zu verifizieren.
 - Keine echte iOS-/Android-Touch-E2E-Abnahme.
+
+
+### Content Studio – responsive Editor-Layout (14.12.2026)
+
+- Commit `89e11d0` ordnet den Editor neu: Vorschau steht im mobilen Flow vor dem restlichen Formular, damit das Motiv direkt sichtbar und erreichbar ist.
+- Desktop erhält eine deutlich breitere Vorschau-Spalte (560 px ab XL, bis 640 px bei 2XL) statt der bisherigen 360/390-px-Spalte. Der Canvas selbst darf bis 600 px breit werden.
+- Das überlagernde „Bild-Add-ons“-Popup wurde entfernt. Text, Sticker, CTA und Pixel sind als einheitliche kompakte Werkzeugleiste direkt unter der Preview erreichbar; der Eigenschaften-/Ebenenbereich öffnet sich erst nach Auswahl bzw. Hinzufügen eines Elements.
+- Der erste Commit `89e11d0` schlug wegen übrig gebliebener Add-on-Menü-Effect-Referenzen fehl. Diese veralteten Referenzen wurden in `83571f1` entfernt.
+- Production-Deployment `dpl_J3ak2hvhr8RfbrFeDpq53Hag2A1Q` für `83571f1` ist **READY**; Aliases `https://re4ct.app`, `https://re4ct.vercel.app`.
+- Build erfolgreich; noch keine automatisierte Desktop-/Mobile-Viewport-E2E-Prüfung. Nächster visueller Check: mobile Vorschau-Reihenfolge, Canvas-Größe und Toolbar-Überlagerungen; Desktop 1440 px und 1920 px.
