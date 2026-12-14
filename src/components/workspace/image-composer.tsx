@@ -40,7 +40,7 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
   finally{setBusy(false);}
  }
  function close(){if(url)URL.revokeObjectURL(url);onClose();}
- return <div className="fixed inset-0 z-[100] flex flex-col bg-[#171717] text-white" style={{paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}}>
+ return <div role="dialog" aria-modal="true" aria-label="Bildpost gestalten" className="fixed inset-0 z-[100] flex flex-col bg-[#171717] text-white" style={{paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}}>
   <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-3"><button onClick={close} aria-label="Schließen" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><X size={21}/></button><div className="text-center"><p className="text-xs font-black">Bildpost gestalten</p><p className="text-[9px] text-white/40">1080 × 1350 · 4:5</p></div><button onClick={save} disabled={!file||busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ff2e93] px-4 text-[11px] font-black disabled:opacity-40">{busy?<span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent"/>:<Check size={16}/>}Sichern</button></header>
   <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-3 py-3">
    <div className="flex w-full max-w-[620px] justify-between px-1 text-[10px] font-bold text-white/45"><span>ARBEITSFLÄCHE</span><span>{file?dims.width+' × '+dims.height:'Noch kein Bild'}</span></div>
