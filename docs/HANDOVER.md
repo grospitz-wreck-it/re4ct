@@ -1056,3 +1056,11 @@ zu bezeichnen.
 - Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `src/components/pwa-register.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `docs/DEVELOPMENT-MANIFEST.md`.
 - Build-/Browserstatus: Erster Vercel-Build `dpl_W7dj3ccQwzaNPRWiJtEkr1vdzedT` (Commit `040ccbb`) scheiterte an versehentlich als Literal eingefügten `\\n`-Zeichen in `content-studio.tsx` (Parserfehler Zeile 20). Die Zeichen wurden entfernt; Transformationswerte `x/y` werden beim Wiederöffnen aus dem Canvas geladen. Zweiter Vercel-Build `dpl_Cb5hHgwXLS7j6D68tEJTY5bo3ug7` (Commit `387e59e`) kompilierte, scheiterte aber im Typecheck: die Pointer-/Focus-Handler waren durch eine fehlgeschlagene Text-Einfügung nicht vorhanden. Handler jetzt ergänzt; nächster Build prüft erneut. Kein lokaler Build und kein iPhone-Touch-E2E-Test ausgeführt. Vor Nutzerabnahme sind insbesondere Pointer-Gesten auf echtem iOS, Preview-Textfokus, PWA-Installation und Offline-Fallback zu testen.
 - Nächster Schritt: Production-Build-Ergebnis dokumentieren, anschließend auf iPhone `re4ct.app` neu laden und „Zum Home-Bildschirm“ testen; danach Touch-Gesten und Speichern/Wiederöffnen eines Bildentwurfs prüfen.
+
+
+### Build-Nachtrag 46 – Korrekturbuild erfolgreich (14.12.2026)
+
+- Production-Deployment `dpl_7xanhkf3KKK6EheKupxYNWr2AGbC` für Commit `584f8816f0365888591a753a799c50046d1828b1` steht auf `READY`.
+- Next.js-Compile und TypeScript-Prüfung sind damit erfolgreich durchlaufen; der vorherige Fehler durch fehlende Pointer-/Focus-Handler ist behoben.
+- Deployment-URL: `https://re4ct-3kmguoga6-grospitz-wreck-its-projects.vercel.app` (Production-Alias `https://re4ct-git-main-grospitz-wreck-its-projects.vercel.app`).
+- Noch offen: echte iPhone-Prüfung von Touch-Gesten, Speichern/Wiederöffnen, PWA-Installation und Offline-Fallback. `READY` bestätigt den Build, nicht diese UX-Abnahme.
