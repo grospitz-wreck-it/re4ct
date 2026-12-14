@@ -1,14 +1,14 @@
 # re4ct – Handover
 
-**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker und 4:5-Publikationsrender deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
+**Aktueller Stand:** 14.12.2026 – Meta-Publishing-Worker, 4:5-Publikationsrender und Planner-Statusanzeige deployed (Production READY); Publishing standardmäßig deaktiviert; echter Meta-Testpost und iPhone-Upload-Abnahme offen  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Feature-Commit:** `7c87c2880dba6e610ca97edd08058dda448f9c0c` – `fix: publish rendered 4:5 composer image`  
+**Letzter Feature-Commit:** `b56c0e708c53dc58d7cbf364e0938606b0ac777c` – `fix: show publishing activation state in planner`  
 **Letzter Fix-Commit:** `13ba5d4165c50533d251ee5e08ed13895630e2f9` – `fix: use available Phosphor caret icon in studio`  
 **Letzter Navigation-Commit:** `a43595a30a811d0db42ac5b9699a8fb1dc5b9731` – `fix: keep unfinished workspace sections non-navigable`  
-**Letzter Dokumentations-Commit vor diesem Update:** `4dff5a8b0238c37bfd55685be1988181f2df38c8`  
+**Letzter Dokumentations-Commit vor diesem Update:** `a82e2ae28c1cee9dad4b58f53b8264b5e59ac69b`  
 **Content-Studio-Deployment:** `dpl_FodSCCsijLazheLfQobBDU8aDeT4` – READY, Production (Commit `4c04ffc`)  
-**Neuester Publishing-Deployment:** `dpl_FyKmUiotDB8KmSbdvjdYPf3kfHEk` – READY, Commit `7c87c28`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
+**Neuester Planner-/Publishing-Deployment:** `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw` – READY, Commit `b56c0e7`; Next.js Build und TypeScript erfolgreich, 23 statische Seiten  
 **Production-URL:** https://re4ct.vercel.app  
 **Supabase:** Projekt `jdtiwgwnxoslrmzewwwn`, Region eu-west-1  
 **Manifest:** `docs/DEVELOPMENT-MANIFEST.md` – Version 2.0  
@@ -1247,3 +1247,10 @@ zu bezeichnen.
 - Defensive Absicherung in `src/components/workspace/dashboard-week.tsx`: Plattform-Rendering nutzt zusätzlich `(p.targets||[])`, damit fehlende/null Relationen keinen Render-Crash mehr auslösen.
 - Production-Verifikation des kombinierten Stands: Vercel Deployment `dpl_CcmGZtVuBqaa1LzCc6m8rpNm4gmf` für Commit `f4d57a84781489f4f4aadb0f2fbfaa8d92fa7586` = READY. Dieser Stand enthält sowohl den Query-Alias-Fix als auch die defensive Absicherung aus Commit `59d104ce80b642ac14bed3ddd4fd3465810c4a3e`. Next.js Compile, TypeScript und statische Generierung (22/22) erfolgreich.
 - E2E-Abnahme auf dem iPhone steht aus. Nach Deployment bitte Startseiten-Kachel antippen und prüfen, ob der Beitrag geöffnet wird.
+
+### Planner-Statusanzeige – deployed (14.12.2026)
+- Planner lädt jetzt Content-Pieces mit Status `scheduled`, `publishing`, `published` und `failed`. Veröffentlichte oder fehlgeschlagene Beiträge verschwinden nicht mehr aus dem Kalender.
+- Wochenkarten zeigen den Status als Label; Monatsansicht differenziert die Statusfarben.
+- Der Planner zeigt serverseitig den aktuellen Zustand von `META_PUBLISHING_ENABLED`: aktiv oder noch nicht freigeschaltet.
+- Commit `b56c0e708c53dc58d7cbf364e0938606b0ac777c`, Deployment `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw` = **READY**. Compile/TypeScript erfolgreich, 23/23 Seiten.
+- Keine Runtime-Logs eines Cron-Aufrufs im geprüften Zeitraum sichtbar; tatsächliche Scheduler-Ausführung ist daher noch nicht bestätigt.

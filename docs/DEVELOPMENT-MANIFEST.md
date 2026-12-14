@@ -1624,3 +1624,10 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Kein echter Meta-Post veröffentlicht oder verifiziert. Der Testbeitrag `Test 2` bleibt unverändert fällig; Worker-Sperre bleibt aktiv.
 - Offene Abnahme: iPhone-Canvas-Export, Signed-URL-Abruf durch Meta, reale Berechtigungen, ein kontrollierter Instagram-Test, danach Facebook-Test und Fehler-/Retry-UI. Kein echter Meta-Post ist bisher veröffentlicht/verifiziert.
 
+# 45. Planner – Veröffentlichungsstatus sichtbar (14.12.2026)
+
+- Planner-Abfrage umfasst `scheduled`, `publishing`, `published` und `failed`; Statuswechsel entfernt Beiträge nicht aus dem Kalender.
+- Wochenkarten zeigen Statuslabels „Geplant“, „Wird veröffentlicht“, „Veröffentlicht“ und „Fehler“. Monatsansicht nutzt dezente Statusfarben.
+- Der Planner zeigt anhand von `META_PUBLISHING_ENABLED`, ob automatische Veröffentlichung tatsächlich freigeschaltet ist. Standard ist aus.
+- Deployment `dpl_FKJFB8qJPBjhePdeNA1DxSTsWFrw`, Commit `b56c0e708c53dc58d7cbf364e0938606b0ac777c` = READY; Compile, TypeScript und 23/23 statische Seiten erfolgreich.
+- Scheduler-Konfiguration ist committed; im geprüften Runtime-Log-Zeitfenster war noch kein Cron-Aufruf sichtbar. Scheduler-Laufzeit bleibt zu verifizieren.
