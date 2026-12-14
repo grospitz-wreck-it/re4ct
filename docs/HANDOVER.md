@@ -1011,3 +1011,11 @@ zu bezeichnen.
 5. Nach erfolgreicher Abnahme Mobile-Touchtest durchführen und danach Crop/Undo/Redo als separaten Slice planen.
 
 **Startanweisung Folge-Chat:** Zuerst dieses Handover und \`docs/DEVELOPMENT-MANIFEST.md\` lesen. Dann \`src/lib/r2.ts\`, die drei \`src/app/api/media/**\`-Routen, Studio-\`page.tsx\`, \`actions.ts\` und \`content-studio.tsx\` prüfen. Als Erstes Vercel-Deploymentstatus und Build-Logs des Commits kontrollieren; nicht erneut die Migration anwenden.
+
+
+### Build-Nachtrag zu Abschnitt 44 (14.12.2026, 13:18 UTC)
+- Production-Deployment für Commit \`2695b51df1387544ff54eab0de1160ce2d7d065c\`: \`dpl_5drAYTkKieDB1L7NSFBYWF6zk7TX\`, Status **READY**.
+- Vercel-Logs bestätigen: \`npm run build\` erfolgreich; Next.js Compile erfolgreich; TypeScript erfolgreich; 19/19 statische Seiten generiert; drei Media-API-Routen im Route-Output enthalten.
+- npm-Installation hat 26 Pakete ergänzt und eines entfernt; AWS SDK-Abhängigkeiten wurden aufgelöst.
+- ESLint wurde nicht separat ausgeführt. Kein lokaler Build möglich (GitHub-Clone in der Ausführungsumgebung scheiterte an DNS); Vercel-Production-Build ist die tatsächlich ausgeführte Build-Prüfung.
+- Keine reale R2-Upload-/Read-/Delete-Abnahme und kein Mobile-Browser-Test. Deployment READY ist kein Nachweis der R2-Laufzeitberechtigung.
