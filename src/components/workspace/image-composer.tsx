@@ -10,7 +10,8 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(''),[piece,setPiece]=useState(''),[asset,setAsset]=useState('');
  const [dims,setDims]=useState({width:0,height:0}),[scale,setScale]=useState(1),[rotation,setRotation]=useState(0),[offset,setOffset]=useState({x:0,y:0});
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[saved,setSaved]=useState(false);
- const drag=useRef<{id:number;x:number;y:number;ox:number;oy:number}|null>(null);\n const pinch=useRef<{distance:number;scale:number}|null>(null);
+ const drag=useRef<{id:number;x:number;y:number;ox:number;oy:number}|null>(null);
+ const pinch=useRef<{distance:number;scale:number}|null>(null);
  async function pick(f?:File){
   if(!f)return;setMessage('');setSaved(false);
   if(!types[f.type]){setMessage('Bitte JPEG, PNG, WebP oder AVIF wählen.');return;}
@@ -19,7 +20,9 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
   catch{setMessage('Das Bild konnte nicht gelesen werden.');return;}
   if(url)URL.revokeObjectURL(url);setUrl(URL.createObjectURL(f));setFile(f);setPiece('');setAsset('');setScale(1);setRotation(0);setOffset({x:0,y:0});
  }
- function touchStart(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pinch.current={distance:Math.hypot(dx,dy),scale};}}\n function touchMove(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2&&pinch.current){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;setScale(Math.min(3,Math.max(.25,pinch.current.scale*Math.hypot(dx,dy)/pinch.current.distance)));}}\n function down(e:React.PointerEvent<HTMLDivElement>){if(!file||busy)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};}
+ function touchStart(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;pinch.current={distance:Math.hypot(dx,dy),scale};}}
+ function touchMove(e:React.TouchEvent<HTMLDivElement>){if(e.touches.length===2&&pinch.current){e.preventDefault();const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;setScale(Math.min(3,Math.max(.25,pinch.current.scale*Math.hypot(dx,dy)/pinch.current.distance)));}}
+ function down(e:React.PointerEvent<HTMLDivElement>){if(!file||busy)return;e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,ox:offset.x,oy:offset.y};}
  function move(e:React.PointerEvent<HTMLDivElement>){const d=drag.current;if(d&&d.id===e.pointerId)setOffset({x:d.ox+e.clientX-d.x,y:d.oy+e.clientY-d.y});}
  async function save(){
   if(!file||busy)return;setBusy(true);setMessage('Bild wird sicher gespeichert …');
