@@ -85,6 +85,7 @@ export async function GET(request:Request){
  for(const job of jobs||[]){
   const {data:claimed}=await db.from('content_piece_publications').update({status:'publishing',attempts:job.attempts+1,started_at:new Date().toISOString(),last_error:null}).eq('id',job.id).in('status',['pending','retry_wait']).lte('next_attempt_at',now).select('id').maybeSingle();
   if(!claimed)continue;
+  await db.from('content_pieces').update({status:'publishing'}).eq('id',job.content_piece_id).eq('status','scheduled');
   processed++;
   try{
    const [{data:piece,error:contentError},{data:account,error:accountError},{data:tokenRow,error:tokenError}]=await Promise.all([
