@@ -79,6 +79,5 @@ export function DashboardWeek({items}:{items:Planned[]}){
    {list(selected).length?list(selected).map(p=><Link key={p.id} href={'/workspace/studio?id='+p.id} className="flex items-center gap-3 border-t border-white/10 py-2.5 first:border-0"><span className="w-11 text-xs font-black tabular-nums">{new Date(p.scheduled_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span><span className="flex items-center gap-1 text-white/55">{(p.targets||[]).map((t,i)=>t.social_account?.account_type==='instagram_professional'?<InstagramLogo key={i} size={14}/>:<FacebookLogo key={i} size={14}/>)}</span><span className="min-w-0 flex-1 truncate text-xs font-semibold">{p.title}</span><span className={'size-2 shrink-0 rounded-full '+dotColor(p.status)}/><ArrowUpRight size={13}/></Link>):<p className="py-2 text-xs text-white/50">Noch keine Inhalte für diesen Tag geplant.</p>}
   </div>}
   <p className="relative mt-2 text-center text-[9px] font-semibold tracking-wide text-white/35 sm:hidden">Wischen, um die Woche zu wechseln</p>
-  <div className="relative mt-1 flex justify-end"><span className="text-[10px] font-black italic tracking-wide text-white/80">{monthLabel}</span><span className="ml-1 text-[10px] font-bold text-white/35">{monthNumber}</span></div>
  </section>;
 }
