@@ -3,7 +3,7 @@ import {createClient} from '@/lib/supabase/server';
 import {ContentStudio} from '@/components/workspace/content-studio';
 import {createR2ReadUrl} from '@/lib/r2';
 
-export default async function ContentStudioPage({searchParams}:{searchParams:Promise<{id?:string;saved?:string;error?:string}>}){
+export default async function ContentStudioPage({searchParams}:{searchParams:Promise<{id?:string;saved?:string;deleted?:string;error?:string}>}){
  const params=await searchParams,supabase=await createClient();
  if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
@@ -33,5 +33,5 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
   }));
   if(order.length)initialMedia.sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});
  }
- return <ContentStudio key={params.id||'new'} workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'} brands={brands||[]} accounts={accounts||[]} recent={recent||[]} initialPiece={initialPiece} initialMedia={initialMedia} initialTargetIds={initialTargetIds} workspaceId={workspaceId} canEdit={canEdit} saved={params.saved==='1'} error={params.error}/>;
+ return <ContentStudio key={params.id||'new'} workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'} brands={brands||[]} accounts={accounts||[]} recent={recent||[]} initialPiece={initialPiece} initialMedia={initialMedia} initialTargetIds={initialTargetIds} workspaceId={workspaceId} canEdit={canEdit} saved={params.saved==='1'} deleted={params.deleted==='1'} error={params.error}/>;
 }
