@@ -2,7 +2,7 @@
 import {useMemo,useRef,useState} from 'react';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown,RotateCw,X} from '@phosphor-icons/react';
 import {archiveDraftContentPiece,deleteDraftContentPiece,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
