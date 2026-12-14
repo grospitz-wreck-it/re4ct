@@ -24,7 +24,6 @@ export function DashboardWeek({items}:{items:Planned[]}){
  const monthLabel=monthNames[monthAnchor.getMonth()];
  const list=(d:Date)=>items.filter(p=>dayKey(new Date(p.scheduled_at))===dayKey(d)).sort((a,b)=>a.scheduled_at.localeCompare(b.scheduled_at));
  const selected=days.find(d=>dayKey(d)===active);
- const selectedDate=selected||days.find(d=>dayKey(d)===dayKey(today))||days[0];
  function shiftWeek(delta:number){setWeekOffset(v=>v+delta);setActive(null);}
  function pointerDown(e:React.PointerEvent<HTMLElement>){if(e.pointerType==='mouse')return;pointer.current={x:e.clientX,y:e.clientY,id:e.pointerId};}
  function pointerUp(e:React.PointerEvent<HTMLElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;pointer.current=null;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.25)shiftWeek(dx<0?1:-1);}
