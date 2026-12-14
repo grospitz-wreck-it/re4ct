@@ -1045,3 +1045,14 @@ zu bezeichnen.
 - Frontendtext nennt keine Storage-Technologie mehr: Status zeigt nur noch die Anzahl der Bilder. Erfolgsstatus ist „Bild hinzugefügt.“.
 - Browserseitiger Netzwerk-/CORS-Fehler wird abgefangen und mit einer verständlichen Meldung versehen, die auf die stabile App-Domain verweist.
 - Diese Codeänderung benötigt einen neuen Production-Build. CORS-Konfiguration ist live, aber ein echter Browser-Upload muss nach dem Build bestätigt werden.
+
+
+## 46. Mobile-first Studio und PWA – Implementierung (14.12.2026)
+
+- Nutzerfeedback anhand realer iPhone-Screenshots: bisherige Oberfläche war auf kleinen Viewports zu breit und formularorientiert; Preview muss die primäre Arbeitsfläche sein.
+- Umsetzung auf `main` gebündelt: mobile Preview vor Eingabebereichen, Text/Hook/CTA in der Preview antippbar und fokussieren die passenden Felder; Bildfläche unterstützt Pointer-basierte Ein-Finger-Verschiebung und Zwei-Finger-Zoom/Rotation; mobile Thumbnail-Leiste und Regler werden ausgeblendet; kompakte Aktionen zum Zurücksetzen/Löschen bleiben.
+- Transformationswerte `x/y`, Scale und Rotation werden im bestehenden `canvas_document` gespeichert; Datenmodell und R2-Upload bleiben unverändert. Legacy-Medien ohne x/y starten bei 0/0.
+- PWA-Grundlage: Web App Manifest, Standalone-Display, App-Icons, iOS-Metadaten, Service-Worker-Registrierung und Offline-Fallback. Service Worker speichert keine Auth-, API- oder Navigationsantworten; private Inhalte werden nicht offline gecacht.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/app/[locale]/workspace/studio/page.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, `src/components/pwa-register.tsx`, `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, `docs/DEVELOPMENT-MANIFEST.md`.
+- Build-/Browserstatus: Deployment wird nach Push geprüft. Es wurde in dieser Umgebung kein lokaler Build und kein iPhone-Touch-E2E-Test ausgeführt. Vor Nutzerabnahme sind insbesondere Pointer-Gesten auf echtem iOS, Preview-Textfokus, PWA-Installation und Offline-Fallback zu testen.
+- Nächster Schritt: Production-Build-Ergebnis dokumentieren, anschließend auf iPhone `re4ct.app` neu laden und „Zum Home-Bildschirm“ testen; danach Touch-Gesten und Speichern/Wiederöffnen eines Bildentwurfs prüfen.

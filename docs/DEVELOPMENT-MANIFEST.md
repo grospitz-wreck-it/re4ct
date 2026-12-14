@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 2.0 · **Stand:** 14.12.2026\
+**Version:** 2.1 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -256,7 +256,7 @@ oder widersprüchlichen Routing-Systeme einführen.
 ### Content Studio
 
 -   Content-Piece aus leerem Entwurf oder KI-Idee erstellen
--   Content-Typen: Textpost, Einzelbild, Carousel
+-   Ein einheitliches Content-Piece mit Text und optionalen Medien (Bild/Video); mehrere Bilder bilden eine Carousel-Präsentation, keinen eigenen Post-Typ.
 -   Rich-Text-Caption
 -   Hook, Haupttext, CTA und Hashtags als bearbeitbare Bestandteile
 -   Upload und Medienbibliothek
@@ -1521,3 +1521,13 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Commit `98f4ef5cfaf59fc5c457d60a260d560c5aca81d7`.
 - Production Deployment `dpl_EHMzF5gftF1pjgtmuMqh1g1sqogL` READY; Build/TypeScript erfolgreich, 17 statische Seiten.
 - Reale Touch-, Kamera-, Galerie-, Upload-, Reopen- und RLS-Negativtests bleiben offen.
+
+
+## 10. Mobile Studio und PWA (14.12.2026)
+
+- Das Smartphone ist die primäre Arbeitsoberfläche, kein verkleinertes Desktop-Layout.
+- Die Live-Vorschau steht mobil vor den Eingabebereichen und ist direkt editierbar.
+- Text-, Hook- und CTA-Elemente in der Vorschau führen direkt zum jeweiligen Eingabefeld.
+- Bildbearbeitung erfolgt mobil primär über Touch-Gesten (Drag, Pinch-Zoom und Rotation); dauerhaft sichtbare Schieberegler sind kein Mobile-Standard.
+- Keine doppelte Darstellung desselben Mediums als Thumbnail-Leiste und große Vorschau auf kleinen Viewports.
+- PWA: installierbar, eigenständiges App-Fenster, App-Icon und Offline-Fallback. Authentifizierte Inhalte und API-Antworten werden nicht im Service-Worker-Cache gespeichert.
