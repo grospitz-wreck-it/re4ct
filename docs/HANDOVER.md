@@ -1272,3 +1272,10 @@ zu bezeichnen.
 - Production-Env `META_PUBLISHING_ENABLED=true` und `META_PUBLISHING_TEST_POST_ID=a8063ff6-5add-4ac4-99db-c4dd9d37229a` wurden angelegt. Diese Env-Änderungen benötigen ein neues Deployment, bevor sie in der Runtime aktiv sind.
 - Nächster Schritt: Env-Änderungen durch neues Production-Deployment aktivieren; Cron/Runtime prüfen; anschließend ausschließlich den allowlisteten Instagram-Test verifizieren. Kein erfolgreicher Meta-Post ist bisher bestätigt.
 - Nach erfolgreichem Test Publishing-Flag und Allowlist wieder deaktivieren/entfernen, bis der Nutzer die reguläre Veröffentlichung explizit freigibt.
+
+
+### Testvorbereitung pausiert – fehlender 4:5-Render (14.12.2026)
+- Datenbankprüfung des neuen Beitrags: `content_type=image_post`, aber `publication_media=NULL`; Original liegt als PNG 1284×2778 (9:16) in R2. Das ist für einen Instagram-Feed-Post nicht zulässig und der neue Composer-Export wurde für diesen Beitrag noch nicht gespeichert.
+- Deshalb wurde `META_PUBLISHING_ENABLED` unmittelbar wieder auf `false` gesetzt. Es wurden keine Jobs angelegt und keine Meta-Veröffentlichung ausgelöst; Runtime-Logs zeigten im geprüften Zeitraum keine Cron-Ausführung.
+- Nacharbeit: Beitrag im Studio/Composer öffnen, 4:5-Export (1080×1350) erzeugen und speichern. Danach DB-Feld `publication_media` prüfen; erst dann Testflag für die eine freigegebene ID erneut aktivieren.
+- Aktuelle Env-Änderung benötigt ein Folge-Deployment, damit der pausierte Zustand in der Runtime aktiv ist.
