@@ -5,7 +5,6 @@ import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
 
 import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
-import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {ArrowUpRight, Plus} from '@phosphor-icons/react/dist/ssr';
 
 export default async function WorkspacePage({searchParams}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>}) {
