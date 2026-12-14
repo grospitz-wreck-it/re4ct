@@ -1,13 +1,13 @@
 # re4ct – Handover
 
-**Stand:** 14.12.2026, 10:05 CET  
+**Stand:** 14.12.2026, 10:13 CET  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Code-Commit:** `089f89a1a92e6e0dfb1d92411140f8732b00c8b2` – `feat(social): add Meta account connections`  
-**Production-Deployment:** `dpl_C5me5w2dJAia6KRthUjrfvMSyD9W` – READY (Docs-Commit `bb32c9b`)  
+**Letzter Code-Commit:** `16815988851efe326e788dc69334b8fd9748cc8d` – `feat(brand): apply supplied re4ct logo assets`  
+**Production-Deployment:** `dpl_m6ts3xYqNJ4CV1iqUpQ65TbChR8q` – READY (Commit `1681598`)  
 **Production-URL:** https://re4ct.vercel.app  
 **Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
-**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.1)  
+**Manifest:** `docs/DEVELOPMENT-MANIFEST.md` (Version 1.1; Brand-Assets-Regeln ergänzt)  
 **Vorheriger Grundlagenstand:** `docs/HANDOVER-FOUNDATION.md`  
 **Brand-Kit-Spezifikation:** `docs/BRAND-KIT-SPEC.md`
 
@@ -29,6 +29,7 @@ Bestehender Stack:
 - Nutzerregistrierung und E-Mail-Bestätigung funktionieren. Der Nutzer hat den Bestätigungslink geöffnet und den Workspace erreicht.
 - Workspace `meineschranke` wurde im Screenshot als Owner angezeigt.
 - Vercel erkennt das Projekt als Next.js; Production-Alias `re4ct.vercel.app` ist vorhanden.
+- Die offiziellen Logo-Assets sind in Marketing, Auth und Workspace eingebunden; das Browser-Icon ist auf das Icon-WebP umgestellt.
 - Brand Kit / Brand Voice sind implementiert; Speicherung erfolgt über `save_brand_kit`.
 - Social-Accounts-Seite ist unter `/workspace/social-accounts` erreichbar und in der Workspace-Navigation verlinkt.
 - Meta-OAuth-Connect- und Callback-Routen sind implementiert.
@@ -200,4 +201,4 @@ Docs updated:
 - `docs/DEVELOPMENT-MANIFEST.md`
 - `docs/HANDOVER.md`
 
-The logo rollout does not change Supabase schema, authentication, Meta OAuth, or secrets. Verify the browser tab icon and all logo placements after the Production deployment. Build and runtime verification are pending until Vercel finishes the new deployment.
+The logo rollout does not change Supabase schema, authentication, Meta OAuth, or secrets. Vercel Production Build für Commit `1681598` ist READY. `next build` meldet `Compiled successfully`, TypeScript ist erfolgreich, und die bekannten App-Routen wurden generiert. Die visuelle Prüfung in einem echten Browser (insbesondere Favicon-Darstellung und Logo-Proportionen) steht noch aus.
