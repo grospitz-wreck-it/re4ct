@@ -21,7 +21,8 @@ export function AuthForm({mode}: {mode: 'login' | 'register'}) {
     try {
       const supabase = createClient();
       if (isRegister) {
-        const {data, error: authError} = await supabase.auth.signUp({email, password, options: {data: {full_name: name}}});
+        const redirectTo = new URL('/auth/callback', window.location.origin).toString();
+        const {data, error: authError} = await supabase.auth.signUp({email, password, options: {emailRedirectTo: redirectTo, data: {full_name: name}}});
         if (authError) throw authError;
         if (data.session) router.push('/workspace');
         else setMessage('Fast geschafft! Bitte bestätige deine E-Mail-Adresse.');
