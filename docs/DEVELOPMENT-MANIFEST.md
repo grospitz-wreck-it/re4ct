@@ -1512,3 +1512,12 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Finales Deployment `dpl_7WfHMNsLNuFGBsCys3Lx5ns7JE5D` READY, Code-Commit `234855de07b3e539c1a1554e005fc86595e53df8`; Compile/TypeScript erfolgreich, 17 statische Seiten.
 - Reale Geräte-/Touchtests, Upload-Test und Storage-RLS-Negativtest sind offen.
 - Bildpost nach erneutem Laden wiederherstellen; Canvas-Koordinaten geräteunabhängig normalisieren; Preview/Export auf gleicher Dokumentstruktur; Crop, Undo/Redo, Text-/Shape-Elemente und Carousel ergänzen.
+
+
+# 43. Composer-Mount – Production-Fix
+
+- ImageComposer wird beim Auswählen des Bildpost-Modus nun tatsächlich gemountet.
+- Dialog-Semantik und zugänglicher Name ergänzt.
+- Commit `98f4ef5cfaf59fc5c457d60a260d560c5aca81d7`.
+- Production Deployment `dpl_EHMzF5gftF1pjgtmuMqh1g1sqogL` READY; Build/TypeScript erfolgreich, 17 statische Seiten.
+- Reale Touch-, Kamera-, Galerie-, Upload-, Reopen- und RLS-Negativtests bleiben offen.

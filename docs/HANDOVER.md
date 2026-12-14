@@ -195,6 +195,16 @@ Stack:
 - Transformationskoordinaten müssen vor Export geräteunabhängig normalisiert werden.
 - Nächste Schritte: echten mobilen Upload + Wiederöffnen testen; Dokumentkoordinaten normalisieren; Drag/Pinch/Rotation auf Geräten testen; Crop und Undo/Redo; danach Text-Overlays und Carousel.
 
+
+
+## 43. Composer-Mount und Production-Freigabe (14.12.2026)
+
+- Zusätzlicher Fix stellt sicher, dass der ImageComposer beim Öffnen des Bildpost-Modus tatsächlich als Dialog gemountet wird; zuvor war die Komponente importiert und der Öffnen-State vorhanden, der Mount fehlte jedoch.
+- Dialog ist mit `role=dialog`, `aria-modal=true` und zugänglichem Namen versehen.
+- Commit: `98f4ef5cfaf59fc5c457d60a260d560c5aca81d7`.
+- Finales Production-Deployment nach diesem Mount-Fix: `dpl_EHMzF5gftF1pjgtmuMqh1g1sqogL`, **READY**, Alias `https://re4ct.vercel.app`; TypeScript und Build erfolgreich, 17 statische Seiten.
+- Reale Smartphone-, Kamera-, Galerie-, Upload-, Wiederöffnungs- und RLS-Negativtests sind weiterhin offen. Nicht als end-to-end abgenommen darstellen.
+
 ## 3. Zuletzt praktisch bestätigter Stand
 
 - Registrierung und E-Mail-Bestätigung funktionieren; Nutzer erreicht den Workspace.
