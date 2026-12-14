@@ -1664,3 +1664,7 @@ Das Studio soll sich in seiner Bedienlogik an einer hochwertigen Smartphone-Kame
 - Build-/Deployment-Verifikation steht aus. Publishing-Feature-Flag bleibt aus; keine Live-Veröffentlichung.
 
 - Erster Build von Commit `63c32fcc39e9543781fcd257ffbb4687ea2a15d5`: Compile erfolgreich, TypeScript-Check wegen fehlender `preparingRender`-State-Deklaration fehlgeschlagen. Korrektur im Folgecommit; Production-Status noch offen.
+
+- Nach Korrektur der fehlenden Pending-State-Deklaration: Commit `0ed791f622f9287dbcd18d05e5d2d33be4879c91`, Production Deployment `dpl_31Kr9WQSmC6Ae8n4YTCpvAHTNXaC` = READY. Compile/TypeScript erfolgreich, 23/23 statische Seiten generiert.
+- Der vorherige Commit `63c32fcc39e9543781fcd257ffbb4687ea2a15d5` ist wegen TypeScript-Fehler fehlgeschlagen und wurde durch den Korrekturcommit ersetzt.
+- Offene Abnahme: realer iPhone-Flow, Storage-RLS-Upload, DB-Prüfung von `publication_media` und erst danach der eng allowlistete Instagram-Test. Auto-Publishing bleibt aus.

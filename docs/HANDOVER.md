@@ -1291,3 +1291,6 @@ zu bezeichnen.
 - Code-Änderung erstellt; Production-Build steht noch aus. Keine Geräte-E2E-Abnahme behauptet.
 
 - Build 1 für Commit `63c32fcc39e9543781fcd257ffbb4687ea2a15d5` kompilierte, scheiterte anschließend aber im TypeScript-Check an einer fehlenden State-Deklaration für den Render-Pending-Zustand. Korrektur ist im Folgecommit enthalten; keine erfolgreiche Auslieferung dieses ersten Builds behaupten.
+
+- Korrekturcommit `0ed791f622f9287dbcd18d05e5d2d33be4879c91` ergänzt den fehlenden Pending-State. Production Deployment `dpl_31Kr9WQSmC6Ae8n4YTCpvAHTNXaC` ist **READY**. Next.js Compile erfolgreich, TypeScript erfolgreich, 23/23 statische Seiten generiert; Route `/api/media/[assetId]` und Publishing-Cron sind im Build enthalten.
+- Das ist Build-Verifikation, noch kein echter Composer-Upload-/Speichertest auf dem iPhone. Publishing bleibt deaktiviert; bestehende Posts wurden nicht ausgelöst.
