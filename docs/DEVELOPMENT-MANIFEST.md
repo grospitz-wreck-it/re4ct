@@ -1220,3 +1220,13 @@ keine doppelten Erklärungen oder redundanten Buttons.
 - Next.js production build: compilation successful, TypeScript successful,
   static generation 15/15 successful.
 - OAuth end-to-end roundtrip still requires a real user-initiated test.
+
+
+# 34. Meta OAuth – Diagnose der gewährten Permissions und Page Discovery
+
+- Callback prüft nach Token-Austausch /me/permissions, /me?fields=id und danach /me/accounts.
+- Protokolliert werden Permission-Namen/Status, fehlende notwendige Page-Permissions, Meta-Fehlercode/-Subcode/-Typ/-Nachricht, Seitenanzahl und Page-IDs.
+- Niemals Authorization Code, State oder Access Tokens protokollieren.
+- Page Discovery benötigt insbesondere pages_show_list und pages_read_engagement.
+- Diagnose-Commit: 1748a30dcaa9c536ef95d74b4086807cde89ce6f.
+- Reale OAuth-Prüfung erst nach erfolgreichem Production Build.

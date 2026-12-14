@@ -522,3 +522,36 @@ user to perform one connection attempt after READY. Then inspect Production
 runtime logs for state consume result, Meta token exchange, Page discovery,
 and account/token persistence. Do not claim Meta is connected until the
 account rows are present and visible in the Social Accounts dialog.
+
+
+## 21. Meta OAuth – Diagnose der tatsächlich gewährten Seitenrechte (14.12.2026)
+
+### Anlass
+Der Nutzer bestätigte im Meta-Consent-Dialog ausdrücklich die Facebook-Seite „meineschranke“ (Page-ID 1445290815339554). Der Callback zeigte dennoch no_pages. Die Meta-Consent-Auswahl ist damit sichtbar, aber die API-Verfügbarkeit der Seite ist noch nicht bestätigt.
+
+### Implementierte Diagnose
+Commit: 1748a30dcaa9c536ef95d74b4086807cde89ce6f
+Datei: src/app/api/social/meta/callback/route.ts
+
+Nach erfolgreichem serverseitigem OAuth-State-Verbrauch und Token-Austausch fragt der Callback zusätzlich ab:
+- /me/permissions: tatsächlich gewährte Berechtigungen.
+- /me?fields=id: ob der User-Token eine gültige Meta-Identität liefert.
+- /me/accounts: Anzahl und IDs der verwaltbaren Seiten.
+
+Sichere Runtime-Logs enthalten nur Graph-Endpunkt, HTTP-Status, Meta-Fehlercode/-Subcode/-Typ/-Nachricht, gewährte Permission-Namen, fehlende notwendige Page-Permissions, Vorhandensein der Meta-ID, Seitenanzahl und Page-IDs. Authorization Codes und Access Tokens werden nicht protokolliert.
+
+Erforderliche Page-Permissions für die Seitenauflistung: pages_show_list und pages_read_engagement.
+
+### Verifikation
+- GitHub Commit wurde auf main geschrieben.
+- Vercel Production Build und TypeScript-Prüfung für diesen Commit: noch nicht bestätigt.
+- Neuer OAuth-Test ist erst nach Vercel READY sinnvoll.
+- Supabase-Abfrage nach dem vorigen Versuch: social_accounts war leer; drei aktuelle OAuth-State-Datensätze wurden verbraucht. Keine Konten wurden als verbunden bestätigt.
+- Keine Datenbankmigration und keine neuen Secrets.
+
+### Nächste Schritte
+1. Deployment für Commit 1748a30 prüfen und READY abwarten.
+2. Meta-Verbindung erneut über den Workspace-Dialog starten.
+3. Runtime-Logs nach Meta OAuth permission diagnostic, Meta managed pages diagnostic und ggf. Meta Graph API request failed auswerten.
+4. Anhand der konkreten Antwort entscheiden, ob Meta-Permissions, Page-Task-Zuweisung, Token-Exchange oder Graph-API-Abfrage angepasst werden müssen.
+5. Nach erfolgreicher Verbindung DB und UI prüfen; Tokens nicht auslesen.
