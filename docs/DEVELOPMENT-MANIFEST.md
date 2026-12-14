@@ -1097,3 +1097,21 @@ noch offen.
   Supabase-Session-Client geprüft wurden.
 - Vor Publishing ist die Meta-Permission-Matrix anhand der konkret
   beantragten App-Produkte und Review-Freigaben erneut zu verifizieren.
+
+
+# 26. Brand asset usage (14.12.2026)
+
+The approved supplied logo assets are now part of the repository:
+
+- `apps/web/public/brand/react-logo.webp` – standard full logo / wordmark.
+- `apps/web/public/brand/react-logo-icon.webp` – compact symbol for tabs, app icons and square brand moments.
+- PNG and text-only variants remain available in the same source folder.
+
+The active Vercel/Next.js project is currently rooted at the repository root, not `apps/web`. Therefore the two runtime WebP assets are also mirrored to `public/brand/` and referenced from there. If the Vercel root directory changes to `apps/web` in a future architecture change, re-evaluate this duplication and update all paths deliberately.
+
+Usage rules:
+- Wordmark for marketing/auth/workspace brand lockups and footer.
+- Icon mark for favicon/browser tab/app icon and small brand motifs.
+- Do not use text-only logo as the primary runtime mark unless a design explicitly calls for it.
+- Keep image proportions; use `object-contain`, never crop or stretch.
+- No hand-recreated logo text or replacement icon.

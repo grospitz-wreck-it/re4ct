@@ -49,3 +49,13 @@ Use semantic CSS variables rather than scattering hex values. Pink and yellow sh
 
 - Keyboard interaction, focus visibility, semantic labels, error descriptions and sufficient contrast are required.
 - Reduced-motion preference is respected globally.
+
+
+## Brand assets
+
+- Primary wordmark / standard logo: `/brand/react-logo.webp`.
+- Compact mark for browser tabs, app icons and square brand moments: `/brand/react-logo-icon.webp`.
+- The source files are maintained in `apps/web/public/brand/`; the active Next.js app is currently rooted at the repository root, so deployable copies also live in `public/brand/`.
+- Prefer the wordmark in navigation, marketing headers, auth screens and footers. Use the compact mark for favicon/app icons and small decorative brand moments where the full wordmark would be too large.
+- Use the supplied WebP variants as the runtime default; PNG variants remain source/compatibility assets.
+- Do not recreate the logo with styled text or replace it with a generic icon.

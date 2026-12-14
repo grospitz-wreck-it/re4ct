@@ -9,7 +9,12 @@ const geistMono = Geist_Mono({variable: '--font-geist-mono', subsets: ['latin']}
 export const metadata: Metadata = {
   metadataBase: new URL('https://re4ct.app'),
   title: {default: 're4ct — Social Content, Reacted.', template: '%s — re4ct'},
-  description: 'The AI-native content performance platform. Create once. Adapt everywhere. Learn from performance.'
+  description: 'The AI-native content performance platform. Create once. Adapt everywhere. Learn from performance.',
+  icons: {
+    icon: [{url: '/brand/react-logo-icon.webp', type: 'image/webp'}],
+    shortcut: ['/brand/react-logo-icon.webp'],
+    apple: [{url: '/brand/react-logo-icon.webp', type: 'image/webp'}]
+  }
 };
 
 export default async function RootLayout({children}: Readonly<{children: React.ReactNode}>) {

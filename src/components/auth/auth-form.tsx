@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {useRouter} from 'next/navigation';
 import {ArrowLeft, ArrowRight, Eye, EyeSlash, Sparkle} from '@phosphor-icons/react';
 import {createClient} from '@/lib/supabase/client';
@@ -36,7 +37,7 @@ export function AuthForm({mode}: {mode: 'login' | 'register'}) {
   }
   return <main className="grid min-h-screen bg-[#f7f5f0] lg:grid-cols-[1fr_.92fr]">
     <section className="relative flex min-h-[420px] flex-col overflow-hidden bg-[#171717] px-7 py-7 text-white sm:px-12 lg:min-h-screen lg:px-16 lg:py-12">
-      <Link href="/" className="relative z-10 text-[29px] font-black tracking-[-.09em]">re4ct<span className="text-[#ff2e93]">.</span></Link>
+      <Link href="/" className="relative z-10 inline-flex w-fit items-center" aria-label="re4ct home"><Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} priority className="h-10 w-auto object-contain" /></Link>
       <div className="relative z-10 my-auto max-w-xl py-16"><div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-[10px] font-bold tracking-[.18em] text-white/55"><Sparkle size={14} weight="fill" className="text-[#ffe500]"/> MAKE IT REACT</div><h1 className="whitespace-pre-line text-6xl font-black leading-[.9] tracking-[-.075em] sm:text-7xl">{isRegister ? 'Your ideas.\nYour impact.' : 'Good to\nhave you\nback.'}</h1><p className="mt-7 max-w-sm text-base leading-7 text-white/50">{isRegister ? 'Ein klarer Flow für alles, was du auf Social Media bewegst.' : 'Dein Content Studio wartet auf dich. Lass uns weitermachen.'}</p></div>
       <div className="relative z-10 flex items-center justify-between text-[10px] font-bold tracking-[.16em] text-white/30"><span>IDEA IN. IMPACT OUT.</span><span>© 2026 re4ct</span></div><div className="pointer-events-none absolute -bottom-36 -right-32 size-[440px] rounded-full border-[65px] border-[#ff2e93] opacity-90"/><div className="pointer-events-none absolute -bottom-12 -right-12 size-[230px] rounded-full border border-[#ffe500]/50"/>
     </section>

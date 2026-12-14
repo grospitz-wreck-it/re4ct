@@ -176,3 +176,28 @@ Meta unterstützt über den verwendeten Instagram-API-mit-Facebook-Login-Weg nur
 ## 11. Startanweisung für den Folge-Chat
 
 Zuerst `docs/HANDOVER.md` und `docs/DEVELOPMENT-MANIFEST.md` lesen. Dann aktuellen `main`-Commit, Vercel Deployment und Supabase-Migrationshistorie prüfen. Keine Migration erneut anwenden, ohne History/Schema abzugleichen. Als Erstes die Meta Redirect URI in Meta konfigurieren und einen echten OAuth-Durchlauf verifizieren. Vorhandene Nutzeränderungen nicht überschreiben.
+
+
+## 12. Brand logo asset rollout – 14.12.2026
+
+The owner added the official logo variants under `apps/web/public/brand/`:
+- `react-logo.webp` – standard logo, used for the marketing header/footer, auth panel and workspace navigation.
+- `react-logo-icon.webp` – compact icon mark, configured for browser tab/favicon and used as a small visual brand element in the workspace hero.
+- PNG and text-only variants are retained in the source folder for future export/compatibility needs.
+
+Because Vercel currently builds the Next.js app from the repository root, the two WebP runtime files are mirrored at `public/brand/`. The `src/app/icon.svg` convention file was removed from the tree so the explicit Next.js metadata icon configuration points to the supplied icon WebP instead. Runtime URLs:
+- `/brand/react-logo.webp`
+- `/brand/react-logo-icon.webp`
+
+Changed UI files:
+- `src/components/marketing/landing-page.tsx`
+- `src/components/auth/auth-form.tsx`
+- `src/app/[locale]/workspace/page.tsx`
+- `src/app/layout.tsx`
+
+Docs updated:
+- `docs/DESIGN_SYSTEM.md`
+- `docs/DEVELOPMENT-MANIFEST.md`
+- `docs/HANDOVER.md`
+
+The logo rollout does not change Supabase schema, authentication, Meta OAuth, or secrets. Verify the browser tab icon and all logo placements after the Production deployment. Build and runtime verification are pending until Vercel finishes the new deployment.
