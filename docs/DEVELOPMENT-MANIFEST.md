@@ -1,6 +1,6 @@
 # re4ct --- Development Manifest
 
-**Version:** 1.1 · **Stand:** 14.12.2026\
+**Version:** 1.2 · **Stand:** 14.12.2026\
 **Status:** Verbindliche Projektgrundlage\
 **Produktdomain:** `https://re4ct.app`
 
@@ -970,10 +970,11 @@ Komplexität muss ihren Produktnutzen rechtfertigen.**
 
 # 24. Social Accounts und Meta-Integration (Ergänzung 14.12.2026)
 
-Die Social-Account-Verwaltung ist ein eigener Workspace-Bereich unter
-`/workspace/social-accounts`. Social Accounts bleiben nachrangig zum
-Content-Piece als zentralem Produktobjekt: Sie sind auswählbare
-Veröffentlichungsziele und keine eigenständige Content-Verwaltung.
+Die Social-Account-Verwaltung ist ein kompakter Dialog direkt im Workspace.
+Es gibt keine eigenständige Social-Accounts-Seite im Nutzerfluss. Social
+Accounts bleiben nachrangig zum Content-Piece als zentralem Produktobjekt:
+Sie sind auswählbare Veröffentlichungsziele und keine eigenständige
+Content-Verwaltung.
 
 ## Meta-P0: unterstützte Kontotypen
 
@@ -1115,3 +1116,30 @@ Usage rules:
 - Do not use text-only logo as the primary runtime mark unless a design explicitly calls for it.
 - Keep image proportions; use `object-contain`, never crop or stretch.
 - No hand-recreated logo text or replacement icon.
+
+# 27. Social Accounts – kompakter Dialog statt eigener Seite
+
+**UX-Entscheidung:** Social-Accounts-Verwaltung ist eine sekundäre
+Workspace-Einstellung und wird ausschließlich in einem kompakten Modal
+geöffnet. Keine eigenständige Seite, keine zweite Leerzustands-Aktion,
+keine redundanten Connect-CTAs.
+
+- Ein Navigationseintrag öffnet den Dialog.
+- Im Dialog existiert genau ein zentraler Button zum Meta-Verbindungsablauf.
+- Verbundene Facebook- und Instagram-Konten erscheinen in einer
+  gemeinsamen kompakten Liste.
+- Aktivieren/Pausieren und Trennen erfolgen direkt in der Liste.
+- Leere Zustände erklären knapp den nächsten Schritt; sie wiederholen
+  nicht den primären CTA.
+- OAuth-Callback und Kontenaktionen führen zum Workspace zurück und
+  öffnen den Dialog mit Erfolg-/Fehlermeldung.
+- Die alte URL `/workspace/social-accounts` bleibt als Redirect auf den
+  Workspace mit geöffnetem Dialog erhalten, nicht als eigene Seite.
+- Dialog muss per Escape und Klick auf den Hintergrund schließbar sein,
+  einen zugänglichen Dialogtitel haben und auf Mobile in den Viewport
+  passen.
+- Kein neues UI-Framework und keine zusätzliche Dialog-Abhängigkeit.
+
+Diese Regel gilt analog für weitere kompakte Integrations- und
+Einstellungsflächen: kontextuell öffnen, genau eine primäre Aktion,
+keine doppelten Erklärungen oder redundanten Buttons.

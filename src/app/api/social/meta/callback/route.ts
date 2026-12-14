@@ -16,7 +16,11 @@ async function graph<T>(url: URL): Promise<T> {
 
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
-  const fail = (reason:string) => NextResponse.redirect(new URL('/workspace/social-accounts?error='+encodeURIComponent(reason), origin));
+  const fail = (reason:string) => {
+    const target = new URL('/workspace',origin);
+    target.searchParams.set('social_error',reason);
+    return NextResponse.redirect(target);
+  };
   const code = request.nextUrl.searchParams.get('code');
   const state = request.nextUrl.searchParams.get('state');
   const cookieStore = await cookies();
@@ -69,7 +73,9 @@ export async function GET(request: NextRequest) {
         if (igTokenError) throw igTokenError;
       }
     }
-    return NextResponse.redirect(new URL('/workspace/social-accounts?connected=1',origin));
+    const target = new URL('/workspace',origin);
+    target.searchParams.set('social_status','connected');
+    return NextResponse.redirect(target);
   } catch (error) {
     console.error('Meta OAuth callback failed:', error instanceof Error ? error.message : 'unknown error');
     return fail('meta_exchange');

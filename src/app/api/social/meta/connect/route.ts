@@ -6,17 +6,21 @@ import {createOAuthState} from '@/lib/social/meta';
 const GRAPH_VERSION = 'v27.0';
 
 export async function GET(request: Request) {
+  const returnTo = new URL('/workspace', request.url);
+  const fail = (reason:string) => {
+    const target = new URL(returnTo);
+    target.searchParams.set('social_error',reason);
+    return NextResponse.redirect(target);
+  };
   const supabase = await createClient();
-  if (!supabase) return NextResponse.redirect(new URL('/workspace/social-accounts?error=config', request.url));
+  if (!supabase) return fail('config');
   const {data: {user}} = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL('/login', request.url));
   const {data: memberships} = await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id', user.id).limit(1);
   const membership = memberships?.[0];
-  if (!membership || !['owner','admin','editor'].includes(membership.role)) {
-    return NextResponse.redirect(new URL('/workspace/social-accounts?error=forbidden', request.url));
-  }
+  if (!membership || !['owner','admin','editor'].includes(membership.role)) return fail('forbidden');
   const appId = process.env.META_APP_ID;
-  if (!appId) return NextResponse.redirect(new URL('/workspace/social-accounts?error=meta_config', request.url));
+  if (!appId) return fail('meta_config');
   const state = createOAuthState();
   const cookieStore = await cookies();
   cookieStore.set('re4ct_meta_oauth_state', state, {httpOnly: true, secure: new URL(request.url).protocol === 'https:', sameSite: 'lax', path: '/api/social/meta', maxAge: 600});

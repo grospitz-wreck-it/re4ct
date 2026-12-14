@@ -1,9 +1,9 @@
 # re4ct – Handover
 
-**Stand:** 14.12.2026, 10:13 CET  
+**Stand:** 14.12.2026, nach Umsetzung Social-Dialog  
 **Repository:** https://github.com/grospitz-wreck-it/re4ct  
 **Branch:** `main`  
-**Letzter Code-Commit:** `16815988851efe326e788dc69334b8fd9748cc8d` – `feat(brand): apply supplied re4ct logo assets`  
+**Letzter vorheriger Code-Commit:** `16815988851efe326e788dc69334b8fd9748cc8d` – `feat(brand): apply supplied re4ct logo assets`; Social-Dialog-Änderung folgt als neuer Commit.  
 **Production-Deployment:** `dpl_m6ts3xYqNJ4CV1iqUpQ65TbChR8q` – READY (Commit `1681598`)  
 **Production-URL:** https://re4ct.vercel.app  
 **Deployment-URL:** https://re4ct-60tas8n1y-grospitz-wreck-its-projects.vercel.app  
@@ -202,3 +202,53 @@ Docs updated:
 - `docs/HANDOVER.md`
 
 The logo rollout does not change Supabase schema, authentication, Meta OAuth, or secrets. Vercel Production Build für Commit `1681598` ist READY. `next build` meldet `Compiled successfully`, TypeScript ist erfolgreich, und die bekannten App-Routen wurden generiert. Die visuelle Prüfung in einem echten Browser (insbesondere Favicon-Darstellung und Logo-Proportionen) steht noch aus.
+
+## 13. UX-Korrektur Social Accounts – Modal statt eigener Seite
+
+**Anforderung:** Die Social-Account-Verwaltung soll keine eigenständige
+Seite sein. Sie muss kompakt als Popup/Modal im Workspace erscheinen.
+Nur eine einzige Meta-Verbindungsaktion, keine doppelten CTAs und keine
+wiederholten Leerzustands-Aufforderungen.
+
+### Umsetzung im Code
+- Neu: `src/components/workspace/social-accounts-dialog.tsx`
+  - Client-Dialog mit Overlay, Escape-Schließen und Klick-außerhalb.
+  - Ein zentraler Meta-Connect-Button im Dialog-Footer.
+  - Verbundene Konten in einer kompakten Liste.
+  - Aktivieren/Pausieren und Trennen inline.
+  - Status-/Fehlermeldungen nach OAuth-Rückkehr.
+- `src/app/[locale]/workspace/page.tsx`
+  - Navigationseintrag öffnet Dialog statt auf eine Seite zu navigieren.
+  - Konten werden serverseitig aus dem aktuellen Workspace geladen.
+  - OAuth-/Action-Query-Status öffnet den Dialog automatisch.
+- `src/app/api/social/meta/connect/route.ts`
+  - Fehler führen zurück zum Workspace mit Dialogstatus.
+- `src/app/api/social/meta/callback/route.ts`
+  - Erfolg/Fehler führen zurück zum Workspace, Dialog wird geöffnet.
+- `src/app/[locale]/workspace/social-accounts/actions.ts`
+  - Aktivieren/Pausieren/Trennen kehrt zum Workspace zurück.
+- `src/app/[locale]/workspace/social-accounts/page.tsx`
+  - Legacy-Route wird auf Workspace mit geöffnetem Dialog umgeleitet;
+    keine eigenständige Seite mehr.
+
+### UX-Regeln ergänzt
+`docs/DEVELOPMENT-MANIFEST.md` wurde auf Version 1.2 angehoben.
+Neue Regel: Integrations- und Einstellungsflächen kompakt kontextuell
+öffnen, ein primärer CTA, keine redundanten Buttons/Erklärungen.
+
+### Daten / Sicherheit
+Keine Datenbankmigration und keine neuen Secrets. OAuth-State,
+serverseitige Tokenverschlüsselung, Workspace-/Rollenprüfung und RLS
+bleiben unverändert.
+
+### Verifikation
+Noch ausstehend bis Vercel den neuen Commit gebaut hat:
+- Production Build / TypeScript.
+- Sichtprüfung Dialog in Desktop und Mobile.
+- Meta OAuth Roundtrip zurück in den Dialog.
+- Status-/Fehlerzustände und Aktionen im Dialog.
+
+Vorheriger separater Build-Status: Logo-Commit `1681598` READY.
+Dieser Abschnitt dokumentiert die Änderungen, die in diesem Commit
+eingereicht werden; keine erfolgreiche Verifikation behaupten, bevor
+Vercel READY meldet.
