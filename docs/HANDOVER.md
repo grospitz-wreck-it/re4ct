@@ -1,3 +1,6 @@
+- Production Deployment `dpl_2cKpXSWKevbY2cEPDP7fwRAvBhZR` für Commit `e46350676986b11d115424c5156e97a13ba76348` ist **READY**. Next.js 16.5.1 Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten, Build Completed in 13s. Production-Alias `https://re4ct.app`.
+- Keine visuelle Geräteabnahme behauptet; Browserprüfung 1440/1920 und Mobile steht weiterhin aus.
+
 ## Content Studio – Typografie und Abstände (14.12.2026)
 - Inspector unterstützt für Text und CTA jetzt Schriftgröße (10–160 px), sechs Schriftschnitte (400–900) und sechs Schriftfamilien (Arial, Georgia, Impact, Trebuchet MS, Verdana, Courier New). Alte gespeicherte Layer bleiben kompatibel; Standardwerte Arial/900.
 - Preview-DOM und Canvas-Publishing-Export verwenden dieselben Font-Family-/Weight-Werte. Text und CTA sind editierbar; Sticker bleiben Emoji-Grafiken.
