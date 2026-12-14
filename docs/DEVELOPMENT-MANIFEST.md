@@ -7,7 +7,7 @@
 - Bild und Layer brauchen konsistente direkte Manipulation, jeweils unter Beachtung des Lock-Status. Undo-Snapshot einmal pro Geste, nicht pro Pointermove.
 - Responsive Canvas muss Desktop-Breite ausnutzen; das Formular darf keine schmale Preview-Spalte erzwingen.
 - Vor dem Markieren als erledigt echte iPhone-Safari- und Desktop-Viewport-Prüfung durchführen.
-- 14.12.2026: Commit `23c8e98` ergänzte breitere Canvas, Inspector für Bildtransformation und konsolidierte Toolbar; Folgefix `f4d390f` ergänzt fehlende Icon-Imports. Zweiter Production-Build (`f4d390f`) schlug wegen fehlendem Phosphor-Export `RotateCw` fehl. Commit `961af2a` ersetzt ihn durch `ArrowClockwise`; zugehöriges Production Deployment `dpl_Dpm9cKkZvdBGTj3GoUejjn2KDb9q` ist noch BUILDING. Keine Geräteabnahme behaupten.
+- 14.12.2026: Commit `23c8e98` ergänzte breitere Canvas, Inspector für Bildtransformation und konsolidierte Toolbar; Folgefix `f4d390f` ergänzt fehlende Icon-Imports. Zweiter Production-Build (`f4d390f`) schlug wegen fehlendem Phosphor-Export `RotateCw` fehl. Commit `961af2a` ersetzt ihn durch `ArrowClockwise`; zugehöriges Production Deployment `dpl_Dpm9cKkZvdBGTj3GoUejjn2KDb9q` ist READY: Next.js Compile, TypeScript und 25/25 statische Seiten erfolgreich. Keine Geräteabnahme behaupten.
 
 # re4ct Development Manifest — Ergänzung Content Studio UX
 **Version:** 2.3 · **Stand:** 14.12.2026

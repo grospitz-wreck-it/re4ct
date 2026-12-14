@@ -1,4 +1,13 @@
 
+### Finaler Production-Build erfolgreich (14.12.2026)
+- Korrigierter Code-Commit `961af2a1c374b095f5f912f26e900a461bbb4a5f` (`fix: use available rotate handle icon`) ist **Production READY**.
+- Vercel Deployment `dpl_Dpm9cKkZvdBGTj3GoUejjn2KDb9q` – **READY**, Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Next.js 16.5.1: Compile erfolgreich; TypeScript erfolgreich; 25/25 statische Seiten generiert; Deployment completed.
+- Die zwei vorangegangenen Buildfehler sind behoben: zuerst fehlende `X`-/Rotate-Imports, danach nicht verfügbares `RotateCw` durch vorhandenes `ArrowClockwise` ersetzt.
+- Handover/Manifest-Änderungen wurden anschließend als reine Dokumentations-Commits ergänzt. Der Production-Code stammt unverändert aus `961af2a`.
+- Echte iPhone-/Desktop-Interaktion ist weiterhin nicht getestet. Ein erfolgreiches Build ersetzt keine UX-Abnahme.
+
+
 ### Nachfix Icon-Export (14.12.2026)
 - Commit `f4d390f` ergänzte `X` und `RotateCw`, der Vercel-Build zeigte danach, dass `RotateCw` in der installierten `@phosphor-icons/react`-Version nicht exportiert wird.
 - Commit `961af2a1c374b095f5f912f26e900a461bbb4a5f` ersetzt `RotateCw` durch das bereits vorhandene `ArrowClockwise`.
