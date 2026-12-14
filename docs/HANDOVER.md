@@ -1140,3 +1140,11 @@ zu bezeichnen.
 - Geänderte Dateien: Studio actions/page/component, `src/app/api/cron/purge-trash/route.ts`, `vercel.json`, neue SQL-Migration.
 - Commit: `eee30f6e3a773e67272a39e556e99f7a82b3e662` (`feat: add recoverable trash and polish studio controls`). Kleine Folgekorrektur: ungenutzten R2-Import entfernen und Save-Action gegen archivierte/gelöschte Beiträge absichern.
 - Buildstatus: Vercel Production-Build für den finalen Code ist noch zu prüfen. Nach READY: Swipe-Tap zum Schließen, Papierkorb, Restore und Add-on-Popup auf iPhone testen; Cron-Purge separat per autorisiertem Request/Logs validieren.
+
+
+### Build-Nachtrag zu Abschnitt 53 (14.12.2026)
+
+- Production-Deployment `dpl_9f3KsaG41uof9THxtALHAmCtXbq3` = `READY`; Commit `0d2be0f00518db45cb8305484e23879cd6e33a62` ist auf `re4ct.app` und `re4ct.vercel.app` zugeordnet.
+- Vercel-Build: Next.js 16.5.1, Kompilierung erfolgreich, TypeScript-Prüfung erfolgreich, 20/20 statische Seiten generiert. Route `/api/cron/purge-trash` wurde im Build erkannt.
+- Nicht ausgeführt: manueller Live-Aufruf des Cron-Endpunkts, echter iPhone-/Touch-Test, separate ESLint-Prüfung. Diese Punkte bleiben offen.
+- Der Papierkorb-Stand ist damit produktiv deployed; der Cron-Lauf ist konfiguriert, aber noch nicht durch einen autorisierten Lauf verifiziert.
