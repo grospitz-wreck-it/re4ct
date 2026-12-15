@@ -4,7 +4,9 @@
 - Ursache: `imageIntent` war lokal in `run()` deklariert, wurde aber zusätzlich im JSX-Ladezustand referenziert.
 - Korrektur: `imageIntent` wird jetzt im Komponenten-Scope aus `skill` und `input` abgeleitet. Dadurch ist dieselbe Intent-Erkennung sowohl im Handler als auch im JSX verfügbar; die Erkennungslogik selbst bleibt unverändert.
 - Keine weiteren Verhaltensänderungen in diesem Fix. Der Build wird nach diesem Commit erneut vollständig abgewartet.
-- Code-Commit und Buildstatus werden nach dem Commit ergänzt. Bei einem weiteren Buildfehler: sofort stoppen; keine weiteren Änderungen/Builds ohne ausdrückliche Freigabe.
+- Code-Commit: `e7db82ce1f187222cfcaabf3e7ff942bd07c8a61`. Preview Deployment `dpl_8MuXUVo8v2iPrJTzWJ59QfwY6bs6` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (866ms), TypeScript erfolgreich (4,7s), 29/29 statische Seiten generiert, Build Completed in 14s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-zjtndzjw9-grospitz-wreck-its-projects.vercel.app
+- Bei einem weiteren Buildfehler: sofort stoppen; keine weiteren Änderungen/Builds ohne ausdrückliche Freigabe.
 - Kein Merge nach `main`, kein Production-Deployment.
 
 ---
