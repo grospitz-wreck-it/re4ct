@@ -2,6 +2,7 @@ import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
 import {createOAuthState, hashOAuthState} from '@/lib/social/meta';
 import {createAdminClient} from '@/lib/supabase/admin';
+import {getMetaRedirectUri} from '@/lib/social/meta-redirect';
 
 const GRAPH_VERSION = 'v27.0';
 
@@ -19,8 +20,17 @@ export async function GET(request: Request) {
   const {data: memberships} = await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id', user.id).limit(1);
   const membership = memberships?.[0];
   if (!membership || !['owner','admin','editor'].includes(membership.role)) return fail('forbidden');
+
   const appId = process.env.META_APP_ID;
   if (!appId) return fail('meta_config');
+  let redirectUri: string;
+  try {
+    redirectUri = getMetaRedirectUri();
+  } catch (error) {
+    console.error('Meta OAuth redirect URI is not configured:', error instanceof Error ? error.message : 'unknown error');
+    return fail('meta_config');
+  }
+
   const state = createOAuthState();
   const admin = createAdminClient();
   const now = new Date();
@@ -36,12 +46,12 @@ export async function GET(request: Request) {
     console.error('Meta OAuth state persistence failed:', stateInsertError.message);
     return fail('oauth_state_store');
   }
-  const redirectUri = process.env.META_REDIRECT_URI || new URL('/api/social/meta/callback', request.url).toString();
+
   const url = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
   url.searchParams.set('client_id', appId);
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('state', state);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', ['pages_show_list','pages_read_engagement','pages_manage_posts','business_management','instagram_basic','instagram_content_publish'].join(','));
+  url.searchParams.set('scope', ['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish'].join(','));
   return NextResponse.redirect(url);
 }

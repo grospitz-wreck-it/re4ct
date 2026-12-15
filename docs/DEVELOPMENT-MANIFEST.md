@@ -1,3 +1,21 @@
+## Build-Verifikation – 15.12.2026
+- Commit `8c3109ba956a55129e726d011a13a2b30b6c154d` auf `feat/content-studio-i18n-audit` (Branch auf einen Commit gegenüber main zurückgeführt).
+- Vercel Preview Deployment `dpl_8xh5CmmtzRzWXe5ko351qKY3k3v8` ist **READY**. Next.js 16.5.1: Optimized production build kompiliert erfolgreich, TypeScript-Prüfung abgeschlossen, Route-Output erzeugt; Build Completed in 18s. Keine Buildfehler.
+- npm-Warnungen: `cache-dir` unbekannte Konfiguration und install-scripts-Freigabehinweise für `@parcel/watcher` / `@swc/core`; sie haben den Build nicht blockiert.
+- Supabase `re4ct` verifiziert: Tabellen und Inhalte bereits vorhanden, private Storage-Bucket `content-media` vorhanden. Keine zusätzlichen Daten/Tabellen eingefügt, um Duplikate zu vermeiden.
+- Supabase Advisor-Findings dokumentiert; `content_piece_publications`, `social_account_tokens`, `social_oauth_states` sind für `anon`/`authenticated` nicht lesbar/beschreibbar. `content_pieces`, `content_piece_targets`, `content_media_assets` besitzen Workspace-RLS-Policies; anon grants existieren noch und sollten in separatem Security-Hardening widerrufen werden.
+## Content Studio – Reparatur & i18n (15.12.2026)
+- Feature-Branch `feat/content-studio-i18n-audit`, auf einen einzigen Commit gegenüber `main` zurückgeführt.
+- Drei Komponenten aus sauberem Ausgangsstand wiederhergestellt; Lokalisierung gezielt an vollständigen JSX-Textknoten/ARIA-Labels umgesetzt. Keine Ersetzung öffnender JSX-Tags oder Modulkonstanten.
+- `next-intl` in Content Studio, Canvas Inspector und Image Composer. `studio`, `studio.canvas`, `studio.composer` in `de.json` und `en.json`.
+- Supabase `re4ct` (`jdtiwgwnxoslrmzewwwn`) geprüft: Content-Studio-Tabellen, privater Media-Bucket und Datensätze/Assets vorhanden. Bestandszahlen: 1 Workspace, 1 Membership, 1 Brand, 2 Social Accounts, 15 Content Pieces (12 Entwürfe, 2 geplant, 1 veröffentlicht), 5 Targets, 24 Media Assets, 1 Publication. Keine doppelten Tabellen/Seed-Daten angelegt.
+- Supabase Advisor zeigt vorhandene Findings zu RLS-Tabellen ohne Policies (`content_piece_publications`, `social_account_tokens`, `social_oauth_states`), mutable search_path und SECURITY DEFINER RPC-Berechtigungen; separat härten.
+- Vorheriger Build schlug wegen kaputtem JSX in SaveButton fehl. Reparierter Build wird nach Commit erneut geprüft.
+## Content Studio – i18n-Audit und Lokalisierung (15.12.2026)
+- Feature-Branch `feat/content-studio-i18n-audit` basiert auf `662b688d0ab6d960e15c114b296eca229e18b51b`.
+- `next-intl` in Content Studio, Canvas Inspector und Image Composer integriert. Namespaces `studio`, `studio.canvas`, `studio.composer` in beiden Message-Dateien ergänzt.
+- UI-Texte für Studio-Formular, Medienaktionen, Destination-/Brand-Abschnitte, Scheduling, Entwurfsaktionen, Canvas-Werkzeuge, Layer-Eigenschaften, Typografie, CTA-Formen, Bildlook und Image Composer lokalisiert. Datums-/Zahlenformatierung folgt aktiver Browser-Locale.
+- Build noch ausstehend. Branch darf nicht gemergt/deployed werden, bevor der Build erfolgreich ist. Bei Abbruch/Fehler gemäß Nutzeranweisung pausieren.
 - Production Deployment `dpl_4TKrv7KwAkmDFHcUX8e3HzuzWnyf` für Code-Commit `9da6e9480a881245c758bd43ccf3d3dbc16ff122` ist **READY**. Next.js 16.5.1 Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten, Build Completed in 13s. Production-Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
 - Visuelle Browser-/Geräteabnahme (Desktop/Mobile) ist noch nicht erfolgt.
 

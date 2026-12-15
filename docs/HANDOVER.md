@@ -1,3 +1,59 @@
+## API-/OAuth-/Media-Hardening – Build-Abschluss – 15.12.2026
+
+- Vercel Preview für Code-Commit `9e2955fc75ac95baa3aa27a8e2a66f1932726431`: Deployment `dpl_GQjwKaBixqmzfJztFYJBb4A2voeV` ist **READY**: https://re4ct-brq1x3xrt-grospitz-wreck-its-projects.vercel.app
+- Tatsächliche Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript abgeschlossen; 25/25 statische Seiten generiert; Build Completed in 12s. Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (`@parcel/watcher`, `@swc/core`) waren nicht blockierend.
+- `npm run lint` wurde nicht separat ausgeführt; ein GitHub Actions Workflow für den Commit war nicht vorhanden. Keine Lint-Erfolgsaussage.
+- DB-Regressionsprüfungen erfolgreich: Rate-Limit-Grenze 2 → `true, true, false`; anonymer/authentifizierter Zugriff auf Rate-Limit-RPC und -Tabelle verweigert, service_role-Zugriff erlaubt. Nicht-Mitglied sieht 0 Content-Pieces im fremden Workspace. OAuth-State-Test: erster Consume 1 Zeile, Replay 0 Zeilen.
+- Supabase Security Advisor nach Migration vollständig: weiterhin nur die zuvor dokumentierten 4 SECURITY DEFINER-Warnungen für bestehende, absichtlich authenticated-erreichbare Workspace-/Brand-Helfer, 3 Info-Findings für server-only Tabellen ohne Policies und die vom Nutzer später manuell zu aktivierende Leaked-Password-Protection. Keine neue Warnung für Rate-Limit-Tabelle/-RPC.
+- Vercel `META_REDIRECT_URI` ist bereits für **Production** gesetzt auf `https://re4ct.vercel.app/api/social/meta/callback`. Für Preview ist diese Variable nicht gesetzt; Meta OAuth kann deshalb auf Preview nicht durchlaufen. Das ist bewusst nicht auf die Production-Callback-URL umgebogen, da Cookies/Session-Host sonst nicht zusammenpassen. `.env.example` wurde auf die vorhandene Production-Konfiguration abgestimmt.
+- OAuth-Flow und Upload-API wurden nicht mit echten Meta-Zugangsdaten bzw. realen R2-Dateien end-to-end durchgespielt. Build und Datenbankregressionen sind grün; diese externe Integration bleibt eine manuelle Preview-/Production-Abnahme. Kein Production-Deployment und kein Merge nach `main`.
+
+## API-/OAuth-/Media-Hardening – 15.12.2026
+
+- Umgesetzt auf `feat/supabase-security-hardening`: Meta-OAuth nutzt nur noch die explizit konfigurierte `META_REDIRECT_URI` (kein Fallback auf den Host der eingehenden Anfrage). Die URL wird auf HTTPS und den festen Callback-Pfad validiert; localhost HTTP ist nur außerhalb von Production zulässig.
+- Meta-OAuth fordert nur die für Facebook Pages und Instagram Publishing vorgesehenen Scopes an. Der Callback prüft tatsächlich erteilte Berechtigungen; `pages_manage_posts` ist Voraussetzung für die Verbindung. In den Token-Datensätzen werden ausschließlich tatsächlich erteilte Scopes gespeichert. Instagram wird nur gespeichert, wenn beide benötigten Instagram-Scopes erteilt wurden. Nicht benötigtes `business_management` wurde aus der Anforderung entfernt.
+- Medien-Uploads prüfen nach dem R2-HEAD zusätzlich die tatsächlichen Dateisignaturen für JPEG, PNG, WebP und AVIF. Die Prüfung erfolgt serverseitig vor dem Speichern der Asset-Metadaten; die maximale Dateigröße bleibt 10 MB.
+- Rate-Limiting für Upload-URL (20/min/User) und Upload-Complete (30/min/User) über eine atomare PostgreSQL-Funktion. Zähler liegen in einem nicht exponierten `private`-Schema; Tabelle und RPC sind nur für `service_role` freigegeben. Bei Ausfall des Rate-Limit-Stores wird der Upload mit 503 geschlossen statt ungeschützt fortgesetzt.
+- Neue Migration `${migrationPath}` wurde auf Supabase `jdtiwgwnxoslrmzewwwn` angewendet. Verifikation: Grenzwert-Test ergab `true, true, false` bei Limit 2; `anon` und `authenticated` haben keine EXECUTE-/Tabellenrechte, `service_role` hat die erforderlichen Rechte.
+- Negative Tenant-Prüfung mit nicht zugehöriger User-ID: SELECT auf Content-Pieces des bestehenden Workspaces lieferte 0 Zeilen. OAuth-State-Replay-Test: erster atomarer Consume erfolgreich, zweiter Consume lieferte 0 aktualisierte Zeilen.
+- `.env.example` enthält jetzt `META_REDIRECT_URI=https://re4ct.app/api/social/meta/callback`. Die entsprechende Variable muss in den Vercel-Umgebungen gesetzt sein; vorhandene Vercel-Variablen wurden nicht ausgelesen oder verändert.
+- Build/Typecheck und Vercel-Preview für diesen Implementierungsstand: **noch ausstehend**. Nach dem Build dieses Handover erneut mit tatsächlichem Ergebnis aktualisieren.
+- Kein Merge nach `main` und kein Production-Deployment ausgelöst. Passwort-Leak-Schutz bleibt wie gewünscht zur späteren manuellen Aktivierung offen.
+
+## Supabase Security Hardening – 15.12.2026
+
+- Production-Supabase-Projekt `jdtiwgwnxoslrmzewwwn`: zwei versionierte Security-Migrationen erfolgreich angewendet:
+  - `20261215053530_security_hardening_anon_rpc_and_table_grants`
+  - `20261215053557_restrict_trigger_function_execution`
+- `anon` hat keine EXECUTE-Rechte mehr auf `create_workspace_with_owner`, `has_workspace_role`, `is_workspace_member` und `save_brand_kit`. `authenticated` und `service_role` behalten die benötigten Rechte.
+- Die SECURITY DEFINER-Helfer bleiben für `authenticated` ausführbar, weil sie in bestehenden Workspace-/Brand-RLS-Policies verwendet werden. Die Funktionskörper binden den angefragten User an `auth.uid()`; `search_path` ist leer. `create_workspace_with_owner` und `save_brand_kit` prüfen ebenfalls Authentifizierung und Workspace-Rolle.
+- `anon`-Tabellenrechte auf `content_pieces`, `content_piece_targets` und `content_media_assets` vollständig widerrufen. Vorhandene Workspace-RLS-Policies und authenticated-Rechte bleiben erhalten.
+- `public.set_updated_at()` erhält festen leeren `search_path` und ist nicht mehr direkt durch PUBLIC/anon/authenticated/service_role ausführbar; Trigger bleiben Datenbank-intern.
+- Nachprüfung per SQL: anon EXECUTE auf den vier RPCs = false; authenticated/service_role = true. anon SELECT/INSERT/UPDATE/DELETE auf den drei Content-Tabellen = false; authenticated-Zugriffe bleiben vorhanden.
+- Supabase Security Advisor nach Fix: keine anon SECURITY DEFINER Findings und kein mutable-search_path Finding mehr. Erwartete Warnung bleibt für die vier SECURITY DEFINER-Funktionen gegenüber authenticated, da diese bewusst für RPCs bzw. RLS genutzt werden. Drei Info-Findings „RLS enabled, no policy“ bleiben für `content_piece_publications`, `social_account_tokens`, `social_oauth_states`; sie sind absichtlich service_role-only und haben keine anon/authenticated Tabellenrechte.
+- Noch offen: Supabase Auth „Leaked Password Protection“ ist deaktiviert. Diese Auth-Einstellung ist nicht per SQL-Migration änderbar und muss im Supabase Dashboard unter Authentication / Security and Protection aktiviert werden. Advisor-Dokumentation: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- Vercel Preview für Code-Commit `1c91a194bdab6973432a5550a43348c611100c83`: Deployment `dpl_vdWGTXAry4DCh278c26HNdY3idWq` ist **READY**. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich (3,9s), 25/25 statische Seiten generiert; Build abgeschlossen in 12s. Nur nicht-blockierende npm-Warnungen (`cache-dir`, Install-Scripts für `@parcel/watcher` und `@swc/core`). Preview: https://re4ct-ao0l1shk8-grospitz-wreck-its-projects.vercel.app
+- Kein Merge nach main und kein Production-App-Deployment ausgelöst.
+- Security-Migrationen liegen im Feature-Branch `feat/supabase-security-hardening`; Basis ist `e775a00292af906ce1cf0155fa17b5b348db592e`.
+
+## Build-Verifikation – 15.12.2026
+- Commit `8c3109ba956a55129e726d011a13a2b30b6c154d` auf `feat/content-studio-i18n-audit` (Branch auf einen Commit gegenüber main zurückgeführt).
+- Vercel Preview Deployment `dpl_8xh5CmmtzRzWXe5ko351qKY3k3v8` ist **READY**. Next.js 16.5.1: Optimized production build kompiliert erfolgreich, TypeScript-Prüfung abgeschlossen, Route-Output erzeugt; Build Completed in 18s. Keine Buildfehler.
+- npm-Warnungen: `cache-dir` unbekannte Konfiguration und install-scripts-Freigabehinweise für `@parcel/watcher` / `@swc/core`; sie haben den Build nicht blockiert.
+- Supabase `re4ct` verifiziert: Tabellen und Inhalte bereits vorhanden, private Storage-Bucket `content-media` vorhanden. Keine zusätzlichen Daten/Tabellen eingefügt, um Duplikate zu vermeiden.
+- Supabase Advisor-Findings dokumentiert; `content_piece_publications`, `social_account_tokens`, `social_oauth_states` sind für `anon`/`authenticated` nicht lesbar/beschreibbar. `content_pieces`, `content_piece_targets`, `content_media_assets` besitzen Workspace-RLS-Policies; anon grants existieren noch und sollten in separatem Security-Hardening widerrufen werden.
+## Content Studio – Reparatur & i18n (15.12.2026)
+- Feature-Branch `feat/content-studio-i18n-audit`, auf einen einzigen Commit gegenüber `main` zurückgeführt.
+- Drei Komponenten aus sauberem Ausgangsstand wiederhergestellt; Lokalisierung gezielt an vollständigen JSX-Textknoten/ARIA-Labels umgesetzt. Keine Ersetzung öffnender JSX-Tags oder Modulkonstanten.
+- `next-intl` in Content Studio, Canvas Inspector und Image Composer. `studio`, `studio.canvas`, `studio.composer` in `de.json` und `en.json`.
+- Supabase `re4ct` (`jdtiwgwnxoslrmzewwwn`) geprüft: Content-Studio-Tabellen, privater Media-Bucket und Datensätze/Assets vorhanden. Bestandszahlen: 1 Workspace, 1 Membership, 1 Brand, 2 Social Accounts, 15 Content Pieces (12 Entwürfe, 2 geplant, 1 veröffentlicht), 5 Targets, 24 Media Assets, 1 Publication. Keine doppelten Tabellen/Seed-Daten angelegt.
+- Supabase Advisor zeigt vorhandene Findings zu RLS-Tabellen ohne Policies (`content_piece_publications`, `social_account_tokens`, `social_oauth_states`), mutable search_path und SECURITY DEFINER RPC-Berechtigungen; separat härten.
+- Vorheriger Build schlug wegen kaputtem JSX in SaveButton fehl. Reparierter Build wird nach Commit erneut geprüft.
+## Content Studio – i18n-Audit und Lokalisierung (15.12.2026)
+- Feature-Branch `feat/content-studio-i18n-audit` basiert auf `662b688d0ab6d960e15c114b296eca229e18b51b`.
+- `next-intl` in Content Studio, Canvas Inspector und Image Composer integriert. Namespaces `studio`, `studio.canvas`, `studio.composer` in beiden Message-Dateien ergänzt.
+- UI-Texte für Studio-Formular, Medienaktionen, Destination-/Brand-Abschnitte, Scheduling, Entwurfsaktionen, Canvas-Werkzeuge, Layer-Eigenschaften, Typografie, CTA-Formen, Bildlook und Image Composer lokalisiert. Datums-/Zahlenformatierung folgt aktiver Browser-Locale.
+- Build noch ausstehend. Branch darf nicht gemergt/deployed werden, bevor der Build erfolgreich ist. Bei Abbruch/Fehler gemäß Nutzeranweisung pausieren.
 - Production Deployment `dpl_4TKrv7KwAkmDFHcUX8e3HzuzWnyf` für Code-Commit `9da6e9480a881245c758bd43ccf3d3dbc16ff122` ist **READY**. Next.js 16.5.1 Compile erfolgreich, TypeScript erfolgreich, 25/25 statische Seiten, Build Completed in 13s. Production-Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
 - Visuelle Browser-/Geräteabnahme (Desktop/Mobile) ist noch nicht erfolgt.
 
