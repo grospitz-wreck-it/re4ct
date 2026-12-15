@@ -106,4 +106,7 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Im Carousel erscheint bei Abweichung ein re4ct-Brand-Hinweis (Pink/Gelb) mit Erklärung und Aktion zum Übernehmen der Empfehlung. Der Hinweis ist bewusst eine Empfehlung und kein künstliches Plattform-Verbot.
 - 9:16 wird im Carousel-Kontext ausdrücklich als Story-Format gekennzeichnet. Die bestehende Export-Pipeline rendert weiterhin alle Slides einheitlich als JPEG in derselben Canvas-Größe.
 - Deutsche und englische Übersetzungen ergänzt.
-- Build/Typecheck/Preview: noch ausstehend; nach Implementierung ausführen und dieses Handover mit Ergebnis aktualisieren.
+- Preview-Build für Code-Commit `5dd0a665db2e0233116d63819481b25524fb6cf4` erfolgreich: Vercel-Deployment `dpl_73kHKFJn1xMsZrTemRLLARGSba2C`, Status `READY`, URL `https://re4ct-n3ga63d62-grospitz-wreck-its-projects.vercel.app`.
+- Next.js 16.5.1/Turbopack: Kompilierung erfolgreich; TypeScript-Prüfung wurde ausgeführt und Deployment wurde als `READY` abgeschlossen. `npm run lint` wurde in diesem Zyklus nicht separat ausgeführt.
+- Nur nicht-blockierende npm-Hinweise zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`); keine Build-Fehler im Deployment.
+- Keine manuelle Production-Veröffentlichung ausgelöst. Visuelle Prüfung des angemeldeten Composer-Flows auf Mobil/Desktop steht noch aus.
