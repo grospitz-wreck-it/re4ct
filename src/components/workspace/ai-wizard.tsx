@@ -44,7 +44,11 @@ export function AiWizard(){
  const [loading,setLoading]=useState(false);
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
- const [copied,setCopied]=useState(false);\n const [listening,setListening]=useState(false);\n const [speechError,setSpeechError]=useState('');\n const recognitionRef=useRef<SpeechRecognitionLike|null>(null);\n useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
+ const [copied,setCopied]=useState(false);
+ const [listening,setListening]=useState(false);
+ const [speechError,setSpeechError]=useState('');
+ const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
+ useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  function reset(){setResult(null);setError(null);}
  function stopDictation(){recognitionRef.current?.stop();setListening(false);}
  function startDictation(){
