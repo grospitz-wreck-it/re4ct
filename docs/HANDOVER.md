@@ -1,3 +1,86 @@
+## Workspace-Einladungen: eigenständiges Onboarding – Preview READY (15.12.2026)
+
+- Nutzerfreigabe zur Umsetzung: reguläre Registrierung bleibt separat und unverändert unter `/register`; ausschließlich Einladungslinks führen in den neuen Onboarding-Ablauf.
+- Neue kanonische Route `/[locale]/workspace/invite/[token]`: validiert den Token serverseitig gegen `workspace_invitations`, prüft Widerruf, Annahme und Ablaufzeit und zeigt Workspace, Rolle sowie die unveränderliche Einladungs-E-Mail.
+- Neue Nutzer können Name, Passwort und Passwortbestätigung eingeben. Die E-Mail wird über den gültigen Einladungslink verifiziert; der Server legt den Auth-Account mit `email_confirm: true` über den ausschließlich serverseitigen Admin-Client an. Danach erfolgt die Anmeldung mit E-Mail/Passwort und die Annahme über die bestehende `accept_workspace_invitation`-RPC. Die Membership wird damit direkt dem eingeladenen Workspace zugeordnet.
+- Bestehende Accounts können im selben Screen auf Anmeldung wechseln; die E-Mail bleibt fest. Bereits eingeloggte Nutzer sehen die Annahme direkt, sofern ihre E-Mail passt; bei abweichender Session kann der Account gewechselt werden.
+- Die alte Route `/[locale]/invite/[token]` ist jetzt ein Locale-erhaltender Redirect auf die kanonische Route. Keine Änderung an `/register`, `/login` oder dem regulären Signup-Flow.
+- Supabase-Prüfung: Für `auth.users` wurden keine nicht-internen Trigger gefunden. Damit wird durch den Invite-CreateUser-Pfad kein automatisch getriggerter persönlicher Workspace erzeugt. Die Annahme-RPC fügt ausschließlich die Membership zum Workspace der Einladung hinzu.
+- Keine Datenbankmigration, keine Änderung an Supabase-RLS/RPC, keine neuen Environment-Variablen oder Dependencies. Der Supabase-Secret-Key bleibt ausschließlich serverseitig. Keine Testmail ausgelöst.
+- Geänderte Dateien: `src/app/[locale]/workspace/team/actions.ts`, `src/app/[locale]/workspace/invite/[token]/page.tsx`, `src/app/[locale]/invite/[token]/page.tsx`, neu `src/components/auth/invitation-onboarding.tsx`.
+- Commits: `e2323681a67fcc883c9c0f38cad5614877872f34` (Invite-Onboarding), `aee17cd7bdd32dc6ed8813ee5e09cd66425ba552` (lokalisierte Fehlermeldungen).
+- Preview Deployment `dpl_5YmeAtteqhHZuFudEWwpfs9FrGsZ` ist **READY**: https://re4ct-3esz9cptq-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,9s), 31/31 statische Seiten generiert, Build Completed in 17s. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
+- Noch offen: funktionaler End-to-End-Test mit einer ausdrücklich freigegebenen Testadresse (neue Einladung, Registrierung, Session, Membership, Workspace-Ziel) sowie Login mit einem bestehenden Account. Kein Testkonto angelegt, keine E-Mail versendet, kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview mit einer kontrollierten Testeinladung abnehmen; danach ggf. gezielt Fehler beheben. Der reguläre Signup muss separat kurz gegengeprüft werden, damit die Trennung erhalten bleibt.
+
+---
+
+## Workspace-Team: Server-Action-Bindung repariert – Preview READY (15.12.2026)
+
+- Nutzer hat die Reparatur nach dem TypeScript-Fehler ausdrücklich freigegeben.
+- Ursache: `acceptInvitation(token, locale)` war als Server-Action direkt an `<form action>` gebunden. Next.js hängt `FormData` als letztes Argument an; die vorherige Signatur und Bindung passten nicht zum Form-Action-Vertrag.
+- Fix in `src/app/[locale]/workspace/team/actions.ts`: Signatur ist jetzt `acceptInvitation(token, locale, _formData: FormData)`. Beide Einladungsseiten binden Token und Locale explizit mit `acceptInvitation.bind(null, token, locale)`. Login-Weiterleitung behält die Locale und führt zur kanonischen Workspace-Einladungsroute.
+- Fix-Commit: `badc33c61dbbc37c86b5b5f9a1a0ce24d8439f29` (`fix(workspace): bind invitation action locale correctly`).
+- Preview Deployment `dpl_arg1FzfkDiHwt8WGZNrxPWxmZzvS` ist **READY**: https://re4ct-ceygjq15d-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Kompilierung erfolgreich (770ms), TypeScript erfolgreich, Deployment READY. npm-Warnungen zu `cache-dir` und Install-Scripts bleiben nicht blockierend.
+- Der vorherige Commit `9ce792f1cf0bd36cfac76284d45c982f0ef36951` schlug ausschließlich beim TypeScript-Check wegen der fehlerhaften Form-Action-Bindung fehl; dieser Fehler ist mit dem obigen Commit behoben.
+- Kein Testmailversand, kein Merge nach `main`, kein Production-Deployment. Visuelle und funktionale Abnahme der Einladung bleibt offen.
+
+---
+
+## Workspace-Team: Resend-Templates, Einladungsname und Rollenrechte (15.12.2026)
+
+- In Arbeit auf `feat/workspace-team` auf Basis `d0c3286ec4640a605af5e1e302ae7e93fd7aadc1`.
+- Supabase Production-Migration `20261215170000_workspace_invitee_name` angewendet und Spalte `workspace_invitations.invitee_name` als nullable text verifiziert.
+- Beide Resend-Templates veröffentlicht: DE `4d9efaca-0803-4b25-9612-449d54579e55`, EN `02052911-8379-400f-b4cc-a740b2bc2a87`. Versand wird von Inline-HTML auf Template-ID plus `ROLE`/`INVITE_URL` umgestellt. Kein Testversand ausgelöst.
+- Optionaler Einladungsname und Anzeige in offenen Einladungen. Nur Owner darf Admin-Einladungen vergeben bzw. Admin-Rollen vergeben/ändern; Admin verwaltet Editoren. Locale-erhaltende Einladungsroute bleibt `/workspace/invite/[token]` (DE) bzw. `/en/workspace/invite/[token]` (EN).
+- Build/Commit/Preview-Verifikation folgen. Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
+## Workspace-Einladungen – Preview-Build erfolgreich (15.12.2026)
+
+- Fehlerursache im vorherigen Build war die alte, doppelte Route `/[locale]/invite/[token]`, die die geänderte Server Action mit unvollständiger Argumentbindung aufrief.
+- Fix: Legacy-Route leitet nun zur kanonischen Route `/[locale]/workspace/invite/[token]` um; Locale bleibt erhalten. Der E-Mail-Link führt bereits auf die kanonische Route.
+- Commit `9e61040075cfd43b06bf72c4ebadd5332606d4b0` auf `feat/workspace-team`.
+- Vercel Preview `dpl_EtCbX7BPuoKARLvnUbNQTHKFEbH7` ist **READY**: https://re4ct-mas9gja6r-grospitz-wreck-its-projects.vercel.app
+- Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich (3,9s), statische Seitengenerierung 31/31, Build Completed in 13s. Nur bestehende npm-Warnungen zu `cache-dir` und install-scripts; keine Buildfehler.
+- Noch keine visuelle oder funktionale Einladungstest-Abnahme, keine E-Mail ausgelöst. Kein Merge nach `main`, kein Production-Deployment.
+
+## Workspace-Einladungen – Legacy-Routen-Fix (15.12.2026)
+
+- Preview-Build für Commit `3fc0f5483b1cf37c4d475eaf14441ccaecdfc2b9` schlug in TypeScript fehl: Die ältere Route `/[locale]/invite/[token]` bindet `acceptInvitation` noch mit nur dem Token, während die Action inzwischen zusätzlich die Locale erwartet.
+- Ursache eingegrenzt: Es gibt zwei Einladungsrouten. Die E-Mail verweist auf die kanonische Route `/[locale]/workspace/invite/[token]`; die alte Route bleibt als Kompatibilitäts-Redirect bestehen und leitet nun locale-erhaltend auf die kanonische Route weiter.
+- Der vorherige Build ist fehlgeschlagen; gemäß Projektregel wurden bis zur ausdrücklichen Nutzerfreigabe keine weiteren Änderungen vorgenommen. Nutzer hat die Reparatur ausdrücklich freigegeben.
+- Nächster Build wird separat überwacht. Bei erneutem Fehler sofort stoppen und diesen Status dokumentieren.
+
+## Workspace-Einladungen – Datenbankmigration und Routen-/Rollenfix (15.12.2026)
+
+- Supabase Production-Projekt `jdtiwgwnxoslrmzewwwn`: Migration `20261215144119_workspace_invitations` erfolgreich angewendet. Tabelle `workspace_invitations`, RLS-SELECT für Owner/Admin, Service-Role-Schreibzugriff und einmalige `accept_workspace_invitation(text)`-RPC angelegt.
+- Verifikation direkt in Postgres: Tabelle vorhanden; authenticated hat SELECT, aber kein INSERT auf Invitations; service_role darf einfügen. authenticated hat keine INSERT-/UPDATE-/DELETE-Rechte mehr auf `workspace_memberships`; service_role behält INSERT. RPC EXECUTE: authenticated=true, anon=false. Migration ist in der Supabase-Historie registriert.
+- Membership-Unique-Constraint `(workspace_id,user_id)` wurde vor Anwendung bestätigt; damit ist das `ON CONFLICT` der Annahme-RPC gültig.
+- Code-Fixes im Branch `feat/workspace-team`: Einladungs-URL zeigt jetzt auf die tatsächlich vorhandene Route `/[locale]/workspace/invite/[token]` (DE ohne Prefix, EN mit `/en`). Login- und Erfolgs-/Fehler-Redirects behalten Locale und Route bei. Einladungsseite ist DE/EN.
+- Rollenregeln serverseitig verschärft: Admin kann keine Admin-Einladung verschicken und keine Admin-Rolle vergeben. Owner kann weiterhin Admins einladen/zuweisen. Admins können weiterhin Editoren verwalten; Owner bleibt geschützt.
+- Code-Commit/Preview-Build folgen; bis dahin kein echter Mailversand, kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview-Buildstatus prüfen, danach einen kontrollierten Einladungs-/Annahme-Test mit ausdrücklich freigegebener Testadresse durchführen.
+
+## Resend: automatischer Versand von Workspace-Einladungen (15.12.2026)
+
+- Resend-Domain und API-Key wurden vom Nutzer als verifiziert bzw. in Vercel hinterlegt bestätigt. Secret-Wert wurde nicht ausgelesen oder protokolliert.
+- createInvitation speichert die Einladung zuerst in Supabase (Token bleibt ausschließlich gehasht in der DB), erzeugt anschließend den Link und sendet über die Resend-HTTP-API eine transaktionale E-Mail. Kein zusätzliches SDK/Package.
+- Absender: re4ct <team@re4ct.app>. E-Mail-Text und HTML sind deutsch/englisch; Locale wird vom Team-Formular übergeben. Link bleibt bei Versandfehler zum manuellen Teilen verfügbar. Fehler werden serverseitig ohne Token protokolliert; Resend-Fehlerdetails werden gekürzt geloggt.
+- Resend-Request verwendet eine Idempotency-Key auf Basis der Einladung-ID. Ein fehlender Key oder ein API-Fehler erzeugt keine falsche Versand-Erfolgsmeldung.
+- Preview-Host wird für Einladungslinks priorisiert, damit Test-Einladungen nicht versehentlich auf Production zeigen. Außerhalb Preview bleibt NEXT_PUBLIC_SITE_URL maßgeblich.
+- UI zeigt Versandstatus bzw. manuellen Fallback in Deutsch und Englisch. Keine E-Mail wurde während der Implementierung ausgelöst; keine Test-Empfängeradresse verwendet.
+- Code-Commits/Builds:
+  - bdd79f63cba6e197caeb3899789855053e3d4efe — Resend-Aufruf in Server Action. Preview dpl_D58R1ReiaRx6zEfDaSoin3pVXPRJ READY: https://re4ct-28wry9ryb-grospitz-wreck-its-projects.vercel.app
+  - fa4534a76d2dc26220cc791cab957fcaae1ed582 — UI-Versandstatus. Preview dpl_9xd5tP5AcuvCWPiNd32vujuvAMEf READY: https://re4ct-qufqiwfie-grospitz-wreck-its-projects.vercel.app
+  - 03fb720177a493367528356e045e590fe17ab700 — Korrektur: Versandfehler wird nicht als erfolgreicher Mailversand dargestellt. Preview dpl_4jVmNK9Ns2YwaqrcNraL6uSP3JP4 READY: https://re4ct-dx8z0a33d-grospitz-wreck-its-projects.vercel.app
+- Buildstatus für alle drei Commits: Vercel Next.js Preview jeweils READY. Die Buildbestätigung belegt Compile/Deployment, nicht die tatsächliche Zustellung einer E-Mail.
+- Noch offen: Supabase-Migration 20261215110000_workspace_invitations.sql ist laut bisherigem Stand nicht angewendet. Ohne Migration funktioniert das Erstellen/Versenden einer Einladung weiterhin nicht. Migration vor Live-Test sorgfältig auf bestehende workspace_memberships-DML-Flows prüfen.
+- Nächster Test nach Migration: Preview öffnen, eine kontrollierte Testeinladung an eine vom Nutzer freigegebene Adresse senden, Resend-Event/Inbox prüfen, Link öffnen, Login/Registrierung und einmalige Annahme verifizieren. Kein Merge nach main, keine Production-Änderung ohne Freigabe.
+- Branch: feat/workspace-team. Letzter Code-Commit: 03fb720177a493367528356e045e590fe17ab700.
+
+---
 ## AI-Wizard: transparente Fortschrittsanzeige (15.12.2026)
 
 - Nutzerfeedback: Die mehrstufige Erstellung dauerte zu lange, ohne dass erkennbar war, was gerade passiert. Der Wizard zeigt jetzt den aktuellen Verarbeitungsschritt mit kurzer Erklärung und grober Zeitspanne.
@@ -482,3 +565,55 @@
 - Code-Commits auf `main`: `758f8d4` (Designschema im Skill), `9cd171f` (Draft-API), `99c29ca` (Wizard-Flow), `8c91ec8` (Hashtag-Sanitizing), `55b2808` (Upload-Fehlermeldung), `69f41c7` (Upload-Zeitbudget).
 - Production-Deployment für finalen Code-Commit `69f41c7`: `dpl_DCF951AaEQeiwUafcYLd9xrBVPY9`, Status **READY**, Alias `https://re4ct.app`. Vercel-Build: Next.js compile erfolgreich (752ms), TypeScript erfolgreich (4,6s), 27/27 statische Seiten generiert, Build Completed in 13s. Keine separate lokale Lint-Ausführung.
 - Nächste Abnahme: mit echtem Foto und Content-Brief im Wizard testen; prüfen, ob Foto im Editor erscheint, Bildlook und Layer stimmig sind, speichern/erneut öffnen funktioniert und Carousel bei mehreren Bildern korrekt geladen wird. Zusätzlich echte Bildanalyse separat planen.
+
+
+## Teamverwaltung / Workspace-Einladungen (15.12.2026)
+
+- Implementierungsstand auf Branch `feat/workspace-team`, ausgehend von `main` Commit `df9f4e26e0c7090f964408d2bfb24cd805447cae`.
+- Bestehende `workspaces`- und `workspace_memberships`-Tabellen werden weiterverwendet; vorhandener Workspace und Owner bleiben erhalten.
+- Neue Tabelle `workspace_invitations`: Einladungen für `admin` und `editor`, SHA-256-Token-Hash, Ablauf nach sieben Tagen, Widerruf und Annahmezeitpunkt. Kein Mailversand; Link wird nach Erstellung angezeigt und kann kopiert werden.
+- Annahme nur nach Login mit exakt passender E-Mail-Adresse über `accept_workspace_invitation` RPC; Token ist einmalig und wird nicht im Klartext gespeichert.
+- Teamverwaltung listet Mitglieder und offene Einladungen. Owner/Admin dürfen einladen und Einladungen widerrufen. Nur Owner darf Admins herabstufen/entfernen. Owner kann nicht über die Mitgliederliste verändert oder entfernt werden.
+- Team ist in Desktop- und Mobile-Navigation verlinkt. UI enthält Owner/Admin/Editor; Viewer bleibt aus der UI ausgeschlossen.
+- WICHTIG: Build und Supabase-Migration sind noch nicht ausgeführt. Vor Verwendung Migration anwenden und Preview-Build prüfen. Kein Merge nach main und kein Production-Deployment ohne explizite Freigabe.
+- Offene technische Abnahme: E-Mail-Mailversand, mehrere Workspaces pro Nutzer / Workspace-Switcher, Ownership-Transfer und Workspace-Löschung sind nicht Teil dieses ersten Schnitts. Einladungs-URL-Basis nutzt `NEXT_PUBLIC_SITE_URL` mit Fallback auf `https://re4ct.app`.
+
+
+### Build-Abschluss – Teamverwaltung Preview (15.12.2026)
+
+- Finaler Branch-Commit `66503722a6152d2c4e958ccfe1addfc956e05fb9` auf `feat/workspace-team`.
+- Vercel Preview Deployment `dpl_LZxarpbKyxiTJDgrKnAzYYCNUxb6` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich (9,4s), 31/31 statische Seiten generiert, Build Completed in 17s.
+- Frühere Preview des ersten Zwischenstands `dpl_CTxVmWDDUG13qrXzXQngJKELj2cA` war ebenfalls READY; danach wurde der Einladungsannahme-Link aus dem geschützten Workspace-Routenbereich nach `/[locale]/invite/[token]` verlegt, damit nicht angemeldete Empfänger beim Login nicht den Tokenpfad verlieren. Finaler Build ist auf dem korrigierten Stand.
+- Preview URL: `https://re4ct-50cd3v4w0-grospitz-wreck-its-projects.vercel.app`.
+- Supabase-Migration wurde absichtlich NICHT auf Production angewendet. Ohne Migration funktionieren Datenbankoperationen der Teamseite noch nicht. Migration erst nach Review/Freigabe anwenden.
+- Kein PR-Merge, kein Update von `main`, kein Production-Deployment. Keine echte E-Mail-Zustellung oder eingeladene Testperson geprüft; keine Browser-E2E-Abnahme durchgeführt.
+- Nächste Schritte: SQL-Migration prüfen und kontrolliert anwenden; Preview mit echtem Owner/Admin/Editor-Konto testen; Einladung an eine passende E-Mail senden (Link manuell teilen), Ablauf/Widerruf/Einmalannahme testen; danach PR-Review und separate Freigabe für Merge/Production.
+
+
+### Nachtrag – Auth-Weiterleitung und Preview-Link (15.12.2026)
+
+- Einladungslinks zeigen jetzt auf den aktuellen Host (Preview bzw. Production), sofern `NEXT_PUBLIC_SITE_URL` nicht explizit gesetzt ist.
+- Login, Registrierung und Supabase Auth Callback bewahren den sicheren lokalen `next`-Pfad. Damit bleibt der Einladungs-Token nach Login/E-Mail-Bestätigung erreichbar; externe Redirects (`//...`) werden verworfen.
+- Finaler Code-Commit `8175c18cc5cd5c1679886a2b162e4af0bba55e6a`: Preview Deployment `dpl_BSsxfRNKBBqVrNk38MfBRVHinVVN` ist **READY**. Next.js 16.5.1/Turbopack Build und TypeScript erfolgreich; vorherige Deployments auf denselben Branch waren ebenfalls READY.
+- Die Datenbankmigration ist weiterhin nur im Repository vorhanden und nicht auf Supabase Production angewendet. Runtime-Einladungstests stehen deshalb aus. Keine E-Mail-Zustellung, kein Browser-E2E-Test.
+
+
+## Fix: Workspace-Einladungsformular / React #441 (15.12.2026)
+
+- Nutzer meldet React #441 beim Erstellen eines Einladungslinks. Vercel Runtime-Log des Preview-Deployments `dpl_7JkChjS6vTuw4YHxPVkKdjCFA5jn` zeigt `POST /workspace/team` und den konkreten Serverfehler `Bitte gib eine gültige E-Mail-Adresse ein.` (Digest `1394564604`). React #441 ist hier nur die Produktions-Redaktion des Server-Action-Fehlers.
+- Root Cause: Beide Formularfelder hatten keinen `name`-Attribut. `new FormData(form)` enthielt deshalb weder `email` noch `role`; die Server Action erhielt eine leere E-Mail.
+- Fix in `src/components/workspace/team-manager.tsx`: `name="email"` und `name="role"` ergänzt. Der Client behandelt die neue Ergebnisunion `{success:false,error}` explizit.
+- Fix in `src/app/[locale]/workspace/team/actions.ts`: Erwartbare Validierungs-/Duplikat-/Insertfehler werden als strukturierte Fehlerantwort zurückgegeben, statt die Server Action zu werfen und damit #441 auszulösen. Unvorhergesehene Auth-/Infrastrukturfehler bleiben serverseitig sichtbar; DB-Insertfehler werden mit Code protokolliert.
+- Code-Commits: `5f2ef11ddf0f8e560365c767fbc0adc9cb95e10d` (Formularfelder) und `bd2055724f7c8fe59cb28225ff2884257dcc386b` (sichere Fehlerantworten), Branch `feat/workspace-team`.
+- Vercel Preview Deployment `dpl_CSPU9gJeAGAM7BPFsTWZ5CRNGvbt` ist **READY**: Next.js 16.5.1/Turbopack Build abgeschlossen; Status READY. Preview: https://re4ct-dr7zn6q5o-grospitz-wreck-its-projects.vercel.app
+- Der konkrete Runtime-Fehler ist durch Logs belegt und die Codekorrektur ist deployed. Ein echter erfolgreicher Einladungsdatensatz/Link wurde noch nicht live erstellt; dafür ist weiterhin die Supabase-Migration Voraussetzung. Migration nicht angewendet, kein Merge nach `main`, kein Production-Deployment.
+
+
+## Workspace-Einladung: E-Mail-Validierung korrigiert (15.12.2026)
+
+- Ursache des Fehlers „Bitte gib eine gültige E-Mail-Adresse ein“: Der Regex war doppelt maskiert (\\s und \\.) und prüfte dadurch Whitespace bzw. einen normalen Punkt in der Domain falsch.
+- Korrektur in src/app/[locale]/workspace/team/actions.ts: Validator verwendet jetzt /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.
+- Code-Commit: afc2175ccd97b7358a6f491b81de1ac5bee8eec5 (fix: correct workspace invitation email validation), Branch feat/workspace-team.
+- Vercel Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY: https://re4ct-2py8o0yqh-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 Build erfolgreich; npm-Warnungen zu cache-dir und install-scripts blieben nicht-blockierend.
+- Kein Mailversand im Rahmen des Fixes ausgelöst. Kein Merge nach main, kein Production-Deployment.
+- Nächster Schritt: Einladung direkt in der Preview erneut mit einer gültigen E-Mail-Adresse erstellen und Zustellung/Annahme testen.

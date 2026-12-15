@@ -99,3 +99,58 @@
 - Die Anzeige bildet reale Workflow-Phasen ab: Entwurf vorbereiten, optionale Medien hochladen, Text/Design generieren, optional Bild generieren, Entwurf speichern und Studio öffnen. Prozentwerte sind diskrete Phasenindikatoren und keine Messung des tatsächlichen Rechenfortschritts.
 - Statusmeldungen sind in Deutsch und Englisch verfügbar und über eine Live-Region zugänglich. Kein Polling und keine zusätzliche Telemetrie-Infrastruktur.
 - Zeitrichtwerte können je nach Provider, Modell, Auslastung, Bildanzahl und Dateigröße abweichen. Bei Timeouts/Fehlern wird weiterhin der konkrete Fehlerzustand gezeigt.
+
+
+## Teamverwaltung – Rollen- und Einladungsumfang (15.12.2026)
+- Im Frontend sind ausschließlich Owner, Admin und Editor auswählbar. Viewer ist bis auf Weiteres nicht Teil des Produktumfangs der UI.
+- Workspace-Mitgliedschaften werden nicht direkt durch authentifizierte Clients angelegt oder geändert. Mitgliedschaftsänderungen laufen über autorisierte Serveraktionen bzw. die abgesicherte Einladungsannahme-RPC.
+- Einladungen enthalten nur gehashte, einmalig verwendbare Tokens, sind sieben Tage gültig und an die eingeladene E-Mail-Adresse gebunden.
+- E-Mail-Versand darf nur als erfolgreich dargestellt werden, wenn ein real konfigurierter Versanddienst den Versand bestätigt. Bis dahin Link zum Kopieren.
+- Owner bleibt unantastbar durch Admin/Editor-Aktionen; Admin darf keine Admin-Rolle vergeben oder andere Admins herabstufen/entfernen.
+
+## Workspace-Einladungen: Resend-Versand
+- Serverseitiger Versand ausschließlich aus der Workspace-Server-Action über die Resend REST API; API-Key ausschließlich als Vercel Environment Variable RESEND_API_KEY, nie im Client oder Repository.
+- Einladung zuerst persistent in Supabase anlegen, danach E-Mail senden. Bei Resend-Ausfall bleibt der gültige Einladungslink verfügbar und wird als manueller Fallback angezeigt; Versandfehler niemals als Erfolg ausgeben.
+- Versand-Idempotenz über die ID des gespeicherten Einladungsdatensatzes. Keine erneute Token-Erzeugung bei einem Versand-Retry ohne separaten, expliziten Retry-Flow.
+- Einladungslinks in Preview müssen auf den Preview-Host zeigen; Production nutzt NEXT_PUBLIC_SITE_URL. Tokens dürfen weder in Logs noch in Analytics erscheinen.
+- E-Mail-Inhalte und Statusmeldungen müssen Deutsch und Englisch unterstützen. Absender ist re4ct <team@re4ct.app> (Domain vom Nutzer verifiziert).
+- E-Mail-Versand nur nach erfolgreicher Authentifizierung und Owner/Admin-Rollenprüfung; Empfängeradresse stammt aus dem validierten Formular. Niemals aus dem Browser direkt an Resend senden.
+
+
+## Workspace-Einladungen – Migration und Rollen-/Routing-Sicherheit (15.12.2026)
+- Supabase Production-Migration `20261215144119_workspace_invitations` angelegt und verifiziert. `workspace_invitations` ist RLS-geschützt; authenticated darf lesen (Owner/Admin Policy), nicht schreiben. Invitation-Schreibzugriffe laufen über service_role. Membership-INSERT/UPDATE/DELETE sind für anon/authenticated entzogen; Änderungen laufen über vertrauenswürdige Serveraktionen bzw. die abgesicherte Annahme-RPC.
+- `accept_workspace_invitation(text)` ist nur für authenticated ausführbar, prüft JWT-E-Mail, Ablauf, Widerruf und Einmaligkeit. Die Membership-Unique-Constraint auf `(workspace_id,user_id)` wurde vor Migration bestätigt.
+- Einladungs-URLs müssen auf `/[locale]/workspace/invite/[token]` zeigen. DE nutzt aufgrund `localePrefix: 'as-needed'` keinen Prefix, EN nutzt `/en`. Login-, Fehler- und Erfolgsredirects erhalten Locale.
+- Rollenregel: Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf Editoren einladen/verwalten, aber keine Adminrechte vergeben oder andere Admins herabstufen/entfernen.
+- Alle Änderungen an Server Actions und UI müssen Deutsch/Englisch abdecken. Nach jedem Build HANDOVER aktualisieren; Buildfehler bedeuten sofortigen Stopp.
+
+
+## Workspace Invite – Legacy Route
+- Die alte Route `/[locale]/invite/[token]` bleibt als Kompatibilitäts-Redirect erhalten und leitet zur kanonischen Route `/[locale]/workspace/invite/[token]` weiter. Locale muss bei Weiterleitung erhalten bleiben.
+- Server Actions mit zusätzlichen gebundenen Argumenten müssen bei jedem Form-Aufrufer geprüft werden; `bind(null, token, locale)` muss als FormAction verbleiben, wenn die Action danach das FormData-Argument erhält.
+
+
+## Workspace Invite – Preview-Build-Verifikation (15.12.2026)
+- Commit `9e61040075cfd43b06bf72c4ebadd5332606d4b0` behebt den TypeScript-Fehler der alten Einladungsroute durch locale-erhaltenden Redirect auf `/[locale]/workspace/invite/[token]`.
+- Preview Deployment `dpl_EtCbX7BPuoKARLvnUbNQTHKFEbH7` **READY**. Next.js 16.5.1 compile und TypeScript erfolgreich, 31/31 statische Seiten, Build Completed in 13s. npm-Warnungen `cache-dir` und install-scripts blieben nicht-blockierend.
+- Funktionaler End-to-End-Test der Einladung und tatsächliche Resend-Zustellung sind noch offen.
+
+
+## Workspace-Einladung – E-Mail-Validierung (15.12.2026)
+- Server Action validiert E-Mail-Adressen mit /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/; Backslashes im Regex dürfen nicht doppelt maskiert werden.
+- Formularfelder email und role müssen als benannte FormData-Felder übermittelt werden.
+- Fix-Commit afc2175ccd97b7358a6f491b81de1ac5bee8eec5 auf feat/workspace-team; Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY. Nach jedem Build HANDOVER aktualisieren.
+
+
+## Workspace-Team – Einladungsnamen, Resend-Templates und Rollen
+- Einladung kann optional einen Anzeigenamen erfassen; dieser wird in `workspace_invitations.invitee_name` gespeichert und in offenen Einladungen dargestellt.
+- Einladungs-E-Mails verwenden veröffentlichte DE-/EN-Resend-Templates statt Inline-HTML. Template-Variablen: `ROLE` und `INVITE_URL`; keine Test-E-Mail ohne ausdrückliche Freigabe.
+- Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf ausschließlich Editor-Mitglieder verwalten. Diese Regeln sind serverseitig zu erzwingen.
+- Locale-erhaltende Einladungslinks: DE `/workspace/invite/[token]`, EN `/en/workspace/invite/[token]`.
+- Jede sichtbare Änderung bleibt zweisprachig (DE/EN).
+
+
+## Workspace-Team – Build-Fix (15.12.2026)
+- Server Action `acceptInvitation` erhält Token, Locale und das von Next.js angehängte `FormData` in korrekter Reihenfolge. Beide Einladungsseiten binden Token und Locale explizit.
+- Preview-Build für `badc33c61dbbc37c86b5b5f9a1a0ce24d8439f29` ist READY (Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich).
+- Vorheriger TypeScript-Fehler in den beiden Form-Action-Aufrufen ist damit behoben. Kein Testmailversand, kein Production-Deployment.
