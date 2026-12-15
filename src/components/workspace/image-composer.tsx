@@ -1,11 +1,13 @@
 'use client';
 import {useRef,useState} from 'react';
+import {useTranslations} from 'next-intl';
 import {useRouter} from 'next/navigation';
 import {ArrowCounterClockwise,Check,Image as ImageIcon,Minus,Plus,UploadSimple,X} from '@phosphor-icons/react';
 import {createClient} from '@/lib/supabase/client';
 type Props={workspaceId:string;userId:string;onClose:()=>void};
 const types:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
 export function ImageComposer({workspaceId,userId,onClose}:Props){
+ const t=useTranslations('studio.composer');
  const router=useRouter(),camera=useRef<HTMLInputElement>(null),gallery=useRef<HTMLInputElement>(null);
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(''),[piece,setPiece]=useState(''),[asset,setAsset]=useState('');
  const [dims,setDims]=useState({width:0,height:0}),[scale,setScale]=useState(1),[rotation,setRotation]=useState(0),[offset,setOffset]=useState({x:0,y:0});
@@ -15,9 +17,9 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
  const pinch=useRef<{distance:number;scale:number}|null>(null);
  async function pick(f?:File){
   if(!f)return;setMessage('');setSaved(false);
-  if(!types[f.type]){setMessage('Bitte JPEG, PNG, WebP oder AVIF wählen.');return;}
-  if(f.size>10*1024*1024){setMessage('Maximal 10 MB pro Bild.');return;}
-  try{const b=await createImageBitmap(f);if(b.width>12000||b.height>12000){b.close();setMessage('Das Bild hat eine zu hohe Auflösung.');return;}setDims({width:b.width,height:b.height});b.close();}
+  if(!types[f.type]){setMessage(t('invalidType'));return;}
+  if(f.size>10*1024*1024){setMessage(t('maxSize'));return;}
+  try{const b=await createImageBitmap(f);if(b.width>12000||b.height>12000){b.close();setMessage(t('tooLarge'));return;}setDims({width:b.width,height:b.height});b.close();}
   catch{setMessage('Das Bild konnte nicht gelesen werden.');return;}
   if(url)URL.revokeObjectURL(url);setUrl(URL.createObjectURL(f));setFile(f);setPiece('');setAsset('');setScale(1);setRotation(0);setOffset({x:0,y:0});
  }
@@ -47,26 +49,26 @@ export function ImageComposer({workspaceId,userId,onClose}:Props){
    if(renderUploadError)throw new Error('Das zugeschnittene Veröffentlichungsbild konnte nicht gespeichert werden: '+renderUploadError.message);
    const doc={version:1,width:1080,height:1350,elements:[{id:aid,type:'image',assetId:aid,x:offset.x,y:offset.y,width:dims.width,height:dims.height,rotation,scale,zIndex:1}]};
    const {error}=await db.from('content_pieces').update({canvas_document:doc,publication_media:{storage_path:publicationPath,storage_provider:'supabase',mime_type:'image/jpeg',width:1080,height:1350}}).eq('id',pid).eq('workspace_id',workspaceId);if(error){await db.storage.from('content-media').remove([publicationPath]);throw new Error('Bild hochgeladen, aber Layout konnte nicht gespeichert werden.');}
-   setSaved(true);setMessage('Bildpost gespeichert.');router.refresh();
+   setSaved(true);setMessage(t('savedMessage'));router.refresh();
   }catch(e){setMessage(e instanceof Error?e.message:'Speichern fehlgeschlagen.');}
   finally{setBusy(false);}
  }
  function close(){if(url)URL.revokeObjectURL(url);onClose();}
  return <div role="dialog" aria-modal="true" aria-label="Bildpost gestalten" className="fixed inset-0 z-[100] flex flex-col bg-[#171717] text-white" style={{paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}}>
-  <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-3"><button onClick={close} aria-label="Schließen" className="grid size-11 place-items-center rounded-full hover:bg-white/10"><X size={21}/></button><div className="text-center"><p className="text-xs font-black">Bildpost gestalten</p><p className="text-[9px] text-white/40">1080 × 1350 · 4:5</p></div><button onClick={save} disabled={!file||busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ff2e93] px-4 text-[11px] font-black disabled:opacity-40">{busy?<span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent"/>:<Check size={16}/>}Sichern</button></header>
+  <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-3"><button onClick={close} aria-label={t("close")} className="grid size-11 place-items-center rounded-full hover:bg-white/10"><X size={21}/></button><div className="text-center"><p className="text-xs font-black">{t('composerTitle')}</p><p className="text-[9px] text-white/40">1080 × 1350 · 4:5</p></div><button onClick={save} disabled={!file||busy} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#ff2e93] px-4 text-[11px] font-black disabled:opacity-40">{busy?<span className="size-4 animate-spin rounded-full border-2 border-white border-r-transparent"/>:<Check size={16}/>}Sichern</button></header>
   <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-hidden px-3 py-3">
-   <div className="flex w-full max-w-[620px] justify-between px-1 text-[10px] font-bold text-white/45"><span>ARBEITSFLÄCHE</span><span>{file?dims.width+' × '+dims.height:'Noch kein Bild'}</span></div>
+   <div className="flex w-full max-w-[620px] justify-between px-1 text-[10px] font-bold text-white/45"><span>{t('workspace')}</span><span>{file?dims.width+' × '+dims.height:'Noch kein Bild'}</span></div>
    <div className="relative flex min-h-0 w-full max-w-[620px] flex-1 items-center justify-center overflow-hidden rounded-[24px] bg-[#292929] p-3 sm:p-5">
     <div ref={canvasRef} className="relative aspect-[4/5] h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl bg-[#f7f5f0] shadow-2xl" style={{height:'min(100%, 76vh)'}}>
      <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={()=>pinch.current=null} style={{touchAction:'none'}}>
-      {url?<img src={url} alt="Bild auf der Arbeitsfläche" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-h-full max-w-full select-none object-contain" style={{transform:'translate(calc(-50% + '+offset.x+'px),calc(-50% + '+offset.y+'px)) rotate('+rotation+'deg) scale('+scale+')'}}/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-[#171717]"><span className="grid size-14 place-items-center rounded-2xl bg-[#ffe500]"><ImageIcon size={28}/></span><p className="text-sm font-black">Dein Bild. Deine Bühne.</p><p className="max-w-[220px] text-[11px] leading-5 text-black/45">Foto aufnehmen oder aus deiner Galerie wählen.</p></div>}
+      {url?<img src={url} alt="Bild auf der Arbeitsfläche" draggable={false} className="pointer-events-none absolute left-1/2 top-1/2 max-h-full max-w-full select-none object-contain" style={{transform:'translate(calc(-50% + '+offset.x+'px),calc(-50% + '+offset.y+'px)) rotate('+rotation+'deg) scale('+scale+')'}}/>:<div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-[#171717]"><span className="grid size-14 place-items-center rounded-2xl bg-[#ffe500]"><ImageIcon size={28}/></span><p className="text-sm font-black">{t('canvasTitle')}</p><p className="max-w-[220px] text-[11px] leading-5 text-black/45">{t('canvasHelp')}</p></div>}
      </div>
     </div>
    </div>
    <div className="w-full max-w-[620px] shrink-0 rounded-[22px] bg-[#242424] p-3 sm:p-4">
     {!file?<div className="grid grid-cols-2 gap-2"><button onClick={()=>camera.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[#ffe500] px-3 text-xs font-black text-[#171717]"><ImageIcon size={19}/> Foto aufnehmen</button><button onClick={()=>gallery.current?.click()} className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-white/10 px-3 text-xs font-bold"><UploadSimple size={19}/> Aus Galerie</button></div>:<div className="space-y-3">
-     <div className="flex items-center justify-between"><span className="text-[10px] font-bold text-white/55">Bildgröße</span><div className="flex items-center gap-2"><button aria-label="Verkleinern" onClick={()=>setScale(v=>Math.max(.25,v-.1))} className="grid size-11 place-items-center rounded-xl bg-white/10"><Minus size={17}/></button><span className="w-12 text-center text-xs font-black tabular-nums">{Math.round(scale*100)}%</span><button aria-label="Vergrößern" onClick={()=>setScale(v=>Math.min(3,v+.1))} className="grid size-11 place-items-center rounded-xl bg-white/10"><Plus size={17}/></button></div></div>
-     <label className="flex items-center gap-3 text-[10px] font-bold text-white/55"><span className="w-14">Drehen</span><input aria-label="Bild drehen" type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(Number(e.target.value))} className="min-w-0 flex-1 accent-[#ff2e93]"/><span className="w-10 text-right tabular-nums">{rotation}°</span></label>
+     <div className="flex items-center justify-between"><span className="text-[10px] font-bold text-white/55">{t('imageSize')}</span><div className="flex items-center gap-2"><button aria-label={t("shrink")} onClick={()=>setScale(v=>Math.max(.25,v-.1))} className="grid size-11 place-items-center rounded-xl bg-white/10"><Minus size={17}/></button><span className="w-12 text-center text-xs font-black tabular-nums">{Math.round(scale*100)}%</span><button aria-label={t("enlarge")} onClick={()=>setScale(v=>Math.min(3,v+.1))} className="grid size-11 place-items-center rounded-xl bg-white/10"><Plus size={17}/></button></div></div>
+     <label className="flex items-center gap-3 text-[10px] font-bold text-white/55"><span className="w-14">{t('turn')}</span><input aria-label={t("rotateImage")} type="range" min="-180" max="180" value={rotation} onChange={e=>setRotation(Number(e.target.value))} className="min-w-0 flex-1 accent-[#ff2e93]"/><span className="w-10 text-right tabular-nums">{rotation}°</span></label>
      <div className="flex gap-2"><button onClick={()=>{setScale(1);setRotation(0);setOffset({x:0,y:0});}} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 text-[10px] font-bold"><ArrowCounterClockwise size={15}/> Zurücksetzen</button><button onClick={()=>camera.current?.click()} className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-white/10 text-[10px] font-bold"><ImageIcon size={15}/> Bild wechseln</button></div>
     </div>}
     <p className="mt-3 text-center text-[9px] leading-4 text-white/35">{file?'Bild auf der Fläche ziehen · Größe und Drehung unten anpassen':'JPEG, PNG, WebP oder AVIF · maximal 10 MB'}</p>
