@@ -15,7 +15,7 @@ export function AuthForm({mode,nextPath,locale}: {mode: 'login' | 'register';nex
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const isRegister = mode === 'register';
-  const destination=nextPath&&nextPath.startsWith('/')&&!nextPath.startsWith('//')&&!nextPath.includes('\\\\')?nextPath:(locale==='en'?'/en/workspace':'/workspace');
+  const destination=nextPath&&/^\\/(?:en\\/)?workspace(?:[/?#]|$)/.test(nextPath)?nextPath:(locale==='en'?'/en/workspace':'/workspace');
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
