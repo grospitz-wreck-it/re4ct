@@ -1,3 +1,17 @@
+## Build-Fix AI-Wizard Upload-Redirect (15.12.2026)
+
+- Ausgangsfehler im Vercel-Build von Commit `d71276b76226a0bc47262396a08aaa882927fbb4`: TypeScript `TS2304 Cannot find name 'uploadProblem'` in `src/components/workspace/ai-wizard.tsx` (Zeile 207).
+- Ursache: Nach Umstellung auf den authentifizierten serverseitigen Upload-Endpunkt `POST /api/media/upload` war eine alte bedingte Redirect-Referenz auf `uploadProblem` übrig. Die Variable wurde im aktuellen Ablauf nicht mehr deklariert.
+- Korrektur: Veralteten Query-Parameter aus dem Erfolgsredirect entfernt. Uploadfehler werden bereits im Upload-Loop als Fehler geworfen und im bestehenden `catch` im Wizard angezeigt; der Editor wird nur nach vollständig erfolgreichem Upload-/Generierungs-/Speichervorgang geöffnet. Keine stillschweigende Weiterleitung mit fehlenden Bildern.
+- Der serverseitige Upload-Proxy ist bereits vorhanden in `src/app/api/media/upload/route.ts`: Authentifizierung, Workspace-Rollenprüfung, Draft-Zuordnung, Rate-Limit, Größen-/MIME-/Signaturprüfung, R2-Speicherung und Asset-Datensatz. Kein zusätzlicher CORS-abhängiger Browser-PUT nötig.
+- Code-Commit: `cd09c11d89710b9beac0626dfe4a96b297a89ea4` (`fix: remove stale upload error redirect`). Nur `src/components/workspace/ai-wizard.tsx` geändert.
+- Build-Deployment: `dpl_FxbUQ5YRJTGQ3M3Hyh98iWSKXjXJ`, Preview https://re4ct-bizetngbi-grospitz-wreck-its-projects.vercel.app, Branch `fix/ai-wizard-microphone`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (1.485ms), TypeScript erfolgreich (6,7s), 28/28 statische Seiten generiert, Build Completed in 16s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Lint nicht separat ausgeführt.
+- Upload selbst ist noch nicht live durch einen erneuten Nutzer-Upload bestätigt. Bei erneutem Fehler die sichtbare Meldung bzw. Network-Response von `POST /api/media/upload` prüfen; keine weiteren Änderungen ohne konkrete Diagnose.
+- Kein Merge nach `main`, kein Production-Deployment.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; danach `src/components/workspace/ai-wizard.tsx`, `src/app/api/media/upload/route.ts` und `src/app/api/ai/generate/route.ts` prüfen. Nächster Schritt ist der echte Upload-/Design-E2E-Test auf der Preview.
+
+---
+
 ## AI-Designer: adaptive Bildkomposition und lesbare Typografie (15.12.2026)
 
 - Nutzerfeedback zum ersten Vision-Entwurf: Bilder wurden korrekt hochgeladen, aber die Text-/CTA-Layer waren übergroß, schlecht kontrastiert und lagen unabhängig vom Bildmotiv an festen Positionen.
