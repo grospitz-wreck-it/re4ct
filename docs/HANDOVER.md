@@ -228,3 +228,13 @@
 - Vercel-Umgebungsvariable `CLOUDFLARE_AI_MODEL` war nicht gesetzt; deshalb greift der Code-Default. Bestehende Zugangsdaten/Secrets bleiben unverändert.
 - Nächster Schritt: Production-Build READY abwarten und einen echten Wizard-Aufruf ausführen. Erst dieser Test bestätigt die Modellkompatibilität und die strukturierte JSON-Ausgabe im konkreten Prompt.
 - Quellen: Cloudflare Workers AI Errors (5028 = deprecated model / HTTP 410); Cloudflare model deprecation changelog; Gemma 4 model page.
+
+
+## Cloudflare JSON-Modus für AI Wizard (15.12.2026)
+
+- Nach erfolgreichem Modellwechsel meldete der Wizard einen neuen Fehler: „invalid structured response“ (HTTP 502). Das ist kein nachgewiesener Upstream-HTTP-502, sondern der lokale JSON-Parse-Fehler im API-Handler.
+- Cloudflare-Aufruf fordert jetzt explizit `response_format: { type: 'json_object' }` an. Das ist Cloudflares dokumentierter JSON-Modus; Gemma 4 führt `json_object` in der Modell-API-Spezifikation.
+- Parser toleriert zusätzlich einen umschließenden Markdown-Codeblock bzw. begleitenden Text vor/nach dem ersten JSON-Objekt. Ungültige Antworten werden nur mit Skill, Provider, Modell, Antwortlänge und JSON-Anfangsindikator protokolliert – niemals mit Prompt oder Antwortinhalt.
+- Die Antwort bleibt weiterhin eine ungespeicherte, nicht veröffentlichte Empfehlung. Die drei Skill-Ausgabestrukturen werden nicht verändert.
+- Build-/Live-KI-Test nach Commit noch ausstehend. JSON-Modus ist eine Formatvorgabe, keine Garantie für semantische Schema-Validität; API-UI-Abnahme mit allen drei Skills bleibt erforderlich.
+- Quelle: Cloudflare Workers AI JSON Mode und Gemma 4 Modell-API-Spezifikation.
