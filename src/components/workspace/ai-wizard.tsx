@@ -83,14 +83,12 @@ export function AiWizard(){
  const thumbListRef=useRef<HTMLDivElement|null>(null);
  const thumbDragRef=useRef<{index:number;pointerId:number;startX:number;startY:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null);
  const suppressThumbClick=useRef(false);
- // One reusable recognition instance: iOS/WebKit has a single recognizer per page, and a freshly created
- // instance is aborted while the previous one has not been released yet.
+ // One reusable recognizer per wizard opening. iOS/WebKit releases it asynchronously after stop().
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
- // Current recording. It stays set until the browser fires `end`, so a final transcript delivered after stop() still lands in its target.
  const dictationRef=useRef<{target:'briefing'|'visual';text:string}|null>(null);
  const pendingDictationRef=useRef<{target:'briefing'|'visual';lang:string}|null>(null);
- const pendingTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
- useEffect(()=>()=>{pendingDictationRef.current=null;if(pendingTimerRef.current)clearTimeout(pendingTimerRef.current);try{recognitionRef.current?.abort();}catch{}},[]);
+ const recognitionPhaseRef=useRef<'idle'|'starting'|'active'|'stopping'>('idle');
+ useEffect(()=>()=>{pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;try{old.abort();}catch{}}},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
   if(!open)return;
@@ -107,39 +105,40 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
- function selectDictationStage(stage:'briefing'|'visual'){
-  // Switching Post/Bild fully resets dictation: the text so far is already in the field (live transcript),
-  // so the old recognizer is aborted and discarded and the next recording starts from a clean instance.
-  resetDictation();
-  setDictationStage(stage);
-  setMicError(null);
-  setMicErrorCode(null);
- }
+ function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-14);setMicDebug(micDebugRef.current.join(' '));}
+ function clearPendingDictation(){pendingDictationRef.current=null;}
  function resetDictation(){
+  // Hard reset only when the wizard closes/unmounts. abort() releases asynchronously on iOS.
   clearPendingDictation();
   const old=recognitionRef.current;
   recognitionRef.current=null;
   dictationRef.current=null;
+  recognitionPhaseRef.current='idle';
   setListening(false);
   dbg('reset');
   if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;try{old.abort();}catch{}}
  }
- function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-14);setMicDebug(micDebugRef.current.join(' '));}
- function clearPendingDictation(){
-  pendingDictationRef.current=null;
-  if(pendingTimerRef.current){clearTimeout(pendingTimerRef.current);pendingTimerRef.current=null;}
- }
  function stopDictation(){
   clearPendingDictation();
+  const recognition=recognitionRef.current;
+  if(!recognition||recognitionPhaseRef.current==='idle'||recognitionPhaseRef.current==='stopping')return;
+  recognitionPhaseRef.current='stopping';
   setListening(false);
   dbg('stop');
-  const recognition=recognitionRef.current;
-  if(recognition){
-   try{recognition.stop();}
-   catch{try{recognition.abort();}catch{}}
+  try{recognition.stop();}
+  catch(error){
+   console.warn('[AI Wizard] SpeechRecognition stop failed:',error);
+   try{recognition.abort();}catch{}
   }
  }
- // Uses only refs and stable setters, so it is safe to call from the instance's long-lived handlers.
+ function selectDictationStage(stage:'briefing'|'visual'){
+  // Keep the active session bound to its original field; wait for onend before another start.
+  clearPendingDictation();
+  if(recognitionPhaseRef.current==='starting'||recognitionPhaseRef.current==='active')stopDictation();
+  setDictationStage(stage);
+  setMicError(null);
+  setMicErrorCode(null);
+ }
  function runRecognition(target:'briefing'|'visual',lang:string){
   let recognition=recognitionRef.current;
   if(!recognition){
@@ -149,7 +148,6 @@ export function AiWizard(){
    recognition.onresult=(event)=>{
     const session=dictationRef.current;
     if(!session){dbg('R-orphan');return;}
-    // Rebuild the transcript from every result of this recording (final or not): WebKit may not flag results as final.
     let text='';
     let finals=0;
     for(let i=0;i<event.results.length;i++){
@@ -158,14 +156,12 @@ export function AiWizard(){
      if(transcript)text=[text,transcript].filter(Boolean).join(' ');
     }
     dbg('R'+event.results.length+'/f'+finals);
-    // A recording replaces only the prompt selected when it was started.
     session.text=text;
-    if(text){
-     if(session.target==='briefing')setInput(text);else setVisualPrompt(text);
-    }
+    if(text){if(session.target==='briefing')setInput(text);else setVisualPrompt(text);}
    };
    recognition.onerror=(event)=>{
     dbg('E:'+event.error);
+    recognitionPhaseRef.current='stopping';
     setListening(false);
     if(event.error==='not-allowed'||event.error==='service-not-allowed'){
      setMicPermission('denied');
@@ -176,22 +172,31 @@ export function AiWizard(){
      setMicError('startFailed');
     }
    };
-   recognition.onstart=()=>dbg('start');
+   recognition.onstart=()=>{recognitionPhaseRef.current='active';dbg('start');};
    recognition.onaudiostart=()=>dbg('audio');
    recognition.onspeechstart=()=>dbg('speech');
    recognition.onend=()=>{
     dbg('end');
+    if(recognitionRef.current!==recognition)return;
     dictationRef.current=null;
+    recognitionPhaseRef.current='idle';
     setListening(false);
     const pending=pendingDictationRef.current;
     if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
    };
    recognitionRef.current=recognition;
   }
+  if(recognitionPhaseRef.current!=='idle'){
+   pendingDictationRef.current={target,lang};
+   dbg('wait');
+   setListening(true);
+   return;
+  }
   recognition.lang=lang;
   recognition.continuous=true;
   recognition.interimResults=true;
   dictationRef.current={target,text:''};
+  recognitionPhaseRef.current='starting';
   setMicError(null);
   setMicErrorCode(null);
   try{
@@ -199,8 +204,8 @@ export function AiWizard(){
    recognition.start();
    setListening(true);
   }catch(error){
-   // Discard a broken instance; the next start creates a fresh one.
    dictationRef.current=null;
+   recognitionPhaseRef.current='idle';
    recognitionRef.current=null;
    setListening(false);
    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
@@ -212,23 +217,11 @@ export function AiWizard(){
   if(listening)return;
   if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
   const lang=locale==='en'?'en-US':'de-DE';
-  if(dictationRef.current){
-   // The previous recording is still finishing: start as soon as the browser reports `end` (fallback: recreate after 1.5 s).
+  if(recognitionPhaseRef.current!=='idle'){
    pendingDictationRef.current={target:dictationStage,lang};
    dbg('wait');
    setMicError(null);
    setListening(true);
-   pendingTimerRef.current=setTimeout(()=>{
-    const pending=pendingDictationRef.current;
-    clearPendingDictation();
-    if(!pending)return;
-    dbg('fallback');
-    const stale=recognitionRef.current;
-    recognitionRef.current=null;
-    dictationRef.current=null;
-    if(stale){stale.onresult=null;stale.onerror=null;stale.onend=null;try{stale.abort();}catch{}}
-    runRecognition(pending.target,pending.lang);
-   },1500);
    return;
   }
   runRecognition(dictationStage,lang);
@@ -349,7 +342,7 @@ export function AiWizard(){
   <button type="button" onClick={()=>setOpen(true)} aria-label="re4ct Wizard öffnen" className="fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-5 z-[60] inline-flex h-14 items-center gap-2.5 rounded-full border border-white/60 bg-[#171717] px-5 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]">
    <span className="grid size-8 place-items-center rounded-full bg-[#ffe500] text-[#171717]"><MagicWand size={18} weight="fill"/></span><span>Wizard</span><Sparkle size={15} weight="fill" className="text-[#ff7db8]"/>
   </button>
-  <Dialog.Root open={open} onOpenChange={next=>{if(!next)stopDictation();setOpen(next);}}>
+  <Dialog.Root open={open} onOpenChange={next=>{if(!next)resetDictation();setOpen(next);}}>
    <Dialog.Portal>
     <Dialog.Overlay className="fixed inset-0 z-[70] bg-[#171717]/45 backdrop-blur-sm"/>
     <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] flex max-h-[min(88dvh,820px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] border border-white/70 bg-[#f9f8f4] shadow-[0_28px_100px_rgba(0,0,0,.28)] focus:outline-none sm:rounded-[32px]">
