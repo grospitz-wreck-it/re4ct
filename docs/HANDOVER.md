@@ -1,3 +1,14 @@
+## Auth-Redirect-Fix – nach main gemergt (15.12.2026)
+
+- Korrektur zur unmittelbar darunter stehenden Preview-Notiz: PR #6 wurde auf ausdrückliche Nutzeranweisung als Squash-Merge nach `main` integriert. PR: https://github.com/grospitz-wreck-it/re4ct/pull/6
+- Merge-Commit: `a0839c3bba1c8f81a5e08836c2ec3831bb49431f` (`Fix auth redirects and Supabase session`). Änderungen: geschützte Workspace-Routen mit locale-erhaltendem Login-Redirect, vollständiger interner `next`-Pfad, Übernahme der Supabase-Session-Cookies sowie sichere Zielvalidierung im Login/Signup und Auth-Callback.
+- Begründung: Die eingeladene Person soll den realen Einladungsablauf in der produktiven Anwendung testen können; Preview allein reicht für diesen Testkontext nicht aus.
+- Production-Deployment für genau diesen Merge-Commit: `dpl_7JU14gujKjPsGk86imiGEjtdpKGF`, URL https://re4ct-ju03i88or-grospitz-wreck-its-projects.vercel.app. Status beim Handover-Update: **INITIALIZING**. READY/ERROR und Aliases nachfolgend separat prüfen.
+- Der Code-Preview-Build war READY; ein echter Browser-E2E-Test wurde noch nicht durchgeführt. Der Merge bestätigt daher die Integration und den Build-Stand, nicht die funktionale Abnahme. Einladungstests mit der eingeladenen Person bleiben offen.
+- Der Legacy-Einladungslink `/[locale]/invite/[token]` bleibt unverändert und leitet zur kanonischen Route `/[locale]/workspace/invite/[token]` um; Token, Locale und bestehende Ablauf-/Widerrufsprüfungen bleiben erhalten.
+
+---
+
 ## Auth-Redirect-Fix – Preview Build READY (15.12.2026)
 
 - PR #6: https://github.com/grospitz-wreck-it/re4ct/pull/6 – Branch `fix/auth-redirect-preview`, noch nicht gemergt.
