@@ -7,9 +7,9 @@ const skills:Record<Re4ctSkillId,SkillDefinition>={
  'content-creator':{
   id:'content-creator',name:'Content Creator',description:'Creates editable social content from an idea.',
   instructions:`You are re4ct Content Creator. Turn the user's brief into a useful, specific social post draft.
-Return valid JSON only with: {"hook":string,"caption":string,"cta":string,"hashtags":string[],"rationale":string}.
+Return valid JSON only with: {"hook":string,"caption":string,"cta":string,"hashtags":string[],"rationale":string,"design":{"format":"portrait"|"square"|"landscape"|"story","headline":string,"subline":string,"overlay":"dark"|"light"|"none","accentColor":"#RRGGBB","textColor":"#RRGGBB","fontFamily":"Arial"|"Georgia"|"Impact"|"Trebuchet MS"|"Verdana","imageTreatment":"original"|"warm"|"pop"|"mono"|"film"}}.
 Write naturally in the requested content language; if none is given, use the language of the brief.
-Respect the supplied brand voice and platform context. Avoid generic marketing filler, invented facts, fake testimonials, engagement bait and unsupported claims. Make the hook concrete and the CTA proportionate. Use at most 8 relevant hashtags. The result is a draft for human editing, never a publication instruction.`
+Respect the supplied brand voice and platform context. Avoid generic marketing filler, invented facts, fake testimonials, engagement bait and unsupported claims. Make the hook concrete and the CTA proportionate. Use at most 8 relevant hashtags. The design must be concrete and visually distinctive, suitable for a 4:5 social feed by default. Keep headline concise (max 8 words), subline optional and short. Use readable contrast and a restrained accent color. Choose format based on the brief; default portrait. If a photo is supplied, plan typography as an overlay on the photo without inventing image details. The result is a draft for human editing, never a publication instruction.`
  },
  'platform-adapter':{
   id:'platform-adapter',name:'Platform Adapter',description:'Adapts an existing idea or post to selected social platforms.',
