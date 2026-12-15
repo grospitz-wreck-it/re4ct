@@ -182,5 +182,14 @@
     "formatWarningOther": "Your current format differs from this recommendation. All slides will be cropped consistently; check important content near the edges.",
     "formatWarningStory": "9:16 is a Story format and is not suitable for carousel posts.",
     "applyRecommendation": "Apply recommendation"
+  },
+  "aiWizard": {
+    "microphoneStart": "Start microphone",
+    "microphoneStop": "Stop recording",
+    "microphoneListening": "Recording is active – tap again to stop.",
+    "microphoneTapToStart": "Tap once to start speaking, tap again to stop.",
+    "microphoneUnsupported": "Speech input is not supported by this browser.",
+    "microphonePermissionDenied": "Microphone access is blocked. Allow it in your browser's site settings.",
+    "microphoneStartFailed": "The microphone could not be started. Check your microphone and browser settings."
   }
 }
