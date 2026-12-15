@@ -6,14 +6,14 @@ import {createR2ReadUrl,deleteR2Object,putR2Object} from '@/lib/r2';
 import {matchesImageSignature} from '@/lib/media/image-signature';
 
 export const runtime='nodejs';
-export const maxDuration=120;
+export const maxDuration=60;
 
 const ACCOUNT=()=>process.env.CLOUDFLARE_ACCOUNT_ID?.trim()||'';
 const TOKEN=()=>process.env.CLOUDFLARE_AI_TOKEN?.trim()||'';
-const endpoint=(model:string)=>'https://api.cloudflare.com/client/v4/accounts/'+ACCOUNT()+'/ai/run/'+encodeURIComponent(model);
+const endpoint=(model:string)=>'https://api.cloudflare.com/client/v4/accounts/'+ACCOUNT()+'/ai/run/'+model;
 
 async function runCloudflare(model:string,input:Record<string,unknown>){
- const response=await fetch(endpoint(model),{method:'POST',headers:{Authorization:'Bearer '+TOKEN(),'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(105_000),cache:'no-store'});
+ const response=await fetch(endpoint(model),{method:'POST',headers:{Authorization:'Bearer '+TOKEN(),'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(25_000),cache:'no-store'});
  let data:any=null;try{data=await response.json();}catch{}
  if(!response.ok||data?.success===false) {
   const code=data?.errors?.[0]?.code??null;

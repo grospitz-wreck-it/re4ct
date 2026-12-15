@@ -128,6 +128,8 @@
       "elementWidth": "Element width",
       "rotation": "Rotation",
       "textColor": "Text color",
+      "textOpacity": "Text opacity",
+      "backgroundOpacity": "Shape opacity",
       "background": "Background",
       "pixelHint": "The pixel grid is displayed as a mosaic over the selected image area.",
       "transformHint": "Rotate: drag the round handle above the element. Resize: drag the corner handle.",
@@ -184,6 +186,11 @@
     "applyRecommendation": "Apply recommendation"
   },
   "aiWizard": {
+    "imageGenLabel": "Generate image",
+    "imageGenDescription": "Create a new visual from your description.",
+    "imageGenLoading": "Cloudflare is creating your image …",
+    "imageGenPolicy": "This image prompt violates content guidelines. Please rephrase it.",
+    "imageGenFailed": "The image could not be generated.",
     "microphoneStart": "Start microphone",
     "microphoneStop": "Stop recording",
     "microphoneListening": "Recording is active – tap again to stop.",

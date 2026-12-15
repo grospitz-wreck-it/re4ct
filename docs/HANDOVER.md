@@ -1,3 +1,18 @@
+## AI-Wizard: Text-Layer-Art-Direction und Cloudflare-Bildgenerierung (15.12.2026)
+
+- Nutzerfeedback: Bild-Upload und Bildanalyse funktionieren; Textpositionen/Größen sind brauchbar, aber die Gestaltung wirkt noch generisch. Gewünscht: CTA direkt als gestaltbarer Text-Layer, Form-/Balkenhintergrund und Alpha-Transparenz für Vorder- und Hintergrundfarben. Zusätzlich soll der Wizard neue Bilder aus einer Beschreibung generieren können.
+- Content Studio: Der eigenständige CTA-Werkzeug-Button entfällt. Neue Text-Layer können eine Form (Pille, Soft, eckig, Outline, Fahne, Kapsel) und einen editierbaren Hintergrund besitzen. Textfarbe und Flächenfarbe haben jeweils einen Alpha-/Deckkraftregler (0–100 %). Alte gespeicherte CTA-Layer bleiben aus Kompatibilitätsgründen render- und editierbar; neu angelegte CTA-Aktionen werden als Text-Layer modelliert.
+- Preview und Canvas-Export verwenden dieselben Alpha-Werte; die serverseitige Canvas-Validierung akzeptiert die optionalen Opacity-Felder im Bereich 0–100.
+- Content-Creator-Prompt wurde um stärkere Art-Direction ergänzt: Bild bleibt dominant, keine generischen schwarzen Textboxen, mehr typografische Hierarchie/Weißraum, bewusste Stilwahl und nur notwendige Hinterlegungen. CTA-Kopie wird als editierbarer Text-Layer modelliert.
+- Neuer Wizard-Modus „Bild generieren“; eindeutige Bild-Erstellungsformulierungen im normalen Content-Creator-Eingabefeld werden ebenfalls als Bildgenerierung erkannt. Ergebnis wird als Asset im privaten R2 gespeichert und in einem neuen Entwurf geöffnet.
+- Neuer authentifizierter Endpoint `POST /api/ai/image`: Workspace-Rollenprüfung, Draft-Zuordnung, Rate-Limit (3 Bilder/10 Minuten/User), Llama Guard 3 Sicherheitsklassifizierung über Cloudflare Workers AI und anschließend FLUX.1-schnell. Unsichere Prompts liefern HTTP 422 mit `POLICY_VIOLATION`; wenn die Moderation nicht verfügbar/eindeutig ist, wird fail-closed abgebrochen. Bildbytes werden validiert und privat in R2 gespeichert; kein Provider-Secret im Browser.
+- Cloudflare-Modelle: `@cf/meta/llama-guard-3-8b` zur Prompt-Sicherheitsprüfung und `@cf/black-forest-labs/flux-1-schnell` zur Generierung. Optional überschreibbar über `CLOUDFLARE_IMAGE_MODEL`; vorhandene `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_AI_TOKEN` werden verwendet. Keine neuen Dependencies oder DB-Migration.
+- Referenzdokumentation: Cloudflare Llama Guard 3 und FLUX.1-schnell. Generierung ist zunächst Text-zu-Bild; Bild-zu-Bild/Referenzbild-Editing ist nicht enthalten.
+- Nach Implementierung: Buildstatus, Commit-SHA und Preview-Link ergänzen. Kein Merge nach `main`, kein Production-Deployment.
+- Nächste Abnahme: 1) Text-Layer mit transparenter Farbe, Alpha-Hintergrund und Form in Preview/Export vergleichen. 2) harmlose Bildbeschreibung generieren und Editor-Speichern/Wiederöffnen prüfen. 3) nicht zulässige Bildbeschreibung prüfen; erwartet HTTP 422 und verständliche Meldung. 4) Cloudflare-Kontingent/Timeout testen. Buildfehler bedeutet sofortiger Stopp; keine weiteren Codeänderungen ohne erneute Freigabe.
+
+---
+
 ## Build-Fix AI-Wizard Upload-Redirect (15.12.2026)
 
 - Ausgangsfehler im Vercel-Build von Commit `d71276b76226a0bc47262396a08aaa882927fbb4`: TypeScript `TS2304 Cannot find name 'uploadProblem'` in `src/components/workspace/ai-wizard.tsx` (Zeile 207).

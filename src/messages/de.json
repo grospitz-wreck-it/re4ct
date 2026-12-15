@@ -128,6 +128,8 @@
       "elementWidth": "Elementbreite",
       "rotation": "Drehung",
       "textColor": "Textfarbe",
+      "textOpacity": "Text-Deckkraft",
+      "backgroundOpacity": "Flächen-Deckkraft",
       "background": "Hintergrund",
       "pixelHint": "Pixelraster wird als Mosaik über dem ausgewählten Bildbereich dargestellt.",
       "transformHint": "Drehen: runden Griff oberhalb des Elements ziehen. Größe: Eckgriff ziehen.",
@@ -184,6 +186,11 @@
     "applyRecommendation": "Empfehlung übernehmen"
   },
   "aiWizard": {
+    "imageGenLabel": "Bild generieren",
+    "imageGenDescription": "Erzeuge ein neues Motiv aus deiner Beschreibung.",
+    "imageGenLoading": "Cloudflare erstellt dein Bild …",
+    "imageGenPolicy": "Diese Bildbeschreibung verstößt gegen die Inhaltsrichtlinien. Bitte formuliere sie anders.",
+    "imageGenFailed": "Das Bild konnte nicht erstellt werden.",
     "microphoneStart": "Mikrofonaufnahme starten",
     "microphoneStop": "Aufnahme beenden",
     "microphoneListening": "Aufnahme läuft – erneut tippen zum Beenden.",

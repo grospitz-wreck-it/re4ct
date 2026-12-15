@@ -9,7 +9,7 @@ function validCanvas(value:any){
  const size=dimensions[value.format];
  if(!size||value.width!==size[0]||value.height!==size[1]||!['single','carousel'].includes(value.mode))return false;
  if(value.elements.some((item:any)=>!item||typeof item.id!=='string'||typeof item.assetId!=='string'||item.type!=='image'||![item.x,item.y,item.width,item.height,item.scale,item.rotation].every(Number.isFinite)))return false;
- if(value.layers.some((item:any)=>!item||typeof item.id!=='string'||!['text','cta','sticker'].includes(item.type)||typeof item.text!=='string'||item.text.length>120||!/^#[0-9a-f]{6}$/i.test(item.color)||(item.type==='text'?item.background!=='transparent'&&!/^#[0-9a-f]{6}$/i.test(item.background):!/^#[0-9a-f]{6}$/i.test(item.background))||![item.x,item.y,item.width,item.height,item.rotation,item.zIndex,item.fontSize].every(Number.isFinite)))return false;
+ if(value.layers.some((item:any)=>!item||typeof item.id!=='string'||!['text','cta','sticker'].includes(item.type)||typeof item.text!=='string'||item.text.length>120||!/^#[0-9a-f]{6}$/i.test(item.color)||(item.type==='text'?item.background!=='transparent'&&!/^#[0-9a-f]{6}$/i.test(item.background):!/^#[0-9a-f]{6}$/i.test(item.background))||![item.x,item.y,item.width,item.height,item.rotation,item.zIndex,item.fontSize].every(Number.isFinite)||(item.colorOpacity!==undefined&&(!Number.isFinite(item.colorOpacity)||item.colorOpacity<0||item.colorOpacity>100))||(item.backgroundOpacity!==undefined&&(!Number.isFinite(item.backgroundOpacity)||item.backgroundOpacity<0||item.backgroundOpacity>100))))return false;
  return true;
 }
 
