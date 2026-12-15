@@ -59,6 +59,10 @@ export async function POST(request:Request){
   }
   return NextResponse.json({skill:skill.id,output,provider:result.provider,model:result.model});
  }catch(error){
+  if(error instanceof Error&&(error.name==='TimeoutError'||error.name==='AbortError')){
+   console.error('[ai.generate] provider timeout',JSON.stringify({provider:process.env.AI_PROVIDER?.trim()||'cloudflare'}));
+   return NextResponse.json({error:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.'},{status:504});
+  }
   if(error instanceof AiProviderError){
    const status=error.upstreamStatus,code=error.providerCode;
    console.error('[ai.generate] upstream provider failure',JSON.stringify({provider:error.provider,model:error.model,upstreamStatus:status??null,providerCode:code??null}));
