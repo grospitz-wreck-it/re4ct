@@ -754,3 +754,28 @@
 - Korrigierter Preview-Build: `dpl_AaSk1rkakrV8BkTaW8KKeAkrJV2f` – **READY**.
 - Preview: https://re4ct-bfyzxd6m4-grospitz-wreck-its-projects.vercel.app
 - Noch offen: visueller Check auf Mobilgerät und echter Diktat-/Bildprompt-Test. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+## 2026-12-15 – KI-Wizard: kompakter Medienbereich und Bild-Thumbs
+
+- Entfernt:
+  - Mikrofon-Hilfetext („Idee erzählen …“ / Listening-Hint).
+  - Zeichenzähler.
+  - Testmodus-/Rate-Limit-Fußzeile.
+  - Alte Dateinamen-Chips.
+- Bildanhänge erscheinen jetzt direkt unter dem Promptfeld als horizontale Reihe quadratischer 68-px-Thumbnails im Carousel-Stil des Content Editors.
+- Thumbnail-Verhalten:
+  - Tippen wählt ein Bild aus und zeigt oben rechts ein kleines rotes Papierkorb-Icon zum Entfernen.
+  - Desktop: HTML5 Drag-and-drop zum Sortieren.
+  - Touch: Long-press mit haptischem Feedback und anschließendem Ziehen zum Sortieren; horizontales Scrollen bleibt möglich.
+  - Vorschau-URLs werden mit `URL.createObjectURL` erstellt und beim Wechsel der Dateiauswahl wieder freigegeben.
+  - Maximal 10 Anhänge; Hinzufügen-Button wird bei Erreichen deaktiviert.
+- Code-Commits:
+  - `8343ab912879cf4528376fd5efe5d0c680d693b7` – erste Thumbnail-/Pointer-Implementierung.
+  - `f299cbac1a64f05748547b97bd7a822b28845e78` – Thumbnail-Karten zugänglich gemacht; erster Build scheiterte noch an DragEvent-Typen.
+  - `8466cd91616795bac8be5dced96e2b7533db0460` – DragEvent-Typen korrigiert.
+  - `2f509849c903134ea082edfdec1b04d929fa1481` – Thumbnail-Reihe direkt unter das Promptfeld verschoben.
+- Preview-Build: `dpl_DrHWyh3g18euvPpBMruQS46vDmKs` – **READY**.
+- Preview: https://re4ct-ayt9temms-grospitz-wreck-its-projects.vercel.app
+- Hinweis: Der pinke Stern-Button zum Ausführen der KI wurde beibehalten, weil er aktuell die einzige Aktion zum Starten der Content-Generierung ist. Vor einer Entfernung muss eine alternative Auslöseaktion festgelegt werden.
+- Noch offen: Bildauswahl, Drag-Reihenfolge und Löschen auf iOS/Android praktisch testen. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
