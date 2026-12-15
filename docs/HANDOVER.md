@@ -702,3 +702,102 @@
 - Vercel Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY: https://re4ct-2py8o0yqh-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 Build erfolgreich; npm-Warnungen zu cache-dir und install-scripts blieben nicht-blockierend.
 - Kein Mailversand im Rahmen des Fixes ausgelöst. Kein Merge nach main, kein Production-Deployment.
 - Nächster Schritt: Einladung direkt in der Preview erneut mit einer gültigen E-Mail-Adresse erstellen und Zustellung/Annahme testen.
+
+
+## 2026-12-15 – KI-Wizard: mobile Diktat / Bildbeschreibung
+
+- Ausgangspunkt: `src/components/workspace/ai-wizard.tsx`.
+- Problemursachen im bisherigen Ablauf:
+  - Der Diktatmodus wechselte nach dem Briefing automatisch auf `visual`, bot aber keine sichtbare Möglichkeit, zurück zum Briefing zu wechseln.
+  - Die Generieren-Schaltfläche und `run()` verlangten immer Text im Briefing-Feld. Ein allein ausgefüllter Bildprompt konnte deshalb nicht gestartet werden.
+- Umsetzung auf Branch `fix/ai-wizard-mobile-dictation`:
+  - Explizite Moduswahl „Text / Beitrag“ und „Bildbeschreibung“; Wechsel jederzeit möglich, beide Texteingaben bleiben erhalten.
+  - Beim Wechsel während einer Aufnahme wird diese beendet, der Zielmodus aktualisiert und ein alter Mikrofonfehler zurückgesetzt.
+  - Bildgenerierung kann auch dann gestartet werden, wenn nur die Bildbeschreibung ausgefüllt ist; der Bildprompt wird in diesem Fall als Eingabe für den KI-Aufruf verwendet.
+  - Mikrofon-Button behält das Tap-to-toggle-Prinzip (einmal starten, erneut stoppen); `touch-manipulation` ergänzt.
+- Code-Commit: `87bd20ed9d237463d733568e6423d4049bb0c5d1` – `fix(ai-wizard): stabilize mobile dictation modes`.
+- Preview-Build: `dpl_DaEcXHz9GjRkELev6wp5q5F9u75a` – **READY**.
+- Preview: https://re4ct-3jxrpx5cy-grospitz-wreck-its-projects.vercel.app
+- Build: Next.js compile erfolgreich, TypeScript erfolgreich, 31/31 statische Seiten generiert.
+- Noch offen: echte Aufnahme-/Transkriptionsprüfung auf iOS Safari und Android Chrome. Die SpeechRecognition-Verfügbarkeit und Berechtigungsdialoge bleiben browser-/betriebssystemabhängig; die UI-Moduswahl ist responsive, die Browser-Spracherkennung selbst wird nicht künstlich zwischen Desktop und Mobile unterschieden.
+- Nächster Schritt: Preview auf einem Mobilgerät testen (Briefing diktieren, auf Bildbeschreibung wechseln, Bildprompt diktieren, zurückwechseln, nur mit Bildprompt generieren). Erst nach Abnahme nach `main` übernehmen.
+
+
+## 2026-12-15 – KI-Wizard: ein dynamisches Promptfeld
+
+- UI-Anpassung auf Basis des Feedbacks zum mobilen Umschalter:
+  - Die getrennten Briefing- und Bildbeschreibung-Textareas wurden durch genau ein Textfeld ersetzt.
+  - Der Feldinhalt, die Beschriftung und der Placeholder wechseln abhängig vom Modus.
+  - Kompakter Umschalter direkt neben der Feldüberschrift: „Post“ mit Stift-Icon und „Bild“ mit Bild-Icon.
+  - Beide Texte bleiben beim Moduswechsel im jeweiligen State erhalten; das Textfeld hat eine feste Höhe und springt nicht mehr.
+  - Der große Umschalter im Mikrofonbereich wurde entfernt.
+- Code-Commits:
+  - `98cddc47b55df98381a47e001ded5c0b9b115297` – UI-Umstellung auf ein Promptfeld.
+  - `d38418716319d6daed69bd55c64de0903fd30a7c` – JSX-Wrapper korrigiert.
+- Der erste Build von Commit `98cddc4` schlug wegen eines übrig gebliebenen `</label>` fehl. Der Wrapper wurde korrigiert; der nachfolgende Preview-Build ist erfolgreich.
+- Preview-Build: `dpl_AWGU1tweQkby4FPFCdqRSKY5AsWR` – **READY**.
+- Preview: https://re4ct-2xtibam5d-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visuelle Prüfung auf echtem Mobilgerät und Test der Spracherkennung (iOS Safari / Android Chrome). Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+## 2026-12-15 – KI-Wizard: Fokus Content-Erstellung und Toggle unter Mikrofon
+
+- Nutzerfeedback umgesetzt:
+  - Bereich „Weitere KI-Funktionen“ vollständig entfernt.
+  - Wizard ist auf Content-Erstellung fixiert; die Post-/Bild-Auswahl steuert nur noch das Ziel des einen Promptfelds.
+  - Post/Bild-Toggle unterhalb des Mikrofon-/Aktion-Buttons mittig ausgerichtet.
+  - Schwarze Toggle-Fläche, gelber aktiver Zustand, Stift- und Bild-Icon erhalten.
+- Code-Commits:
+  - `57eb9da23e6f96a5cffb2963c2982d9b267bb470` – UI-Bereinigung und Toggle-Positionierung.
+  - `7b32d73329f48d949bce5563e91623a5d625cc7c` – TypeScript-Union-Typ für den fixierten Skill beibehalten.
+- Der erste Build für `57eb9da` schlug fehl, da der auf einen Literalwert reduzierte Skill-Typ zwei vorhandene Bildgenerierungsvergleiche unzulässig machte. Die State-Typisierung wurde auf `SkillId` verbreitert, ohne einen Setter oder eine Auswahl weiterer Skills anzubieten.
+- Korrigierter Preview-Build: `dpl_AaSk1rkakrV8BkTaW8KKeAkrJV2f` – **READY**.
+- Preview: https://re4ct-bfyzxd6m4-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visueller Check auf Mobilgerät und echter Diktat-/Bildprompt-Test. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+## 2026-12-15 – KI-Wizard: kompakter Medienbereich und Bild-Thumbs
+
+- Entfernt:
+  - Mikrofon-Hilfetext („Idee erzählen …“ / Listening-Hint).
+  - Zeichenzähler.
+  - Testmodus-/Rate-Limit-Fußzeile.
+  - Alte Dateinamen-Chips.
+- Bildanhänge erscheinen jetzt direkt unter dem Promptfeld als horizontale Reihe quadratischer 68-px-Thumbnails im Carousel-Stil des Content Editors.
+- Thumbnail-Verhalten:
+  - Tippen wählt ein Bild aus und zeigt oben rechts ein kleines rotes Papierkorb-Icon zum Entfernen.
+  - Desktop: HTML5 Drag-and-drop zum Sortieren.
+  - Touch: Long-press mit haptischem Feedback und anschließendem Ziehen zum Sortieren; horizontales Scrollen bleibt möglich.
+  - Vorschau-URLs werden mit `URL.createObjectURL` erstellt und beim Wechsel der Dateiauswahl wieder freigegeben.
+  - Maximal 10 Anhänge; Hinzufügen-Button wird bei Erreichen deaktiviert.
+- Code-Commits:
+  - `8343ab912879cf4528376fd5efe5d0c680d693b7` – erste Thumbnail-/Pointer-Implementierung.
+  - `f299cbac1a64f05748547b97bd7a822b28845e78` – Thumbnail-Karten zugänglich gemacht; erster Build scheiterte noch an DragEvent-Typen.
+  - `8466cd91616795bac8be5dced96e2b7533db0460` – DragEvent-Typen korrigiert.
+  - `2f509849c903134ea082edfdec1b04d929fa1481` – Thumbnail-Reihe direkt unter das Promptfeld verschoben.
+- Preview-Build: `dpl_DrHWyh3g18euvPpBMruQS46vDmKs` – **READY**.
+- Preview: https://re4ct-ayt9temms-grospitz-wreck-its-projects.vercel.app
+- Hinweis: Der pinke Stern-Button zum Ausführen der KI wurde beibehalten, weil er aktuell die einzige Aktion zum Starten der Content-Generierung ist. Vor einer Entfernung muss eine alternative Auslöseaktion festgelegt werden.
+- Noch offen: Bildauswahl, Drag-Reihenfolge und Löschen auf iOS/Android praktisch testen. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+### Nachtrag – doppelte Post/Bild-Auswahl entfernt
+
+- Rückmeldung anhand des Screenshots: Gemeint war ausschließlich der zweite, redundante Post/Bild-Umschalter rechts in der Kopfzeile direkt über dem Textfeld.
+- Dieser obere Umschalter wurde entfernt. Die Post/Bild-Auswahl unterhalb der Mikrofon-/Aktionstasten bleibt bestehen und steuert weiterhin den Eingabemodus.
+- Commit: `525eb6e55bbadb0476c9acc65b9c8429e48a5692`.
+- Preview-Build nach Änderung: `dpl_5m4HNw9wRDUqQQYxFNkDULdRkUDE` – **READY**.
+- Preview: https://re4ct-kbpzxmz7e-grospitz-wreck-its-projects.vercel.app
+
+
+### Wizard-Header – RE4CT AI WIZARD (2026-12-15)
+
+- Header im KI-Wizard neu gestaltet und deutlich kompakter gemacht.
+- Vorhandenes Asset `/brand/react-logo-icon.webp` links neben dem Titel eingebunden.
+- Titel: `RE4CT AI WIZARD`, mittig zur Logo-Höhe ausgerichtet.
+- Bisherige Badge-/Beschreibungstexte entfernt; Schließen-Button bleibt rechts.
+- Dezente dunkle Fläche, feine gelb/pinke Akzentlinie und reduzierte Logo-Kachel.
+- Code-Commit: `6e796d981dc394da2d7aa482175c0549bd0b581f`.
+- Preview-Build: `dpl_CZk2eEEgj8vudPR8qYPFDfYgWXiY` – **READY**.
+- Preview: https://re4ct-d69ali9c8-grospitz-wreck-its-projects.vercel.app
+- Nächster Schritt: PR nach `main`; nach Merge Production-Deployment prüfen.
