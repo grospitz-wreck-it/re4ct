@@ -1,3 +1,15 @@
+## API-/OAuth-/Media-Hardening – 15.12.2026
+
+- Umgesetzt auf `feat/supabase-security-hardening`: Meta-OAuth nutzt nur noch die explizit konfigurierte `META_REDIRECT_URI` (kein Fallback auf den Host der eingehenden Anfrage). Die URL wird auf HTTPS und den festen Callback-Pfad validiert; localhost HTTP ist nur außerhalb von Production zulässig.
+- Meta-OAuth fordert nur die für Facebook Pages und Instagram Publishing vorgesehenen Scopes an. Der Callback prüft tatsächlich erteilte Berechtigungen; `pages_manage_posts` ist Voraussetzung für die Verbindung. In den Token-Datensätzen werden ausschließlich tatsächlich erteilte Scopes gespeichert. Instagram wird nur gespeichert, wenn beide benötigten Instagram-Scopes erteilt wurden. Nicht benötigtes `business_management` wurde aus der Anforderung entfernt.
+- Medien-Uploads prüfen nach dem R2-HEAD zusätzlich die tatsächlichen Dateisignaturen für JPEG, PNG, WebP und AVIF. Die Prüfung erfolgt serverseitig vor dem Speichern der Asset-Metadaten; die maximale Dateigröße bleibt 10 MB.
+- Rate-Limiting für Upload-URL (20/min/User) und Upload-Complete (30/min/User) über eine atomare PostgreSQL-Funktion. Zähler liegen in einem nicht exponierten `private`-Schema; Tabelle und RPC sind nur für `service_role` freigegeben. Bei Ausfall des Rate-Limit-Stores wird der Upload mit 503 geschlossen statt ungeschützt fortgesetzt.
+- Neue Migration `${migrationPath}` wurde auf Supabase `jdtiwgwnxoslrmzewwwn` angewendet. Verifikation: Grenzwert-Test ergab `true, true, false` bei Limit 2; `anon` und `authenticated` haben keine EXECUTE-/Tabellenrechte, `service_role` hat die erforderlichen Rechte.
+- Negative Tenant-Prüfung mit nicht zugehöriger User-ID: SELECT auf Content-Pieces des bestehenden Workspaces lieferte 0 Zeilen. OAuth-State-Replay-Test: erster atomarer Consume erfolgreich, zweiter Consume lieferte 0 aktualisierte Zeilen.
+- `.env.example` enthält jetzt `META_REDIRECT_URI=https://re4ct.app/api/social/meta/callback`. Die entsprechende Variable muss in den Vercel-Umgebungen gesetzt sein; vorhandene Vercel-Variablen wurden nicht ausgelesen oder verändert.
+- Build/Typecheck und Vercel-Preview für diesen Implementierungsstand: **noch ausstehend**. Nach dem Build dieses Handover erneut mit tatsächlichem Ergebnis aktualisieren.
+- Kein Merge nach `main` und kein Production-Deployment ausgelöst. Passwort-Leak-Schutz bleibt wie gewünscht zur späteren manuellen Aktivierung offen.
+
 ## Supabase Security Hardening – 15.12.2026
 
 - Production-Supabase-Projekt `jdtiwgwnxoslrmzewwwn`: zwei versionierte Security-Migrationen erfolgreich angewendet:
