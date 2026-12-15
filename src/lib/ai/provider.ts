@@ -26,7 +26,7 @@ export async function completeWithAi(request:AiCompletionRequest):Promise<AiComp
  const provider=providerName();
  const timeout=AbortSignal.timeout(45_000);
  if(provider==='cloudflare'){
-  const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/meta/llama-3.1-8b-instruct';
+  const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/google/gemma-4-26b-a4b-it';
   const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
   const data=await readProviderJson(response,provider,model);
   const text=extractOpenAiText(data);

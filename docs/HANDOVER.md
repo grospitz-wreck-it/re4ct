@@ -217,3 +217,14 @@
 - Cloudflare-Token-Berechtigungen wurden anhand des Nutzer-Screenshots geprüft: Workers AI Read und Edit sind vorhanden. Damit ist ein einfacher Berechtigungsfehler weniger wahrscheinlich, aber nicht ausgeschlossen (z. B. falscher/alter Token in Vercel).
 - Codeänderung noch nicht gebaut oder live getestet. Nach Commit Vercel-Build prüfen und anschließend einen KI-Aufruf ausführen; erst dann ist die eigentliche Fehlerursache belegt.
 - Sicherheitsgrenze: keine Ausgabe von Tokenwerten, Authorization-Headern, Prompts oder vollständigen Upstream-Fehler-Bodies.
+
+
+---
+
+## Cloudflare-Modellwechsel nach 410/5028 (15.12.2026)
+
+- Ursache bestätigt: Cloudflare Workers AI hat für `@cf/meta/llama-3.1-8b-instruct` HTTP 410 / internen Fehlercode 5028 geliefert. Cloudflare kennzeichnet damit ein zum 30.05.2026 abgekündigtes Modell.
+- Standardmodell im Provider-Adapter und in `.env.example` auf `@cf/google/gemma-4-26b-a4b-it` umgestellt. Cloudflare empfiehlt dieses Modell als kleineren Ersatz; Modellseite bestätigt Text Generation und OpenAI-kompatible Chat Completions. Dokumentierter Preis: $0.10/M Input- und $0.30/M Output-Tokens.
+- Vercel-Umgebungsvariable `CLOUDFLARE_AI_MODEL` war nicht gesetzt; deshalb greift der Code-Default. Bestehende Zugangsdaten/Secrets bleiben unverändert.
+- Nächster Schritt: Production-Build READY abwarten und einen echten Wizard-Aufruf ausführen. Erst dieser Test bestätigt die Modellkompatibilität und die strukturierte JSON-Ausgabe im konkreten Prompt.
+- Quellen: Cloudflare Workers AI Errors (5028 = deprecated model / HTTP 410); Cloudflare model deprecation changelog; Gemma 4 model page.
