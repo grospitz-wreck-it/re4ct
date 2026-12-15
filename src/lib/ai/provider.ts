@@ -24,7 +24,7 @@ function extractOpenAiText(data:any){const value=data?.choices?.[0]?.message?.co
 
 export async function completeWithAi(request:AiCompletionRequest):Promise<AiCompletionResult>{
  const provider=providerName();
- const timeout=AbortSignal.timeout(45_000);
+ const timeout=AbortSignal.timeout(50_000);
  if(provider==='cloudflare'){
   const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/google/gemma-4-26b-a4b-it';
   const endpoint='https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/v1/chat/completions';
