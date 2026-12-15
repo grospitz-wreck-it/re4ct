@@ -1,3 +1,15 @@
+## Öffentlicher Zugriff auf Workspace-Einladungs-Onboarding (15.12.2026)
+
+- Ursache: Der allgemeine Session-Schutz in `src/proxy.ts` fing auch die öffentliche Route `/workspace/invite/[token]` ab und leitete eingeladene Personen ohne Konto/Session zum Login. Dadurch wurde das vorgesehene Onboarding zum Anlegen eines Accounts nicht erreicht.
+- Fix: Die Proxy-Routenprüfung erkennt jetzt locale-unabhängig anhand der URL-Segmente `/workspace/invite/[token]` sowie `/en/workspace/invite/[token]` als öffentliche Einladungspfade. Diese Routen werden vom Session-Redirect ausgenommen; alle übrigen Workspace-Routen bleiben geschützt.
+- Der erste Patch-Commit `7d0e6f87f101b7921bee55c60fef4b28160209f9` schlug im Preview-Build wegen doppelt escapeter Regex-Slashes in `src/proxy.ts` fehl (Parserfehler „Expression expected“). Korrekturcommit `cef1ca4f68585c75aa3bef5e894f84cf03c313aa` ersetzt die Regex durch robuste Segmentprüfung.
+- Vercel Preview Deployment `dpl_HMpBE8VXi5wuyqP2B34xAjnahyRh` für `cef1ca4` ist **READY**: https://re4ct-24sjero8j-grospitz-wreck-its-projects.vercel.app. Deployment-Status READY bestätigt; Build-Detail-Logs wurden in diesem Schritt nicht erneut ausgelesen.
+- PR #7: https://github.com/grospitz-wreck-it/re4ct/pull/7, Branch `fix/public-invite-route`.
+- Funktionale Browser-/E2E-Abnahme ist weiterhin offen. Nach Deployment prüfen: unangemeldeter Direktaufruf DE und EN erreicht jeweils das Einladungs-Onboarding mit fest vorgegebener E-Mail; neuer Account kann Passwort setzen und Einladung annehmen; bestehender Account kann sich anmelden und Einladung annehmen; sonstige Workspace-Routen bleiben geschützt.
+- Der Nutzer hat ausdrücklich die Integration nach `main` angefordert. Build-READY ist bestätigt; die funktionale Einladungstest-Abnahme ist nicht erfolgt und darf nicht als bestanden dokumentiert werden.
+
+---
+
 ## Einladungslinks: Production auf re4ct.app kanonisiert (15.12.2026)
 
 - Ursache: Der vom Nutzer vorgelegte Einladungslink zeigte auf Deployment `dpl_Ftrjte8oETmjmYt9XqsFq2S6ULzU`, Branch `feat/workspace-team`, Commit `7c46bdc7864dc07b809a3711708aa22165827f8c`. Das ist eine alte Preview-Deployment-URL, keine Production-Domain.
