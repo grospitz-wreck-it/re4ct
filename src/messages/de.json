@@ -182,5 +182,10 @@
     "formatWarningOther": "Dein aktuelles Format weicht davon ab. Alle Slides werden einheitlich zugeschnitten; prüfe dabei wichtige Bildinhalte an den Rändern.",
     "formatWarningStory": "9:16 ist ein Story-Format und nicht für Carousel-Posts geeignet.",
     "applyRecommendation": "Empfehlung übernehmen"
+  },
+  "aiWizard": {
+    "generatingImage": "Cloudflare erstellt ein passendes Bild …",
+    "imageGenerationFailed": "Das Bild konnte nicht erstellt werden. Bitte versuche es erneut.",
+    "imageStorageFailed": "Das generierte Bild konnte nicht im Workspace gespeichert werden."
   }
 }
