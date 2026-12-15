@@ -23,32 +23,71 @@ export async function createInvitation(formData: FormData) {
   const {user,workspaceId} = await context();
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Bitte gib eine gültige E-Mail-Adresse ein.');
-  if (!['admin','editor'].includes(role)) return {success:false as const,error:'Ungültige Rolle.'};
+  const locale = String(formData.get('locale') || 'de') === 'en' ? 'en' : 'de';
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))
+    return {success:false as const,emailSent:false,error:locale==='en'?'Please enter a valid email address.':'Bitte gib eine gültige E-Mail-Adresse ein.'};
+  if (!['admin','editor'].includes(role))
+    return {success:false as const,emailSent:false,error:locale==='en'?'Invalid role.':'Ungültige Rolle.'};
+
   const admin = createAdminClient();
-  const {data:existing} = await admin.from('workspace_memberships').select('user_id')
-    .eq('workspace_id',workspaceId);
+  const {data:existing} = await admin.from('workspace_memberships').select('user_id').eq('workspace_id',workspaceId);
   const userIds = (existing||[]).map(x=>x.user_id);
   if (userIds.length) {
     const {data:{users}} = await admin.auth.admin.listUsers({perPage:1000});
     if (users.some(u=>userIds.includes(u.id) && u.email?.toLowerCase()===email))
-      return {success:false as const,error:'Diese Person ist bereits Mitglied des Workspaces.'};
+      return {success:false as const,emailSent:false,error:locale==='en'?'This person is already a workspace member.':'Diese Person ist bereits Mitglied des Workspaces.'};
   }
+
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
-  const {error} = await admin.from('workspace_invitations').insert({
+  const {data:invitation,error} = await admin.from('workspace_invitations').insert({
     workspace_id:workspaceId,email,role,token_hash:tokenHash,invited_by:user.id,
     expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()
-  });
-  if (error) {
-    if (error.code==='23505') return {success:false as const,error:'Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.'};
-    console.error('[workspace-invitation] insert failed', {code:error.code});
-    return {success:false as const,error:'Einladung konnte nicht erstellt werden.'};
+  }).select('id').single();
+  if (error || !invitation) {
+    if (error?.code==='23505') return {success:false as const,emailSent:false,error:locale==='en'?'There is already a pending invitation for this email address.':'Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.'};
+    console.error('[workspace-invitation] insert failed', {code:error?.code});
+    return {success:false as const,emailSent:false,error:locale==='en'?'The invitation could not be created.':'Einladung konnte nicht erstellt werden.'};
   }
+
   const requestHeaders=await headers();
   const host=requestHeaders.get('x-forwarded-host')||requestHeaders.get('host');
-  const origin=process.env.NEXT_PUBLIC_SITE_URL||(host?'https://'+host:'https://re4ct.app');
-  return {success:true as const,inviteUrl:origin+'/invite/'+token,email};
+  const previewOrigin=host ? 'https://'+host : null;
+  const origin=process.env.VERCEL_ENV==='preview'
+    ? (previewOrigin||process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app')
+    : (process.env.NEXT_PUBLIC_SITE_URL||previewOrigin||'https://re4ct.app');
+  const inviteUrl=origin+'/invite/'+token;
+  const roleLabel=role==='admin'?'Admin':'Editor';
+  const resendKey=process.env.RESEND_API_KEY;
+
+  if (!resendKey) {
+    console.error('[workspace-invitation] RESEND_API_KEY is not configured');
+    return {success:true as const,inviteUrl,email,emailSent:false,emailError:locale==='en'?'Email delivery is not configured yet.':'E-Mail-Versand ist noch nicht konfiguriert.'};
+  }
+
+  const copy = locale==='en'
+    ? {subject:'You have been invited to re4ct',heading:'Your team is waiting for you.',intro:'You have been invited to join a shared re4ct workspace as',button:'Accept invitation',expiry:'This invitation link expires in seven days. If you were not expecting this invitation, you can ignore this email.',fallback:'If the button does not work, copy this link into your browser:'}
+    : {subject:'Du wurdest zu re4ct eingeladen',heading:'Dein Team wartet auf dich.',intro:'Du wurdest eingeladen, einem gemeinsamen re4ct-Workspace beizutreten – als',button:'Einladung annehmen',expiry:'Dieser Einladungslink ist sieben Tage gültig. Wenn du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren.',fallback:'Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:'};
+  const safeUrl=inviteUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  const safeEmail=email.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c));
+  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#171717"><p style="font-size:12px;font-weight:700;letter-spacing:3px;color:#e9167b">re4ct</p><h1 style="font-size:28px;line-height:1.2">${copy.heading}</h1><p>${copy.intro} <strong>${roleLabel}</strong>.</p><p style="margin:32px 0"><a href="${safeUrl}" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;padding:14px 22px;border-radius:999px;font-weight:700">${copy.button}</a></p><p style="font-size:13px;color:#666">${copy.expiry}</p><p style="font-size:13px;color:#666">${copy.fallback}<br/><a href="${safeUrl}">${safeUrl}</a></p><p style="font-size:12px;color:#999">re4ct · ${safeEmail}</p></div>`;
+  const textBody=`${copy.heading}\\n\\n${copy.intro} ${roleLabel}.\\n\\n${copy.button}: ${inviteUrl}\\n\\n${copy.expiry}\\n`;
+  try {
+    const response=await fetch('https://api.resend.com/emails',{
+      method:'POST',
+      headers:{Authorization:`Bearer ${resendKey}`,'Content-Type':'application/json','Idempotency-Key':`workspace-invitation-${invitation.id}`},
+      body:JSON.stringify({from:'re4ct <team@re4ct.app>',to:[email],subject:copy.subject,html,text:textBody})
+    });
+    if (!response.ok) {
+      const details=await response.text();
+      console.error('[workspace-invitation] Resend rejected email', {status:response.status,details:details.slice(0,500)});
+      return {success:true as const,inviteUrl,email,emailSent:false,emailError:locale==='en'?'Email could not be sent. You can still copy the invitation link.':'E-Mail konnte nicht versendet werden. Du kannst den Einladungslink trotzdem kopieren.'};
+    }
+    return {success:true as const,inviteUrl,email,emailSent:true};
+  } catch (error) {
+    console.error('[workspace-invitation] Resend request failed', {error:error instanceof Error?error.message:'unknown'});
+    return {success:true as const,inviteUrl,email,emailSent:false,emailError:locale==='en'?'Email could not be sent. You can still copy the invitation link.':'E-Mail konnte nicht versendet werden. Du kannst den Einladungslink trotzdem kopieren.'};
+  }
 }
 
 export async function revokeInvitation(formData: FormData) {
