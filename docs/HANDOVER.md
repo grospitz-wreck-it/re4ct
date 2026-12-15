@@ -1,3 +1,16 @@
+## Auth-Redirect-Fix – Preview Build READY (15.12.2026)
+
+- PR #6: https://github.com/grospitz-wreck-it/re4ct/pull/6 – Branch `fix/auth-redirect-preview`, noch nicht gemergt.
+- Preview Deployment `dpl_DtzokjGzQTfXQCLZJKDRxVaLso4X` ist **READY**: https://re4ct-etfhuhkpy-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich (776ms), TypeScript erfolgreich (4,0s), Page Data Collection gestartet; Deployment anschließend READY. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht-blockierend.
+- `src/proxy.ts`: Supabase-Session wird vor Zugriff auf Workspace-Routen validiert. Ohne Session erfolgt Redirect auf locale-passendes Login (`/login` oder `/en/login`) mit vollständigem Zielpfad und Query als `next`. Session-Cookies aus dem Refresh werden beim Redirect übernommen.
+- Login/Registrierung erhalten die aktive Locale explizit. Nach erfolgreichem Password-Login bzw. Signup mit sofortiger Session erfolgt eine vollständige Browsernavigation, damit die frisch gesetzten Supabase-Cookies beim nächsten Request sicher ankommen. Rücksprungziele sind auf interne Workspace-Pfade begrenzt; E-Mail-Callback validiert das Ziel ebenfalls.
+- Geänderte Dateien: `src/proxy.ts`, `src/components/auth/auth-form.tsx`, `src/app/[locale]/login/page.tsx`, `src/app/[locale]/register/page.tsx`, `src/app/auth/callback/route.ts`.
+- Der Legacy-Einladungslink bleibt unverändert: `/[locale]/invite/[token]` leitet locale-erhaltend zur kanonischen Route `/[locale]/workspace/invite/[token]` um. Token-/Ablauf-/Widerrufsprüfung der Einladung bleibt bestehen.
+- **Nicht als funktional abgenommen:** Der Preview-Build ist grün, aber ein echter Browser-E2E-Test mit Testaccount wurde nicht ausgeführt (keine Zugangsdaten/Testadresse bereitgestellt; Preview-URL konnte mit dem verfügbaren Browserzugriff nicht geöffnet werden). Vor Merge testen: unangemeldeter Direktaufruf `/workspace/studio` → Login → Rückkehr exakt zu `/workspace/studio`; gleicher Ablauf mit `/en/workspace/studio`; Session-Reload; Signup-Mail-Callback. Keine Testmail ausgelöst.
+- Merge nach `main` erst nach erfolgreicher praktischer Auth-Abnahme und ausdrücklicher Freigabe.
+
+---
+
 ## Merge: Workspace-Team und Einladungs-Onboarding (15.12.2026)
 
 - Branch `feat/workspace-team` mit 25 Commits und 15 geänderten Dateien per PR #5 als Squash-Merge nach `main` integriert. Merge-Commit: `d1e95a80b71a93a52717b60c89484fe59f5e8831`. PR: https://github.com/grospitz-wreck-it/re4ct/pull/5
