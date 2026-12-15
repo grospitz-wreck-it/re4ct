@@ -865,3 +865,16 @@
 - Production build for code commit `170a6d59dd8310e382045387b18eb48b01fee001`: Next.js compile succeeded, TypeScript completed, 31/31 static pages generated, build output completed; deployment was still in output deployment at handover update time.
 - Deployment ID: `dpl_CiQhGE1XGzA8xYoBLdsiCwx74r1d`.
 - Important: no real-device/browser microphone E2E test has been performed from this environment. User confirmation on the actual device is still required; do not claim the regression is functionally resolved solely because the build passes.
+
+
+## AI Wizard – Diktat: Ergebnisse nach stop() nicht mehr verwerfen (2026-12-15)
+
+- Vergleich `765532e` (funktionierte) gegen `7c9a17b`: Der Lifecycle (neue Instanz pro Start, `recognitionRef` beim Stoppen sofort freigeben) ist inzwischen wieder identisch. Der eigentliche Unterschied war der Guard in `onresult`.
+- Ursache der Regression: `stopDictation()` erhöhte die Session-ID und setzte `recognitionRef` auf `null`; `onresult` verwarf daraufhin jedes Ergebnis mit `recognitionRef.current!==recognition || sessionId!==current`. WebKit/iOS liefert das finale Transkript (`isFinal`) erst nach `stop()` – dadurch kam nie Text im Feld an. Das passt zeitlich zur zweiten Korrektur (`98e5959`, Session-ID beim Stoppen erhöht), nach der gar nichts mehr funktionierte.
+- Änderung (nur Diktatlogik in `ai-wizard.tsx`):
+  - Session-Zähler pro Ziel (`briefing`/`visual`), wird nur in `startDictation()` erhöht, nicht mehr beim Stoppen.
+  - `onresult` verwirft nur Ergebnisse, wenn für dasselbe Ziel eine neuere Aufnahme gestartet wurde; Ergebnisse nach `stop()` landen weiterhin im beim Start festgehaltenen Feld.
+  - `onerror`/`onend` prüfen weiter nur die Instanz (`recognitionRef.current===recognition`), damit alte Events den UI-Zustand einer neuen Aufnahme nicht ändern.
+  - Unverändert: kein Auto-Wechsel, Überschreiben des gewählten Feldes, kein Permissions-API-Gate.
+- Prüfung laut lokalem Claude-Commit `18b0640`: `tsc --noEmit` ohne Fehler; ESLint ohne neue Befunde (2 bestehende `set-state-in-effect`-Fehler im Permissions-Effekt). Voller `next build` lokal nicht möglich (Google-Fonts im Sandbox-Netz gesperrt) – Build-Check über Vercel.
+- Offen: Test auf dem iPhone (Post aufnehmen → stoppen → Bild → aufnehmen → stoppen → zurück zu Post → erneut → Bild → erneut). Vercel READY bestätigt nur den Build.

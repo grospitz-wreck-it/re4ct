@@ -80,7 +80,8 @@ export function AiWizard(){
  const thumbDragRef=useRef<{index:number;pointerId:number;startX:number;startY:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null);
  const suppressThumbClick=useRef(false);
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
- const dictationSessionRef=useRef(0);
+ // Counts recordings per prompt target. Stopping must NOT bump it: WebKit delivers the final transcript only after stop().
+ const dictationSessionRef=useRef<{briefing:number;visual:number}>({briefing:0,visual:0});
  useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
@@ -105,10 +106,9 @@ export function AiWizard(){
  }
  function stopDictation(){
   const recognition=recognitionRef.current;
-  // Release the UI reference immediately, as in the previously working
-  // implementation. Old callbacks are ignored by the instance/session guards.
+  // Release the UI reference immediately (as in the original implementation) so a new
+  // recording can start at once. Late results of this instance are still written to its target.
   recognitionRef.current=null;
-  dictationSessionRef.current+=1;
   setListening(false);
   if(recognition){
    try{recognition.stop();}
@@ -121,13 +121,14 @@ export function AiWizard(){
   if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
   const target=dictationStage;
-  const sessionId=++dictationSessionRef.current;
+  const sessionId=++dictationSessionRef.current[target];
   let dictated='';
   recognition.lang=locale==='en'?'en-US':'de-DE';
   recognition.continuous=true;
   recognition.interimResults=true;
   recognition.onresult=(event)=>{
-   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current)return;
+   // Only a newer recording for the same target supersedes this one; results arriving after stop() are kept.
+   if(sessionId!==dictationSessionRef.current[target])return;
    for(let i=event.resultIndex;i<event.results.length;i++){
     const transcript=event.results[i][0]?.transcript?.trim()||'';
     if(event.results[i].isFinal&&transcript)dictated=[dictated,transcript].filter(Boolean).join(' ');
@@ -138,7 +139,7 @@ export function AiWizard(){
    }
   };
   recognition.onerror=(event)=>{
-   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current)return;
+   if(recognitionRef.current!==recognition)return;
    recognitionRef.current=null;
    setListening(false);
    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
