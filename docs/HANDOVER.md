@@ -1,3 +1,18 @@
+## AI-Wizard: transparente Fortschrittsanzeige (15.12.2026)
+
+- Nutzerfeedback: Die mehrstufige Erstellung dauerte zu lange, ohne dass erkennbar war, was gerade passiert. Der Wizard zeigt jetzt den aktuellen Verarbeitungsschritt mit kurzer Erklärung und grober Zeitspanne.
+- Fortschrittsphasen im echten Ablauf: Entwurf vorbereiten, optionale Fotos sicher hochladen, KI erstellt Hook/Caption/Design, optional FLUX-Bildgenerierung, Entwurf speichern, Studio öffnen.
+- Diskrete Phasenanzeige (8/20/45/72/90/98 %) ist ausdrücklich ein Ablaufindikator, kein gemessener Modellfortschritt oder Countdown. Die angezeigten Zeitspannen sind Richtwerte: Upload 2–10s, Text/Design 10–25s, Bild zusätzlich 15–40s, Speichern 2–5s. Abweichungen durch Providerlast, Modell, Dateigröße und Anzahl der Bilder sind möglich.
+- Fortschritt wird über eine zugängliche `role=status`-Live-Region angekündigt. Kein Polling, keine neue Dependency, keine DB-/Telemetry-Änderung. Deutsch und Englisch ergänzt.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json`, `src/messages/en.json`, `docs/DEVELOPMENT-MANIFEST.md`.
+- Code-/Manifest-Commit: `32871d29781774eb8468453211ae4fd31b516a3d`. Vercel Preview Deployment `dpl_Bi3KgtgZVBL64ZfNjrALng6UCKFa` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (703ms), TypeScript erfolgreich, 29/29 statische Seiten generiert, Build Completed in 14s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Preview: https://re4ct-3y6asmtct-grospitz-wreck-its-projects.vercel.app
+- Keine Datenbankmigration, keine neuen Environment-Variablen, keine Dependency. Echte Browser-/KI-Laufzeitprüfung der Statuswechsel ist noch offen; Build prüft nur Compile/TypeScript.
+- Nächster Schritt: nach erfolgreichem Preview-Build Fortschrittsanzeige kurz visuell abnehmen und den bereits 23 Commits vor main liegenden Arbeitsbranch als zusammenhängenden PR nach main integrieren. Kein Production-Deployment vor Merge-Freigabe – die Nutzerfreigabe zum Merge nach main liegt vor.
+- Folge-Chat: dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; für weitere Wizard-Arbeit `src/components/workspace/ai-wizard.tsx` sowie beide Locale-Dateien prüfen.
+
+---
+
 ## AI-Wizard: sprachgesteuertes Briefing und optionaler Bildprompt (15.12.2026)
 
 - Hauptnavigation vereinfacht: Der Content-Creator ist der Standardweg. Die bisherigen Spezial-Skills `platform-adapter`, `creative-critic` und `image-generation` liegen jetzt hinter „Weitere KI-Funktionen“ statt als gleichrangige Kacheln im Einstieg.
