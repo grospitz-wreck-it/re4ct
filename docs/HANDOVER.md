@@ -1,3 +1,14 @@
+## 2026-12-15 – KI-Wizard: Regression durch frische Instanz pro Aufnahme zurückgenommen
+
+- Gerätetest nach Commit `6c06a72`: Die Änderung hat das Verhalten verschlechtert. Jetzt funktioniert nur noch eine Aufnahme insgesamt; auch nach Schließen und erneutem Öffnen des Wizards ist keine weitere Aufnahme möglich.
+- Sofortmaßnahme: Den Ansatz „neue Recognition-Instanz pro Aufnahme“ zurückgenommen und den vorherigen Lifecycle-Stand aus Commit `944df5c3729778526eb2ff40cee871c5ac376c8e` wiederhergestellt.
+- Rollback-Commit: `2e1ef093670f19f8d633639ef429331cee16c6fa`.
+- Dies ist ausdrücklich ein Rollback auf den vorherigen Stand, keine bestätigte Fehlerbehebung. Die iOS-Spracherkennung bleibt ungelöst.
+- Nächste Diagnose: Vor weiteren Änderungen vollständige aktuelle Ereigniszeile nach (a) erster Aufnahme/Stop, (b) zweitem Startversuch innerhalb desselben Wizards und (c) erneutem Versuch nach Wizard-Schließen/Öffnen sichern. Zusätzlich prüfen, ob der Mikrofonbutton beim zweiten Versuch listening/disabled bleibt und ob ein sichtbarer Fehlercode erscheint.
+- Keine weitere Lifecycle-Änderung ohne Auswertung dieser Diagnose. Build/Deployment nach diesem Rollback wird separat dokumentiert; echter iPhone-Test bleibt erforderlich.
+
+---
+
 ## 2026-12-15 – KI-Wizard: frische SpeechRecognition-Instanz pro Aufnahme
 
 - Nutzer-Test des vorherigen Lifecycle-Fixes: Nur die erste Aufnahme funktioniert. Auch ein erneuter Versuch im selben Feld scheitert. Der erkannte Text bleibt nach dem manuellen Stoppen korrekt im Feld stehen.
