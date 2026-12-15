@@ -27,7 +27,7 @@ export async function completeWithAi(request:AiCompletionRequest):Promise<AiComp
  const timeout=AbortSignal.timeout(45_000);
  if(provider==='cloudflare'){
   const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/google/gemma-4-26b-a4b-it';
-  const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,response_format:{type:'json_object'},max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
+  const response=await fetch(\`https://api.cloudflare.com/client/v4/accounts/\${account}/ai/v1/chat/completions\`,{method:'POST',headers:{Authorization:\`Bearer \${token}\`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,response_format:{type:'json_object'},max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
   const data=await readProviderJson(response,provider,model);
   const text=extractOpenAiText(data);
   if(!text)throw new AiProviderError('AI_PROVIDER_EMPTY_RESPONSE',provider,model,response.status);
@@ -35,16 +35,16 @@ export async function completeWithAi(request:AiCompletionRequest):Promise<AiComp
  }
  if(provider==='openai'){
   const token=required('OPENAI_API_KEY'),model=process.env.OPENAI_MODEL?.trim()||'gpt-4.1-mini';
-  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
+  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{Authorization:\`Bearer \${token}\`,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
   if(!response.ok)throw new Error('AI_PROVIDER_REQUEST_FAILED');
   const text=extractOpenAiText(await response.json());
   if(!text)throw new AiProviderError('AI_PROVIDER_EMPTY_RESPONSE',provider,model,response.status);
   return {text,provider,model};
  }
  const key=required('GEMINI_API_KEY'),model=process.env.GEMINI_MODEL?.trim()||'gemini-2.5-flash';
- const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+ const url=\`https://generativelanguage.googleapis.com/v1beta/models/\${encodeURIComponent(model)}:generateContent?key=\${encodeURIComponent(key)}\`;
  const system=request.messages.find(message=>message.role==='system')?.content||'';
- const user=request.messages.filter(message=>message.role==='user').map(message=>message.content).join('\\n\\n');
+ const user=request.messages.filter(message=>message.role==='user').map(message=>message.content).join('\n\n');
  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:request.maxTokens??1200,temperature:request.temperature??0.4,responseMimeType:'application/json'}}),signal:timeout,cache:'no-store'});
  const data=await readProviderJson(response,provider,model),text=(data?.candidates?.[0]?.content?.parts||[]).map((part:any)=>typeof part.text==='string'?part.text:'').join('').trim();
  if(!text)throw new AiProviderError('AI_PROVIDER_EMPTY_RESPONSE',provider,model,response.status);
