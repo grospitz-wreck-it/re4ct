@@ -107,3 +107,11 @@
 - Einladungen enthalten nur gehashte, einmalig verwendbare Tokens, sind sieben Tage gültig und an die eingeladene E-Mail-Adresse gebunden.
 - E-Mail-Versand darf nur als erfolgreich dargestellt werden, wenn ein real konfigurierter Versanddienst den Versand bestätigt. Bis dahin Link zum Kopieren.
 - Owner bleibt unantastbar durch Admin/Editor-Aktionen; Admin darf keine Admin-Rolle vergeben oder andere Admins herabstufen/entfernen.
+
+## Workspace-Einladungen: Resend-Versand
+- Serverseitiger Versand ausschließlich aus der Workspace-Server-Action über die Resend REST API; API-Key ausschließlich als Vercel Environment Variable RESEND_API_KEY, nie im Client oder Repository.
+- Einladung zuerst persistent in Supabase anlegen, danach E-Mail senden. Bei Resend-Ausfall bleibt der gültige Einladungslink verfügbar und wird als manueller Fallback angezeigt; Versandfehler niemals als Erfolg ausgeben.
+- Versand-Idempotenz über die ID des gespeicherten Einladungsdatensatzes. Keine erneute Token-Erzeugung bei einem Versand-Retry ohne separaten, expliziten Retry-Flow.
+- Einladungslinks in Preview müssen auf den Preview-Host zeigen; Production nutzt NEXT_PUBLIC_SITE_URL. Tokens dürfen weder in Logs noch in Analytics erscheinen.
+- E-Mail-Inhalte und Statusmeldungen müssen Deutsch und Englisch unterstützen. Absender ist re4ct <team@re4ct.app> (Domain vom Nutzer verifiziert).
+- E-Mail-Versand nur nach erfolgreicher Authentifizierung und Owner/Admin-Rollenprüfung; Empfängeradresse stammt aus dem validierten Formular. Niemals aus dem Browser direkt an Resend senden.
