@@ -505,3 +505,11 @@
 - Supabase-Migration wurde absichtlich NICHT auf Production angewendet. Ohne Migration funktionieren Datenbankoperationen der Teamseite noch nicht. Migration erst nach Review/Freigabe anwenden.
 - Kein PR-Merge, kein Update von `main`, kein Production-Deployment. Keine echte E-Mail-Zustellung oder eingeladene Testperson geprüft; keine Browser-E2E-Abnahme durchgeführt.
 - Nächste Schritte: SQL-Migration prüfen und kontrolliert anwenden; Preview mit echtem Owner/Admin/Editor-Konto testen; Einladung an eine passende E-Mail senden (Link manuell teilen), Ablauf/Widerruf/Einmalannahme testen; danach PR-Review und separate Freigabe für Merge/Production.
+
+
+### Nachtrag – Auth-Weiterleitung und Preview-Link (15.12.2026)
+
+- Einladungslinks zeigen jetzt auf den aktuellen Host (Preview bzw. Production), sofern `NEXT_PUBLIC_SITE_URL` nicht explizit gesetzt ist.
+- Login, Registrierung und Supabase Auth Callback bewahren den sicheren lokalen `next`-Pfad. Damit bleibt der Einladungs-Token nach Login/E-Mail-Bestätigung erreichbar; externe Redirects (`//...`) werden verworfen.
+- Finaler Code-Commit `8175c18cc5cd5c1679886a2b162e4af0bba55e6a`: Preview Deployment `dpl_BSsxfRNKBBqVrNk38MfBRVHinVVN` ist **READY**. Next.js 16.5.1/Turbopack Build und TypeScript erfolgreich; vorherige Deployments auf denselben Branch waren ebenfalls READY.
+- Die Datenbankmigration ist weiterhin nur im Repository vorhanden und nicht auf Supabase Production angewendet. Runtime-Einladungstests stehen deshalb aus. Keine E-Mail-Zustellung, kein Browser-E2E-Test.
