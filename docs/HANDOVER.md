@@ -788,3 +788,16 @@
 - Commit: `525eb6e55bbadb0476c9acc65b9c8429e48a5692`.
 - Preview-Build nach Änderung: `dpl_5m4HNw9wRDUqQQYxFNkDULdRkUDE` – **READY**.
 - Preview: https://re4ct-kbpzxmz7e-grospitz-wreck-its-projects.vercel.app
+
+
+### Wizard-Header – RE4CT AI WIZARD (2026-12-15)
+
+- Header im KI-Wizard neu gestaltet und deutlich kompakter gemacht.
+- Vorhandenes Asset `/brand/react-logo-icon.webp` links neben dem Titel eingebunden.
+- Titel: `RE4CT AI WIZARD`, mittig zur Logo-Höhe ausgerichtet.
+- Bisherige Badge-/Beschreibungstexte entfernt; Schließen-Button bleibt rechts.
+- Dezente dunkle Fläche, feine gelb/pinke Akzentlinie und reduzierte Logo-Kachel.
+- Code-Commit: `6e796d981dc394da2d7aa482175c0549bd0b581f`.
+- Preview-Build: `dpl_CZk2eEEgj8vudPR8qYPFDfYgWXiY` – **READY**.
+- Preview: https://re4ct-d69ali9c8-grospitz-wreck-its-projects.vercel.app
+- Nächster Schritt: PR nach `main`; nach Merge Production-Deployment prüfen.
