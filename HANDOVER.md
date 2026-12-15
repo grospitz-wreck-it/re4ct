@@ -110,3 +110,19 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Next.js 16.5.1/Turbopack: Kompilierung erfolgreich; TypeScript-Prüfung wurde ausgeführt und Deployment wurde als `READY` abgeschlossen. `npm run lint` wurde in diesem Zyklus nicht separat ausgeführt.
 - Nur nicht-blockierende npm-Hinweise zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`); keine Build-Fehler im Deployment.
 - Keine manuelle Production-Veröffentlichung ausgelöst. Visuelle Prüfung des angemeldeten Composer-Flows auf Mobil/Desktop steht noch aus.
+
+
+---
+
+## AI Skills Foundation – Build-Abschluss 15.12.2026
+
+- Implementiert auf `feat/re4ct-skills-foundation`, Code-Commit `6db7a447565a9b24c488fd4e4de93f77da5bcf85`.
+- Neue Dateien: `src/lib/ai/types.ts`, `src/lib/ai/skills.ts`, `src/lib/ai/provider.ts`, `src/app/api/ai/generate/route.ts`, `src/lib/ai/README.md`.
+- Drei Skills: `content-creator` (strukturierter Entwurf), `platform-adapter` (Varianten je Plattform), `creative-critic` (redaktionelle Prüfung mit ausdrücklich heuristischen Scores).
+- Provider-Adapter unterstützen Cloudflare Workers AI, Gemini und OpenAI Chat Completions. Auswahl explizit über `AI_PROVIDER`, Standard Cloudflare. Kein stiller Fallback. Provider-Aufrufe nur serverseitig.
+- API `POST /api/ai/generate`: Authentifizierung, Workspace-Mitgliedschaft, owner/admin/editor-Rollenprüfung, Rate-Limit 10 Anfragen/User/Minute, Eingabe- und Kontextlängen begrenzt. Antworten sind Vorschläge; kein Speichern, Planen oder Veröffentlichen.
+- `.env.example` ergänzt um Provider-Konfiguration. Keine neuen Dependencies und keine DB-Migration.
+- Vercel Preview Deployment `dpl_A3TYFEahRYKmBaGRKVS1ZwkCp28g` für Commit `6db7a44` ist **READY**: https://re4ct-1wk6derey-grospitz-wreck-its-projects.vercel.app
+- Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript abgeschlossen in 8,3s; 26/26 statische Seiten generiert; Build Completed in 18s; Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (`@parcel/watcher`, `@swc/core`) waren nicht blockierend.
+- `npm run lint` wurde nicht separat ausgeführt. Kein Live-KI-Aufruf getestet: Provider-Credentials/Model-Konfiguration wurden nicht geprüft oder verändert. API-/Prompt-/Output-E2E und Studio-UI-Integration stehen noch aus.
+- Nächster Schritt: Provider-Credentials in Vercel bewusst auswählen/konfigurieren, dann geschützten API-Endpunkt mit einem echten Provider testen; danach den ersten Skill im Content Studio als Vorschlag integrieren. Kein Merge nach `main`, kein Production-Deploy.
