@@ -28,3 +28,7 @@ export async function getR2ObjectBytes(key:string){
  if(!result.Body)throw new Error('R2-Objekt hat keinen Inhalt.');
  return result.Body.transformToByteArray();
 }
+
+export async function putR2Object(key:string,body:Uint8Array,contentType:string){
+ return getR2Client().send(new PutObjectCommand({Bucket:bucket!,Key:key,Body:body,ContentType:contentType,ContentLength:body.byteLength}));
+}
