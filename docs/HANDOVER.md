@@ -834,3 +834,16 @@
 - Live: https://re4ct.app
 - Build: Next.js Build abgeschlossen; TypeScript und Routen-Generierung liefen erfolgreich.
 - Noch zu prüfen: tatsächlicher Wechsel Post → Bild → Post und wiederholte Aufnahmen auf iOS Safari und Android Chrome. Build-READY bestätigt nur die Kompilierung, keinen Geräte-Mikrofontest.
+
+
+## 2026-12-15 – KI-Wizard: Mikrofonstart nicht durch Permissions-API blockieren
+
+- Nach der SpeechRecognition-Lifecycle-Korrektur meldete der Nutzer, dass keine Aufnahme-zu-Text-Funktion mehr startet.
+- Weitere Schwachstelle: `startDictation()` hat bei `micPermission === 'denied'` vor dem Aufruf von `SpeechRecognition.start()` abgebrochen. Der Wert stammt aus `navigator.permissions.query({name:'microphone'})`; diese Permissions-Abfrage ist nicht in allen mobilen Browsern zuverlässig und kann einen veralteten Status liefern.
+- Korrektur auf `main`:
+  - Permissions-API-Status wird nicht mehr als Start-Gate verwendet.
+  - Der Browser selbst entscheidet beim tatsächlichen `recognition.start()`, ob Mikrofonzugriff möglich ist, und liefert bei echter Verweigerung `not-allowed`/ `service-not-allowed`.
+  - Nicht-abgebrochene Start-/Recognition-Fehler werden mit ihrem konkreten Code in der Browserkonsole protokolliert.
+- Code-Commit: `e19daa712dd7f7a044d8447da85425e9570df548`.
+- Production Deployment: `dpl_CAx2WvztYfHpwhxNPMLY5njtshkJ`; Build kompiliert erfolgreich, TypeScript und Routen-Generierung liefen durch, Deployment-Status zuletzt **BUILDING/Deploying outputs**.
+- Nach Deployment READY: Live-Start testen. Geräte-/Browser-Mikrofontest ist weiterhin erforderlich; erfolgreicher Build allein bestätigt ihn nicht.
