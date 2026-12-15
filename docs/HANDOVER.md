@@ -1,3 +1,15 @@
+## Workspace-Einladung: zweite Auth-Sperre behoben (15.12.2026)
+
+- Korrektur zur vorherigen Notiz: Der erste Fix in `src/proxy.ts` nahm `/workspace/invite/[token]` zwar vom Proxy-Login-Redirect aus, aber die Seite lag weiterhin unter `src/app/[locale]/workspace/layout.tsx`. Dieses Layout prüft unabhängig davon jede Anfrage und führt Gäste pauschal zu `/login`. Deshalb blieb der Fehler trotz READY-Deploy bestehen.
+- Fix auf `main` in zwei zusammenhängenden Commits: `759e8c02502d48baeb7f19a7a081ae38732fcb5a` (öffentliche Invite-Seite rendert das Onboarding direkt) und `97094497d5ab3fe1c70d8ec748e43bdb1372fc84` (Proxy rewritet tokenisierte `/workspace/invite/[token]` intern auf die öffentliche Locale-Route `/[locale]/invite/[token]`). Die URL im Browser bleibt unverändert. Damit wird das geschützte Workspace-Layout für den Einladungsaufruf tatsächlich umgangen.
+- Die öffentliche Seite führt dieselbe Tokenprüfung aus (Hash, Ablauf, Widerruf, Annahme) und rendert `InvitationOnboarding`; normale Workspace-Routen bleiben weiterhin geschützt.
+- Production Deployment für Commit `9709449`: `dpl_HhSrnPP8PQ3ECHJJoocGZKvEcPN4`, **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (1.984ms), TypeScript erfolgreich (5,3s), 31/31 statische Seiten generiert; Deployment READY. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
+- Routes im Build enthalten sowohl `/[locale]/invite/[token]` als öffentliche Seite als auch `/[locale]/workspace/invite/[token]`; letzterer Pfad wird durch den Proxy vor dem Layout intern auf die öffentliche Route umgeschrieben.
+- **Noch offen: echter Browser-E2E-Test mit einer gültigen Einladung.** Ein Abruf über das verfügbare Web-Prüfwerkzeug war nicht möglich; keine Behauptung, dass Passwortanlage und Annahme bereits praktisch getestet wurden. Als Nächstes mit einem echten, noch gültigen Einladungslink unangemeldet testen: DE und EN, neue Account-Erstellung, danach Membership/Workspace-Ziel; außerdem bestehenden Account testen. Bei erneutem Login-Redirect die tatsächlich aufgerufene vollständige URL (ohne Token hier öffentlich zu posten) und den Redirect-Zielpfad prüfen.
+- Letzter Code-Commit: `97094497d5ab3fe1c70d8ec748e43bdb1372fc84`. Letzter Build: Production READY.
+
+---
+
 ## Public Invite Onboarding – nach main gemergt und Production READY (15.12.2026)
 
 - PR #7 per Squash-Merge integriert: https://github.com/grospitz-wreck-it/re4ct/pull/7
