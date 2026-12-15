@@ -1,9 +1,17 @@
 'use client';
 
-import {useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import {ArrowClockwise,CheckCircle,Copy,MagicWand,PaperPlaneRight,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
+import {ArrowClockwise,CheckCircle,Copy,MagicWand,Microphone,MicrophoneSlash,PaperPlaneRight,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
 
+type SpeechRecognitionLike = {
+ continuous:boolean; interimResults:boolean; lang:string;
+ onresult:((event:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>} )=>void)|null;
+ onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
+ start:()=>void; stop:()=>void; abort:()=>void;
+};
+type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
+declare global { interface Window { SpeechRecognition?:SpeechRecognitionConstructor; webkitSpeechRecognition?:SpeechRecognitionConstructor; } }
 type SkillId='content-creator'|'platform-adapter'|'creative-critic';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
@@ -36,8 +44,38 @@ export function AiWizard(){
  const [loading,setLoading]=useState(false);
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
- const [copied,setCopied]=useState(false);
+ const [copied,setCopied]=useState(false);\n const [listening,setListening]=useState(false);\n const [speechError,setSpeechError]=useState('');\n const recognitionRef=useRef<SpeechRecognitionLike|null>(null);\n useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  function reset(){setResult(null);setError(null);}
+ function stopDictation(){recognitionRef.current?.stop();setListening(false);}
+ function startDictation(){
+  setSpeechError('');
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){setSpeechError('Die Spracherkennung wird von diesem Browser nicht unterstützt. Nutze alternativ die Diktierfunktion deiner Smartphone-Tastatur.');return;}
+  if(listening){stopDictation();return;}
+  const recognition=new Recognition();
+  const base=input;
+  let dictated='';
+  recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=true;
+  recognition.onresult=(event)=>{
+   let interim='';
+   for(let i=event.resultIndex;i<event.results.length;i++){
+    const transcript=event.results[i][0]?.transcript||'';
+    if(event.results[i].isFinal)dictated+=transcript+' ';
+    else interim+=transcript;
+   }
+   if(dictated.trim())setInput([base.trim(),dictated.trim()].filter(Boolean).join(' '));
+   setSpeechError(interim?'Erkannt: '+interim:'');
+  };
+  recognition.onerror=(event)=>{
+   const messages:Record<string,string>={'not-allowed':'Bitte erlaube den Mikrofonzugriff in deinem Browser.','service-not-allowed':'Der Spracherkennungsdienst ist nicht verfügbar.','no-speech':'Es wurde keine Sprache erkannt. Versuche es erneut.','audio-capture':'Es wurde kein Mikrofon gefunden.','network':'Die Spracherkennung ist wegen eines Netzwerkfehlers abgebrochen.'};
+   setSpeechError(messages[event.error]||'Die Spracherkennung wurde unterbrochen ('+event.error+').');
+   setListening(false);recognitionRef.current=null;
+  };
+  recognition.onend=()=>{setListening(false);recognitionRef.current=null;};
+  recognitionRef.current=recognition;
+  try{recognition.start();setListening(true);}
+  catch{recognitionRef.current=null;setListening(false);setSpeechError('Das Mikrofon konnte nicht gestartet werden. Bitte versuche es erneut.');}
+ }
  async function run(){
   if(!input.trim()||loading)return;
   setLoading(true);reset();
@@ -67,14 +105,14 @@ export function AiWizard(){
   <button type="button" onClick={()=>setOpen(true)} aria-label="re4ct Wizard öffnen" className="fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-5 z-[60] inline-flex h-14 items-center gap-2.5 rounded-full border border-white/60 bg-[#171717] px-5 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]">
    <span className="grid size-8 place-items-center rounded-full bg-[#ffe500] text-[#171717]"><MagicWand size={18} weight="fill"/></span><span>Wizard</span><Sparkle size={15} weight="fill" className="text-[#ff7db8]"/>
   </button>
-  <Dialog.Root open={open} onOpenChange={setOpen}>
+  <Dialog.Root open={open} onOpenChange={next=>{if(!next)stopDictation();setOpen(next);}}>
    <Dialog.Portal>
     <Dialog.Overlay className="fixed inset-0 z-[70] bg-[#171717]/45 backdrop-blur-sm"/>
     <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] flex max-h-[min(88dvh,820px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] border border-white/70 bg-[#f9f8f4] shadow-[0_28px_100px_rgba(0,0,0,.28)] focus:outline-none sm:rounded-[32px]">
      <div className="relative shrink-0 overflow-hidden bg-[#171717] px-5 pb-5 pt-5 text-white sm:px-7 sm:pt-6"><div aria-hidden="true" className="absolute -right-10 -top-20 size-48 rounded-full bg-[#ff2e93]/35 blur-3xl"/><div className="relative flex items-start justify-between gap-4"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#ffe500]"><Sparkle size={13} weight="fill"/> re4ct AI</div><Dialog.Title className="text-2xl font-black tracking-[-.04em] sm:text-[30px]">Dein kreativer Wizard.</Dialog.Title><Dialog.Description className="mt-1.5 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">Teste die ersten KI-Skills. Ergebnisse bleiben Vorschläge – du entscheidest, was übernommen wird.</Dialog.Description></div><Dialog.Close asChild><button type="button" aria-label="Schließen" className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white/75 transition hover:bg-white/20 hover:text-white"><X size={19}/></button></Dialog.Close></div></div>
      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
       <div className="grid grid-cols-3 gap-2">{skills.map(item=><button type="button" key={item.id} onClick={()=>{setSkill(item.id);reset();}} className={'min-h-[76px] rounded-2xl border p-3 text-left transition '+(skill===item.id?'border-[#ff2e93]/35 bg-[#fff0f7] shadow-[inset_0_0_0_1px_rgba(255,46,147,.08)]':'border-black/[.07] bg-white hover:border-black/15')}><span className={'block text-[11px] font-black leading-tight '+(skill===item.id?'text-[#df176f]':'text-black/75')}>{item.label}</span><span className="mt-1.5 block text-[10px] leading-snug text-black/40">{item.description}</span></button>)}</div>
-      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Was möchtest du erstellen oder prüfen lassen?" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/></label>
+      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Was möchtest du erstellen oder prüfen lassen?" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] text-black/35">Du kannst deinen Auftrag auch einsprechen.</p><button type="button" onClick={startDictation} aria-pressed={listening} className={'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-bold '+(listening?'border-[#e9167b]/30 bg-[#fff0f7] text-[#d91470]':'border-black/10 bg-white text-black/65 hover:border-[#ff2e93]/40 hover:text-[#d91470]')}>{listening?<><MicrophoneSlash size={15}/> Diktat beenden</>:<><Microphone size={15}/> Auftrag diktieren</>}</button></div>{speechError&&<p role="status" aria-live="polite" className="mt-2 text-[11px] leading-relaxed text-black/50">{speechError}</p>}{listening&&<p role="status" className="mt-2 flex items-center gap-2 text-[11px] font-semibold text-[#d91470]"><span className="size-2 animate-pulse rounded-full bg-[#ff2e93]"/> Ich höre zu – sprich jetzt deinen Auftrag.</p>}</label>
       <div className="flex items-center justify-between gap-3"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p><button type="button" onClick={run} disabled={loading||!input.trim()} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ff2e93] px-5 text-xs font-black text-white shadow-[0_7px_18px_rgba(255,46,147,.22)] transition hover:bg-[#e9167b] disabled:cursor-not-allowed disabled:opacity-50">{loading?<><ArrowClockwise size={16} className="animate-spin"/> KI arbeitet …</>:<><PaperPlaneRight size={16} weight="fill"/> KI testen</>}</button></div>
       {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">Dein Wizard denkt nach …</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
       {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}{error.diagnostic?.upstreamStatus?` · Cloudflare HTTP ${error.diagnostic.upstreamStatus}`:''}</p>}{error.diagnostic&&<div className="mt-2 rounded-xl border border-[#d44d45]/10 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#8e4843]"><p>Provider: {error.diagnostic.provider} · Modell: {error.diagnostic.model}</p>{error.diagnostic.providerCode&&<p>Cloudflare-Fehlercode: {error.diagnostic.providerCode}</p>}</div>}</div></div></div>}
