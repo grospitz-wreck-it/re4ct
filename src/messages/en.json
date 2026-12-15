@@ -186,6 +186,9 @@
   "aiWizard": {
     "generatingImage": "Cloudflare is creating a matching image …",
     "imageGenerationFailed": "The image could not be generated. Please try again.",
-    "imageStorageFailed": "The generated image could not be saved to the workspace."
+    "imageStorageFailed": "The generated image could not be saved to the workspace.",
+    "thinking": "Your wizard is thinking …",
+    "pleaseWait": "This may take a moment.",
+    "characterCount": "{count} / {max} characters"
   }
 }
