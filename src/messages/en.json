@@ -182,5 +182,10 @@
     "formatWarningOther": "Your current format differs from this recommendation. All slides will be cropped consistently; check important content near the edges.",
     "formatWarningStory": "9:16 is a Story format and is not suitable for carousel posts.",
     "applyRecommendation": "Apply recommendation"
+  },
+  "aiWizard": {
+    "generatingImage": "Cloudflare is creating a matching image …",
+    "imageGenerationFailed": "The image could not be generated. Please try again.",
+    "imageStorageFailed": "The generated image could not be saved to the workspace."
   }
 }
