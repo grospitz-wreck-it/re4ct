@@ -24,7 +24,7 @@ export async function createInvitation(formData: FormData) {
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Bitte gib eine gültige E-Mail-Adresse ein.');
-  if (!['admin','editor'].includes(role)) throw new Error('Ungültige Rolle.');
+  if (!['admin','editor'].includes(role)) return {success:false as const,error:'Ungültige Rolle.'};
   const admin = createAdminClient();
   const {data:existing} = await admin.from('workspace_memberships').select('user_id')
     .eq('workspace_id',workspaceId);
@@ -32,7 +32,7 @@ export async function createInvitation(formData: FormData) {
   if (userIds.length) {
     const {data:{users}} = await admin.auth.admin.listUsers({perPage:1000});
     if (users.some(u=>userIds.includes(u.id) && u.email?.toLowerCase()===email))
-      throw new Error('Diese Person ist bereits Mitglied des Workspaces.');
+      return {success:false as const,error:'Diese Person ist bereits Mitglied des Workspaces.'};
   }
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -41,13 +41,14 @@ export async function createInvitation(formData: FormData) {
     expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()
   });
   if (error) {
-    if (error.code==='23505') throw new Error('Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.');
-    throw new Error('Einladung konnte nicht erstellt werden.');
+    if (error.code==='23505') return {success:false as const,error:'Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.'};
+    console.error('[workspace-invitation] insert failed', {code:error.code});
+    return {success:false as const,error:'Einladung konnte nicht erstellt werden.'};
   }
   const requestHeaders=await headers();
   const host=requestHeaders.get('x-forwarded-host')||requestHeaders.get('host');
   const origin=process.env.NEXT_PUBLIC_SITE_URL||(host?'https://'+host:'https://re4ct.app');
-  return {success:true,inviteUrl:origin+'/invite/'+token,email};
+  return {success:true as const,inviteUrl:origin+'/invite/'+token,email};
 }
 
 export async function revokeInvitation(formData: FormData) {
