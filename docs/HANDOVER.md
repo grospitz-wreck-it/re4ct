@@ -779,3 +779,12 @@
 - Preview: https://re4ct-ayt9temms-grospitz-wreck-its-projects.vercel.app
 - Hinweis: Der pinke Stern-Button zum Ausführen der KI wurde beibehalten, weil er aktuell die einzige Aktion zum Starten der Content-Generierung ist. Vor einer Entfernung muss eine alternative Auslöseaktion festgelegt werden.
 - Noch offen: Bildauswahl, Drag-Reihenfolge und Löschen auf iOS/Android praktisch testen. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+### Nachtrag – doppelte Post/Bild-Auswahl entfernt
+
+- Rückmeldung anhand des Screenshots: Gemeint war ausschließlich der zweite, redundante Post/Bild-Umschalter rechts in der Kopfzeile direkt über dem Textfeld.
+- Dieser obere Umschalter wurde entfernt. Die Post/Bild-Auswahl unterhalb der Mikrofon-/Aktionstasten bleibt bestehen und steuert weiterhin den Eingabemodus.
+- Commit: `525eb6e55bbadb0476c9acc65b9c8429e48a5692`.
+- Preview-Build nach Änderung: `dpl_5m4HNw9wRDUqQQYxFNkDULdRkUDE` – **READY**.
+- Preview: https://re4ct-kbpzxmz7e-grospitz-wreck-its-projects.vercel.app
