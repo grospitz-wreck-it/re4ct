@@ -39,12 +39,6 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
 type SkillId='content-creator'|'platform-adapter'|'creative-critic'|'image-generation';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
-const skills:{id:SkillId;label:string;description:string}[]=[
- {id:'content-creator',label:'Beitrag erstellen',description:'Aus einer Idee wird ein Social-Post.'},
- {id:'platform-adapter',label:'Plattformen anpassen',description:'Eine Vorlage wird für mehrere Kanäle adaptiert.'},
- {id:'creative-critic',label:'Kreativ-Check',description:'Ein Entwurf wird redaktionell geprüft.'},
- {id:'image-generation',label:'Bild generieren',description:'Erzeuge ein neues Motiv aus deiner Beschreibung.'}
-];
 function OutputView({result}:{result:ApiResult}){
  const output=result.output||{};
  if(result.skill==='content-creator'){
@@ -66,7 +60,7 @@ export function AiWizard(){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
  const [open,setOpen]=useState(false);
- const [skill,setSkill]=useState<SkillId>('content-creator');
+ const skill:SkillId='content-creator';
  const [input,setInput]=useState('');
  const [visualPrompt,setVisualPrompt]=useState('');
  const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
@@ -285,13 +279,16 @@ export function AiWizard(){
        </div>
        <textarea value={dictationStage==='briefing'?input:visualPrompt} onChange={e=>{if(dictationStage==='briefing')setInput(e.target.value);else setVisualPrompt(e.target.value);if(error||result)reset();}} rows={4} maxLength={dictationStage==='briefing'?8000:3000} placeholder={dictationStage==='briefing'?t('briefingPlaceholder'):t('visualPromptPlaceholder')} className="h-36 w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
       </div>
-      <details className="mt-3 rounded-xl border border-black/[.07] bg-white px-3 py-2"><summary className="cursor-pointer text-[11px] font-semibold text-black/50">{t('otherActions')}</summary><div className="mt-2 grid grid-cols-1 gap-1">{skills.filter(item=>item.id!=='content-creator').map(item=><button type="button" key={item.id} onClick={()=>{setSkill(item.id);reset();}} className={'rounded-lg px-2.5 py-2 text-left text-xs '+(skill===item.id?'bg-[#fff0f7] font-bold text-[#df176f]':'text-black/60 hover:bg-black/[.03]')}>{item.id==='image-generation'?t('imageGenLabel'):item.label}<span className="ml-2 text-[10px] text-black/35">{item.id==='image-generation'?t('imageGenDescription'):item.description}</span></button>)}</div></details>
       <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
          <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||(!input.trim()&&!(skill==='content-creator'&&visualPrompt.trim()))} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
+        </div>
+        <div className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#171717] p-1.5 shadow-[0_6px_18px_rgba(20,16,10,.16)]" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
+         <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
+         <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
         </div>
         <p className="text-center text-[10px] text-black/40">{listening?t('microphoneListening'):dictationStage==='briefing'?t('microphoneBriefingHint'):t('microphoneVisualHint')}</p>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
