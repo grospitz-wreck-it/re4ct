@@ -295,3 +295,17 @@
 - Code-Commit ad5a94b38a3cfc439b3ee95fc994ff75ec64e3b0: Vercel-Build hat Next.js 16.5.1/Turbopack erfolgreich kompiliert (950ms), TypeScript erfolgreich abgeschlossen (3,6s), 26/26 statische Seiten generiert; Build Completed in 14s. Deployment `dpl_7krGCEgeEdxpLkksWA1YcQgdcdda` hat den Build abgeschlossen; Status beim letzten Abruf noch BUILDING während „Deploying outputs…“.
 - Build-Warnungen zu npm `cache-dir` und nicht freigegebenen Install-Scripts sind nicht blockierend. Keine separate Lint-Ausführung.
 - Nachfolgender Dokumentationscommit `9e181caf741b37379f1edcd4ba1b894b2b577bfa` löst einen weiteren Production-Build aus; finalen READY-Status für diesen neuesten Commit noch prüfen.
+
+
+## KI-Wizard → gestalteter Content-Editor-Entwurf (15.12.2026)
+
+- Erwarteter Workflow umgesetzt: Der Skill `content-creator` liefert neben Hook, Caption, CTA und Hashtags jetzt eine strukturierte Designbeschreibung (Format, Headline, Subline, Overlay-Position, Akzent-/Textfarbe, Schriftfamilie und Bildlook).
+- Neuer authentifizierter Endpoint `POST/PATCH /api/ai/draft`: legt einen Entwurf im Workspace an und speichert das Canvas-Dokument. Zugriff ist auf Workspace-Mitglieder mit owner/admin/editor-Rolle begrenzt; Format, Canvas-Layer, Farben, Textlängen und Bildzuordnung werden serverseitig validiert. Der neueste Workspace-Brand-Kit-Eintrag wird als Marke zugewiesen.
+- Wizard-Flow für `content-creator`: generiert den Inhalt, legt den Draft an, lädt angehängte Fotos über die bestehende R2-Upload-URL-/Complete-Pipeline in die Content-Medienverwaltung hoch, ergänzt Canvas-Bildelemente und gestaltete Text-/CTA-Layer und navigiert anschließend direkt zu `/workspace/studio?id=...`. Mehrere Bilder werden als Carousel angelegt. Der Entwurf bleibt `draft`; es wird nichts geplant oder veröffentlicht.
+- Der Content-Editor nutzt seine bestehenden Canvas-Elemente, Bildlook-Presets, Formatwahl, Brand Kit und Bearbeitungsfunktionen. KI-Text und Foto-Layer sind nach dem Öffnen weiter editierbar.
+- Teilweiser Foto-Upload wird kenntlich gemacht; der Editor zeigt dafür eine verständliche Meldung. Wizard-Clienttimeout für Generierung plus Medienupload auf 120 Sekunden erhöht.
+- WICHTIGE GRENZE: Die angehängten Bilddateien werden gespeichert und im Canvas platziert, aber das aktuell verwendete Text-Completion-Providerinterface analysiert die Bildpixel NICHT multimodal. Die KI gestaltet also Text-Overlay und Bildlook passend zum Prompt, kennt aber den tatsächlichen Bildinhalt nicht. Für echte Bildanalyse ist ein eigener multimodaler Providerpfad (Bilddaten als Vision-Input) erforderlich.
+- Andere Skills (`platform-adapter`, `creative-critic`) bleiben im bisherigen Ergebnisdialog und erstellen noch keinen Editor-Draft.
+- Code-Commits auf `main`: `758f8d4` (Designschema im Skill), `9cd171f` (Draft-API), `99c29ca` (Wizard-Flow), `8c91ec8` (Hashtag-Sanitizing), `55b2808` (Upload-Fehlermeldung), `69f41c7` (Upload-Zeitbudget).
+- Production-Deployment für finalen Code-Commit `69f41c7`: `dpl_DCF951AaEQeiwUafcYLd9xrBVPY9`, Status **READY**, Alias `https://re4ct.app`. Vercel-Build: Next.js compile erfolgreich (752ms), TypeScript erfolgreich (4,6s), 27/27 statische Seiten generiert, Build Completed in 13s. Keine separate lokale Lint-Ausführung.
+- Nächste Abnahme: mit echtem Foto und Content-Brief im Wizard testen; prüfen, ob Foto im Editor erscheint, Bildlook und Layer stimmig sind, speichern/erneut öffnen funktioniert und Carousel bei mehreren Bildern korrekt geladen wird. Zusätzlich echte Bildanalyse separat planen.
