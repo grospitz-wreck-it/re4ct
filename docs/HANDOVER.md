@@ -513,3 +513,14 @@
 - Login, Registrierung und Supabase Auth Callback bewahren den sicheren lokalen `next`-Pfad. Damit bleibt der Einladungs-Token nach Login/E-Mail-Bestätigung erreichbar; externe Redirects (`//...`) werden verworfen.
 - Finaler Code-Commit `8175c18cc5cd5c1679886a2b162e4af0bba55e6a`: Preview Deployment `dpl_BSsxfRNKBBqVrNk38MfBRVHinVVN` ist **READY**. Next.js 16.5.1/Turbopack Build und TypeScript erfolgreich; vorherige Deployments auf denselben Branch waren ebenfalls READY.
 - Die Datenbankmigration ist weiterhin nur im Repository vorhanden und nicht auf Supabase Production angewendet. Runtime-Einladungstests stehen deshalb aus. Keine E-Mail-Zustellung, kein Browser-E2E-Test.
+
+
+## Fix: Workspace-Einladungsformular / React #441 (15.12.2026)
+
+- Nutzer meldet React #441 beim Erstellen eines Einladungslinks. Vercel Runtime-Log des Preview-Deployments `dpl_7JkChjS6vTuw4YHxPVkKdjCFA5jn` zeigt `POST /workspace/team` und den konkreten Serverfehler `Bitte gib eine gültige E-Mail-Adresse ein.` (Digest `1394564604`). React #441 ist hier nur die Produktions-Redaktion des Server-Action-Fehlers.
+- Root Cause: Beide Formularfelder hatten keinen `name`-Attribut. `new FormData(form)` enthielt deshalb weder `email` noch `role`; die Server Action erhielt eine leere E-Mail.
+- Fix in `src/components/workspace/team-manager.tsx`: `name="email"` und `name="role"` ergänzt. Der Client behandelt die neue Ergebnisunion `{success:false,error}` explizit.
+- Fix in `src/app/[locale]/workspace/team/actions.ts`: Erwartbare Validierungs-/Duplikat-/Insertfehler werden als strukturierte Fehlerantwort zurückgegeben, statt die Server Action zu werfen und damit #441 auszulösen. Unvorhergesehene Auth-/Infrastrukturfehler bleiben serverseitig sichtbar; DB-Insertfehler werden mit Code protokolliert.
+- Code-Commits: `5f2ef11ddf0f8e560365c767fbc0adc9cb95e10d` (Formularfelder) und `bd2055724f7c8fe59cb28225ff2884257dcc386b` (sichere Fehlerantworten), Branch `feat/workspace-team`.
+- Vercel Preview Deployment `dpl_CSPU9gJeAGAM7BPFsTWZ5CRNGvbt` ist **READY**: Next.js 16.5.1/Turbopack Build abgeschlossen; Status READY. Preview: https://re4ct-dr7zn6q5o-grospitz-wreck-its-projects.vercel.app
+- Der konkrete Runtime-Fehler ist durch Logs belegt und die Codekorrektur ist deployed. Ein echter erfolgreicher Einladungsdatensatz/Link wurde noch nicht live erstellt; dafür ist weiterhin die Supabase-Migration Voraussetzung. Migration nicht angewendet, kein Merge nach `main`, kein Production-Deployment.
