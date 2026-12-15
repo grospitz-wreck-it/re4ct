@@ -1,3 +1,20 @@
+## 2026-12-15 – KI-Wizard: frische SpeechRecognition-Instanz pro Aufnahme
+
+- Nutzer-Test des vorherigen Lifecycle-Fixes: Nur die erste Aufnahme funktioniert. Auch ein erneuter Versuch im selben Feld scheitert. Der erkannte Text bleibt nach dem manuellen Stoppen korrekt im Feld stehen.
+- Schlussfolgerung: Der bisherige Ansatz, dieselbe `SpeechRecognition`-Instanz wiederzuverwenden, ist auf dem getesteten iPhone/WebKit offenbar nicht zuverlässig. Das ist eine begründete Arbeitshypothese, kein browserübergreifend bewiesener Fehler.
+- Änderung in `src/components/workspace/ai-wizard.tsx`:
+  - Jede Aufnahme erhält eine neue `SpeechRecognition`-Instanz.
+  - Die bisherige Instanz bleibt bis zu ihrem tatsächlichen `onend` reserviert.
+  - Ein angeforderter Folgestart während `starting/active/stopping` wird vorgemerkt und erst nach `onend` mit einer frischen Instanz ausgeführt.
+  - Transkript-Routing, Live-Text, Post/Bild-Auswahl und Fehlerdiagnose bleiben erhalten.
+  - Kein Timer-Fallback und kein vorzeitiges `abort()` beim normalen Stoppen.
+- Code-Commit auf `main`: `6c06a72c260a6d00d1abdcad8f24b13e478bd337`.
+- Build/Deployment: wird nach diesem Handover-Commit geprüft; noch kein iPhone-Funktionstest für diese Änderung.
+- Abnahmetest: im selben Wizard Post aufnehmen/stoppen/erneut aufnehmen; anschließend Bild aufnehmen/stoppen; zurück zu Post und erneut aufnehmen. Prüfen, dass nur das aktive Feld ersetzt wird und die vollständige Diagnosezeile sichern.
+- Wichtig: Ein erfolgreicher Build belegt keine funktionierende iOS-Spracherkennung. Falls der zweite Start weiterhin scheitert, Diagnosezeile und sichtbaren Fehlercode sichern; nicht erneut blind am Lifecycle umbauen.
+
+---
+
 ## 2026-12-15 – KI-Wizard: SpeechRecognition-Lifecycle ohne Abort-Race
 
 - Nutzerbeobachtung: Nach der ersten erfolgreichen Aufnahme scheitert die nächste innerhalb derselben Wizard-Öffnung. Beim Schließen und erneuten Öffnen des Wizards funktioniert die Aufnahme wieder.
