@@ -847,3 +847,21 @@
 - Code-Commit: `e19daa712dd7f7a044d8447da85425e9570df548`.
 - Production Deployment: `dpl_CAx2WvztYfHpwhxNPMLY5njtshkJ`; Build kompiliert erfolgreich, TypeScript und Routen-Generierung liefen durch, Deployment-Status zuletzt **BUILDING/Deploying outputs**.
 - Nach Deployment READY: Live-Start testen. Geräte-/Browser-Mikrofontest ist weiterhin erforderlich; erfolgreicher Build allein bestätigt ihn nicht.
+
+
+## AI Wizard – SpeechRecognition lifecycle stabilization (2026-12-15)
+
+- User reported that dictation stopped working in both Post and Bild after the previous microphone lifecycle changes.
+- Compared `src/components/workspace/ai-wizard.tsx` against pre-regression baseline `765532e`.
+- Reworked only the SpeechRecognition lifecycle on main in commit `170a6d59dd8310e382045387b18eb48b01fee001`:
+  - explicit idle/active/stopping phase held in a ref;
+  - start/stop decisions use the phase rather than potentially stale React state;
+  - `onstart` marks the session active;
+  - only the currently owning recognition instance may release the ref or update listening UI state;
+  - stale `onend`/`onerror` events cannot clear a newer session;
+  - stop-in-progress disables the microphone button until the browser releases the instance;
+  - the selected Post/Bild target is captured when recording starts; final transcript replaces only that field;
+  - Permissions API remains advisory and is not used to block SpeechRecognition.
+- Production build for code commit `170a6d59dd8310e382045387b18eb48b01fee001`: Next.js compile succeeded, TypeScript completed, 31/31 static pages generated, build output completed; deployment was still in output deployment at handover update time.
+- Deployment ID: `dpl_CiQhGE1XGzA8xYoBLdsiCwx74r1d`.
+- Important: no real-device/browser microphone E2E test has been performed from this environment. User confirmation on the actual device is still required; do not claim the regression is functionally resolved solely because the build passes.
