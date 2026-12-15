@@ -154,3 +154,12 @@
 - Server Action `acceptInvitation` erhält Token, Locale und das von Next.js angehängte `FormData` in korrekter Reihenfolge. Beide Einladungsseiten binden Token und Locale explizit.
 - Preview-Build für `badc33c61dbbc37c86b5b5f9a1a0ce24d8439f29` ist READY (Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich).
 - Vorheriger TypeScript-Fehler in den beiden Form-Action-Aufrufen ist damit behoben. Kein Testmailversand, kein Production-Deployment.
+
+## Preview- und Production-Workflow (verbindlich, 15.12.2026)
+- Wir arbeiten konsequent mit getrennten Vercel-Umgebungen: **Preview** für Entwicklung, Review und funktionale Abnahme; **Production** ausschließlich für den stabilen Stand auf `main`.
+- Änderungen werden auf dem bestehenden Arbeitsbranch gebündelt. Vor dem Merge muss der zugehörige Preview-Deployment-Build **READY** sein. Zusätzlich sind die für das Feature relevanten Abläufe in Preview praktisch zu testen; ein erfolgreicher Build allein ist keine funktionale Abnahme.
+- Erst nach Preview-Abnahme und ausdrücklicher Merge-Freigabe wird nach `main` integriert. Der Push/Merge auf `main` löst das Production-Deployment aus. Production wird anschließend separat auf **READY** und auf den erwarteten Commit geprüft.
+- Preview-Erfolg ist kein Nachweis für Production-Konfiguration oder Production-Funktion. Fehler, fehlende Variablen und abweichende Provider-Konfigurationen werden pro Zielumgebung geprüft. Secret-Werte werden nie dokumentiert oder zwischen Umgebungen offengelegt.
+- Supabase-Umgebungen nicht mit Vercel-Umgebungen gleichsetzen: Vor Migrationen immer das konkrete Supabase-Projekt identifizieren. Eine isolierte Preview-Datenbank darf nur angenommen werden, wenn sie tatsächlich konfiguriert und verifiziert ist. Migrationen zuerst gegen das vorgesehene Ziel prüfen; Production-Migrationen ausdrücklich dokumentieren.
+- Keine manuelle Promotion eines alten Preview-Artefakts und kein Production-Deploy von einem Feature-Branch, sofern nicht ausdrücklich als Ausnahme freigegeben.
+- Ein Feature gilt erst nach erfolgreicher Preview-Abnahme und erfolgreichem Production-Deployment als live. Auth, Publishing, KI-Provider und andere externe Abläufe benötigen zusätzlich echte Laufzeittests; ein grüner Build reicht nicht.
