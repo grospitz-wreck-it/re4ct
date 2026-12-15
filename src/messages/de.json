@@ -186,6 +186,18 @@
     "applyRecommendation": "Empfehlung übernehmen"
   },
   "aiWizard": {
+    "briefingLabel": "Dein Briefing",
+    "briefingPlaceholder": "Erzähl, was du veröffentlichen möchtest – Thema, Zielgruppe, Botschaft …",
+    "visualPromptLabel": "Bildbeschreibung",
+    "visualPromptPlaceholder": "Welches Motiv soll das Bild zeigen? Beschreibe Stil, Szene und Details …",
+    "optional": "Optional",
+    "otherActions": "Weitere KI-Funktionen",
+    "microphoneBriefingStart": "Briefing diktieren",
+    "microphoneVisualStart": "Bildbeschreibung diktieren",
+    "microphoneBriefingHint": "Idee erzählen oder eintippen. Nach der Aufnahme kannst du optional ein Bild beschreiben.",
+    "microphoneVisualHint": "Optional: Bildmotiv beschreiben. Ohne Bildprompt erstellt die KI nur den Text.",
+    "generatingText": "Dein Beitrag wird erstellt …",
+
     "imageGenLabel": "Bild generieren",
     "imageGenDescription": "Erzeuge ein neues Motiv aus deiner Beschreibung.",
     "imageGenLoading": "Cloudflare erstellt dein Bild …",

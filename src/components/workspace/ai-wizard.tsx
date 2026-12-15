@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
-import {ArrowClockwise,CheckCircle,Copy,MagicWand,Microphone,Paperclip,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
+import {ArrowClockwise,CheckCircle,Copy,Image as ImageIcon,MagicWand,Microphone,Paperclip,PencilSimple,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
 
 type SpeechRecognitionLike = {
  continuous:boolean; interimResults:boolean; lang:string;
@@ -67,6 +67,8 @@ export function AiWizard(){
  const [open,setOpen]=useState(false);
  const [skill,setSkill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
+ const [visualPrompt,setVisualPrompt]=useState('');
+ const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
  const [loading,setLoading]=useState(false);
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
@@ -93,10 +95,12 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
- function stopDictation(){
+ function advanceDictationStage(){if(dictationStage==='briefing')setDictationStage('visual');}
+ function stopDictation(advance=false){
   const recognition=recognitionRef.current;
   recognitionRef.current=null;
   setListening(false);
+  if(advance)advanceDictationStage();
   if(recognition){try{recognition.stop();}catch{try{recognition.abort();}catch{}}}
  }
  function startDictation(){
@@ -105,7 +109,9 @@ export function AiWizard(){
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
-  const base=input.trim();
+  const target=dictationStage;
+  const currentValue=target==='briefing'?input:visualPrompt;
+  const base=currentValue.trim();
   let dictated='';
   recognition.lang=locale==='en'?'en-US':'de-DE';
   recognition.continuous=true;
@@ -115,7 +121,10 @@ export function AiWizard(){
     const transcript=event.results[i][0]?.transcript||'';
     if(event.results[i].isFinal)dictated+=transcript+' ';
    }
-   if(dictated.trim())setInput([base,dictated.trim()].filter(Boolean).join(' '));
+   if(dictated.trim()){
+    const nextValue=[base,dictated.trim()].filter(Boolean).join(' ');
+    if(target==='briefing')setInput(nextValue);else setVisualPrompt(nextValue);
+   }
   };
   recognition.onerror=(event)=>{
    if(recognitionRef.current!==recognition)return;
@@ -132,6 +141,7 @@ export function AiWizard(){
    if(recognitionRef.current===recognition){
     recognitionRef.current=null;
     setListening(false);
+    if(target==='briefing')advanceDictationStage();
    }
   };
   recognitionRef.current=recognition;
@@ -144,10 +154,12 @@ export function AiWizard(){
   }
  }
  function toggleDictation(){
-  if(listening)stopDictation();
+  if(listening)stopDictation(true);
   else startDictation();
  }
-  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&/(?:\b(?:erstelle|generiere|erzeuge|zeichne|male|create|generate|draw)\b.{0,45}\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b|\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b.{0,45}\b(?:erstellen|generieren|erzeugen|create|generate|draw)\b)/i.test(input));
+  const legacyImagePrompt=/(?:\b(?:erstelle|generiere|erzeuge|zeichne|male|create|generate|draw)\b.{0,45}\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b|\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b.{0,45}\b(?:erstellen|generieren|erzeugen|create|generate|draw)\b)/i.test(input)?input.trim():'';
+  const imagePrompt=skill==='image-generation'?input.trim():skill==='content-creator'?(visualPrompt.trim()||legacyImagePrompt):'';
+  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&Boolean(imagePrompt));
  async function run(){
   if(!input.trim()||loading)return;
   if(imageIntent&&selectedFiles.length){setError({title:t('imageGenFailed'),detail:locale==='en'?'Reference-image editing is not available yet. Remove attachments and try again.':'Bildgenerierung mit Referenzbildern ist noch nicht verfügbar. Bitte entferne die Anhänge und versuche es erneut.'});return;}
@@ -181,20 +193,7 @@ export function AiWizard(){
      elements.push({id:uploadedData.asset.id,assetId:uploadedData.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
     }
    }
-   if(imageIntent){
-    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
-    const generatedImage=await fetch('/api/ai/image',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({contentPieceId:draft.id,prompt:input.trim()})});
-    const imageData=await generatedImage.json().catch(()=>({error:'Ungültige Bildgenerierungs-Antwort.'}));
-    if(!generatedImage.ok||!imageData.asset?.id)throw new Error(imageData.code==='POLICY_VIOLATION'?t('imageGenPolicy'):imageData.error||t('imageGenFailed'));
-    elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||1024,height:imageData.asset.height||1024,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
-    const canvasDocument={version:3,format:'portrait',mode:'single',width:1080,height:1350,elements,layers:[]};
-    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:input.trim().slice(0,160)||'KI-Bild',hook:input.trim().slice(0,500),caption:input.trim().slice(0,10000),cta:'',hashtags:[]})});
-    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
-    if(!saved.ok)throw new Error(savedData.error||'Das Bild konnte nicht im Entwurf gespeichert werden.');
-    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
-    return;
-   }
-   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
+   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill:skill==='image-generation'?'content-creator':skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
     const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
@@ -203,6 +202,26 @@ export function AiWizard(){
    }
    if(!data.output||typeof data.output!=='object')throw new Error('Die Antwort enthält kein verwertbares Ergebnis.');
    const generated=data as ApiResult;
+   if(imageIntent){
+    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
+    const generatedImage=await fetch('/api/ai/image',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({contentPieceId:draft.id,prompt:imagePrompt})});
+    const imageData=await generatedImage.json().catch(()=>({error:'Ungültige Bildgenerierungs-Antwort.'}));
+    if(!generatedImage.ok||!imageData.asset?.id)throw new Error(imageData.code==='POLICY_VIOLATION'?t('imageGenPolicy'):imageData.error||t('imageGenFailed'));
+    const output=generated.output;
+    const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
+    const formats=['portrait','square','landscape','story'];
+    const format=formats.includes(String(design.format))?String(design.format):'portrait';
+    const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
+    const [width,height]=dimensions[format];
+    elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||width,height:imageData.asset.height||height,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
+    const layers=createDesignLayers(design,output,width);
+    const canvasDocument={version:3,format,mode:'single',width,height,elements,layers};
+    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||input.trim()).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
+    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
+    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
+    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
+    return;
+   }
    if(skill!=='content-creator'){setResult(generated);return;}
    const output=generated.output;
    const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
@@ -241,22 +260,24 @@ export function AiWizard(){
     <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] flex max-h-[min(88dvh,820px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] border border-white/70 bg-[#f9f8f4] shadow-[0_28px_100px_rgba(0,0,0,.28)] focus:outline-none sm:rounded-[32px]">
      <div className="relative shrink-0 overflow-hidden bg-[#171717] px-5 pb-5 pt-5 text-white sm:px-7 sm:pt-6"><div aria-hidden="true" className="absolute -right-10 -top-20 size-48 rounded-full bg-[#ff2e93]/35 blur-3xl"/><div className="relative flex items-start justify-between gap-4"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#ffe500]"><Sparkle size={13} weight="fill"/> re4ct AI</div><Dialog.Title className="text-2xl font-black tracking-[-.04em] sm:text-[30px]">Dein kreativer Wizard.</Dialog.Title><Dialog.Description className="mt-1.5 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">Teste die ersten KI-Skills. Ergebnisse bleiben Vorschläge – du entscheidest, was übernommen wird.</Dialog.Description></div><Dialog.Close asChild><button type="button" aria-label="Schließen" className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white/75 transition hover:bg-white/20 hover:text-white"><X size={19}/></button></Dialog.Close></div></div>
      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{skills.map(item=><button type="button" key={item.id} onClick={()=>{setSkill(item.id);reset();}} className={'min-h-[76px] rounded-2xl border p-3 text-left transition '+(skill===item.id?'border-[#ff2e93]/35 bg-[#fff0f7] shadow-[inset_0_0_0_1px_rgba(255,46,147,.08)]':'border-black/[.07] bg-white hover:border-black/15')}><span className={'block text-[11px] font-black leading-tight '+(skill===item.id?'text-[#df176f]':'text-black/75')}>{item.id==='image-generation'?t('imageGenLabel'):item.label}</span><span className="mt-1.5 block text-[10px] leading-snug text-black/40">{item.id==='image-generation'?t('imageGenDescription'):item.description}</span></button>)}</div>
-      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Beschreibe kurz, was du erstellen oder überarbeiten möchtest …" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/><div className="mt-4 flex flex-col items-center gap-3">
+      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">{t('briefingLabel')}</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder={t('briefingPlaceholder')} className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
+      {dictationStage==='visual'&&<div className="mt-3"><div className="mb-2 flex items-center justify-between gap-2"><span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{t('visualPromptLabel')}</span><span className="text-[10px] text-black/30">{t('optional')}</span></div><textarea value={visualPrompt} onChange={e=>{setVisualPrompt(e.target.value);if(error||result)reset();}} rows={3} maxLength={3000} placeholder={t('visualPromptPlaceholder')} className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/></div>}
+      <details className="mt-3 rounded-xl border border-black/[.07] bg-white px-3 py-2"><summary className="cursor-pointer text-[11px] font-semibold text-black/50">{t('otherActions')}</summary><div className="mt-2 grid grid-cols-1 gap-1">{skills.filter(item=>item.id!=='content-creator').map(item=><button type="button" key={item.id} onClick={()=>{setSkill(item.id);reset();}} className={'rounded-lg px-2.5 py-2 text-left text-xs '+(skill===item.id?'bg-[#fff0f7] font-bold text-[#df176f]':'text-black/60 hover:bg-black/[.03]')}>{item.id==='image-generation'?t('imageGenLabel'):item.label}<span className="ml-2 text-[10px] text-black/35">{item.id==='image-generation'?t('imageGenDescription'):item.description}</span></button>)}</div></details>
+      <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={listening?t('microphoneStop'):t('microphoneStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/></button>
+         <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!input.trim()} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
-        <p className="text-center text-[10px] text-black/40">{listening?t('microphoneListening'):t('microphoneTapToStart')}</p>
+        <p className="text-center text-[10px] text-black/40">{listening?t('microphoneListening'):dictationStage==='briefing'?t('microphoneBriefingHint'):t('microphoneVisualHint')}</p>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
         {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}</p>}
         {selectedFiles.length>0&&<div className="flex max-w-full flex-wrap justify-center gap-1.5">{selectedFiles.map((file,index)=><span key={file.name+file.lastModified+index} className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[10px] text-black/60"><span className="truncate">{file.name}</span><button type="button" aria-label={file.name+" entfernen"} onClick={()=>setSelectedFiles(current=>current.filter((_,i)=>i!==index))} className="font-black text-black/40 hover:text-[#e9167b]">×</button></span>)}</div>}
        </div></label>
       <div className="flex justify-center"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p></div>
-      {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{imageIntent?t('imageGenLoading'):'Dein Wizard denkt nach …'}</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
+      {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{imageIntent?t('imageGenLoading'):t('generatingText')}</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
       {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}{error.diagnostic?.upstreamStatus?` · Cloudflare HTTP ${error.diagnostic.upstreamStatus}`:''}</p>}{error.diagnostic&&<div className="mt-2 rounded-xl border border-[#d44d45]/10 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#8e4843]"><p>Provider: {error.diagnostic.provider} · Modell: {error.diagnostic.model}</p>{error.diagnostic.providerCode&&<p>Cloudflare-Fehlercode: {error.diagnostic.providerCode}</p>}</div>}</div></div></div>}
       {result&&<section aria-live="polite" className="space-y-3"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-black text-[#24764d]"><CheckCircle size={18} weight="fill"/> Antwort erhalten</div><button type="button" onClick={copyResult} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-[10px] font-bold text-black/55 hover:bg-black/[.03]"><Copy size={13}/>{copied?'Kopiert':'JSON kopieren'}</button></div><OutputView result={result}/><div className="flex flex-wrap items-center gap-2 border-t border-black/[.07] pt-3 text-[10px] text-black/40"><span className="rounded-full bg-white px-2.5 py-1 font-bold uppercase">{result.provider}</span><span>{result.model}</span></div></section>}
       <p className="text-center text-[10px] leading-relaxed text-black/30">Testmodus · Noch keine Speicherung oder Veröffentlichung · maximal 10 Anfragen pro Minute</p>

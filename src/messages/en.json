@@ -186,6 +186,18 @@
     "applyRecommendation": "Apply recommendation"
   },
   "aiWizard": {
+    "briefingLabel": "Your briefing",
+    "briefingPlaceholder": "Tell us what you want to publish – topic, audience, message …",
+    "visualPromptLabel": "Image description",
+    "visualPromptPlaceholder": "What should the image show? Describe the style, scene and details …",
+    "optional": "Optional",
+    "otherActions": "More AI tools",
+    "microphoneBriefingStart": "Dictate your briefing",
+    "microphoneVisualStart": "Dictate your image description",
+    "microphoneBriefingHint": "Tell your idea or type it. After recording, you can optionally describe an image.",
+    "microphoneVisualHint": "Optional: describe the visual. Without an image prompt, AI creates text only.",
+    "generatingText": "Creating your post …",
+
     "imageGenLabel": "Generate image",
     "imageGenDescription": "Create a new visual from your description.",
     "imageGenLoading": "Cloudflare is creating your image …",
