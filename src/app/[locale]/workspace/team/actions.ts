@@ -3,6 +3,7 @@
 import {createHash, randomBytes} from 'node:crypto';
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
+import {headers} from 'next/headers';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 
@@ -43,7 +44,9 @@ export async function createInvitation(formData: FormData) {
     if (error.code==='23505') throw new Error('Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.');
     throw new Error('Einladung konnte nicht erstellt werden.');
   }
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://re4ct.app';
+  const requestHeaders=await headers();
+  const host=requestHeaders.get('x-forwarded-host')||requestHeaders.get('host');
+  const origin=process.env.NEXT_PUBLIC_SITE_URL||(host?'https://'+host:'https://re4ct.app');
   return {success:true,inviteUrl:origin+'/invite/'+token,email};
 }
 
