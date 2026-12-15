@@ -1,3 +1,21 @@
+## 2026-12-15 – KI-Wizard: SpeechRecognition-Lifecycle ohne Abort-Race
+
+- Nutzerbeobachtung: Nach der ersten erfolgreichen Aufnahme scheitert die nächste innerhalb derselben Wizard-Öffnung. Beim Schließen und erneuten Öffnen des Wizards funktioniert die Aufnahme wieder.
+- Diagnose aus den iPhone-Ereignissen: Erfolgreich folgt auf `start/audio` ein `speech`-Ereignis. Im Fehlerfall folgt auf `start/audio` unmittelbar `stop/E:aborted/end`; Spracheingabe beginnt nicht.
+- Konkrete Race-Condition im bisherigen Ablauf: Der Post/Bild-Wechsel rief `abort()` auf und entfernte die Instanz sofort. iOS/WebKit gibt die native Recognition-Ressource aber asynchron frei. Ein direkt folgender Start konnte dadurch mit dem noch laufenden Abbruch kollidieren.
+- Änderung in `src/components/workspace/ai-wizard.tsx`:
+  - Post/Bild-Wechsel beendet eine aktive Aufnahme mit `stop()`; die Recognition-Instanz bleibt bis `onend` reserviert.
+  - Ein Lifecycle-Status (`idle/starting/active/stopping`) verhindert parallele Starts.
+  - Ein während des Auslaufens angeforderter Start wird vorgemerkt und erst nach `onend` gestartet. Der bisherige 1,5-Sekunden-Fallback, der die alte Instanz vorzeitig abbrach, entfällt.
+  - Ein harter `abort()`-Reset ist auf Schließen/Unmounten des Wizards beschränkt; Handler werden entfernt und die Instanz verworfen. Beim erneuten Öffnen wird eine neue Instanz angelegt.
+  - Das Transkript bleibt an das beim Start ausgewählte Feld gebunden; temporäre Ereignisdiagnose bleibt erhalten.
+- Keine Datenbankänderung, keine neue Dependency, keine Änderung am übrigen Prompt-/Generierungsverhalten.
+- Code-Commit: `944df5c3729778526eb2ff40cee871c5ac376c8e`.
+- Prüfstatus zum Zeitpunkt dieses Eintrags: Implementierung und Handover-Update erfolgt; Typecheck, Lint, Build/Deployment und iPhone-Test stehen noch aus. Ein erfolgreicher Build wäre kein Nachweis für native iOS-Spracherkennung.
+- Nächster Schritt: Production-Build prüfen; anschließend auf dem iPhone mehrere Aufnahmen nacheinander testen. Bei erneutem Fehler die vollständige Ereigniszeile sichern.
+
+---
+
 ## Workspace-Einladung: zweite Auth-Sperre behoben (15.12.2026)
 
 - Korrektur zur vorherigen Notiz: Der erste Fix in `src/proxy.ts` nahm `/workspace/invite/[token]` zwar vom Proxy-Login-Redirect aus, aber die Seite lag weiterhin unter `src/app/[locale]/workspace/layout.tsx`. Dieses Layout prüft unabhängig davon jede Anfrage und führt Gäste pauschal zu `/login`. Deshalb blieb der Fehler trotz READY-Deploy bestehen.
