@@ -1,3 +1,142 @@
+## AI-Wizard: transparente Fortschrittsanzeige (15.12.2026)
+
+- Nutzerfeedback: Die mehrstufige Erstellung dauerte zu lange, ohne dass erkennbar war, was gerade passiert. Der Wizard zeigt jetzt den aktuellen Verarbeitungsschritt mit kurzer Erklärung und grober Zeitspanne.
+- Fortschrittsphasen im echten Ablauf: Entwurf vorbereiten, optionale Fotos sicher hochladen, KI erstellt Hook/Caption/Design, optional FLUX-Bildgenerierung, Entwurf speichern, Studio öffnen.
+- Diskrete Phasenanzeige (8/20/45/72/90/98 %) ist ausdrücklich ein Ablaufindikator, kein gemessener Modellfortschritt oder Countdown. Die angezeigten Zeitspannen sind Richtwerte: Upload 2–10s, Text/Design 10–25s, Bild zusätzlich 15–40s, Speichern 2–5s. Abweichungen durch Providerlast, Modell, Dateigröße und Anzahl der Bilder sind möglich.
+- Fortschritt wird über eine zugängliche `role=status`-Live-Region angekündigt. Kein Polling, keine neue Dependency, keine DB-/Telemetry-Änderung. Deutsch und Englisch ergänzt.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json`, `src/messages/en.json`, `docs/DEVELOPMENT-MANIFEST.md`.
+- Code-/Manifest-Commit: `32871d29781774eb8468453211ae4fd31b516a3d`. Vercel Preview Deployment `dpl_Bi3KgtgZVBL64ZfNjrALng6UCKFa` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (703ms), TypeScript erfolgreich, 29/29 statische Seiten generiert, Build Completed in 14s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Preview: https://re4ct-3y6asmtct-grospitz-wreck-its-projects.vercel.app
+- Keine Datenbankmigration, keine neuen Environment-Variablen, keine Dependency. Echte Browser-/KI-Laufzeitprüfung der Statuswechsel ist noch offen; Build prüft nur Compile/TypeScript.
+- Nächster Schritt: nach erfolgreichem Preview-Build Fortschrittsanzeige kurz visuell abnehmen und den bereits 23 Commits vor main liegenden Arbeitsbranch als zusammenhängenden PR nach main integrieren. Kein Production-Deployment vor Merge-Freigabe – die Nutzerfreigabe zum Merge nach main liegt vor.
+- Folge-Chat: dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; für weitere Wizard-Arbeit `src/components/workspace/ai-wizard.tsx` sowie beide Locale-Dateien prüfen.
+
+---
+
+## AI-Wizard: sprachgesteuertes Briefing und optionaler Bildprompt (15.12.2026)
+
+- Hauptnavigation vereinfacht: Der Content-Creator ist der Standardweg. Die bisherigen Spezial-Skills `platform-adapter`, `creative-critic` und `image-generation` liegen jetzt hinter „Weitere KI-Funktionen“ statt als gleichrangige Kacheln im Einstieg.
+- Der zentrale Mikrofon-Button zeigt im Startzustand Mikrofon + Stift und diktiert in das Briefing. Nach dem Beenden der ersten Aufnahme wechselt er zu Mikrofon + Bildsymbol; eine zweite, optionale Bildbeschreibung wird eingeblendet. Die zweite Aufnahme schreibt ausschließlich in dieses Bildprompt-Feld. Manuelle Eingabe bleibt in beiden Feldern möglich.
+- Ohne Bildprompt bleibt der Ablauf reine Textgenerierung. Mit Bildprompt wird zuerst der Content aus dem Briefing erstellt und danach das Bild aus der separaten Bildbeschreibung generiert. Text, generiertes Bild und Design-Layer werden gemeinsam im selben Draft gespeichert und im Studio geöffnet.
+- Die bisherige Formulierungserkennung für Bildwünsche im Briefing bleibt als Rückwärtskompatibilität erhalten. Bildgenerierung mit angehängten Referenzbildern bleibt weiterhin nicht unterstützt.
+- UI-Texte und Accessibility-Labels wurden in Deutsch und Englisch ergänzt. Keine DB-Migration, keine neuen Environment-Variablen und keine neuen Dependencies.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json`, `src/messages/en.json`.
+- Code-Commit: `bf06a615ff6cd971802e66635116a84fad58d7ea`. Vercel Preview Deployment `dpl_5vRkUjx3dEcPhtTD2eyft1Co3HKz` ist **READY**: Next.js 16.5.1/Turbopack kompiliert erfolgreich (1.292ms), TypeScript-Check abgeschlossen, 29/29 statische Seiten generiert, Build Completed in 17s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Preview: https://re4ct-4wal24yar-grospitz-wreck-its-projects.vercel.app
+- Funktionale Browser-/KI-Abnahme steht noch aus: Sprachaufnahme beenden und Stage-Wechsel prüfen, reinen Text generieren, danach Briefing + Bildprompt kombinieren und Draft im Studio speichern/wiederöffnen. Der Build bestätigt nur Kompilierung und Typprüfung, nicht den Live-Aufruf von Gemma/Llama Guard/FLUX.
+- Kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview auf Desktop und Mobilgerät testen; bei einem Fehler zuerst den konkreten Request/Status des betroffenen Endpunkts sichern.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen, danach `src/components/workspace/ai-wizard.tsx` sowie `src/messages/de.json` und `src/messages/en.json` prüfen.
+
+---
+
+## Gemma 4: JSON-Ausgabe stabilisieren (15.12.2026)
+
+- Nutzer meldet nach erfolgreichem Moderations-Fix beim normalen Wizard-Generierungsschritt HTTP 502: „Die KI-Antwort war nicht im erwarteten JSON-Format.“
+- Diagnose: Der Fehler entsteht in `POST /api/ai/generate` nach dem Cloudflare-Chat-Completions-Aufruf, nicht in der separaten Llama-Guard-/FLUX-Bildgenerierung. Der Parser bekommt eine nicht parsebare Antwort. Gemma 4 hat in Workers AI standardmäßig den Thinking-Modus aktiviert; das Modell kann dadurch einen Teil des begrenzten Ausgabebudgets für Reasoning verbrauchen bzw. zusätzliche Reasoning-Ausgabe erzeugen, obwohl der Wizard ausschließlich maschinenlesbares JSON erwartet.
+- Änderung in `src/lib/ai/provider.ts`: Cloudflare-Chat-Completions senden zusätzlich `chat_template_kwargs: { enable_thinking: false }`. JSON-Mode (`response_format: { type: 'json_object' }`) und bestehende Systemanweisungen bleiben erhalten. Kein Wechsel des Modells oder Providers.
+- Cloudflare dokumentiert `enable_thinking` für Gemma 4 und JSON Mode als unterstützte Request-Optionen. Referenzen: Cloudflare Gemma 4 Modellseite und Workers AI JSON Mode.
+- Keine Änderung an Bildmoderation, FLUX, R2, Datenbank, Secrets oder Dependencies.
+- Code-Commit: `2264ff73335b15c492bf6ccf378d5d5260ea2e5e`. Preview Deployment `dpl_7QPJwzKkiaymYAUK1S6cxPcJ1YVQ` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (732ms), TypeScript erfolgreich (3,7s), 29/29 statische Seiten generiert, Build Completed in 13s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-jw2xe82rd-grospitz-wreck-its-projects.vercel.app
+- Der Build belegt nur die Code-/Typprüfung. Der echte Gemma-JSON-Output und anschließende Wizard-Ablauf müssen noch live getestet werden. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
+## Cloudflare Llama Guard: Moderationsaufruf korrigiert (15.12.2026)
+
+- Nutzer meldet beim Wizard: „Die Sicherheitsprüfung ist momentan nicht verfügbar.“
+- Diagnose im bisherigen `POST /api/ai/image`: Llama Guard wurde mit einer `system`- und einer `user`-Nachricht aufgerufen. Das modellspezifische Cloudflare-Schema dokumentiert für `messages[].role` nur `user` und `assistant`; die Nachrichtensequenz muss alternieren. Der Aufruf kann deshalb bereits bei der Request-Validierung scheitern.
+- Zweiter Robustheitsfehler: Die Antwort von Llama Guard kann laut Cloudflare als `response: { safe: boolean, categories: string[] }` geliefert werden. Der bisherige Code wandelte jedes Antwortobjekt in den String `[object Object]` um und konnte das Ergebnis nicht klassifizieren.
+- Korrektur: Moderationsanfrage sendet jetzt eine einzelne `user`-Nachricht mit der Klassifizierungsanweisung und dem zu prüfenden Prompt. Antwortparser akzeptiert sowohl `response.safe` als booleschen Wert als auch die textuelle `safe`/`unsafe`-Antwort. Netzwerk-/Providerfehler werden serverseitig mit Fehlername, Status und Cloudflare-Code protokolliert, ohne den Prompt zu loggen.
+- Fail-closed bleibt erhalten: unsicher → HTTP 422 `POLICY_VIOLATION`; technischer Fehler oder nicht eindeutige Antwort → HTTP 503; FLUX wird erst nach eindeutiger positiver Sicherheitsprüfung aufgerufen.
+- Keine Änderung an FLUX, R2, Datenbank, Secrets oder Dependencies. Live-Moderationstest steht aus.
+- Code-Commit: `724ace6d8a48e09d879d6e7aa9c1859cdfcb36f8`. Preview Deployment `dpl_G1REabB1wm4g8y28aSf6tTJYf4fB` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (822ms), TypeScript erfolgreich (4,2s), 29/29 statische Seiten generiert, Build Completed in 14s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-atwwp5vcs-grospitz-wreck-its-projects.vercel.app
+- Live-Aufruf von Llama Guard und FLUX muss vom Nutzer noch getestet werden. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
+## Build-Fix: imageIntent-Scope im AI-Wizard (15.12.2026)
+
+- Vercel-Build des Feature-Commits `5b53621525a051e2f9b240e8b4b165bd06eb5681` schlug beim TypeScript-Check fehl: `src/components/workspace/ai-wizard.tsx(259,322): Cannot find name 'imageIntent'`.
+- Ursache: `imageIntent` war lokal in `run()` deklariert, wurde aber zusätzlich im JSX-Ladezustand referenziert.
+- Korrektur: `imageIntent` wird jetzt im Komponenten-Scope aus `skill` und `input` abgeleitet. Dadurch ist dieselbe Intent-Erkennung sowohl im Handler als auch im JSX verfügbar; die Erkennungslogik selbst bleibt unverändert.
+- Keine weiteren Verhaltensänderungen in diesem Fix. Der Build wird nach diesem Commit erneut vollständig abgewartet.
+- Code-Commit: `e7db82ce1f187222cfcaabf3e7ff942bd07c8a61`. Preview Deployment `dpl_8MuXUVo8v2iPrJTzWJ59QfwY6bs6` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (866ms), TypeScript erfolgreich (4,7s), 29/29 statische Seiten generiert, Build Completed in 14s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-zjtndzjw9-grospitz-wreck-its-projects.vercel.app
+- Bei einem weiteren Buildfehler: sofort stoppen; keine weiteren Änderungen/Builds ohne ausdrückliche Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
+## AI-Wizard: Text-Layer-Art-Direction und Cloudflare-Bildgenerierung (15.12.2026)
+
+- Nutzerfeedback: Bild-Upload und Bildanalyse funktionieren; Textpositionen/Größen sind brauchbar, aber die Gestaltung wirkt noch generisch. Gewünscht: CTA direkt als gestaltbarer Text-Layer, Form-/Balkenhintergrund und Alpha-Transparenz für Vorder- und Hintergrundfarben. Zusätzlich soll der Wizard neue Bilder aus einer Beschreibung generieren können.
+- Content Studio: Der eigenständige CTA-Werkzeug-Button entfällt. Neue Text-Layer können eine Form (Pille, Soft, eckig, Outline, Fahne, Kapsel) und einen editierbaren Hintergrund besitzen. Textfarbe und Flächenfarbe haben jeweils einen Alpha-/Deckkraftregler (0–100 %). Alte gespeicherte CTA-Layer bleiben aus Kompatibilitätsgründen render- und editierbar; neu angelegte CTA-Aktionen werden als Text-Layer modelliert.
+- Preview und Canvas-Export verwenden dieselben Alpha-Werte; die serverseitige Canvas-Validierung akzeptiert die optionalen Opacity-Felder im Bereich 0–100.
+- Content-Creator-Prompt wurde um stärkere Art-Direction ergänzt: Bild bleibt dominant, keine generischen schwarzen Textboxen, mehr typografische Hierarchie/Weißraum, bewusste Stilwahl und nur notwendige Hinterlegungen. CTA-Kopie wird als editierbarer Text-Layer modelliert.
+- Neuer Wizard-Modus „Bild generieren“; eindeutige Bild-Erstellungsformulierungen im normalen Content-Creator-Eingabefeld werden ebenfalls als Bildgenerierung erkannt. Ergebnis wird als Asset im privaten R2 gespeichert und in einem neuen Entwurf geöffnet.
+- Neuer authentifizierter Endpoint `POST /api/ai/image`: Workspace-Rollenprüfung, Draft-Zuordnung, Rate-Limit (3 Bilder/10 Minuten/User), Llama Guard 3 Sicherheitsklassifizierung über Cloudflare Workers AI und anschließend FLUX.1-schnell. Unsichere Prompts liefern HTTP 422 mit `POLICY_VIOLATION`; wenn die Moderation nicht verfügbar/eindeutig ist, wird fail-closed abgebrochen. Bildbytes werden validiert und privat in R2 gespeichert; kein Provider-Secret im Browser.
+- Cloudflare-Modelle: `@cf/meta/llama-guard-3-8b` zur Prompt-Sicherheitsprüfung und `@cf/black-forest-labs/flux-1-schnell` zur Generierung. Optional überschreibbar über `CLOUDFLARE_IMAGE_MODEL`; vorhandene `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_AI_TOKEN` werden verwendet. Keine neuen Dependencies oder DB-Migration.
+- Referenzdokumentation: Cloudflare Llama Guard 3 und FLUX.1-schnell. Generierung ist zunächst Text-zu-Bild; Bild-zu-Bild/Referenzbild-Editing ist nicht enthalten.
+- Nach Implementierung: Buildstatus, Commit-SHA und Preview-Link ergänzen. Kein Merge nach `main`, kein Production-Deployment.
+- Nächste Abnahme: 1) Text-Layer mit transparenter Farbe, Alpha-Hintergrund und Form in Preview/Export vergleichen. 2) harmlose Bildbeschreibung generieren und Editor-Speichern/Wiederöffnen prüfen. 3) nicht zulässige Bildbeschreibung prüfen; erwartet HTTP 422 und verständliche Meldung. 4) Cloudflare-Kontingent/Timeout testen. Buildfehler bedeutet sofortiger Stopp; keine weiteren Codeänderungen ohne erneute Freigabe.
+
+---
+
+## Build-Fix AI-Wizard Upload-Redirect (15.12.2026)
+
+- Ausgangsfehler im Vercel-Build von Commit `d71276b76226a0bc47262396a08aaa882927fbb4`: TypeScript `TS2304 Cannot find name 'uploadProblem'` in `src/components/workspace/ai-wizard.tsx` (Zeile 207).
+- Ursache: Nach Umstellung auf den authentifizierten serverseitigen Upload-Endpunkt `POST /api/media/upload` war eine alte bedingte Redirect-Referenz auf `uploadProblem` übrig. Die Variable wurde im aktuellen Ablauf nicht mehr deklariert.
+- Korrektur: Veralteten Query-Parameter aus dem Erfolgsredirect entfernt. Uploadfehler werden bereits im Upload-Loop als Fehler geworfen und im bestehenden `catch` im Wizard angezeigt; der Editor wird nur nach vollständig erfolgreichem Upload-/Generierungs-/Speichervorgang geöffnet. Keine stillschweigende Weiterleitung mit fehlenden Bildern.
+- Der serverseitige Upload-Proxy ist bereits vorhanden in `src/app/api/media/upload/route.ts`: Authentifizierung, Workspace-Rollenprüfung, Draft-Zuordnung, Rate-Limit, Größen-/MIME-/Signaturprüfung, R2-Speicherung und Asset-Datensatz. Kein zusätzlicher CORS-abhängiger Browser-PUT nötig.
+- Code-Commit: `cd09c11d89710b9beac0626dfe4a96b297a89ea4` (`fix: remove stale upload error redirect`). Nur `src/components/workspace/ai-wizard.tsx` geändert.
+- Build-Deployment: `dpl_FxbUQ5YRJTGQ3M3Hyh98iWSKXjXJ`, Preview https://re4ct-bizetngbi-grospitz-wreck-its-projects.vercel.app, Branch `fix/ai-wizard-microphone`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (1.485ms), TypeScript erfolgreich (6,7s), 28/28 statische Seiten generiert, Build Completed in 16s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Lint nicht separat ausgeführt.
+- Upload selbst ist noch nicht live durch einen erneuten Nutzer-Upload bestätigt. Bei erneutem Fehler die sichtbare Meldung bzw. Network-Response von `POST /api/media/upload` prüfen; keine weiteren Änderungen ohne konkrete Diagnose.
+- Kein Merge nach `main`, kein Production-Deployment.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen; danach `src/components/workspace/ai-wizard.tsx`, `src/app/api/media/upload/route.ts` und `src/app/api/ai/generate/route.ts` prüfen. Nächster Schritt ist der echte Upload-/Design-E2E-Test auf der Preview.
+
+---
+
+## AI-Designer: adaptive Bildkomposition und lesbare Typografie (15.12.2026)
+
+- Nutzerfeedback zum ersten Vision-Entwurf: Bilder wurden korrekt hochgeladen, aber die Text-/CTA-Layer waren übergroß, schlecht kontrastiert und lagen unabhängig vom Bildmotiv an festen Positionen.
+- Ursache im Wizard: Die Schriftgröße wurde aus der Canvas-Pixelbreite berechnet (z. B. 1080/16 = 67,5). Der Editor skaliert diesen Wert zusätzlich anhand der Preview-Breite. Dadurch wurden Headlines im Preview unverhältnismäßig groß. Zusätzlich waren Positionen, Breiten und vertikale Abstände fest verdrahtet; die vom Modell gelieferte Textfarbe konnte einen unzureichenden Kontrast zum festen dunklen Hintergrund erzeugen.
+- `src/lib/ai/skills.ts`: Content-Creator verlangt jetzt eine Bildanalyse mit Fokusmotiv und Negativraum sowie strukturierte Layoutentscheidungen (`composition`: minimal/editorial/campaign; `textPlacement`: top-left/top-right/bottom-left/bottom-right/center; `overlay`: dark/light). Das Modell soll Gesichter/Produkte und andere wichtige Details freihalten und bei fehlender sicherer Textfläche ein minimales Layout wählen.
+- `src/components/workspace/ai-wizard.tsx`: Layout-Layer werden über eine zentrale Funktion aus den Modellentscheidungen aufgebaut. Schriftgrößen sind auf die Editor-Skalierung abgestimmt (Headline ca. 30–32 statt 67,5; Subline/CTA 14–15). Textposition und Kompositionsumfang variieren; Kontrastfarben werden verbindlich aus dem gewählten hellen/dunklen Overlay abgeleitet. Die Content-Sprache folgt jetzt außerdem der UI-Locale (de/en) statt fest codiert Deutsch.
+- Keine DB-Migration, keine neuen Environment-Variablen, keine Dependency. Kein Eingriff in Publishing oder Export.
+- Code-Commits: `bf0ade3272bde37ba2a0cf24314b098e305617e2` (adaptive Layout-Engine) und `c066f2d43de9643878f4cf98c508955cacd846a0` (Vision-Kompositionsvorgaben).
+- Build für den Code-Stand: Vercel Preview Deployment `dpl_8WXUkoBpWV8THtvgDDbXwvpAUPCJ`, Branch `fix/ai-wizard-microphone`, Commit `c066f2d43de9643878f4cf98c508955cacd846a0`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (733ms), TypeScript erfolgreich (3,9s), 27/27 statische Seiten generiert, Build Completed in 13s. Keine separate Lint-Ausführung.
+- Preview: https://re4ct-q3urog0e0-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visuelle End-to-End-Abnahme mit mehreren echten Motiven (Person/Produkt, Bild mit Negativraum links/rechts, vollflächiges Motiv), inklusive Mobile-Preview und Speichern/Wiederöffnen. KI-Layout ist modellgesteuert und deshalb nicht deterministisch; der Editor erzwingt jedoch nun maßvolle Schriftgrößen und kontrastierende Kartenfarben.
+- Nächster Schritt: Preview mit demselben Schrankenmotiv und mindestens einem Motiv mit anderem Fokusbereich testen. Bei weiterhin unpassender Komposition konkretes Motiv/Ergebnis sichern und die Layoutfamilien gezielt nachschärfen.
+- Folge-Chat zuerst lesen: dieses Handover, `src/lib/ai/skills.ts`, `src/components/workspace/ai-wizard.tsx`, `src/components/workspace/content-studio.tsx` und das Root-Manifest.
+
+## Cloudflare Gemma-Vision: Bilddatenformat korrigiert (15.12.2026)
+
+- Ursache für Cloudflare HTTP 400 / Fehlercode 6004: `/api/ai/generate` hat private R2-Bilder bisher als signierte HTTPS-URLs in `image_url.url` an Gemma übergeben. Die Cloudflare-Modellvalidierung erwartet in diesem Feld Bilddaten als Data-URL (z. B. `data:image/jpeg;base64,...`); Cloudflare weist externe Bild-URLs mit 6004 zurück.
+- Fix in `src/app/api/ai/generate/route.ts`: Bilder werden nach der bestehenden Workspace-/Content-Piece-Prüfung serverseitig aus R2 gelesen (`getR2ObjectBytes`), auf unterstützte MIME-Typen JPEG/PNG/WebP und Größen geprüft und als Base64-Data-URLs an Gemma übergeben. Summierte Asset-Grenze: 10 MB. Kein R2-Objekt wird öffentlich gemacht; keine Änderung an den R2-Berechtigungen.
+- Keine DB-Migration, keine neuen Environment-Variablen, keine zusätzliche Dependency. Die bestehende R2-Byte-Lesehilfe wurde wiederverwendet.
+- Build: Vercel Preview Deployment `dpl_9fW9J79T2ZvvsVgcZ9qXL1zJK65Q`, Commit `6c30fef37b86f225929cd3546b8e98ef3305384a`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,6s), 27/27 statische Seiten generiert. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts waren nicht blockierend.
+- Wichtig: Der Build bestätigt die Code-/Typprüfung, nicht den Live-Aufruf mit einem echten R2-Bild. Die funktionale Abnahme steht noch aus.
+- Nächster Schritt: Preview mit einem realen Bild im Content Wizard testen. Erwartung: kein 6004 mehr; Gemma analysiert das Bild. Falls weiter ein Providerfehler auftritt, zuerst die vollständige Cloudflare-Fehlermeldung samt Modell und Request-Pfad sichern.
+- Folge-Chat zuerst lesen: dieses Handover, `src/app/api/ai/generate/route.ts`, `src/lib/r2.ts`, `src/lib/ai/provider.ts` und das Root-Manifest.
+
+## Mikrofonbedienung im KI-Wizard (15.12.2026)
+
+- Die Spracheingabe wurde von Press-and-hold (Pointer-Down/Pointer-Up) auf Click-to-toggle umgestellt: ein Klick startet die Web-Speech-Aufnahme, der nächste beendet sie. Damit ist die Bedienung auch mit Maus und Trackpad zuverlässig erreichbar.
+- Der Wizard prüft beim Öffnen optional den Browser-Mikrofonstatus über die Permissions API, beobachtet Statusänderungen und zeigt bei verweigertem Zugriff bzw. fehlender SpeechRecognition-Unterstützung lokalisierte Hinweise.
+- Spracheinstellung der SpeechRecognition-Instanz folgt der UI-Locale (de-DE/en-US). Neue Meldungen und Beschriftungen sind in `src/messages/de.json` und `src/messages/en.json` ergänzt.
+- Keine DB-Migration, keine neuen Environment-Variablen und keine zusätzliche Dependency.
+- Browsergrenze: Mikrofonrechte werden vom Browser/OS verwaltet. Bei „dieses Mal erlauben“ oder sitzungsgebundenen Berechtigungen kann die App die Freigabe nicht dauerhaft speichern oder eine erneute Browserabfrage verhindern. Sie prüft den verfügbaren Status und fordert keine separate getUserMedia-Freigabe an.
+- Build: Vercel Preview für Commit `490040b95d243437765f2f1876c5362bd3813527`, Deployment `dpl_8hUdfNw95189GHojDS8PvwGjFZKa`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,9s), 27/27 statische Seiten generiert. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts waren nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Noch offen: reale Browser-Abnahme mit Desktop-Maus/Trackpad und mobilem Safari/Chrome. Besonders prüfen, ob der Browser „dieses Mal erlauben“ anbietet und ob die Aufnahme nach erneutem Öffnen der Seite erwartungsgemäß neu autorisiert werden muss.
+- Nächster Schritt: Preview auf Desktop und Mobilgerät testen; bei Problemen Browser/OS und Berechtigungsmodus dokumentieren, bevor die SpeechRecognition-Architektur ersetzt wird.
+- Folge-Chat zuerst lesen: dieses Handover, `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json` und `src/messages/en.json`.
+
 ## KI-Bildverständnis: multimodaler Wizard-Ablauf (15.12.2026)
 
 - Wizard-Ablauf für Content-Creator umgestellt: zunächst einen authentifizierten Draft im Workspace anlegen, ausgewählte Bilder direkt zu R2 hochladen und dort verifizieren lassen, danach die gespeicherten Assets serverseitig anhand Workspace- und Content-Piece-Zugehörigkeit auflösen.

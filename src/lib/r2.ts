@@ -17,6 +17,10 @@ export async function createR2UploadUrl(key:string,contentType:string,contentLen
 export async function createR2ReadUrl(key:string){
  return getSignedUrl(getR2Client(),new GetObjectCommand({Bucket:bucket!,Key:key}),{expiresIn:3600});
 }
+export async function putR2Object(key:string,bytes:Uint8Array,contentType:string){
+ const body=Buffer.from(bytes);
+ return getR2Client().send(new PutObjectCommand({Bucket:bucket!,Key:key,Body:body,ContentType:contentType,ContentLength:body.byteLength}));
+}
 export async function verifyR2Object(key:string){
  return getR2Client().send(new HeadObjectCommand({Bucket:bucket!,Key:key}));
 }

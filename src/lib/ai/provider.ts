@@ -30,7 +30,7 @@ export async function completeWithAi(request:AiCompletionRequest):Promise<AiComp
  if(provider==='cloudflare'){
   const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/google/gemma-4-26b-a4b-it';
   const endpoint='https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/v1/chat/completions';
-  const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,response_format:{type:'json_object'},max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
+  const response=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({model,messages:request.messages,response_format:{type:'json_object'},chat_template_kwargs:{enable_thinking:false},max_tokens:request.maxTokens??1200,temperature:request.temperature??0.4}),signal:timeout,cache:'no-store'});
   const data=await readProviderJson(response,provider,model);
   const text=extractOpenAiText(data);
   if(!text)throw new AiProviderError('AI_PROVIDER_EMPTY_RESPONSE',provider,model,response.status);
