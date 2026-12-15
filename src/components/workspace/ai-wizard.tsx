@@ -140,58 +140,58 @@ export function AiWizard(){
   setMicErrorCode(null);
  }
  function runRecognition(target:'briefing'|'visual',lang:string){
-  let recognition=recognitionRef.current;
-  if(!recognition){
-   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(!Recognition){setMicError('unsupported');return;}
-   recognition=new Recognition();
-   recognition.onresult=(event)=>{
-    const session=dictationRef.current;
-    if(!session){dbg('R-orphan');return;}
-    let text='';
-    let finals=0;
-    for(let i=0;i<event.results.length;i++){
-     const transcript=event.results[i][0]?.transcript?.trim()||'';
-     if(event.results[i].isFinal)finals++;
-     if(transcript)text=[text,transcript].filter(Boolean).join(' ');
-    }
-    dbg('R'+event.results.length+'/f'+finals);
-    session.text=text;
-    if(text){if(session.target==='briefing')setInput(text);else setVisualPrompt(text);}
-   };
-   recognition.onerror=(event)=>{
-    dbg('E:'+event.error);
-    recognitionPhaseRef.current='stopping';
-    setListening(false);
-    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
-     setMicPermission('denied');
-     setMicError('permissionDenied');
-    }else if(event.error!=='aborted'){
-     console.warn('[AI Wizard] SpeechRecognition error:',event.error);
-     setMicErrorCode(event.error);
-     setMicError('startFailed');
-    }
-   };
-   recognition.onstart=()=>{recognitionPhaseRef.current='active';dbg('start');};
-   recognition.onaudiostart=()=>dbg('audio');
-   recognition.onspeechstart=()=>dbg('speech');
-   recognition.onend=()=>{
-    dbg('end');
-    if(recognitionRef.current!==recognition)return;
-    dictationRef.current=null;
-    recognitionPhaseRef.current='idle';
-    setListening(false);
-    const pending=pendingDictationRef.current;
-    if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
-   };
-   recognitionRef.current=recognition;
-  }
   if(recognitionPhaseRef.current!=='idle'){
    pendingDictationRef.current={target,lang};
    dbg('wait');
    setListening(true);
    return;
   }
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){setMicError('unsupported');return;}
+  // iOS/WebKit can leave a stopped SpeechRecognition object unusable.
+  // Create a fresh object for each recording, but only after the previous onend.
+  const recognition=new Recognition();
+  recognitionRef.current=recognition;
+  recognition.onresult=(event)=>{
+   const session=dictationRef.current;
+   if(!session){dbg('R-orphan');return;}
+   let text='';
+   let finals=0;
+   for(let i=0;i<event.results.length;i++){
+    const transcript=event.results[i][0]?.transcript?.trim()||'';
+    if(event.results[i].isFinal)finals++;
+    if(transcript)text=[text,transcript].filter(Boolean).join(' ');
+   }
+   dbg('R'+event.results.length+'/f'+finals);
+   session.text=text;
+   if(text){if(session.target==='briefing')setInput(text);else setVisualPrompt(text);}
+  };
+  recognition.onerror=(event)=>{
+   dbg('E:'+event.error);
+   recognitionPhaseRef.current='stopping';
+   setListening(false);
+   if(event.error==='not-allowed'||event.error==='service-not-allowed'){
+    setMicPermission('denied');
+    setMicError('permissionDenied');
+   }else if(event.error!=='aborted'){
+    console.warn('[AI Wizard] SpeechRecognition error:',event.error);
+    setMicErrorCode(event.error);
+    setMicError('startFailed');
+   }
+  };
+  recognition.onstart=()=>{recognitionPhaseRef.current='active';dbg('start');};
+  recognition.onaudiostart=()=>dbg('audio');
+  recognition.onspeechstart=()=>dbg('speech');
+  recognition.onend=()=>{
+   dbg('end');
+   if(recognitionRef.current!==recognition)return;
+   dictationRef.current=null;
+   recognitionRef.current=null;
+   recognitionPhaseRef.current='idle';
+   setListening(false);
+   const pending=pendingDictationRef.current;
+   if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
+  };
   recognition.lang=lang;
   recognition.continuous=true;
   recognition.interimResults=true;
@@ -205,8 +205,8 @@ export function AiWizard(){
    setListening(true);
   }catch(error){
    dictationRef.current=null;
-   recognitionPhaseRef.current='idle';
    recognitionRef.current=null;
+   recognitionPhaseRef.current='idle';
    setListening(false);
    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
    setMicErrorCode(error instanceof Error?error.name:'start');
