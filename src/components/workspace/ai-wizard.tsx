@@ -39,6 +39,8 @@ function OutputView({result}:{result:ApiResult}){
  return <pre className="max-h-[42vh] overflow-auto rounded-2xl bg-[#191919] p-4 text-xs leading-relaxed text-[#f7f5f0]">{JSON.stringify(output,null,2)}</pre>;
 }
 export function AiWizard(){
+ const t=useTranslations('aiWizard');
+ const locale=useLocale();
  const [open,setOpen]=useState(false);
  const [skill,setSkill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
