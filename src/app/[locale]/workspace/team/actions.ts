@@ -128,7 +128,7 @@ export async function removeMember(formData: FormData) {
   revalidatePath('/workspace/team');
 }
 
-export async function acceptInvitation(token: string, locale: string='de') {
+export async function acceptInvitation(token: string, locale: string, _formData: FormData) {
   const supabase=await createClient();
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();
