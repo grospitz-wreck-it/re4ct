@@ -1,3 +1,15 @@
+## Einladungslinks: Production auf re4ct.app kanonisiert (15.12.2026)
+
+- Ursache: Der vom Nutzer vorgelegte Einladungslink zeigte auf Deployment `dpl_Ftrjte8oETmjmYt9XqsFq2S6ULzU`, Branch `feat/workspace-team`, Commit `7c46bdc7864dc07b809a3711708aa22165827f8c`. Das ist eine alte Preview-Deployment-URL, keine Production-Domain.
+- Fix auf `main`: In `src/app/[locale]/workspace/team/actions.ts` wird bei `VERCEL_ENV === 'production'` als Origin ausschließlich `NEXT_PUBLIC_SITE_URL` oder als sicherer Fallback `https://re4ct.app` verwendet. Ein deployment-spezifischer `x-forwarded-host` kann Production-Einladungslinks nicht mehr überschreiben.
+- Preview-Verhalten bleibt absichtlich unverändert: Preview-Einladungen verwenden weiterhin den jeweiligen Preview-Host, damit Testdaten/-links in Preview bleiben.
+- Code-Commit: `52f04d2b5035027607dc0d51493d139d65814e90` (`fix(invites): use canonical domain for production invitation links`).
+- Production Deployment `dpl_ErMskP5kTGLdu6oAoEdouVJX3R5z` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (829ms), TypeScript erfolgreich (4,3s), 31/31 statische Seiten generiert, Build Completed in 15s. Production-Aliases enthalten `https://re4ct.app` und `https://re4ct.vercel.app`. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend.
+- Wichtig: Bereits versendete E-Mails/Links ändern sich nicht rückwirkend. Der konkrete alte Preview-Link bleibt eine URL auf das alte Deployment. Für den Live-Test muss die Einladung in Production unter `https://re4ct.app/workspace/team` neu erzeugt und der neue Link versendet/kopiert werden. Bestehende Einladung ggf. vorher widerrufen, wenn der alte Link nicht mehr verwendet werden soll.
+- Funktionaler Versand-/Annahme-E2E-Test wurde noch nicht durchgeführt.
+
+---
+
 ## Auth-Redirect-Fix – nach main gemergt (15.12.2026)
 
 - Korrektur zur unmittelbar darunter stehenden Preview-Notiz: PR #6 wurde auf ausdrückliche Nutzeranweisung als Squash-Merge nach `main` integriert. PR: https://github.com/grospitz-wreck-it/re4ct/pull/6
