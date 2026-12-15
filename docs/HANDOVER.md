@@ -1,3 +1,12 @@
+## KI-Wizard – Drei Aktionsbuttons und Dateiauswahl (15.12.2026)
+
+- Eingabe-Aktionsleiste auf drei nebeneinanderliegende Buttons umgestellt: links kleiner gelber Datei-Button, mittig unverändert großer schwarzer Push-to-talk-Mikrofonbutton, rechts pinker KI-Generieren-Button.
+- Datei-Button öffnet den nativen Dateidialog für mehrere Bilddateien (image/*, multiple), aktuell maximal zehn Dateien. Ausgewählte Dateinamen erscheinen als entfernbare Chips.
+- Pinker KI-Button löst denselben bestehenden Generierungsvorgang aus; dezenter animierter Ring und Sparkle-Icon signalisieren die Aktion. Der separate breite „KI testen“-Button wurde entfernt.
+- WICHTIGE FUNKTIONSGRENZE: Die ausgewählten Bilder werden in diesem UI-Schritt nur ausgewählt und angezeigt, aber noch NICHT an /api/ai/generate übertragen oder vom Modell analysiert. Dafür braucht es einen separaten multimodalen API-/Provider-Schritt. Video und Audio sind bewusst noch nicht im Dateifilter freigegeben. Keine falsche Erwartung erzeugen, dass Bildinhalte bereits im KI-Kontext landen.
+- Keine neue Dependency, keine DB-Änderung. Build-/Typecheck und Vercel-Deployment für Commit ad5a94b noch zu prüfen.
+- UX-Abnahme offen: Datei-Button auf Desktop/iOS/Android, mehrere Bilder, Entfernen einzelner Chips, KI-Button während Loading/bei leerem Prompt, Push-to-talk unverändert testen.
+
 ## KI-Wizard – Push-to-talk-Mikrofon (15.12.2026)
 
 - Diktat-UI vereinfacht: ein einzelner großer runder Mikrofon-Button unter dem Texteingabefeld; kein zusätzlicher Text, kein separater Stop-Button und keine Status-/Fehlertexte.
