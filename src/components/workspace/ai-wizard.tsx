@@ -119,7 +119,8 @@ export function AiWizard(){
  }
  function startDictation(){
   if(listening||recognitionRef.current)return;
-  if(micPermission==='denied'){setMicError('permissionDenied');return;}
+  // Do not trust Permissions API state as a gate: Safari/WebKit can report a stale
+  // microphone permission state. SpeechRecognition.start() is the authoritative check.
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
@@ -144,11 +145,13 @@ export function AiWizard(){
    const isCurrentSession=sessionId===dictationSessionRef.current;
    if(recognitionRef.current===recognition)recognitionRef.current=null;
    setListening(false);
-   if(!isCurrentSession)return;
+   if(!isCurrentSession||event.error==='aborted')return;
    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
     setMicPermission('denied');
     setMicError('permissionDenied');
-   }else if(event.error!=='aborted'){
+   }else{
+    // Keep the actual browser error available while retaining a readable fallback.
+    console.warn('[AI Wizard] SpeechRecognition error:',event.error);
     setMicError('startFailed');
    }
   };
@@ -161,9 +164,10 @@ export function AiWizard(){
   recognitionRef.current=recognition;
   setMicError(null);
   try{recognition.start();setListening(true);}
-  catch{
+  catch(error){
    recognitionRef.current=null;
    setListening(false);
+   console.warn('[AI Wizard] SpeechRecognition could not start:',error);
    setMicError('startFailed');
   }
  }
