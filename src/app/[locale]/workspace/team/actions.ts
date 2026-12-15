@@ -44,7 +44,7 @@ export async function createInvitation(formData: FormData) {
     throw new Error('Einladung konnte nicht erstellt werden.');
   }
   const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://re4ct.app';
-  return {success:true,inviteUrl:origin+'/workspace/invite/'+token,email};
+  return {success:true,inviteUrl:origin+'/invite/'+token,email};
 }
 
 export async function revokeInvitation(formData: FormData) {
@@ -93,9 +93,9 @@ export async function acceptInvitation(token: string) {
   const supabase=await createClient();
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();
-  if(!user) redirect('/login?next='+encodeURIComponent('/workspace/invite/'+token));
+  if(!user) redirect('/login?next='+encodeURIComponent('/invite/'+token));
   const hash=createHash('sha256').update(token).digest('hex');
   const {data:workspaceId,error}=await supabase.rpc('accept_workspace_invitation',{p_token_hash:hash});
-  if(error || !workspaceId) redirect('/workspace/invite/'+token+'?error=invalid');
+  if(error || !workspaceId) redirect('/invite/'+token+'?error=invalid');
   redirect('/workspace');
 }
