@@ -1,3 +1,17 @@
+## AI-Designer: adaptive Bildkomposition und lesbare Typografie (15.12.2026)
+
+- Nutzerfeedback zum ersten Vision-Entwurf: Bilder wurden korrekt hochgeladen, aber die Text-/CTA-Layer waren übergroß, schlecht kontrastiert und lagen unabhängig vom Bildmotiv an festen Positionen.
+- Ursache im Wizard: Die Schriftgröße wurde aus der Canvas-Pixelbreite berechnet (z. B. 1080/16 = 67,5). Der Editor skaliert diesen Wert zusätzlich anhand der Preview-Breite. Dadurch wurden Headlines im Preview unverhältnismäßig groß. Zusätzlich waren Positionen, Breiten und vertikale Abstände fest verdrahtet; die vom Modell gelieferte Textfarbe konnte einen unzureichenden Kontrast zum festen dunklen Hintergrund erzeugen.
+- `src/lib/ai/skills.ts`: Content-Creator verlangt jetzt eine Bildanalyse mit Fokusmotiv und Negativraum sowie strukturierte Layoutentscheidungen (`composition`: minimal/editorial/campaign; `textPlacement`: top-left/top-right/bottom-left/bottom-right/center; `overlay`: dark/light). Das Modell soll Gesichter/Produkte und andere wichtige Details freihalten und bei fehlender sicherer Textfläche ein minimales Layout wählen.
+- `src/components/workspace/ai-wizard.tsx`: Layout-Layer werden über eine zentrale Funktion aus den Modellentscheidungen aufgebaut. Schriftgrößen sind auf die Editor-Skalierung abgestimmt (Headline ca. 30–32 statt 67,5; Subline/CTA 14–15). Textposition und Kompositionsumfang variieren; Kontrastfarben werden verbindlich aus dem gewählten hellen/dunklen Overlay abgeleitet. Die Content-Sprache folgt jetzt außerdem der UI-Locale (de/en) statt fest codiert Deutsch.
+- Keine DB-Migration, keine neuen Environment-Variablen, keine Dependency. Kein Eingriff in Publishing oder Export.
+- Code-Commits: `bf0ade3272bde37ba2a0cf24314b098e305617e2` (adaptive Layout-Engine) und `c066f2d43de9643878f4cf98c508955cacd846a0` (Vision-Kompositionsvorgaben).
+- Build für den Code-Stand: Vercel Preview Deployment `dpl_8WXUkoBpWV8THtvgDDbXwvpAUPCJ`, Branch `fix/ai-wizard-microphone`, Commit `c066f2d43de9643878f4cf98c508955cacd846a0`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (733ms), TypeScript erfolgreich (3,9s), 27/27 statische Seiten generiert, Build Completed in 13s. Keine separate Lint-Ausführung.
+- Preview: https://re4ct-q3urog0e0-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visuelle End-to-End-Abnahme mit mehreren echten Motiven (Person/Produkt, Bild mit Negativraum links/rechts, vollflächiges Motiv), inklusive Mobile-Preview und Speichern/Wiederöffnen. KI-Layout ist modellgesteuert und deshalb nicht deterministisch; der Editor erzwingt jedoch nun maßvolle Schriftgrößen und kontrastierende Kartenfarben.
+- Nächster Schritt: Preview mit demselben Schrankenmotiv und mindestens einem Motiv mit anderem Fokusbereich testen. Bei weiterhin unpassender Komposition konkretes Motiv/Ergebnis sichern und die Layoutfamilien gezielt nachschärfen.
+- Folge-Chat zuerst lesen: dieses Handover, `src/lib/ai/skills.ts`, `src/components/workspace/ai-wizard.tsx`, `src/components/workspace/content-studio.tsx` und das Root-Manifest.
+
 ## Cloudflare Gemma-Vision: Bilddatenformat korrigiert (15.12.2026)
 
 - Ursache für Cloudflare HTTP 400 / Fehlercode 6004: `/api/ai/generate` hat private R2-Bilder bisher als signierte HTTPS-URLs in `image_url.url` an Gemma übergeben. Die Cloudflare-Modellvalidierung erwartet in diesem Feld Bilddaten als Data-URL (z. B. `data:image/jpeg;base64,...`); Cloudflare weist externe Bild-URLs mit 6004 zurück.
