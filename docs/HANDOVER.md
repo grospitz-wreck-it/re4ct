@@ -192,3 +192,16 @@
 - Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript abgeschlossen in 8,3s; 26/26 statische Seiten generiert; Build Completed in 18s; Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (`@parcel/watcher`, `@swc/core`) waren nicht blockierend.
 - `npm run lint` wurde nicht separat ausgeführt. Kein Live-KI-Aufruf getestet: Provider-Credentials/Model-Konfiguration wurden nicht geprüft oder verändert. API-/Prompt-/Output-E2E und Studio-UI-Integration stehen noch aus.
 - Nächster Schritt: Provider-Credentials in Vercel bewusst auswählen/konfigurieren, dann geschützten API-Endpunkt mit einem echten Provider testen; danach den ersten Skill im Content Studio als Vorschlag integrieren. Kein Merge nach `main`, kein Production-Deploy.
+
+
+---
+
+## AI Wizard – UI-Testintegration (15.12.2026)
+
+- Floating CTA „Wizard“ mit Zauberstab ist im authentifizierten Workspace-Layout eingebunden und öffnet ein responsives Modal auf re4ct-Designbasis.
+- Das Modal stellt die drei vorhandenen Skills bereit: Content Creator, Platform Adapter und Creative Critic. Es ruft POST /api/ai/generate same-origin mit bestehender Supabase-Session auf; keine Provider-Secrets im Client.
+- Ladezustand, 55-Sekunden-Timeout, HTTP-/Auth-/Rate-Limit-/Provider-Fehler und Netzwerkfehler werden im Modal sichtbar. Erfolgsantworten werden formatiert angezeigt; Content-Creator-Ergebnis mit Hook, Caption, CTA und Hashtags. JSON kann kopiert werden.
+- Keine Speicherung, Übernahme ins Content-Piece oder Veröffentlichung; der Wizard ist zunächst ein Test-/Vorschlagswerkzeug.
+- Neue Datei: src/components/workspace/ai-wizard.tsx. Workspace-Layout bindet den Floating Wizard ein. Keine DB-Migration und keine neuen Dependencies (Radix Dialog und Phosphor Icons bereits vorhanden).
+- Prüfungen: noch nicht ausgeführt. GitHub-Änderung erstellt einen einzelnen Commit; Vercel-Deploymentstatus nach Commit prüfen. Vor Freigabe müssen npm run lint, npm run typecheck und npm run build erfolgreich sein. Anschließend echte UI-Anfrage mit aktivem Provider testen.
+- Nächster Schritt: Build-/Typecheck-Ergebnis prüfen, Wizard in Production visuell testen, Provider-Aufruf verifizieren und danach den ersten KI-Entwurf als bewusst bestätigbaren Vorschlag in den Content-Studio-Flow integrieren.
