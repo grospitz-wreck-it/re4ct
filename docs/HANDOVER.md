@@ -568,3 +568,13 @@
 - Code-Commits: `5f2ef11ddf0f8e560365c767fbc0adc9cb95e10d` (Formularfelder) und `bd2055724f7c8fe59cb28225ff2884257dcc386b` (sichere Fehlerantworten), Branch `feat/workspace-team`.
 - Vercel Preview Deployment `dpl_CSPU9gJeAGAM7BPFsTWZ5CRNGvbt` ist **READY**: Next.js 16.5.1/Turbopack Build abgeschlossen; Status READY. Preview: https://re4ct-dr7zn6q5o-grospitz-wreck-its-projects.vercel.app
 - Der konkrete Runtime-Fehler ist durch Logs belegt und die Codekorrektur ist deployed. Ein echter erfolgreicher Einladungsdatensatz/Link wurde noch nicht live erstellt; dafür ist weiterhin die Supabase-Migration Voraussetzung. Migration nicht angewendet, kein Merge nach `main`, kein Production-Deployment.
+
+
+## Workspace-Einladung: E-Mail-Validierung korrigiert (15.12.2026)
+
+- Ursache des Fehlers „Bitte gib eine gültige E-Mail-Adresse ein“: Der Regex war doppelt maskiert (\\s und \\.) und prüfte dadurch Whitespace bzw. einen normalen Punkt in der Domain falsch.
+- Korrektur in src/app/[locale]/workspace/team/actions.ts: Validator verwendet jetzt /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.
+- Code-Commit: afc2175ccd97b7358a6f491b81de1ac5bee8eec5 (fix: correct workspace invitation email validation), Branch feat/workspace-team.
+- Vercel Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY: https://re4ct-2py8o0yqh-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 Build erfolgreich; npm-Warnungen zu cache-dir und install-scripts blieben nicht-blockierend.
+- Kein Mailversand im Rahmen des Fixes ausgelöst. Kein Merge nach main, kein Production-Deployment.
+- Nächster Schritt: Einladung direkt in der Preview erneut mit einer gültigen E-Mail-Adresse erstellen und Zustellung/Annahme testen.
