@@ -1,3 +1,13 @@
+## API-/OAuth-/Media-Hardening – Build-Abschluss – 15.12.2026
+
+- Vercel Preview für Code-Commit `9e2955fc75ac95baa3aa27a8e2a66f1932726431`: Deployment `dpl_GQjwKaBixqmzfJztFYJBb4A2voeV` ist **READY**: https://re4ct-brq1x3xrt-grospitz-wreck-its-projects.vercel.app
+- Tatsächliche Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript abgeschlossen; 25/25 statische Seiten generiert; Build Completed in 12s. Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (`@parcel/watcher`, `@swc/core`) waren nicht blockierend.
+- `npm run lint` wurde nicht separat ausgeführt; ein GitHub Actions Workflow für den Commit war nicht vorhanden. Keine Lint-Erfolgsaussage.
+- DB-Regressionsprüfungen erfolgreich: Rate-Limit-Grenze 2 → `true, true, false`; anonymer/authentifizierter Zugriff auf Rate-Limit-RPC und -Tabelle verweigert, service_role-Zugriff erlaubt. Nicht-Mitglied sieht 0 Content-Pieces im fremden Workspace. OAuth-State-Test: erster Consume 1 Zeile, Replay 0 Zeilen.
+- Supabase Security Advisor nach Migration vollständig: weiterhin nur die zuvor dokumentierten 4 SECURITY DEFINER-Warnungen für bestehende, absichtlich authenticated-erreichbare Workspace-/Brand-Helfer, 3 Info-Findings für server-only Tabellen ohne Policies und die vom Nutzer später manuell zu aktivierende Leaked-Password-Protection. Keine neue Warnung für Rate-Limit-Tabelle/-RPC.
+- Vercel `META_REDIRECT_URI` ist bereits für **Production** gesetzt auf `https://re4ct.vercel.app/api/social/meta/callback`. Für Preview ist diese Variable nicht gesetzt; Meta OAuth kann deshalb auf Preview nicht durchlaufen. Das ist bewusst nicht auf die Production-Callback-URL umgebogen, da Cookies/Session-Host sonst nicht zusammenpassen. `.env.example` wurde auf die vorhandene Production-Konfiguration abgestimmt.
+- OAuth-Flow und Upload-API wurden nicht mit echten Meta-Zugangsdaten bzw. realen R2-Dateien end-to-end durchgespielt. Build und Datenbankregressionen sind grün; diese externe Integration bleibt eine manuelle Preview-/Production-Abnahme. Kein Production-Deployment und kein Merge nach `main`.
+
 ## API-/OAuth-/Media-Hardening – 15.12.2026
 
 - Umgesetzt auf `feat/supabase-security-hardening`: Meta-OAuth nutzt nur noch die explizit konfigurierte `META_REDIRECT_URI` (kein Fallback auf den Host der eingehenden Anfrage). Die URL wird auf HTTPS und den festen Callback-Pfad validiert; localhost HTTP ist nur außerhalb von Production zulässig.
