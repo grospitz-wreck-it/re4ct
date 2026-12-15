@@ -1,3 +1,12 @@
+
+## KI-Wizard – Spracheingabe (15.12.2026)
+
+- Im schwebenden KI-Wizard ergänzt: Diktierfunktion direkt unter dem Eingabefeld. Nutzt die native Web Speech API (`SpeechRecognition` bzw. Safari-Präfix `webkitSpeechRecognition`).
+- Sprache `de-DE`, fortlaufende Erkennung mit Zwischenergebnis-Hinweis; finaler Text wird in das normale Eingabefeld übernommen und bleibt editierbar. Der Nutzer startet anschließend weiterhin selbst die KI-Anfrage.
+- Start/Stop-Schaltfläche mit Mikrofonstatus; bei Dialogschluss und Unmount wird eine laufende Erkennung beendet. Fehler wie fehlende Browserunterstützung, verweigerte Mikrofonfreigabe, fehlendes Mikrofon und Netzwerkprobleme erhalten verständliche Hinweise.
+- Kein Audio-Upload, keine zusätzliche Transkriptions-API, keine neuen Dependencies und keine Speicherung von Audiodaten. Die Browser-Spracherkennung kann je nach Browser/OS unterschiedlich verfügbar sein; Fallback ist die Diktierfunktion der Smartphone-Tastatur.
+- Build-/Lint-/Typecheck und Geräteabnahme: noch ausstehend. Insbesondere iOS Safari und Android Chrome mit realem Mikrofon testen.
+
 ## API-/OAuth-/Media-Hardening – Build-Abschluss – 15.12.2026
 
 - Vercel Preview für Code-Commit `9e2955fc75ac95baa3aa27a8e2a66f1932726431`: Deployment `dpl_GQjwKaBixqmzfJztFYJBb4A2voeV` ist **READY**: https://re4ct-brq1x3xrt-grospitz-wreck-its-projects.vercel.app
