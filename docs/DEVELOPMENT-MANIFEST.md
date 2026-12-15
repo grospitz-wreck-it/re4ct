@@ -82,3 +82,12 @@
 - Desktop muss zweispaltig bleiben: links Content-/Metadaten-Form, rechts Live-Preview und Planung. Ursache des Regression war ein fehlendes `display:grid` am Form-Element; Grid-Column-Placement auf Children allein reicht nicht.
 - Commit `2107ce0` stellt das responsive Grid wieder her: ab xl linke flexible Content-Spalte und rechte 520–620px Preview; ab 2xl 580–720px Preview; rechte Spalte sticky. Mobile bleibt einspaltig.
 - Vercel Deployment `dpl_E7kKDM1ctL7XKPRigynAp3GbQe5W` ist READY: Next.js compile, TypeScript und 25/25 statische Seiten erfolgreich. UX-Visuelltest nach Deploy weiterhin erforderlich.
+
+
+## AI Skills und Provider-Abstraktion – Ergänzung 15.12.2026
+- KI-Fähigkeiten werden als provider-neutrale Skills definiert. Ein Skill beschreibt Aufgabe, Regeln und Ausgabeformat; Provider-Adapter transportieren ausschließlich die Nachrichten zum gewählten Modell.
+- Erste Skills: `content-creator`, `platform-adapter`, `creative-critic`. Skills liefern bearbeitbare Vorschläge; kein stilles Speichern, Planen oder Veröffentlichen.
+- Provider-Auswahl erfolgt explizit über `AI_PROVIDER` (`cloudflare`, `gemini`, `openai`). Kein automatischer Fallback: Wechsel des Anbieters kann Kosten, Datenverarbeitung und Ergebnisqualität ändern und darf nicht still erfolgen.
+- Provider-Aufrufe ausschließlich serverseitig. Secrets niemals an den Browser geben. KI-Endpunkte benötigen Authentifizierung, Workspace-Rollenprüfung und serverseitiges Rate-Limit.
+- Keine zusätzliche Datenbank, Queue, Vektor-Datenbank, SDK-Abhängigkeit oder Microservice-Schicht ohne nachgewiesenen Bedarf. Skills/Prompts und Provider-Vertrag zunächst im bestehenden Next.js-Monolithen halten.
+- KI-Scores sind redaktionelle Heuristiken, keine Prognosen für Reichweite, Engagement oder Conversion.
