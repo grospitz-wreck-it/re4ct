@@ -5,7 +5,9 @@
 - Änderung in `src/lib/ai/provider.ts`: Cloudflare-Chat-Completions senden zusätzlich `chat_template_kwargs: { enable_thinking: false }`. JSON-Mode (`response_format: { type: 'json_object' }`) und bestehende Systemanweisungen bleiben erhalten. Kein Wechsel des Modells oder Providers.
 - Cloudflare dokumentiert `enable_thinking` für Gemma 4 und JSON Mode als unterstützte Request-Optionen. Referenzen: Cloudflare Gemma 4 Modellseite und Workers AI JSON Mode.
 - Keine Änderung an Bildmoderation, FLUX, R2, Datenbank, Secrets oder Dependencies.
-- Code-Commit und Buildstatus werden nach dem Build ergänzt. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Code-Commit: `2264ff73335b15c492bf6ccf378d5d5260ea2e5e`. Preview Deployment `dpl_7QPJwzKkiaymYAUK1S6cxPcJ1YVQ` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (732ms), TypeScript erfolgreich (3,7s), 29/29 statische Seiten generiert, Build Completed in 13s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-jw2xe82rd-grospitz-wreck-its-projects.vercel.app
+- Der Build belegt nur die Code-/Typprüfung. Der echte Gemma-JSON-Output und anschließende Wizard-Ablauf müssen noch live getestet werden. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
 - Kein Merge nach `main`, kein Production-Deployment.
 
 ---
