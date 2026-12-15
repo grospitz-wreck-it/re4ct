@@ -1,12 +1,12 @@
 import createMiddleware from 'next-intl/middleware';
 import {createServerClient} from '@supabase/ssr';
-import {NextRequest} from 'next/server';
+import {NextRequest, NextResponse} from 'next/server';
 import {routing} from './i18n/routing';
 
 const handleI18nRouting = createMiddleware(routing);
 
 export default async function proxy(request: NextRequest) {
-  const response = handleI18nRouting(request);
+  let response = handleI18nRouting(request);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
@@ -22,7 +22,25 @@ export default async function proxy(request: NextRequest) {
       }
     }
   });
-  await supabase.auth.getUser();
+
+  // Refresh/validate the Supabase session before deciding whether a route is protected.
+  const {data: {user}} = await supabase.auth.getUser();
+  const pathname = request.nextUrl.pathname;
+  const isWorkspaceRoute = /^\/(?:de\/|en\/)?workspace(?:\/|$)/.test(pathname);
+
+  if (isWorkspaceRoute && !user) {
+    const localePrefix = pathname.startsWith('/en/') ? '/en' : '';
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = localePrefix + '/login';
+    loginUrl.search = '';
+    loginUrl.searchParams.set('next', pathname + request.nextUrl.search);
+
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    // Keep refreshed/cleared Supabase cookies when replacing the i18n response with a redirect.
+    response.cookies.getAll().forEach(cookie => redirectResponse.cookies.set(cookie));
+    return redirectResponse;
+  }
+
   return response;
 }
 
