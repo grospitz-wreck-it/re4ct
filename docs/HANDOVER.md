@@ -702,3 +702,22 @@
 - Vercel Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY: https://re4ct-2py8o0yqh-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 Build erfolgreich; npm-Warnungen zu cache-dir und install-scripts blieben nicht-blockierend.
 - Kein Mailversand im Rahmen des Fixes ausgelöst. Kein Merge nach main, kein Production-Deployment.
 - Nächster Schritt: Einladung direkt in der Preview erneut mit einer gültigen E-Mail-Adresse erstellen und Zustellung/Annahme testen.
+
+
+## 2026-12-15 – KI-Wizard: mobile Diktat / Bildbeschreibung
+
+- Ausgangspunkt: `src/components/workspace/ai-wizard.tsx`.
+- Problemursachen im bisherigen Ablauf:
+  - Der Diktatmodus wechselte nach dem Briefing automatisch auf `visual`, bot aber keine sichtbare Möglichkeit, zurück zum Briefing zu wechseln.
+  - Die Generieren-Schaltfläche und `run()` verlangten immer Text im Briefing-Feld. Ein allein ausgefüllter Bildprompt konnte deshalb nicht gestartet werden.
+- Umsetzung auf Branch `fix/ai-wizard-mobile-dictation`:
+  - Explizite Moduswahl „Text / Beitrag“ und „Bildbeschreibung“; Wechsel jederzeit möglich, beide Texteingaben bleiben erhalten.
+  - Beim Wechsel während einer Aufnahme wird diese beendet, der Zielmodus aktualisiert und ein alter Mikrofonfehler zurückgesetzt.
+  - Bildgenerierung kann auch dann gestartet werden, wenn nur die Bildbeschreibung ausgefüllt ist; der Bildprompt wird in diesem Fall als Eingabe für den KI-Aufruf verwendet.
+  - Mikrofon-Button behält das Tap-to-toggle-Prinzip (einmal starten, erneut stoppen); `touch-manipulation` ergänzt.
+- Code-Commit: `87bd20ed9d237463d733568e6423d4049bb0c5d1` – `fix(ai-wizard): stabilize mobile dictation modes`.
+- Preview-Build: `dpl_DaEcXHz9GjRkELev6wp5q5F9u75a` – **READY**.
+- Preview: https://re4ct-3jxrpx5cy-grospitz-wreck-its-projects.vercel.app
+- Build: Next.js compile erfolgreich, TypeScript erfolgreich, 31/31 statische Seiten generiert.
+- Noch offen: echte Aufnahme-/Transkriptionsprüfung auf iOS Safari und Android Chrome. Die SpeechRecognition-Verfügbarkeit und Berechtigungsdialoge bleiben browser-/betriebssystemabhängig; die UI-Moduswahl ist responsive, die Browser-Spracherkennung selbst wird nicht künstlich zwischen Desktop und Mobile unterschieden.
+- Nächster Schritt: Preview auf einem Mobilgerät testen (Briefing diktieren, auf Bildbeschreibung wechseln, Bildprompt diktieren, zurückwechseln, nur mit Bildprompt generieren). Erst nach Abnahme nach `main` übernehmen.
