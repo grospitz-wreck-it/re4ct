@@ -53,7 +53,7 @@ async function generateCloudflareImage(prompt:string){
  if(!account||!token)throw new AiImageGenerationError();
  let response:Response;
  try{
-  response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/run/'+encodeURIComponent(imageModel),{
+  response=await fetch('https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/run/'+imageModel,{
    method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify({prompt,steps:4}),signal:AbortSignal.timeout(35_000),cache:'no-store'
   });
@@ -61,7 +61,7 @@ async function generateCloudflareImage(prompt:string){
  let data:any=null;try{data=await response.json();}catch{}
  const encoded=typeof data?.result==='string'?data.result:typeof data?.result?.image==='string'?data.result.image:'';
  if(!response.ok||!encoded)throw new AiImageGenerationError();
- const base64=encoded.replace(/^data:image\\/jpeg;base64,/i,'').trim();
+ const base64=(encoded.startsWith('data:image/jpeg;base64,')?encoded.slice('data:image/jpeg;base64,'.length):encoded).trim();
  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(base64))throw new AiImageGenerationError();
  const bytes=Buffer.from(base64,'base64');
  if(bytes.length<1024||bytes.length>10*1024*1024)throw new AiImageGenerationError();
