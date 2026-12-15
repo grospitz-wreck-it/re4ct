@@ -1,3 +1,21 @@
+## Resend: automatischer Versand von Workspace-Einladungen (15.12.2026)
+
+- Resend-Domain und API-Key wurden vom Nutzer als verifiziert bzw. in Vercel hinterlegt bestätigt. Secret-Wert wurde nicht ausgelesen oder protokolliert.
+- createInvitation speichert die Einladung zuerst in Supabase (Token bleibt ausschließlich gehasht in der DB), erzeugt anschließend den Link und sendet über die Resend-HTTP-API eine transaktionale E-Mail. Kein zusätzliches SDK/Package.
+- Absender: re4ct <team@re4ct.app>. E-Mail-Text und HTML sind deutsch/englisch; Locale wird vom Team-Formular übergeben. Link bleibt bei Versandfehler zum manuellen Teilen verfügbar. Fehler werden serverseitig ohne Token protokolliert; Resend-Fehlerdetails werden gekürzt geloggt.
+- Resend-Request verwendet eine Idempotency-Key auf Basis der Einladung-ID. Ein fehlender Key oder ein API-Fehler erzeugt keine falsche Versand-Erfolgsmeldung.
+- Preview-Host wird für Einladungslinks priorisiert, damit Test-Einladungen nicht versehentlich auf Production zeigen. Außerhalb Preview bleibt NEXT_PUBLIC_SITE_URL maßgeblich.
+- UI zeigt Versandstatus bzw. manuellen Fallback in Deutsch und Englisch. Keine E-Mail wurde während der Implementierung ausgelöst; keine Test-Empfängeradresse verwendet.
+- Code-Commits/Builds:
+  - bdd79f63cba6e197caeb3899789855053e3d4efe — Resend-Aufruf in Server Action. Preview dpl_D58R1ReiaRx6zEfDaSoin3pVXPRJ READY: https://re4ct-28wry9ryb-grospitz-wreck-its-projects.vercel.app
+  - fa4534a76d2dc26220cc791cab957fcaae1ed582 — UI-Versandstatus. Preview dpl_9xd5tP5AcuvCWPiNd32vujuvAMEf READY: https://re4ct-qufqiwfie-grospitz-wreck-its-projects.vercel.app
+  - 03fb720177a493367528356e045e590fe17ab700 — Korrektur: Versandfehler wird nicht als erfolgreicher Mailversand dargestellt. Preview dpl_4jVmNK9Ns2YwaqrcNraL6uSP3JP4 READY: https://re4ct-dx8z0a33d-grospitz-wreck-its-projects.vercel.app
+- Buildstatus für alle drei Commits: Vercel Next.js Preview jeweils READY. Die Buildbestätigung belegt Compile/Deployment, nicht die tatsächliche Zustellung einer E-Mail.
+- Noch offen: Supabase-Migration 20261215110000_workspace_invitations.sql ist laut bisherigem Stand nicht angewendet. Ohne Migration funktioniert das Erstellen/Versenden einer Einladung weiterhin nicht. Migration vor Live-Test sorgfältig auf bestehende workspace_memberships-DML-Flows prüfen.
+- Nächster Test nach Migration: Preview öffnen, eine kontrollierte Testeinladung an eine vom Nutzer freigegebene Adresse senden, Resend-Event/Inbox prüfen, Link öffnen, Login/Registrierung und einmalige Annahme verifizieren. Kein Merge nach main, keine Production-Änderung ohne Freigabe.
+- Branch: feat/workspace-team. Letzter Code-Commit: 03fb720177a493367528356e045e590fe17ab700.
+
+---
 ## AI-Wizard: transparente Fortschrittsanzeige (15.12.2026)
 
 - Nutzerfeedback: Die mehrstufige Erstellung dauerte zu lange, ohne dass erkennbar war, was gerade passiert. Der Wizard zeigt jetzt den aktuellen Verarbeitungsschritt mit kurzer Erklärung und grober Zeitspanne.
