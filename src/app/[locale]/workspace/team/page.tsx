@@ -19,7 +19,7 @@ export default async function TeamPage({params}:{params:Promise<{locale:string}>
   const [{data:members},{data:invitations},{data:{users}}]=await Promise.all([
     admin.from('workspace_memberships').select('user_id,role,created_at')
       .eq('workspace_id',workspaceId).order('created_at'),
-    admin.from('workspace_invitations').select('id,email,role,expires_at,created_at')
+    admin.from('workspace_invitations').select('id,email,role,invitee_name,expires_at,created_at')
       .eq('workspace_id',workspaceId).is('accepted_at',null).is('revoked_at',null).order('created_at',{ascending:false}),
     admin.auth.admin.listUsers({perPage:1000})
   ]);

@@ -140,3 +140,11 @@
 - Server Action validiert E-Mail-Adressen mit /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/; Backslashes im Regex dürfen nicht doppelt maskiert werden.
 - Formularfelder email und role müssen als benannte FormData-Felder übermittelt werden.
 - Fix-Commit afc2175ccd97b7358a6f491b81de1ac5bee8eec5 auf feat/workspace-team; Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY. Nach jedem Build HANDOVER aktualisieren.
+
+
+## Workspace-Team – Einladungsnamen, Resend-Templates und Rollen
+- Einladung kann optional einen Anzeigenamen erfassen; dieser wird in `workspace_invitations.invitee_name` gespeichert und in offenen Einladungen dargestellt.
+- Einladungs-E-Mails verwenden veröffentlichte DE-/EN-Resend-Templates statt Inline-HTML. Template-Variablen: `ROLE` und `INVITE_URL`; keine Test-E-Mail ohne ausdrückliche Freigabe.
+- Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf ausschließlich Editor-Mitglieder verwalten. Diese Regeln sind serverseitig zu erzwingen.
+- Locale-erhaltende Einladungslinks: DE `/workspace/invite/[token]`, EN `/en/workspace/invite/[token]`.
+- Jede sichtbare Änderung bleibt zweisprachig (DE/EN).

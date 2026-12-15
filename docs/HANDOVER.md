@@ -1,3 +1,13 @@
+## Workspace-Team: Resend-Templates, Einladungsname und Rollenrechte (15.12.2026)
+
+- In Arbeit auf `feat/workspace-team` auf Basis `d0c3286ec4640a605af5e1e302ae7e93fd7aadc1`.
+- Supabase Production-Migration `20261215170000_workspace_invitee_name` angewendet und Spalte `workspace_invitations.invitee_name` als nullable text verifiziert.
+- Beide Resend-Templates veröffentlicht: DE `4d9efaca-0803-4b25-9612-449d54579e55`, EN `02052911-8379-400f-b4cc-a740b2bc2a87`. Versand wird von Inline-HTML auf Template-ID plus `ROLE`/`INVITE_URL` umgestellt. Kein Testversand ausgelöst.
+- Optionaler Einladungsname und Anzeige in offenen Einladungen. Nur Owner darf Admin-Einladungen vergeben bzw. Admin-Rollen vergeben/ändern; Admin verwaltet Editoren. Locale-erhaltende Einladungsroute bleibt `/workspace/invite/[token]` (DE) bzw. `/en/workspace/invite/[token]` (EN).
+- Build/Commit/Preview-Verifikation folgen. Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
 ## Workspace-Einladungen – Preview-Build erfolgreich (15.12.2026)
 
 - Fehlerursache im vorherigen Build war die alte, doppelte Route `/[locale]/invite/[token]`, die die geänderte Server Action mit unvollständiger Argumentbindung aufrief.

@@ -20,14 +20,15 @@ async function context() {
 }
 
 export async function createInvitation(formData: FormData) {
-  const {user,workspaceId} = await context();
+  const {user,workspaceId,role:actorRole} = await context();
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
+  const inviteeName = String(formData.get('invitee_name') || '').trim().slice(0,120);
   const locale = String(formData.get('locale') || 'de') === 'en' ? 'en' : 'de';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return {success:false as const,emailSent:false,error:locale==='en'?'Please enter a valid email address.':'Bitte gib eine gültige E-Mail-Adresse ein.'};
-  if (!['admin','editor'].includes(role))
-    return {success:false as const,emailSent:false,error:locale==='en'?'Invalid role.':'Ungültige Rolle.'};
+  if (!['admin','editor'].includes(role) || (role==='admin' && actorRole!=='owner'))
+    return {success:false as const,emailSent:false,error:locale==='en'?'You are not allowed to assign this role.':'Du darfst diese Rolle nicht vergeben.'};
 
   const admin = createAdminClient();
   const {data:existing} = await admin.from('workspace_memberships').select('user_id').eq('workspace_id',workspaceId);
@@ -41,7 +42,7 @@ export async function createInvitation(formData: FormData) {
   const token = randomBytes(32).toString('base64url');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   const {data:invitation,error} = await admin.from('workspace_invitations').insert({
-    workspace_id:workspaceId,email,role,token_hash:tokenHash,invited_by:user.id,
+    workspace_id:workspaceId,email,role,invitee_name:inviteeName||null,token_hash:tokenHash,invited_by:user.id,
     expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()
   }).select('id').single();
   if (error || !invitation) {
@@ -56,7 +57,8 @@ export async function createInvitation(formData: FormData) {
   const origin=process.env.VERCEL_ENV==='preview'
     ? (previewOrigin||process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app')
     : (process.env.NEXT_PUBLIC_SITE_URL||previewOrigin||'https://re4ct.app');
-  const inviteUrl=origin+'/invite/'+token;
+  const invitePath=locale==='en'?'/en/workspace/invite/':'/workspace/invite/';
+  const inviteUrl=origin+invitePath+token;
   const roleLabel=role==='admin'?'Admin':'Editor';
   const resendKey=process.env.RESEND_API_KEY;
 
@@ -65,18 +67,12 @@ export async function createInvitation(formData: FormData) {
     return {success:true as const,inviteUrl,email,emailSent:false,emailError:locale==='en'?'Email delivery is not configured yet.':'E-Mail-Versand ist noch nicht konfiguriert.'};
   }
 
-  const copy = locale==='en'
-    ? {subject:'You have been invited to re4ct',heading:'Your team is waiting for you.',intro:'You have been invited to join a shared re4ct workspace as',button:'Accept invitation',expiry:'This invitation link expires in seven days. If you were not expecting this invitation, you can ignore this email.',fallback:'If the button does not work, copy this link into your browser:'}
-    : {subject:'Du wurdest zu re4ct eingeladen',heading:'Dein Team wartet auf dich.',intro:'Du wurdest eingeladen, einem gemeinsamen re4ct-Workspace beizutreten – als',button:'Einladung annehmen',expiry:'Dieser Einladungslink ist sieben Tage gültig. Wenn du diese Einladung nicht erwartet hast, kannst du diese E-Mail ignorieren.',fallback:'Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:'};
-  const safeUrl=inviteUrl.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-  const safeEmail=email.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]||c));
-  const html=`<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#171717"><p style="font-size:12px;font-weight:700;letter-spacing:3px;color:#e9167b">re4ct</p><h1 style="font-size:28px;line-height:1.2">${copy.heading}</h1><p>${copy.intro} <strong>${roleLabel}</strong>.</p><p style="margin:32px 0"><a href="${safeUrl}" style="display:inline-block;background:#171717;color:#fff;text-decoration:none;padding:14px 22px;border-radius:999px;font-weight:700">${copy.button}</a></p><p style="font-size:13px;color:#666">${copy.expiry}</p><p style="font-size:13px;color:#666">${copy.fallback}<br/><a href="${safeUrl}">${safeUrl}</a></p><p style="font-size:12px;color:#999">re4ct · ${safeEmail}</p></div>`;
-  const textBody=`${copy.heading}\\n\\n${copy.intro} ${roleLabel}.\\n\\n${copy.button}: ${inviteUrl}\\n\\n${copy.expiry}\\n`;
+  const templateId=locale==='en'?'02052911-8379-400f-b4cc-a740b2bc2a87':'4d9efaca-0803-4b25-9612-449d54579e55';
   try {
     const response=await fetch('https://api.resend.com/emails',{
       method:'POST',
       headers:{Authorization:`Bearer ${resendKey}`,'Content-Type':'application/json','Idempotency-Key':`workspace-invitation-${invitation.id}`},
-      body:JSON.stringify({from:'re4ct <team@re4ct.app>',to:[email],subject:copy.subject,html,text:textBody})
+      body:JSON.stringify({from:'re4ct <team@re4ct.app>',to:[email],template:{id:templateId,variables:{ROLE:roleLabel,INVITE_URL:inviteUrl}}})
     });
     if (!response.ok) {
       const details=await response.text();
@@ -108,7 +104,7 @@ export async function updateMemberRole(formData: FormData) {
   const {data:target}=await admin.from('workspace_memberships').select('role')
     .eq('workspace_id',workspaceId).eq('user_id',userId).maybeSingle();
   if(!target || target.role==='owner') throw new Error('Die Owner-Rolle kann hier nicht geändert werden.');
-  if(role==='admin' && target.role==='admin' && nextRole==='editor') {
+  if(role==='admin' && (target.role==='admin' || nextRole==='admin')) {
     // Admins may manage members, but cannot demote another admin.
     throw new Error('Nur der Owner darf Admins herabstufen.');
   }
@@ -132,13 +128,14 @@ export async function removeMember(formData: FormData) {
   revalidatePath('/workspace/team');
 }
 
-export async function acceptInvitation(token: string) {
+export async function acceptInvitation(token: string, locale: string='de') {
   const supabase=await createClient();
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();
-  if(!user) redirect('/login?next='+encodeURIComponent('/invite/'+token));
+  const prefix=locale==='en'?'/en':'';
+  if(!user) redirect(prefix+'/login?next='+encodeURIComponent('/workspace/invite/'+token));
   const hash=createHash('sha256').update(token).digest('hex');
   const {data:workspaceId,error}=await supabase.rpc('accept_workspace_invitation',{p_token_hash:hash});
-  if(error || !workspaceId) redirect('/invite/'+token+'?error=invalid');
-  redirect('/workspace');
+  if(error || !workspaceId) redirect(prefix+'/workspace/invite/'+token+'?error=invalid');
+  redirect(prefix+'/workspace');
 }
