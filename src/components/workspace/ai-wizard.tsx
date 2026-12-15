@@ -204,7 +204,7 @@ export function AiWizard(){
    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
-   window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id)+(uploadProblem?'&error=ai_media_upload':''));
+   window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
    setError({title:aborted?'Die Anfrage dauert zu lange.':'Der Entwurf konnte nicht erstellt werden.',detail:aborted?'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
