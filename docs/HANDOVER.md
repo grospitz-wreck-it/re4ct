@@ -892,3 +892,11 @@
   - Diagnose: Bei „Aufnahme konnte nicht gestartet werden" wird der Fehlercode in Klammern angehängt (z. B. `(audio-capture)`); einzige sichtbare UI-Änderung, nach der Fehlersuche wieder entfernbar.
   - Unverändert: kein Auto-Wechsel, Überschreiben nur des gewählten Feldes, kein Permissions-API-Gate.
 - Prüfung laut lokalem Patch: `tsc --noEmit` sauber, ESLint ohne neue Befunde. Vercel-Build und iPhone-Test stehen noch aus.
+
+## AI Wizard – Diktat: Transkript aus allen Ergebnissen + temporäre Diagnose (2026-12-15)
+
+- Befund nach v2 (`c2a2797`, deployt): Zweite Aufnahme (Bild) startet (Button pink), aber es erscheint kein Text.
+- Änderung (nur Diktatlogik): `onresult` baut das Transkript aus allen Ergebnissen der laufenden Aufnahme (final und nicht final) statt nur aus `isFinal`-Ergebnissen; so hängt der Text nicht davon ab, dass WebKit Ergebnisse als final markiert. Live-Text erscheint zudem schon während der Aufnahme im gewählten Feld.
+- TEMPORÄR: kleine Ereigniszeile unter dem Mikrofon (`micDebug`, z. B. `go-visual start audio speech R2/f0 stop R2/f1 end`). Zeigt, welche SpeechRecognition-Events iOS liefert. Nach erfolgreicher Geräteprüfung entfernen (State `micDebug`/`micDebugRef`, `dbg()`, Aufrufe, `<p>`-Zeile, `onaudiostart`/`onspeechstart` im Typ).
+- Prüfung: `tsc --noEmit` sauber, ESLint ohne neue Befunde. Gerätetest steht aus.
+

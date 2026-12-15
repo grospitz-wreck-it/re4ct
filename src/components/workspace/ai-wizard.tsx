@@ -8,7 +8,7 @@ import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,Magic
 type SpeechRecognitionLike = {
  continuous:boolean; interimResults:boolean; lang:string;
  onresult:((event:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>} )=>void)|null;
- onstart:(()=>void)|null; onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
+ onstart:(()=>void)|null; onaudiostart?:(()=>void)|null; onspeechstart?:(()=>void)|null; onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
  start:()=>void; stop:()=>void; abort:()=>void;
 };
 type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
@@ -73,6 +73,9 @@ export function AiWizard(){
  const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
  const [micErrorCode,setMicErrorCode]=useState<string|null>(null);
+ // TEMPORARY diagnostics: last speech events, shown under the microphone. Remove once dictation is verified on iOS.
+ const [micDebug,setMicDebug]=useState('');
+ const micDebugRef=useRef<string[]>([]);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const [filePreviewUrls,setFilePreviewUrls]=useState<string[]>([]);
  const [activeFileIndex,setActiveFileIndex]=useState<number|null>(null);
@@ -109,6 +112,7 @@ export function AiWizard(){
   setDictationStage(stage);
   setMicError(null);
  }
+ function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-14);setMicDebug(micDebugRef.current.join(' '));}
  function clearPendingDictation(){
   pendingDictationRef.current=null;
   if(pendingTimerRef.current){clearTimeout(pendingTimerRef.current);pendingTimerRef.current=null;}
@@ -116,6 +120,7 @@ export function AiWizard(){
  function stopDictation(){
   clearPendingDictation();
   setListening(false);
+  dbg('stop');
   const recognition=recognitionRef.current;
   if(recognition){
    try{recognition.stop();}
@@ -131,17 +136,24 @@ export function AiWizard(){
    recognition=new Recognition();
    recognition.onresult=(event)=>{
     const session=dictationRef.current;
-    if(!session)return;
-    for(let i=event.resultIndex;i<event.results.length;i++){
+    if(!session){dbg('R-orphan');return;}
+    // Rebuild the transcript from every result of this recording (final or not): WebKit may not flag results as final.
+    let text='';
+    let finals=0;
+    for(let i=0;i<event.results.length;i++){
      const transcript=event.results[i][0]?.transcript?.trim()||'';
-     if(event.results[i].isFinal&&transcript)session.text=[session.text,transcript].filter(Boolean).join(' ');
+     if(event.results[i].isFinal)finals++;
+     if(transcript)text=[text,transcript].filter(Boolean).join(' ');
     }
+    dbg('R'+event.results.length+'/f'+finals);
     // A recording replaces only the prompt selected when it was started.
-    if(session.text.trim()){
-     if(session.target==='briefing')setInput(session.text.trim());else setVisualPrompt(session.text.trim());
+    session.text=text;
+    if(text){
+     if(session.target==='briefing')setInput(text);else setVisualPrompt(text);
     }
    };
    recognition.onerror=(event)=>{
+    dbg('E:'+event.error);
     setListening(false);
     if(event.error==='not-allowed'||event.error==='service-not-allowed'){
      setMicPermission('denied');
@@ -152,7 +164,11 @@ export function AiWizard(){
      setMicError('startFailed');
     }
    };
+   recognition.onstart=()=>dbg('start');
+   recognition.onaudiostart=()=>dbg('audio');
+   recognition.onspeechstart=()=>dbg('speech');
    recognition.onend=()=>{
+    dbg('end');
     dictationRef.current=null;
     setListening(false);
     const pending=pendingDictationRef.current;
@@ -167,6 +183,7 @@ export function AiWizard(){
   setMicError(null);
   setMicErrorCode(null);
   try{
+   dbg('go-'+target);
    recognition.start();
    setListening(true);
   }catch(error){
@@ -186,12 +203,14 @@ export function AiWizard(){
   if(dictationRef.current){
    // The previous recording is still finishing: start as soon as the browser reports `end` (fallback: recreate after 1.5 s).
    pendingDictationRef.current={target:dictationStage,lang};
+   dbg('wait');
    setMicError(null);
    setListening(true);
    pendingTimerRef.current=setTimeout(()=>{
     const pending=pendingDictationRef.current;
     clearPendingDictation();
     if(!pending)return;
+    dbg('fallback');
     const stale=recognitionRef.current;
     recognitionRef.current=null;
     dictationRef.current=null;
@@ -342,6 +361,7 @@ export function AiWizard(){
          <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
          <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
         </div>
+        {micDebug&&<p className="text-center text-[10px] text-black/35">{micDebug}</p>}
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
         {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}{micErrorCode&&' ('+micErrorCode+')'}</p>}
