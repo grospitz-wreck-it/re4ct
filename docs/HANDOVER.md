@@ -1,3 +1,13 @@
+## Cloudflare Gemma-Vision: Bilddatenformat korrigiert (15.12.2026)
+
+- Ursache für Cloudflare HTTP 400 / Fehlercode 6004: `/api/ai/generate` hat private R2-Bilder bisher als signierte HTTPS-URLs in `image_url.url` an Gemma übergeben. Die Cloudflare-Modellvalidierung erwartet in diesem Feld Bilddaten als Data-URL (z. B. `data:image/jpeg;base64,...`); Cloudflare weist externe Bild-URLs mit 6004 zurück.
+- Fix in `src/app/api/ai/generate/route.ts`: Bilder werden nach der bestehenden Workspace-/Content-Piece-Prüfung serverseitig aus R2 gelesen (`getR2ObjectBytes`), auf unterstützte MIME-Typen JPEG/PNG/WebP und Größen geprüft und als Base64-Data-URLs an Gemma übergeben. Summierte Asset-Grenze: 10 MB. Kein R2-Objekt wird öffentlich gemacht; keine Änderung an den R2-Berechtigungen.
+- Keine DB-Migration, keine neuen Environment-Variablen, keine zusätzliche Dependency. Die bestehende R2-Byte-Lesehilfe wurde wiederverwendet.
+- Build: Vercel Preview Deployment `dpl_9fW9J79T2ZvvsVgcZ9qXL1zJK65Q`, Commit `6c30fef37b86f225929cd3546b8e98ef3305384a`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,6s), 27/27 statische Seiten generiert. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts waren nicht blockierend.
+- Wichtig: Der Build bestätigt die Code-/Typprüfung, nicht den Live-Aufruf mit einem echten R2-Bild. Die funktionale Abnahme steht noch aus.
+- Nächster Schritt: Preview mit einem realen Bild im Content Wizard testen. Erwartung: kein 6004 mehr; Gemma analysiert das Bild. Falls weiter ein Providerfehler auftritt, zuerst die vollständige Cloudflare-Fehlermeldung samt Modell und Request-Pfad sichern.
+- Folge-Chat zuerst lesen: dieses Handover, `src/app/api/ai/generate/route.ts`, `src/lib/r2.ts`, `src/lib/ai/provider.ts` und das Root-Manifest.
+
 ## Mikrofonbedienung im KI-Wizard (15.12.2026)
 
 - Die Spracheingabe wurde von Press-and-hold (Pointer-Down/Pointer-Up) auf Click-to-toggle umgestellt: ein Klick startet die Web-Speech-Aufnahme, der nächste beendet sie. Damit ist die Bedienung auch mit Maus und Trackpad zuverlässig erreichbar.
