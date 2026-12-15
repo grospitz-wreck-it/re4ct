@@ -150,22 +150,23 @@ export async function getInvitationDetails(token: string) {
   return {valid:true as const,email:invitation.email,role:invitation.role,inviteeName:invitation.invitee_name,workspaceName:workspace?.name||'re4ct Workspace'};
 }
 
-export async function registerInvitedUser(token: string, name: string, password: string) {
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || name.trim().length<2 || name.trim().length>120 || password.length<8 || password.length>128) return {success:false as const,error:'Bitte prüfe Name und Passwort.'};
+export async function registerInvitedUser(token: string, name: string, password: string, locale: string) {
+  const en=locale==='en';
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || name.trim().length<2 || name.trim().length>120 || password.length<8 || password.length>128) return {success:false as const,error:en?'Please check your name and password.':'Bitte prüfe Name und Passwort.'};
   const details=await getInvitationDetails(token);
-  if(!details.valid) return {success:false as const,error:'Diese Einladung ist ungültig oder abgelaufen.'};
+  if(!details.valid) return {success:false as const,error:en?'This invitation is invalid or expired.':'Diese Einladung ist ungültig oder abgelaufen.'};
   const admin=createAdminClient();
   for(let page=1;page<=20;page++){
     const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
-    if(error) return {success:false as const,error:'Der Account konnte gerade nicht geprüft werden.'};
-    if(data.users.some(user=>user.email?.toLowerCase()===details.email.toLowerCase())) return {success:false as const,code:'account_exists' as const,error:'Für diese E-Mail gibt es bereits einen Account. Bitte melde dich an.'};
+    if(error) return {success:false as const,error:en?'The account could not be verified right now.':'Der Account konnte gerade nicht geprüft werden.'};
+    if(data.users.some(user=>user.email?.toLowerCase()===details.email.toLowerCase())) return {success:false as const,code:'account_exists' as const,error:en?'An account already exists for this email. Please sign in.':'Für diese E-Mail gibt es bereits einen Account. Bitte melde dich an.'};
     if(data.users.length<1000) break;
   }
   const {data,error}=await admin.auth.admin.createUser({email:details.email,password,email_confirm:true,user_metadata:{full_name:name.trim()}});
   if(error || !data.user){
     if(error?.message.toLowerCase().includes('already')) return {success:false as const,code:'account_exists' as const,error:'Für diese E-Mail gibt es bereits einen Account. Bitte melde dich an.'};
     console.error('[workspace-invitation] invited account creation failed',{status:error?.status||'unknown'});
-    return {success:false as const,error:'Der Account konnte nicht erstellt werden. Bitte versuche es erneut.'};
+    return {success:false as const,error:en?'The account could not be created. Please try again.':'Der Account konnte nicht erstellt werden. Bitte versuche es erneut.'};
   }
   return {success:true as const,email:details.email};
 }

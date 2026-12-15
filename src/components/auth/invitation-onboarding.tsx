@@ -12,11 +12,11 @@ export function InvitationOnboarding({token,locale,email,inviteeName,role,worksp
  async function submit(event:React.FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError('');try{
   const supabase=createClient();
   if(mode==='register'){if(password!==confirm){setError(en?'Passwords do not match.':'Die Passwörter stimmen nicht überein.');return;}
-   const created=await registerInvitedUser(token,name,password);
-   if(!created.success){if(created.code==='account_exists')setMode('login');setError(created.error||'');return;}
+   const created=await registerInvitedUser(token,name,password,locale);
+   if(!created.success){if('code' in created && created.code==='account_exists')setMode('login');setError(created.error||'');return;}
   }
   const {error:authError}=await supabase.auth.signInWithPassword({email,password});
-  if(authError){setError(en?'Sign-in failed. Please check your password.':'Anmeldung fehlgeschlagen. Bitte prüfe dein Passwort.');return;}
+  if(authError){if(mode==='register')setMode('login');setError(en?'The account was created, but sign-in failed. Please sign in with your new password.':'Der Account wurde erstellt, aber die Anmeldung ist fehlgeschlagen. Bitte melde dich mit deinem neuen Passwort an.');return;}
   setSignedEmail(email);await finish();
  }catch{setError(en?'Something went wrong. Please try again.':'Das hat leider nicht funktioniert. Bitte versuche es erneut.');}finally{setBusy(false);}}
  async function switchAccount(){setBusy(true);const {error}=await createClient().auth.signOut();if(error)setError(en?'Could not switch account.':'Abmelden nicht möglich.');else setSignedEmail(null);setBusy(false);}
