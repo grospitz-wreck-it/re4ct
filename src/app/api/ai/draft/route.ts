@@ -23,7 +23,7 @@ export async function POST(request:Request){
  const hook=typeof body.hook==='string'?body.hook.trim().slice(0,500):'';
  const caption=typeof body.caption==='string'?body.caption.trim().slice(0,10000):'';
  const cta=typeof body.cta==='string'?body.cta.trim().slice(0,500):'';
- const hashtags=Array.isArray(body.hashtags)?body.hashtags.filter((tag:unknown)=>typeof tag==='string').slice(0,30).map((tag:string)=>tag.replace(/^#/,'').replace(/[^\\p{L}\\p{N}_]/gu,'').slice(0,60)).filter(Boolean):[];
+ const hashtags=Array.isArray(body.hashtags)?body.hashtags.filter((tag:unknown)=>typeof tag==='string').slice(0,30).map((tag:string)=>tag.replace(/^#/,'').replace(/[^a-zA-Z0-9_äöüÄÖÜß]/g,'').slice(0,60)).filter(Boolean):[];
  const canvasDocument=body.canvasDocument;
  if(!caption||!validCanvas(canvasDocument))return NextResponse.json({error:'Der Entwurf enthält keine gültigen Inhalte oder Designdaten.'},{status:400});
  const {data:brand}=await supabase.from('brands').select('id').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
