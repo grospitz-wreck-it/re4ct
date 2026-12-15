@@ -238,3 +238,9 @@
 - Die Antwort bleibt weiterhin eine ungespeicherte, nicht veröffentlichte Empfehlung. Die drei Skill-Ausgabestrukturen werden nicht verändert.
 - Build-/Live-KI-Test nach Commit noch ausstehend. JSON-Modus ist eine Formatvorgabe, keine Garantie für semantische Schema-Validität; API-UI-Abnahme mit allen drei Skills bleibt erforderlich.
 - Quelle: Cloudflare Workers AI JSON Mode und Gemma 4 Modell-API-Spezifikation.
+
+
+### Build-Nachtrag – Syntaxkorrektur (15.12.2026)
+- Der erste Build des JSON-Modus-Patches schlug mit „Unterminated template“ in `src/lib/ai/provider.ts` fehl. Ursache war ein fehlerhaft escaptes Template-Literal in der URL-Zusammensetzung.
+- URL-Erzeugung auf String-Konkatenation umgestellt; keine Änderung an Provider-Konfiguration oder Secrets.
+- Folge-Build für den Korrekturcommit läuft/steht aus. Bis READY wird die KI-Funktion nicht als repariert oder live bestätigt.
