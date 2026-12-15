@@ -20,7 +20,7 @@ async function context() {
 }
 
 export async function createInvitation(formData: FormData) {
-  const {user,workspaceId,role:actorRole} = await context();
+  const {user,workspaceId} = await context();
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
   const locale = String(formData.get('locale') || 'de') === 'en' ? 'en' : 'de';
@@ -28,8 +28,6 @@ export async function createInvitation(formData: FormData) {
     return {success:false as const,emailSent:false,error:locale==='en'?'Please enter a valid email address.':'Bitte gib eine gültige E-Mail-Adresse ein.'};
   if (!['admin','editor'].includes(role))
     return {success:false as const,emailSent:false,error:locale==='en'?'Invalid role.':'Ungültige Rolle.'};
-  if (actorRole === 'admin' && role === 'admin')
-    return {success:false as const,emailSent:false,error:locale==='en'?'Only the workspace owner can invite admins.':'Nur der Workspace-Owner darf Admins einladen.'};
 
   const admin = createAdminClient();
   const {data:existing} = await admin.from('workspace_memberships').select('user_id').eq('workspace_id',workspaceId);
@@ -58,8 +56,7 @@ export async function createInvitation(formData: FormData) {
   const origin=process.env.VERCEL_ENV==='preview'
     ? (previewOrigin||process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app')
     : (process.env.NEXT_PUBLIC_SITE_URL||previewOrigin||'https://re4ct.app');
-  const localePrefix=locale==='en'?'/en':'';
-  const inviteUrl=origin+localePrefix+'/workspace/invite/'+token;
+  const inviteUrl=origin+'/invite/'+token;
   const roleLabel=role==='admin'?'Admin':'Editor';
   const resendKey=process.env.RESEND_API_KEY;
 
@@ -107,7 +104,6 @@ export async function updateMemberRole(formData: FormData) {
   const {workspaceId,role} = await context();
   const userId=String(formData.get('userId')||''), nextRole=String(formData.get('role')||'');
   if(!['admin','editor'].includes(nextRole)) throw new Error('Ungültige Rolle.');
-  if(role==='admin' && nextRole==='admin') throw new Error('Nur der Owner darf Admin-Rechte vergeben.');
   const admin=createAdminClient();
   const {data:target}=await admin.from('workspace_memberships').select('role')
     .eq('workspace_id',workspaceId).eq('user_id',userId).maybeSingle();
@@ -136,15 +132,13 @@ export async function removeMember(formData: FormData) {
   revalidatePath('/workspace/team');
 }
 
-export async function acceptInvitation(token: string, locale: string) {
+export async function acceptInvitation(token: string) {
   const supabase=await createClient();
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();
-  const localePrefix=locale==='en'?'/en':'';
-  const invitePath=localePrefix+'/workspace/invite/'+token;
-  if(!user) redirect(localePrefix+'/login?next='+encodeURIComponent(invitePath));
+  if(!user) redirect('/login?next='+encodeURIComponent('/invite/'+token));
   const hash=createHash('sha256').update(token).digest('hex');
   const {data:workspaceId,error}=await supabase.rpc('accept_workspace_invitation',{p_token_hash:hash});
-  if(error || !workspaceId) redirect(invitePath+'?error=invalid');
-  redirect(localePrefix+'/workspace');
+  if(error || !workspaceId) redirect('/invite/'+token+'?error=invalid');
+  redirect('/workspace');
 }

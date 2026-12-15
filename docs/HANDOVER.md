@@ -1,3 +1,10 @@
+## Workspace-Einladungen – Legacy-Routen-Fix (15.12.2026)
+
+- Preview-Build für Commit `3fc0f5483b1cf37c4d475eaf14441ccaecdfc2b9` schlug in TypeScript fehl: Die ältere Route `/[locale]/invite/[token]` bindet `acceptInvitation` noch mit nur dem Token, während die Action inzwischen zusätzlich die Locale erwartet.
+- Ursache eingegrenzt: Es gibt zwei Einladungsrouten. Die E-Mail verweist auf die kanonische Route `/[locale]/workspace/invite/[token]`; die alte Route bleibt als Kompatibilitäts-Redirect bestehen und leitet nun locale-erhaltend auf die kanonische Route weiter.
+- Der vorherige Build ist fehlgeschlagen; gemäß Projektregel wurden bis zur ausdrücklichen Nutzerfreigabe keine weiteren Änderungen vorgenommen. Nutzer hat die Reparatur ausdrücklich freigegeben.
+- Nächster Build wird separat überwacht. Bei erneutem Fehler sofort stoppen und diesen Status dokumentieren.
+
 ## Workspace-Einladungen – Datenbankmigration und Routen-/Rollenfix (15.12.2026)
 
 - Supabase Production-Projekt `jdtiwgwnxoslrmzewwwn`: Migration `20261215144119_workspace_invitations` erfolgreich angewendet. Tabelle `workspace_invitations`, RLS-SELECT für Owner/Admin, Service-Role-Schreibzugriff und einmalige `accept_workspace_invitation(text)`-RPC angelegt.

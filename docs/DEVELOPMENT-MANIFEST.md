@@ -123,3 +123,8 @@
 - Einladungs-URLs müssen auf `/[locale]/workspace/invite/[token]` zeigen. DE nutzt aufgrund `localePrefix: 'as-needed'` keinen Prefix, EN nutzt `/en`. Login-, Fehler- und Erfolgsredirects erhalten Locale.
 - Rollenregel: Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf Editoren einladen/verwalten, aber keine Adminrechte vergeben oder andere Admins herabstufen/entfernen.
 - Alle Änderungen an Server Actions und UI müssen Deutsch/Englisch abdecken. Nach jedem Build HANDOVER aktualisieren; Buildfehler bedeuten sofortigen Stopp.
+
+
+## Workspace Invite – Legacy Route
+- Die alte Route `/[locale]/invite/[token]` bleibt als Kompatibilitäts-Redirect erhalten und leitet zur kanonischen Route `/[locale]/workspace/invite/[token]` weiter. Locale muss bei Weiterleitung erhalten bleiben.
+- Server Actions mit zusätzlichen gebundenen Argumenten müssen bei jedem Form-Aufrufer geprüft werden; `bind(null, token, locale)` muss als FormAction verbleiben, wenn die Action danach das FormData-Argument erhält.
