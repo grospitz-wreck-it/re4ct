@@ -1,3 +1,15 @@
+## Gemma 4: JSON-Ausgabe stabilisieren (15.12.2026)
+
+- Nutzer meldet nach erfolgreichem Moderations-Fix beim normalen Wizard-Generierungsschritt HTTP 502: „Die KI-Antwort war nicht im erwarteten JSON-Format.“
+- Diagnose: Der Fehler entsteht in `POST /api/ai/generate` nach dem Cloudflare-Chat-Completions-Aufruf, nicht in der separaten Llama-Guard-/FLUX-Bildgenerierung. Der Parser bekommt eine nicht parsebare Antwort. Gemma 4 hat in Workers AI standardmäßig den Thinking-Modus aktiviert; das Modell kann dadurch einen Teil des begrenzten Ausgabebudgets für Reasoning verbrauchen bzw. zusätzliche Reasoning-Ausgabe erzeugen, obwohl der Wizard ausschließlich maschinenlesbares JSON erwartet.
+- Änderung in `src/lib/ai/provider.ts`: Cloudflare-Chat-Completions senden zusätzlich `chat_template_kwargs: { enable_thinking: false }`. JSON-Mode (`response_format: { type: 'json_object' }`) und bestehende Systemanweisungen bleiben erhalten. Kein Wechsel des Modells oder Providers.
+- Cloudflare dokumentiert `enable_thinking` für Gemma 4 und JSON Mode als unterstützte Request-Optionen. Referenzen: Cloudflare Gemma 4 Modellseite und Workers AI JSON Mode.
+- Keine Änderung an Bildmoderation, FLUX, R2, Datenbank, Secrets oder Dependencies.
+- Code-Commit und Buildstatus werden nach dem Build ergänzt. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
 ## Cloudflare Llama Guard: Moderationsaufruf korrigiert (15.12.2026)
 
 - Nutzer meldet beim Wizard: „Die Sicherheitsprüfung ist momentan nicht verfügbar.“
