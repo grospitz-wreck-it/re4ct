@@ -878,3 +878,17 @@
   - Unverändert: kein Auto-Wechsel, Überschreiben des gewählten Feldes, kein Permissions-API-Gate.
 - Prüfung laut lokalem Claude-Commit `18b0640`: `tsc --noEmit` ohne Fehler; ESLint ohne neue Befunde (2 bestehende `set-state-in-effect`-Fehler im Permissions-Effekt). Voller `next build` lokal nicht möglich (Google-Fonts im Sandbox-Netz gesperrt) – Build-Check über Vercel.
 - Offen: Test auf dem iPhone (Post aufnehmen → stoppen → Bild → aufnehmen → stoppen → zurück zu Post → erneut → Bild → erneut). Vercel READY bestätigt nur den Build.
+
+
+## AI Wizard – Diktat: eine wiederverwendete Recognition-Instanz (2026-12-15)
+
+- Befund vom iPhone: Nur die erste Aufnahme funktionierte (Post), die zweite nach dem Moduswechsel (Bild) nicht. Fehlercode lag nicht vor; ein `aborted` wurde bisher stillschweigend ignoriert.
+- Vermutete Ursache (auf dem Gerät noch zu bestätigen): iOS/WebKit hat pro Seite nur einen Spracherkenner. Eine neu erzeugte Instanz wird abgebrochen, solange die vorherige nicht freigegeben ist.
+- Änderung (nur Diktatlogik in `ai-wizard.tsx`):
+  - Genau eine `SpeechRecognition`-Instanz wird angelegt und bei jeder Aufnahme wiederverwendet (`start()` erneut); Handler sind einmalig gebunden.
+  - Die laufende Aufnahme (`dictationRef`: Ziel + Text) bleibt bis `onend` bestehen, damit der finale Text nach `stop()` im beim Start gewählten Feld landet.
+  - Wird gestartet, bevor die vorige Aufnahme `end` gemeldet hat, wartet der Start auf `onend`; Fallback nach 1,5 s: Instanz verwerfen und neu erzeugen.
+  - Wirft `start()`, wird die Instanz verworfen und beim nächsten Start neu erzeugt.
+  - Diagnose: Bei „Aufnahme konnte nicht gestartet werden" wird der Fehlercode in Klammern angehängt (z. B. `(audio-capture)`); einzige sichtbare UI-Änderung, nach der Fehlersuche wieder entfernbar.
+  - Unverändert: kein Auto-Wechsel, Überschreiben nur des gewählten Feldes, kein Permissions-API-Gate.
+- Prüfung laut lokalem Patch: `tsc --noEmit` sauber, ESLint ohne neue Befunde. Vercel-Build und iPhone-Test stehen noch aus.

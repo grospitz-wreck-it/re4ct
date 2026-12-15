@@ -72,6 +72,7 @@ export function AiWizard(){
  const [listening,setListening]=useState(false);
  const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
+ const [micErrorCode,setMicErrorCode]=useState<string|null>(null);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const [filePreviewUrls,setFilePreviewUrls]=useState<string[]>([]);
  const [activeFileIndex,setActiveFileIndex]=useState<number|null>(null);
@@ -79,10 +80,14 @@ export function AiWizard(){
  const thumbListRef=useRef<HTMLDivElement|null>(null);
  const thumbDragRef=useRef<{index:number;pointerId:number;startX:number;startY:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null);
  const suppressThumbClick=useRef(false);
+ // One reusable recognition instance: iOS/WebKit has a single recognizer per page, and a freshly created
+ // instance is aborted while the previous one has not been released yet.
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
- // Counts recordings per prompt target. Stopping must NOT bump it: WebKit delivers the final transcript only after stop().
- const dictationSessionRef=useRef<{briefing:number;visual:number}>({briefing:0,visual:0});
- useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
+ // Current recording. It stays set until the browser fires `end`, so a final transcript delivered after stop() still lands in its target.
+ const dictationRef=useRef<{target:'briefing'|'visual';text:string}|null>(null);
+ const pendingDictationRef=useRef<{target:'briefing'|'visual';lang:string}|null>(null);
+ const pendingTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
+ useEffect(()=>()=>{pendingDictationRef.current=null;if(pendingTimerRef.current)clearTimeout(pendingTimerRef.current);try{recognitionRef.current?.abort();}catch{}},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
   if(!open)return;
@@ -100,72 +105,102 @@ export function AiWizard(){
  },[open]);
  function reset(){setResult(null);setError(null);}
  function selectDictationStage(stage:'briefing'|'visual'){
-  if(recognitionRef.current)stopDictation();
+  if(listening)stopDictation();
   setDictationStage(stage);
   setMicError(null);
  }
+ function clearPendingDictation(){
+  pendingDictationRef.current=null;
+  if(pendingTimerRef.current){clearTimeout(pendingTimerRef.current);pendingTimerRef.current=null;}
+ }
  function stopDictation(){
-  const recognition=recognitionRef.current;
-  // Release the UI reference immediately (as in the original implementation) so a new
-  // recording can start at once. Late results of this instance are still written to its target.
-  recognitionRef.current=null;
+  clearPendingDictation();
   setListening(false);
+  const recognition=recognitionRef.current;
   if(recognition){
    try{recognition.stop();}
    catch{try{recognition.abort();}catch{}}
   }
  }
- function startDictation(){
-  if(listening||recognitionRef.current)return;
-  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognition){setMicError('unsupported');return;}
-  const recognition=new Recognition();
-  const target=dictationStage;
-  const sessionId=++dictationSessionRef.current[target];
-  let dictated='';
-  recognition.lang=locale==='en'?'en-US':'de-DE';
+ // Uses only refs and stable setters, so it is safe to call from the instance's long-lived handlers.
+ function runRecognition(target:'briefing'|'visual',lang:string){
+  let recognition=recognitionRef.current;
+  if(!recognition){
+   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!Recognition){setMicError('unsupported');return;}
+   recognition=new Recognition();
+   recognition.onresult=(event)=>{
+    const session=dictationRef.current;
+    if(!session)return;
+    for(let i=event.resultIndex;i<event.results.length;i++){
+     const transcript=event.results[i][0]?.transcript?.trim()||'';
+     if(event.results[i].isFinal&&transcript)session.text=[session.text,transcript].filter(Boolean).join(' ');
+    }
+    // A recording replaces only the prompt selected when it was started.
+    if(session.text.trim()){
+     if(session.target==='briefing')setInput(session.text.trim());else setVisualPrompt(session.text.trim());
+    }
+   };
+   recognition.onerror=(event)=>{
+    setListening(false);
+    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
+     setMicPermission('denied');
+     setMicError('permissionDenied');
+    }else if(event.error!=='aborted'){
+     console.warn('[AI Wizard] SpeechRecognition error:',event.error);
+     setMicErrorCode(event.error);
+     setMicError('startFailed');
+    }
+   };
+   recognition.onend=()=>{
+    dictationRef.current=null;
+    setListening(false);
+    const pending=pendingDictationRef.current;
+    if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
+   };
+   recognitionRef.current=recognition;
+  }
+  recognition.lang=lang;
   recognition.continuous=true;
   recognition.interimResults=true;
-  recognition.onresult=(event)=>{
-   // Only a newer recording for the same target supersedes this one; results arriving after stop() are kept.
-   if(sessionId!==dictationSessionRef.current[target])return;
-   for(let i=event.resultIndex;i<event.results.length;i++){
-    const transcript=event.results[i][0]?.transcript?.trim()||'';
-    if(event.results[i].isFinal&&transcript)dictated=[dictated,transcript].filter(Boolean).join(' ');
-   }
-   // A recording replaces only the prompt selected when it was started.
-   if(dictated.trim()){
-    if(target==='briefing')setInput(dictated.trim());else setVisualPrompt(dictated.trim());
-   }
-  };
-  recognition.onerror=(event)=>{
-   if(recognitionRef.current!==recognition)return;
-   recognitionRef.current=null;
-   setListening(false);
-   if(event.error==='not-allowed'||event.error==='service-not-allowed'){
-    setMicPermission('denied');
-    setMicError('permissionDenied');
-   }else if(event.error!=='aborted'){
-    console.warn('[AI Wizard] SpeechRecognition error:',event.error);
-    setMicError('startFailed');
-   }
-  };
-  recognition.onend=()=>{
-   if(recognitionRef.current!==recognition)return;
-   recognitionRef.current=null;
-   setListening(false);
-  };
-  recognitionRef.current=recognition;
+  dictationRef.current={target,text:''};
   setMicError(null);
+  setMicErrorCode(null);
   try{
    recognition.start();
    setListening(true);
   }catch(error){
-   if(recognitionRef.current===recognition)recognitionRef.current=null;
+   // Discard a broken instance; the next start creates a fresh one.
+   dictationRef.current=null;
+   recognitionRef.current=null;
    setListening(false);
    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
+   setMicErrorCode(error instanceof Error?error.name:'start');
    setMicError('startFailed');
   }
+ }
+ function startDictation(){
+  if(listening)return;
+  if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
+  const lang=locale==='en'?'en-US':'de-DE';
+  if(dictationRef.current){
+   // The previous recording is still finishing: start as soon as the browser reports `end` (fallback: recreate after 1.5 s).
+   pendingDictationRef.current={target:dictationStage,lang};
+   setMicError(null);
+   setListening(true);
+   pendingTimerRef.current=setTimeout(()=>{
+    const pending=pendingDictationRef.current;
+    clearPendingDictation();
+    if(!pending)return;
+    const stale=recognitionRef.current;
+    recognitionRef.current=null;
+    dictationRef.current=null;
+    if(stale){stale.onresult=null;stale.onerror=null;stale.onend=null;try{stale.abort();}catch{}}
+    runRecognition(pending.target,pending.lang);
+   },1500);
+   return;
+  }
+  runRecognition(dictationStage,lang);
  }
  function toggleDictation(){
   if(listening)stopDictation();
@@ -309,7 +344,7 @@ export function AiWizard(){
         </div>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
-        {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}</p>}
+        {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}{micErrorCode&&' ('+micErrorCode+')'}</p>}
 
        </div>
       {loading&&<div role="status" aria-live="polite" aria-atomic="true" className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{t('progressTitle')}</p><p className="mt-0.5 text-sm font-semibold text-[#171717]">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}` as 'progressPreparing'|'progressUploading'|'progressWriting'|'progressImage'|'progressSaving'|'progressOpening')}</p><p className="mt-0.5 text-[11px] text-black/50">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}Time` as 'progressPreparingTime'|'progressUploadingTime'|'progressWritingTime'|'progressImageTime'|'progressSavingTime'|'progressOpeningTime')}</p></div></div><span className="shrink-0 text-xs font-black tabular-nums text-[#df176f]">{{preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage]}%</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-gradient-to-r from-[#ff2e93] to-[#ff8cbe] transition-[width] duration-700 ease-out" style={{width:({preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage])+'%'}}/></div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-black/35"><span className={processingStage==='preparing'?'font-bold text-[#df176f]':''}>{t('progressStepPrepare')}</span><span className={processingStage==='writing'?'font-bold text-[#df176f]':''}>{t('progressStepText')}</span>{imageIntent&&<span className={processingStage==='image'?'font-bold text-[#df176f]':''}>{t('progressStepImage')}</span>}<span className={processingStage==='saving'?'font-bold text-[#df176f]':''}>{t('progressStepSave')}</span></div></div>}
