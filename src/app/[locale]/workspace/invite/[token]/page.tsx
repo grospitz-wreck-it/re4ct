@@ -1,10 +1,17 @@
 import {redirect} from 'next/navigation';
+import {createHash} from 'node:crypto';
 import {createClient} from '@/lib/supabase/server';
-import {acceptInvitation} from '@/app/[locale]/workspace/team/actions';
-export default async function AcceptWorkspaceInvite({params,searchParams}:{params:Promise<{token:string;locale:string}>;searchParams:Promise<{error?:string}>}) {
- const {token,locale}=await params; const query=await searchParams;
- const supabase=await createClient(); const {data:{user}}=supabase?await supabase.auth.getUser():{data:{user:null}};
- const prefix=locale==='en'?'/en':'';
- if(!user) redirect(prefix+'/login?next='+encodeURIComponent('/workspace/invite/'+token));
- return <main className="mx-auto flex min-h-[70vh] max-w-xl items-center px-5 py-12"><section className="w-full rounded-[28px] border border-black/[.07] bg-[#fffefa] p-7 shadow-xl sm:p-9"><p className="text-[10px] font-black tracking-[.2em] text-[#e9167b]">re4ct WORKSPACE</p><h1 className="mt-3 text-2xl font-black tracking-[-.04em]">Workspace-Einladung</h1><p className="mt-3 text-sm leading-6 text-black/55">Du bist mit <strong className="text-black">{user.email}</strong> angemeldet. Bestätige, dass du diesem gemeinsamen Workspace beitreten möchtest.</p>{query.error&&<p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">Der Einladungslink ist ungültig, abgelaufen oder wurde bereits verwendet. Bitte lass dir einen neuen Link erstellen.</p>}<form action={acceptInvitation.bind(null,token,locale)} className="mt-6"><button className="h-12 w-full rounded-full bg-[#171717] px-5 text-sm font-bold text-white hover:bg-black/80">Einladung annehmen</button></form></section></main>;
+import {createAdminClient} from '@/lib/supabase/admin';
+import {InvitationOnboarding} from '@/components/auth/invitation-onboarding';
+export default async function AcceptWorkspaceInvite({params}:{params:Promise<{token:string;locale:string}>}) {
+ const {token,locale}=await params;
+ if(!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return <InvalidInvite locale={locale}/>;
+ const admin=createAdminClient(),hash=createHash('sha256').update(token).digest('hex');
+ const {data:invitation}=await admin.from('workspace_invitations').select('workspace_id,email,role,invitee_name,expires_at,accepted_at,revoked_at').eq('token_hash',hash).maybeSingle();
+ const valid=!!invitation&&!invitation.accepted_at&&!invitation.revoked_at&&new Date(invitation.expires_at).getTime()>Date.now();
+ if(!valid) return <InvalidInvite locale={locale}/>;
+ const {data:workspace}=await admin.from('workspaces').select('name').eq('id',invitation.workspace_id).maybeSingle();
+ const supabase=await createClient(),{data:{user}}=supabase?await supabase.auth.getUser():{data:{user:null}};
+ return <InvitationOnboarding token={token} locale={locale} email={invitation.email} inviteeName={invitation.invitee_name} role={invitation.role} workspaceName={workspace?.name||'re4ct Workspace'} userEmail={user?.email||null}/>;
 }
+function InvalidInvite({locale}:{locale:string}){const en=locale==='en';return <main className="flex min-h-[70vh] items-center justify-center bg-[#f7f5f0] px-5"><section className="max-w-md rounded-3xl bg-[#fffefa] p-9 text-center shadow-xl"><h1 className="text-2xl font-black">{en?'Invitation unavailable':'Einladung nicht verfügbar'}</h1><p className="mt-3 text-sm leading-6 text-black/55">{en?'This invitation is invalid, expired or has already been used. Ask the workspace owner for a new link.':'Dieser Einladungslink ist ungültig, abgelaufen oder wurde bereits verwendet. Bitte lass dir einen neuen Link schicken.'}</p></section></main>}

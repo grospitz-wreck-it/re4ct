@@ -139,3 +139,45 @@ export async function acceptInvitation(token: string, locale: string, _formData:
   if(error || !workspaceId) redirect(prefix+'/workspace/invite/'+token+'?error=invalid');
   redirect(prefix+'/workspace');
 }
+
+export async function getInvitationDetails(token: string) {
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return {valid:false as const};
+  const admin=createAdminClient();
+  const tokenHash=createHash('sha256').update(token).digest('hex');
+  const {data:invitation,error}=await admin.from('workspace_invitations').select('workspace_id,email,role,invitee_name,expires_at,accepted_at,revoked_at').eq('token_hash',tokenHash).maybeSingle();
+  if(error || !invitation || invitation.accepted_at || invitation.revoked_at || new Date(invitation.expires_at).getTime()<=Date.now()) return {valid:false as const};
+  const {data:workspace}=await admin.from('workspaces').select('name').eq('id',invitation.workspace_id).maybeSingle();
+  return {valid:true as const,email:invitation.email,role:invitation.role,inviteeName:invitation.invitee_name,workspaceName:workspace?.name||'re4ct Workspace'};
+}
+
+export async function registerInvitedUser(token: string, name: string, password: string) {
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || name.trim().length<2 || name.trim().length>120 || password.length<8 || password.length>128) return {success:false as const,error:'Bitte prüfe Name und Passwort.'};
+  const details=await getInvitationDetails(token);
+  if(!details.valid) return {success:false as const,error:'Diese Einladung ist ungültig oder abgelaufen.'};
+  const admin=createAdminClient();
+  for(let page=1;page<=20;page++){
+    const {data,error}=await admin.auth.admin.listUsers({page,perPage:1000});
+    if(error) return {success:false as const,error:'Der Account konnte gerade nicht geprüft werden.'};
+    if(data.users.some(user=>user.email?.toLowerCase()===details.email.toLowerCase())) return {success:false as const,code:'account_exists' as const,error:'Für diese E-Mail gibt es bereits einen Account. Bitte melde dich an.'};
+    if(data.users.length<1000) break;
+  }
+  const {data,error}=await admin.auth.admin.createUser({email:details.email,password,email_confirm:true,user_metadata:{full_name:name.trim()}});
+  if(error || !data.user){
+    if(error?.message.toLowerCase().includes('already')) return {success:false as const,code:'account_exists' as const,error:'Für diese E-Mail gibt es bereits einen Account. Bitte melde dich an.'};
+    console.error('[workspace-invitation] invited account creation failed',{status:error?.status||'unknown'});
+    return {success:false as const,error:'Der Account konnte nicht erstellt werden. Bitte versuche es erneut.'};
+  }
+  return {success:true as const,email:details.email};
+}
+
+export async function completeInvitation(token: string) {
+  const supabase=await createClient();
+  if(!supabase) return {success:false as const,error:'Anmeldung gerade nicht verfügbar.'};
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user?.email) return {success:false as const,error:'Bitte melde dich zuerst an.'};
+  if(!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return {success:false as const,error:'Einladung ungültig.'};
+  const hash=createHash('sha256').update(token).digest('hex');
+  const {data:workspaceId,error}=await supabase.rpc('accept_workspace_invitation',{p_token_hash:hash});
+  if(error || !workspaceId) return {success:false as const,error:'Die Einladung ist ungültig, abgelaufen oder wurde bereits verwendet.'};
+  return {success:true as const};
+}
