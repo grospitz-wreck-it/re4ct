@@ -11,8 +11,9 @@
   - Das Transkript bleibt an das beim Start ausgewählte Feld gebunden; temporäre Ereignisdiagnose bleibt erhalten.
 - Keine Datenbankänderung, keine neue Dependency, keine Änderung am übrigen Prompt-/Generierungsverhalten.
 - Code-Commit: `944df5c3729778526eb2ff40cee871c5ac376c8e`.
-- Prüfstatus zum Zeitpunkt dieses Eintrags: Implementierung und Handover-Update erfolgt; Typecheck, Lint, Build/Deployment und iPhone-Test stehen noch aus. Ein erfolgreicher Build wäre kein Nachweis für native iOS-Spracherkennung.
-- Nächster Schritt: Production-Build prüfen; anschließend auf dem iPhone mehrere Aufnahmen nacheinander testen. Bei erneutem Fehler die vollständige Ereigniszeile sichern.
+- Build/Deployment: Vercel Production für den Handover-Commit `1546ef1a928fb7d1b9ed8623fc5d38ead875956b` ist **READY** (`dpl_Gake5LzyuyS7BFAPajXZb9JVGQAk`, https://re4ct-entvs0at7-grospitz-wreck-its-projects.vercel.app; Production-Aliases `https://re4ct.app` und `https://re4ct.vercel.app`). Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,1s), 31/31 statische Seiten generiert, Build Completed in 16s. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend.
+- Prüfstatus: Vercel-Build/TypeScript erfolgreich. Separater lokaler ESLint-Lauf und echter iPhone-Mikrofontest wurden nicht ausgeführt. READY bestätigt keine native iOS-Spracherkennung.
+- Nächster Schritt: Auf dem iPhone innerhalb einer Wizard-Öffnung mehrfach Post aufnehmen/stoppen, zu Bild wechseln und aufnehmen/stoppen, zurück zu Post wechseln und erneut aufnehmen. Bei Fehler die vollständige Ereigniszeile sichern.
 
 ---
 
