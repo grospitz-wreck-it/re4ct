@@ -6,7 +6,9 @@
 - Korrektur: Moderationsanfrage sendet jetzt eine einzelne `user`-Nachricht mit der Klassifizierungsanweisung und dem zu prüfenden Prompt. Antwortparser akzeptiert sowohl `response.safe` als booleschen Wert als auch die textuelle `safe`/`unsafe`-Antwort. Netzwerk-/Providerfehler werden serverseitig mit Fehlername, Status und Cloudflare-Code protokolliert, ohne den Prompt zu loggen.
 - Fail-closed bleibt erhalten: unsicher → HTTP 422 `POLICY_VIOLATION`; technischer Fehler oder nicht eindeutige Antwort → HTTP 503; FLUX wird erst nach eindeutiger positiver Sicherheitsprüfung aufgerufen.
 - Keine Änderung an FLUX, R2, Datenbank, Secrets oder Dependencies. Live-Moderationstest steht aus.
-- Code-Commit und Buildstatus werden nach dem Build ergänzt. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Code-Commit: `724ace6d8a48e09d879d6e7aa9c1859cdfcb36f8`. Preview Deployment `dpl_G1REabB1wm4g8y28aSf6tTJYf4fB` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich (822ms), TypeScript erfolgreich (4,2s), 29/29 statische Seiten generiert, Build Completed in 14s. npm-Warnung zu `cache-dir` blieb nicht blockierend.
+- Preview: https://re4ct-atwwp5vcs-grospitz-wreck-its-projects.vercel.app
+- Live-Aufruf von Llama Guard und FLUX muss vom Nutzer noch getestet werden. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
 - Kein Merge nach `main`, kein Production-Deployment.
 
 ---
