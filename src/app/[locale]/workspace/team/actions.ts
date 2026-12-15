@@ -24,7 +24,7 @@ export async function createInvitation(formData: FormData) {
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
   const locale = String(formData.get('locale') || 'de') === 'en' ? 'en' : 'de';
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return {success:false as const,emailSent:false,error:locale==='en'?'Please enter a valid email address.':'Bitte gib eine gültige E-Mail-Adresse ein.'};
   if (!['admin','editor'].includes(role))
     return {success:false as const,emailSent:false,error:locale==='en'?'Invalid role.':'Ungültige Rolle.'};
