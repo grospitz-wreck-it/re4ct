@@ -1,14 +1,12 @@
 'use client';
 import {useState} from 'react';
-import Link from 'next/link';
+import {Link} from '@/i18n/navigation';
 import Image from 'next/image';
-import {useRouter} from 'next/navigation';
 import {ArrowLeft, ArrowRight, Eye, EyeSlash, Sparkle} from '@phosphor-icons/react';
 import {createClient} from '@/lib/supabase/client';
 import {Button} from '@/components/ui/button';
 
-export function AuthForm({mode,nextPath}: {mode: 'login' | 'register';nextPath?:string}) {
-  const router = useRouter();
+export function AuthForm({mode,nextPath,locale}: {mode: 'login' | 'register';nextPath?:string;locale:string}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -17,7 +15,7 @@ export function AuthForm({mode,nextPath}: {mode: 'login' | 'register';nextPath?:
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const isRegister = mode === 'register';
-  const destination=nextPath&&nextPath.startsWith('/')&&!nextPath.startsWith('//')?nextPath:'/workspace';
+  const destination=nextPath&&nextPath.startsWith('/')&&!nextPath.startsWith('//')&&!nextPath.includes('\\\\')?nextPath:(locale==='en'?'/en/workspace':'/workspace');
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
@@ -27,12 +25,12 @@ export function AuthForm({mode,nextPath}: {mode: 'login' | 'register';nextPath?:
         const redirectTo=callbackUrl.toString();
         const {data, error: authError} = await supabase.auth.signUp({email, password, options: {emailRedirectTo: redirectTo, data: {full_name: name}}});
         if (authError) throw authError;
-        if (data.session) router.push(destination);
+        if (data.session) window.location.assign(destination);
         else setMessage('Fast geschafft! Bitte bestätige deine E-Mail-Adresse.');
       } else {
         const {error: authError} = await supabase.auth.signInWithPassword({email, password});
         if (authError) throw authError;
-        router.push(destination); router.refresh();
+        window.location.assign(destination);
       }
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Das hat leider nicht funktioniert.'); }
     finally { setBusy(false); }
