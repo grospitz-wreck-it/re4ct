@@ -1,3 +1,13 @@
+## Gemma-Vision und automatische Bildgenerierung (15.12.2026)
+
+- Bildanalyse: R2-Assets werden serverseitig anhand Workspace und Content Piece geprüft und als Base64-Data-URI in strukturierten `image_url`-Parts an den Cloudflare-kompatiblen Chat-Endpunkt übergeben; signierte R2-URLs werden nicht mehr als Bildinput verwendet. Die Bildbytes laufen nicht über den Browser-Request.
+- Upstream-Fehler: echte HTTP-4xx-Statuscodes werden nicht mehr pauschal als 502 maskiert. Provider, Modell, Upstream-Status und Fehlercode bleiben in der Diagnose sichtbar.
+- Ohne angehängtes Bild startet parallel zur Gemma-Textgenerierung Cloudflare Workers AI mit `@cf/black-forest-labs/flux-1-schnell` (4 Steps). Das JPEG wird serverseitig in R2 gespeichert und als `content_media_assets`-Asset dem authentifizierten Draft zugeordnet. Der Wizard übernimmt es in das bestehende Canvas-Dokument.
+- Keine DB-Migration und keine neuen Pflicht-Environment-Variablen. Verwendet werden das bestehende `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_AI_TOKEN` und R2-Setup. Optionales Modell-Override ist nicht vorgesehen.
+- i18n/l10n: neue Status- und Fehlertexte in `src/messages/de.json` und `src/messages/en.json`; Zahlenformat und Speech-Recognition-Sprache folgen der aktiven Locale.
+- Build/Deployment und Typecheck: nach dem Code-Commit noch zu prüfen. Noch offen: realer Gemma-Vision-Request mit Testbild, FLUX-Generierung, R2-Speicherung, Editor-Preview und mobile Abnahme.
+- Nächster Schritt: Preview-Build prüfen; danach einen echten Durchlauf mit und ohne Bild testen. Fehlercodes/Upstream-Status dokumentieren, falls Cloudflare weiterhin ablehnt.
+
 ## KI-Bildverständnis: multimodaler Wizard-Ablauf (15.12.2026)
 
 - Wizard-Ablauf für Content-Creator umgestellt: zunächst einen authentifizierten Draft im Workspace anlegen, ausgewählte Bilder direkt zu R2 hochladen und dort verifizieren lassen, danach die gespeicherten Assets serverseitig anhand Workspace- und Content-Piece-Zugehörigkeit auflösen.
