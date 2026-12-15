@@ -54,9 +54,12 @@ export async function createInvitation(formData: FormData) {
   const requestHeaders=await headers();
   const host=requestHeaders.get('x-forwarded-host')||requestHeaders.get('host');
   const previewOrigin=host ? 'https://'+host : null;
-  const origin=process.env.VERCEL_ENV==='preview'
-    ? (previewOrigin||process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app')
-    : (process.env.NEXT_PUBLIC_SITE_URL||previewOrigin||'https://re4ct.app');
+  // Production invitations must always use the public app domain, even when
+  // the request was opened through a deployment-specific Vercel URL.
+  // Preview invitations intentionally stay on their Preview deployment.
+  const origin=process.env.VERCEL_ENV==='production'
+    ? (process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app')
+    : (previewOrigin||process.env.NEXT_PUBLIC_SITE_URL||'https://re4ct.app');
   const invitePath=locale==='en'?'/en/workspace/invite/':'/workspace/invite/';
   const inviteUrl=origin+invitePath+token;
   const roleLabel=role==='admin'?'Admin':'Editor';
