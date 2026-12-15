@@ -1,3 +1,15 @@
+## Mikrofonbedienung im KI-Wizard (15.12.2026)
+
+- Die Spracheingabe wurde von Press-and-hold (Pointer-Down/Pointer-Up) auf Click-to-toggle umgestellt: ein Klick startet die Web-Speech-Aufnahme, der nächste beendet sie. Damit ist die Bedienung auch mit Maus und Trackpad zuverlässig erreichbar.
+- Der Wizard prüft beim Öffnen optional den Browser-Mikrofonstatus über die Permissions API, beobachtet Statusänderungen und zeigt bei verweigertem Zugriff bzw. fehlender SpeechRecognition-Unterstützung lokalisierte Hinweise.
+- Spracheinstellung der SpeechRecognition-Instanz folgt der UI-Locale (de-DE/en-US). Neue Meldungen und Beschriftungen sind in `src/messages/de.json` und `src/messages/en.json` ergänzt.
+- Keine DB-Migration, keine neuen Environment-Variablen und keine zusätzliche Dependency.
+- Browsergrenze: Mikrofonrechte werden vom Browser/OS verwaltet. Bei „dieses Mal erlauben“ oder sitzungsgebundenen Berechtigungen kann die App die Freigabe nicht dauerhaft speichern oder eine erneute Browserabfrage verhindern. Sie prüft den verfügbaren Status und fordert keine separate getUserMedia-Freigabe an.
+- Build: Vercel Preview für Commit `490040b95d243437765f2f1876c5362bd3813527`, Deployment `dpl_8hUdfNw95189GHojDS8PvwGjFZKa`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,9s), 27/27 statische Seiten generiert. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts waren nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Noch offen: reale Browser-Abnahme mit Desktop-Maus/Trackpad und mobilem Safari/Chrome. Besonders prüfen, ob der Browser „dieses Mal erlauben“ anbietet und ob die Aufnahme nach erneutem Öffnen der Seite erwartungsgemäß neu autorisiert werden muss.
+- Nächster Schritt: Preview auf Desktop und Mobilgerät testen; bei Problemen Browser/OS und Berechtigungsmodus dokumentieren, bevor die SpeechRecognition-Architektur ersetzt wird.
+- Folge-Chat zuerst lesen: dieses Handover, `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json` und `src/messages/en.json`.
+
 ## KI-Bildverständnis: multimodaler Wizard-Ablauf (15.12.2026)
 
 - Wizard-Ablauf für Content-Creator umgestellt: zunächst einen authentifizierten Draft im Workspace anlegen, ausgewählte Bilder direkt zu R2 hochladen und dort verifizieren lassen, danach die gespeicherten Assets serverseitig anhand Workspace- und Content-Piece-Zugehörigkeit auflösen.
