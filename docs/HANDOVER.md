@@ -1,3 +1,14 @@
+## Build-Fix: imageIntent-Scope im AI-Wizard (15.12.2026)
+
+- Vercel-Build des Feature-Commits `5b53621525a051e2f9b240e8b4b165bd06eb5681` schlug beim TypeScript-Check fehl: `src/components/workspace/ai-wizard.tsx(259,322): Cannot find name 'imageIntent'`.
+- Ursache: `imageIntent` war lokal in `run()` deklariert, wurde aber zusätzlich im JSX-Ladezustand referenziert.
+- Korrektur: `imageIntent` wird jetzt im Komponenten-Scope aus `skill` und `input` abgeleitet. Dadurch ist dieselbe Intent-Erkennung sowohl im Handler als auch im JSX verfügbar; die Erkennungslogik selbst bleibt unverändert.
+- Keine weiteren Verhaltensänderungen in diesem Fix. Der Build wird nach diesem Commit erneut vollständig abgewartet.
+- Code-Commit und Buildstatus werden nach dem Commit ergänzt. Bei einem weiteren Buildfehler: sofort stoppen; keine weiteren Änderungen/Builds ohne ausdrückliche Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
 ## AI-Wizard: Text-Layer-Art-Direction und Cloudflare-Bildgenerierung (15.12.2026)
 
 - Nutzerfeedback: Bild-Upload und Bildanalyse funktionieren; Textpositionen/Größen sind brauchbar, aber die Gestaltung wirkt noch generisch. Gewünscht: CTA direkt als gestaltbarer Text-Layer, Form-/Balkenhintergrund und Alpha-Transparenz für Vorder- und Hintergrundfarben. Zusätzlich soll der Wizard neue Bilder aus einer Beschreibung generieren können.

@@ -147,9 +147,9 @@ export function AiWizard(){
   if(listening)stopDictation();
   else startDictation();
  }
+  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&/(?:\b(?:erstelle|generiere|erzeuge|zeichne|male|create|generate|draw)\b.{0,45}\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b|\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b.{0,45}\b(?:erstellen|generieren|erzeugen|create|generate|draw)\b)/i.test(input));
  async function run(){
   if(!input.trim()||loading)return;
-  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&/(?:\b(?:erstelle|generiere|erzeuge|zeichne|male|create|generate|draw)\b.{0,45}\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b|\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b.{0,45}\b(?:erstellen|generieren|erzeugen|create|generate|draw)\b)/i.test(input));
   if(imageIntent&&selectedFiles.length){setError({title:t('imageGenFailed'),detail:locale==='en'?'Reference-image editing is not available yet. Remove attachments and try again.':'Bildgenerierung mit Referenzbildern ist noch nicht verfügbar. Bitte entferne die Anhänge und versuche es erneut.'});return;}
   setLoading(true);reset();
   const controller=new AbortController();
