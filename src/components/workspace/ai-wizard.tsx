@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,MagicWand,Microphone,Paperclip,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
 
@@ -64,7 +65,7 @@ export function AiWizard(){
   const recognition=new Recognition();
   const base=input.trim();
   let dictated='';
-  recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=true;
+  recognition.lang=locale==='en'?'en-US':'de-DE';recognition.continuous=true;recognition.interimResults=true;
   recognition.onresult=(event)=>{
    let interim='';
    for(let i=event.resultIndex;i<event.results.length;i++){
@@ -114,8 +115,8 @@ export function AiWizard(){
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
-    const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
-    setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status,diagnostic:data.diagnostic&&typeof data.diagnostic==='object'?data.diagnostic as ApiDiagnostic:undefined});
+    const messages:Record<number,string>={400:'Cloudflare hat die Anfrage abgelehnt. Bitte prüfe die Bilddaten.',413:'Die ausgewählten Bilder sind zusammen zu groß.',504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
+    setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:data.error==='AI_IMAGE_GENERATION_FAILED'?t('imageGenerationFailed'):data.error==='AI_IMAGE_STORAGE_FAILED'?t('imageStorageFailed'):typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status,diagnostic:data.diagnostic&&typeof data.diagnostic==='object'?data.diagnostic as ApiDiagnostic:undefined});
     return;
    }
    if(!data.output||typeof data.output!=='object')throw new Error('Die Antwort enthält kein verwertbares Ergebnis.');
@@ -139,6 +140,8 @@ export function AiWizard(){
    if(subline)layers.push({id:crypto.randomUUID(),type:'text',x:50,y:design.overlay==='light'?39:80,width:82,height:13,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background:'#343434',fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:600,emoji:'✦'});
    if(cta)layers.push({id:crypto.randomUUID(),type:'cta',x:50,y:91,width:Math.min(72,Math.max(38,cta.length*2.2)),height:10,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:'#ffffff',background:accent,fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:900,emoji:'✦',shape:'pill'});
    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
+   const generatedImage=data.generatedImage&&typeof data.generatedImage==='object'?data.generatedImage as {id?:string;width?:number;height?:number}:null;
+   if(generatedImage?.id&&elements.length===0&&Number.isFinite(generatedImage.width)&&Number.isFinite(generatedImage.height))elements.push({id:generatedImage.id,assetId:generatedImage.id,type:'image',x:0,y:0,width:Number(generatedImage.width),height:Number(generatedImage.height),scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
    for(const element of elements)element.adjustments=adjustments;
@@ -177,8 +180,8 @@ export function AiWizard(){
         </div>
         {selectedFiles.length>0&&<div className="flex max-w-full flex-wrap justify-center gap-1.5">{selectedFiles.map((file,index)=><span key={file.name+file.lastModified+index} className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[10px] text-black/60"><span className="truncate">{file.name}</span><button type="button" aria-label={file.name+" entfernen"} onClick={()=>setSelectedFiles(current=>current.filter((_,i)=>i!==index))} className="font-black text-black/40 hover:text-[#e9167b]">×</button></span>)}</div>}
        </div></label>
-      <div className="flex justify-center"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p></div>
-      {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">Dein Wizard denkt nach …</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
+      <div className="flex justify-center"><p className="text-[10px] text-black/35">{new Intl.NumberFormat(locale==='en'?'en-US':'de-DE').format(input.length)} / 8,000 Zeichen</p></div>
+      {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{skill==='content-creator'&&selectedFiles.length===0?t('generatingImage'):'Dein Wizard denkt nach …'}</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
       {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}{error.diagnostic?.upstreamStatus?` · Cloudflare HTTP ${error.diagnostic.upstreamStatus}`:''}</p>}{error.diagnostic&&<div className="mt-2 rounded-xl border border-[#d44d45]/10 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#8e4843]"><p>Provider: {error.diagnostic.provider} · Modell: {error.diagnostic.model}</p>{error.diagnostic.providerCode&&<p>Cloudflare-Fehlercode: {error.diagnostic.providerCode}</p>}</div>}</div></div></div>}
       {result&&<section aria-live="polite" className="space-y-3"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-black text-[#24764d]"><CheckCircle size={18} weight="fill"/> Antwort erhalten</div><button type="button" onClick={copyResult} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-[10px] font-bold text-black/55 hover:bg-black/[.03]"><Copy size={13}/>{copied?'Kopiert':'JSON kopieren'}</button></div><OutputView result={result}/><div className="flex flex-wrap items-center gap-2 border-t border-black/[.07] pt-3 text-[10px] text-black/40"><span className="rounded-full bg-white px-2.5 py-1 font-bold uppercase">{result.provider}</span><span>{result.model}</span></div></section>}
       <p className="text-center text-[10px] leading-relaxed text-black/30">Testmodus · Noch keine Speicherung oder Veröffentlichung · maximal 10 Anfragen pro Minute</p>
