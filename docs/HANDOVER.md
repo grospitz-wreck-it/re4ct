@@ -721,3 +721,20 @@
 - Build: Next.js compile erfolgreich, TypeScript erfolgreich, 31/31 statische Seiten generiert.
 - Noch offen: echte Aufnahme-/Transkriptionsprüfung auf iOS Safari und Android Chrome. Die SpeechRecognition-Verfügbarkeit und Berechtigungsdialoge bleiben browser-/betriebssystemabhängig; die UI-Moduswahl ist responsive, die Browser-Spracherkennung selbst wird nicht künstlich zwischen Desktop und Mobile unterschieden.
 - Nächster Schritt: Preview auf einem Mobilgerät testen (Briefing diktieren, auf Bildbeschreibung wechseln, Bildprompt diktieren, zurückwechseln, nur mit Bildprompt generieren). Erst nach Abnahme nach `main` übernehmen.
+
+
+## 2026-12-15 – KI-Wizard: ein dynamisches Promptfeld
+
+- UI-Anpassung auf Basis des Feedbacks zum mobilen Umschalter:
+  - Die getrennten Briefing- und Bildbeschreibung-Textareas wurden durch genau ein Textfeld ersetzt.
+  - Der Feldinhalt, die Beschriftung und der Placeholder wechseln abhängig vom Modus.
+  - Kompakter Umschalter direkt neben der Feldüberschrift: „Post“ mit Stift-Icon und „Bild“ mit Bild-Icon.
+  - Beide Texte bleiben beim Moduswechsel im jeweiligen State erhalten; das Textfeld hat eine feste Höhe und springt nicht mehr.
+  - Der große Umschalter im Mikrofonbereich wurde entfernt.
+- Code-Commits:
+  - `98cddc47b55df98381a47e001ded5c0b9b115297` – UI-Umstellung auf ein Promptfeld.
+  - `d38418716319d6daed69bd55c64de0903fd30a7c` – JSX-Wrapper korrigiert.
+- Der erste Build von Commit `98cddc4` schlug wegen eines übrig gebliebenen `</label>` fehl. Der Wrapper wurde korrigiert; der nachfolgende Preview-Build ist erfolgreich.
+- Preview-Build: `dpl_AWGU1tweQkby4FPFCdqRSKY5AsWR` – **READY**.
+- Preview: https://re4ct-2xtibam5d-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visuelle Prüfung auf echtem Mobilgerät und Test der Spracherkennung (iOS Safari / Android Chrome). Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
