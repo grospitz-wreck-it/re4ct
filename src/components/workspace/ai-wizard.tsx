@@ -40,7 +40,7 @@ function OutputView({result}:{result:ApiResult}){
 export function AiWizard(){
  const [open,setOpen]=useState(false);
  const [skill,setSkill]=useState<SkillId>('content-creator');
- const [input,setInput]=useState('Erstelle einen neugierig machenden Social-Media-Beitrag über die Eröffnung eines neuen Jugendzentrums.');
+ const [input,setInput]=useState('');
  const [loading,setLoading]=useState(false);
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
@@ -48,7 +48,6 @@ export function AiWizard(){
  const [listening,setListening]=useState(false);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const fileInputRef=useRef<HTMLInputElement|null>(null);
- const [speechError,setSpeechError]=useState('');
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
  useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  function reset(){setResult(null);setError(null);}
@@ -60,7 +59,6 @@ export function AiWizard(){
  }
  function startDictation(){
   if(listening)return;
-  setSpeechError('');
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition)return;
   const recognition=new Recognition();
@@ -86,12 +84,12 @@ export function AiWizard(){
   if(!input.trim()||loading)return;
   setLoading(true);reset();
   const controller=new AbortController();
-  const timeout=window.setTimeout(()=>controller.abort(),55000);
+  const timeout=window.setTimeout(()=>controller.abort(),58000);
   try{
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),context:{language:'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
-    const messages:Record<number,string>={401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
+    const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
     setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status,diagnostic:data.diagnostic&&typeof data.diagnostic==='object'?data.diagnostic as ApiDiagnostic:undefined});
     return;
    }
@@ -99,7 +97,7 @@ export function AiWizard(){
    setResult(data as ApiResult);
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
-   setError({title:aborted?'Die Anfrage dauert zu lange.':'Verbindung fehlgeschlagen.',detail:aborted?'Nach 55 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
+   setError({title:aborted?'Die Anfrage dauert zu lange.':'Verbindung fehlgeschlagen.',detail:aborted?'Nach 58 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
   }finally{window.clearTimeout(timeout);setLoading(false);}
  }
  async function copyResult(){
@@ -118,7 +116,7 @@ export function AiWizard(){
      <div className="relative shrink-0 overflow-hidden bg-[#171717] px-5 pb-5 pt-5 text-white sm:px-7 sm:pt-6"><div aria-hidden="true" className="absolute -right-10 -top-20 size-48 rounded-full bg-[#ff2e93]/35 blur-3xl"/><div className="relative flex items-start justify-between gap-4"><div><div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-black uppercase tracking-[.16em] text-[#ffe500]"><Sparkle size={13} weight="fill"/> re4ct AI</div><Dialog.Title className="text-2xl font-black tracking-[-.04em] sm:text-[30px]">Dein kreativer Wizard.</Dialog.Title><Dialog.Description className="mt-1.5 max-w-md text-xs leading-relaxed text-white/55 sm:text-sm">Teste die ersten KI-Skills. Ergebnisse bleiben Vorschläge – du entscheidest, was übernommen wird.</Dialog.Description></div><Dialog.Close asChild><button type="button" aria-label="Schließen" className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white/75 transition hover:bg-white/20 hover:text-white"><X size={19}/></button></Dialog.Close></div></div>
      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
       <div className="grid grid-cols-3 gap-2">{skills.map(item=><button type="button" key={item.id} onClick={()=>{setSkill(item.id);reset();}} className={'min-h-[76px] rounded-2xl border p-3 text-left transition '+(skill===item.id?'border-[#ff2e93]/35 bg-[#fff0f7] shadow-[inset_0_0_0_1px_rgba(255,46,147,.08)]':'border-black/[.07] bg-white hover:border-black/15')}><span className={'block text-[11px] font-black leading-tight '+(skill===item.id?'text-[#df176f]':'text-black/75')}>{item.label}</span><span className="mt-1.5 block text-[10px] leading-snug text-black/40">{item.description}</span></button>)}</div>
-      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Was möchtest du erstellen oder prüfen lassen?" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/><div className="mt-4 flex flex-col items-center gap-3">
+      <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Beschreibe kurz, was du erstellen oder überarbeiten möchtest …" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/><div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
