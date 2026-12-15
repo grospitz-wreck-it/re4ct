@@ -281,3 +281,8 @@
 - Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich in 818ms; TypeScript abgeschlossen in 5,4s; 26/26 statische Seiten generiert; Build Completed in 16s; Deployment completed.
 - Ein zwischenzeitlicher Build des vorherigen Zwischencommits schlug wegen „Unterminated template“ fehl; die URL-Zusammensetzung wurde danach korrigiert. Der finale Build des Korrekturcommits ist erfolgreich.
 - Keine separate lokale Lint-Ausführung. Echter Live-KI-Aufruf nach Deployment noch nicht bestätigt; Nutzerabnahme des Wizards bleibt offen.
+
+### Build-Nachtrag – Aktionsleiste (15.12.2026)
+- Code-Commit ad5a94b38a3cfc439b3ee95fc994ff75ec64e3b0: Vercel-Build hat Next.js 16.5.1/Turbopack erfolgreich kompiliert (950ms), TypeScript erfolgreich abgeschlossen (3,6s), 26/26 statische Seiten generiert; Build Completed in 14s. Deployment `dpl_7krGCEgeEdxpLkksWA1YcQgdcdda` hat den Build abgeschlossen; Status beim letzten Abruf noch BUILDING während „Deploying outputs…“.
+- Build-Warnungen zu npm `cache-dir` und nicht freigegebenen Install-Scripts sind nicht blockierend. Keine separate Lint-Ausführung.
+- Nachfolgender Dokumentationscommit `9e181caf741b37379f1edcd4ba1b894b2b577bfa` löst einen weiteren Production-Build aus; finalen READY-Status für diesen neuesten Commit noch prüfen.
