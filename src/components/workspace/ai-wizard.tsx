@@ -60,7 +60,7 @@ export function AiWizard(){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
  const [open,setOpen]=useState(false);
- const skill:SkillId='content-creator';
+ const [skill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
  const [visualPrompt,setVisualPrompt]=useState('');
  const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
