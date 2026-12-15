@@ -4,6 +4,17 @@
 - Die KI-Route erstellt kurzlebige signierte R2-Lese-URLs und übergibt die Bilder als OpenAI-kompatible `image_url`-Content-Parts an Workers AI. Die Bilder stehen vor dem Text im Prompt. Es werden keine Bildbytes/Base64-Daten durch den Next.js-Request geschleust.
 - Das Modell erhält Analyseaufgaben zu Motiv, Bildaufbau, Farben, Licht, Fokus, Negativraum und vorhandenem Text. Die Analyse soll die kreative Ausgabe und das Layout beeinflussen.
 - Der Draft-PATCH speichert nun auch generierte Caption-/Hook-/CTA-/Hashtag-Felder, nicht nur das Canvas-Dokument.
+- Provider-Hinweis: Cloudflare Workers AI/Gemma 4 und OpenAI unterstützen den Bild-Content-Payload. Gemini ist für diesen Bildpfad noch nicht umgesetzt und wird mit einer verständlichen Fehlermeldung abgewiesen, statt Bilder still zu ignorieren.
+- Bild-IDs werden ausschließlich akzeptiert, wenn sie im angemeldeten Workspace und genau zum betreffenden Content-Piece gehören. R2-URLs sind signiert und laufen nach einer Stunde ab.
+- Build: Vercel Production Build für Commit `c267f612` erfolgreich; TypeScript-Prüfung abgeschlossen, Deployment READY. Der nachfolgende Fehlertext-Fix in `3d9e894d` wurde ebenfalls erfolgreich gebaut und ist READY. Keine DB-Migration und keine neuen Environment-Variablen.
+- Noch nicht getestet: echter Browser-Upload mit Bild, Vision-Aufruf mit realem R2-Asset, mobile Darstellung und Editor-Übergabe. Fehlgeschlagene KI-Aufrufe können einen vorbereiteten Draft mit Platzhaltertext hinterlassen; Cleanup bleibt offen.
+- Nächster Schritt: echten Bild-Upload und Vision-Aufruf mit einem Testmotiv durchspielen; erst anschließend die Layout-Engine auf mehrere visuell unterscheidbare Layout-Familien umstellen.
+- Folge-Chat zuerst lesen: `src/components/workspace/ai-wizard.tsx`, `src/app/api/ai/draft/route.ts`, `src/app/api/ai/generate/route.ts`, `src/lib/ai/types.ts`, `src/lib/ai/provider.ts` und dieses Handover.
+
+- Wizard-Ablauf für Content-Creator umgestellt: zunächst einen authentifizierten Draft im Workspace anlegen, ausgewählte Bilder direkt zu R2 hochladen und dort verifizieren lassen, danach die gespeicherten Assets serverseitig anhand Workspace- und Content-Piece-Zugehörigkeit auflösen.
+- Die KI-Route erstellt kurzlebige signierte R2-Lese-URLs und übergibt die Bilder als OpenAI-kompatible `image_url`-Content-Parts an Workers AI. Die Bilder stehen vor dem Text im Prompt. Es werden keine Bildbytes/Base64-Daten durch den Next.js-Request geschleust.
+- Das Modell erhält Analyseaufgaben zu Motiv, Bildaufbau, Farben, Licht, Fokus, Negativraum und vorhandenem Text. Die Analyse soll die kreative Ausgabe und das Layout beeinflussen.
+- Der Draft-PATCH speichert nun auch generierte Caption-/Hook-/CTA-/Hashtag-Felder, nicht nur das Canvas-Dokument.
 - Provider-Hinweis: Cloudflare Workers AI/Gemma 4 und OpenAI unterstützen den Bild-Content-Payload. Gemini ist für diesen Bildpfad noch nicht umgesetzt und wird mit einer Provider-Fehlermeldung abgewiesen, statt Bilder still zu ignorieren.
 - Bild-IDs werden ausschließlich akzeptiert, wenn sie im angemeldeten Workspace und genau zum betreffenden Content-Piece gehören. R2-URLs sind signiert und laufen nach einer Stunde ab.
 - Noch zu testen: echter Browser-Upload mit Bild, Vision-Aufruf mit realem R2-Asset, mobile Darstellung und Editor-Übergabe. Fehlgeschlagene KI-Aufrufe können einen vorbereiteten Draft mit Platzhaltertext hinterlassen; Cleanup bleibt offen.
