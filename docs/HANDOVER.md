@@ -1,3 +1,16 @@
+## Merge: Workspace-Team und Einladungs-Onboarding (15.12.2026)
+
+- Branch `feat/workspace-team` mit 25 Commits und 15 geänderten Dateien per PR #5 als Squash-Merge nach `main` integriert. Merge-Commit: `d1e95a80b71a93a52717b60c89484fe59f5e8831`. PR: https://github.com/grospitz-wreck-it/re4ct/pull/5
+- Enthalten: Workspace-Teamverwaltung, Rollenregeln, tokenbasierte Einladungen, separates Invite-Onboarding, Resend-Templates, locale-erhaltende Einladungslinks und Supabase-Migration `20261215110000_workspace_invitations.sql`.
+- Laut vorheriger Verifikation ist die Workspace-Invitations-Migration bereits auf dem Supabase-Production-Projekt angewendet und registriert. Keine erneute Anwendung ohne Prüfung der Migrationshistorie.
+- Preview für den Branch: `dpl_5YmeAtteqhHZuFudEWwpfs9FrGsZ` **READY** (Next.js Compile und TypeScript erfolgreich, 31/31 statische Seiten). Preview-URL: https://re4ct-3esz9cptq-grospitz-wreck-its-projects.vercel.app
+- Production-Deployment für Merge-Commit `d1e95a80b71a93a52717b60c89484fe59f5e8831`: `dpl_7Nmizgt4fChPeUpwZUs15EYwDMH6`; Status beim Handover-Update: **BUILDING**. Finalen READY-/ERROR-Status separat prüfen.
+- **Login/Auth ist NICHT als korrekt oder fertig bestätigt.** Codeprüfung: `src/proxy.ts` aktualisiert die Supabase-Session-Cookies und ruft `getUser()` auf, leitet dort aber nicht selbst geschützte URLs um. `src/app/[locale]/workspace/layout.tsx` prüft den User serverseitig und leitet ohne Session zu `/login` um. Die Login-Seite liest `next`, der Auth-Form-Handler navigiert nach erfolgreicher Anmeldung dorthin. Das ist noch kein vollständiger Nachweis für alle geschützten Routen, Locale-Redirects und Session-Fälle.
+- Funktionaler E2E-Test bleibt offen: regulärer Login mit bestehendem Account, Logout/Session-Neuladen, direkter Aufruf einer geschützten URL ohne Session, Rückkehr zur ursprünglich angeforderten URL, Signup/Callback sowie Einladung für neuen und bestehenden Account inkl. Membership-Ziel. Keine Testmail oder Testregistrierung ohne ausdrücklich freigegebene Testadresse.
+- Nächster Schritt: Production-Deployment auf READY prüfen; danach Login/Auth gezielt auf Preview reproduzieren und beheben. Nicht behaupten, dass der Merge den Login repariert hat.
+
+---
+
 ## Workspace-Einladungen: eigenständiges Onboarding – Preview READY (15.12.2026)
 
 - Nutzerfreigabe zur Umsetzung: reguläre Registrierung bleibt separat und unverändert unter `/register`; ausschließlich Einladungslinks führen in den neuen Onboarding-Ablauf.
