@@ -1,3 +1,20 @@
+## AI-Wizard: sprachgesteuertes Briefing und optionaler Bildprompt (15.12.2026)
+
+- Hauptnavigation vereinfacht: Der Content-Creator ist der Standardweg. Die bisherigen Spezial-Skills `platform-adapter`, `creative-critic` und `image-generation` liegen jetzt hinter „Weitere KI-Funktionen“ statt als gleichrangige Kacheln im Einstieg.
+- Der zentrale Mikrofon-Button zeigt im Startzustand Mikrofon + Stift und diktiert in das Briefing. Nach dem Beenden der ersten Aufnahme wechselt er zu Mikrofon + Bildsymbol; eine zweite, optionale Bildbeschreibung wird eingeblendet. Die zweite Aufnahme schreibt ausschließlich in dieses Bildprompt-Feld. Manuelle Eingabe bleibt in beiden Feldern möglich.
+- Ohne Bildprompt bleibt der Ablauf reine Textgenerierung. Mit Bildprompt wird zuerst der Content aus dem Briefing erstellt und danach das Bild aus der separaten Bildbeschreibung generiert. Text, generiertes Bild und Design-Layer werden gemeinsam im selben Draft gespeichert und im Studio geöffnet.
+- Die bisherige Formulierungserkennung für Bildwünsche im Briefing bleibt als Rückwärtskompatibilität erhalten. Bildgenerierung mit angehängten Referenzbildern bleibt weiterhin nicht unterstützt.
+- UI-Texte und Accessibility-Labels wurden in Deutsch und Englisch ergänzt. Keine DB-Migration, keine neuen Environment-Variablen und keine neuen Dependencies.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `src/messages/de.json`, `src/messages/en.json`.
+- Code-Commit: `bf06a615ff6cd971802e66635116a84fad58d7ea`. Vercel Preview Deployment `dpl_5vRkUjx3dEcPhtTD2eyft1Co3HKz` ist **READY**: Next.js 16.5.1/Turbopack kompiliert erfolgreich (1.292ms), TypeScript-Check abgeschlossen, 29/29 statische Seiten generiert, Build Completed in 17s, Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend. Keine separate lokale Lint-Ausführung.
+- Preview: https://re4ct-4wal24yar-grospitz-wreck-its-projects.vercel.app
+- Funktionale Browser-/KI-Abnahme steht noch aus: Sprachaufnahme beenden und Stage-Wechsel prüfen, reinen Text generieren, danach Briefing + Bildprompt kombinieren und Draft im Studio speichern/wiederöffnen. Der Build bestätigt nur Kompilierung und Typprüfung, nicht den Live-Aufruf von Gemma/Llama Guard/FLUX.
+- Kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview auf Desktop und Mobilgerät testen; bei einem Fehler zuerst den konkreten Request/Status des betroffenen Endpunkts sichern.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen, danach `src/components/workspace/ai-wizard.tsx` sowie `src/messages/de.json` und `src/messages/en.json` prüfen.
+
+---
+
 ## Gemma 4: JSON-Ausgabe stabilisieren (15.12.2026)
 
 - Nutzer meldet nach erfolgreichem Moderations-Fix beim normalen Wizard-Generierungsschritt HTTP 502: „Die KI-Antwort war nicht im erwarteten JSON-Format.“
