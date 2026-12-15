@@ -95,3 +95,18 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Danach **Sprint 1**: Workspace, Memberships/Rollen, RLS, Brand Management, Brand Kit/Brand Voice und Locale/Zeitzone.
 - Den vom Nutzer gewünschten Einstieg in Sprint 1 nicht mit einer ungeprüften Neuinitialisierung verwechseln: Sprint 0 ist im bisherigen Manifest weiterhin die notwendige technische Voraussetzung.
 - Dieser Dokumentationszyklus enthält keinen App-Code und keinen ausgeführten Build; kein Build-Erfolg behaupten.
+
+
+---
+
+## Aktualisierung 15.12.2026 – Carousel-Formatführung im Content Studio
+
+- Carousel-Formatempfehlung abhängig von ausgewählten Zielkonten ergänzt: Instagram allein → 4:5 (1080 × 1350); Facebook allein → 1:1 (1080 × 1080); Instagram + Facebook → 1:1 als gemeinsames Format.
+- Bei neuem Entwurf passt sich die Empfehlung automatisch an, solange der Nutzer noch kein Format bewusst gewählt hat. Gespeicherte Formate bleiben erhalten; nach manueller Auswahl wird das Format bei Zielkontoänderungen nicht ungefragt überschrieben.
+- Im Carousel erscheint bei Abweichung ein re4ct-Brand-Hinweis (Pink/Gelb) mit Erklärung und Aktion zum Übernehmen der Empfehlung. Der Hinweis ist bewusst eine Empfehlung und kein künstliches Plattform-Verbot.
+- 9:16 wird im Carousel-Kontext ausdrücklich als Story-Format gekennzeichnet. Die bestehende Export-Pipeline rendert weiterhin alle Slides einheitlich als JPEG in derselben Canvas-Größe.
+- Deutsche und englische Übersetzungen ergänzt.
+- Preview-Build für Code-Commit `5dd0a665db2e0233116d63819481b25524fb6cf4` erfolgreich: Vercel-Deployment `dpl_73kHKFJn1xMsZrTemRLLARGSba2C`, Status `READY`, URL `https://re4ct-n3ga63d62-grospitz-wreck-its-projects.vercel.app`.
+- Next.js 16.5.1/Turbopack: Kompilierung erfolgreich; TypeScript-Prüfung wurde ausgeführt und Deployment wurde als `READY` abgeschlossen. `npm run lint` wurde in diesem Zyklus nicht separat ausgeführt.
+- Nur nicht-blockierende npm-Hinweise zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`); keine Build-Fehler im Deployment.
+- Keine manuelle Production-Veröffentlichung ausgelöst. Visuelle Prüfung des angemeldeten Composer-Flows auf Mobil/Desktop steht noch aus.
