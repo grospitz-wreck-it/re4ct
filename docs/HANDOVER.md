@@ -738,3 +738,19 @@
 - Preview-Build: `dpl_AWGU1tweQkby4FPFCdqRSKY5AsWR` – **READY**.
 - Preview: https://re4ct-2xtibam5d-grospitz-wreck-its-projects.vercel.app
 - Noch offen: visuelle Prüfung auf echtem Mobilgerät und Test der Spracherkennung (iOS Safari / Android Chrome). Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
+
+
+## 2026-12-15 – KI-Wizard: Fokus Content-Erstellung und Toggle unter Mikrofon
+
+- Nutzerfeedback umgesetzt:
+  - Bereich „Weitere KI-Funktionen“ vollständig entfernt.
+  - Wizard ist auf Content-Erstellung fixiert; die Post-/Bild-Auswahl steuert nur noch das Ziel des einen Promptfelds.
+  - Post/Bild-Toggle unterhalb des Mikrofon-/Aktion-Buttons mittig ausgerichtet.
+  - Schwarze Toggle-Fläche, gelber aktiver Zustand, Stift- und Bild-Icon erhalten.
+- Code-Commits:
+  - `57eb9da23e6f96a5cffb2963c2982d9b267bb470` – UI-Bereinigung und Toggle-Positionierung.
+  - `7b32d73329f48d949bce5563e91623a5d625cc7c` – TypeScript-Union-Typ für den fixierten Skill beibehalten.
+- Der erste Build für `57eb9da` schlug fehl, da der auf einen Literalwert reduzierte Skill-Typ zwei vorhandene Bildgenerierungsvergleiche unzulässig machte. Die State-Typisierung wurde auf `SkillId` verbreitert, ohne einen Setter oder eine Auswahl weiterer Skills anzubieten.
+- Korrigierter Preview-Build: `dpl_AaSk1rkakrV8BkTaW8KKeAkrJV2f` – **READY**.
+- Preview: https://re4ct-bfyzxd6m4-grospitz-wreck-its-projects.vercel.app
+- Noch offen: visueller Check auf Mobilgerät und echter Diktat-/Bildprompt-Test. Nicht nach `main` übernehmen, bevor der Nutzer die Preview abgenommen hat.
