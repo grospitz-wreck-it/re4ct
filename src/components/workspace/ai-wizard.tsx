@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef,useState} from 'react';
+import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,MagicWand,Microphone,Paperclip,Sparkle,WarningCircle,X} from '@phosphor-icons/react';
 
@@ -12,6 +13,7 @@ type SpeechRecognitionLike = {
 };
 type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
 declare global { interface Window { SpeechRecognition?:SpeechRecognitionConstructor; webkitSpeechRecognition?:SpeechRecognitionConstructor; } }
+type MicPermission='granted'|'denied'|'prompt'|'unknown';
 type SkillId='content-creator'|'platform-adapter'|'creative-critic';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
@@ -38,6 +40,8 @@ function OutputView({result}:{result:ApiResult}){
  return <pre className="max-h-[42vh] overflow-auto rounded-2xl bg-[#191919] p-4 text-xs leading-relaxed text-[#f7f5f0]">{JSON.stringify(output,null,2)}</pre>;
 }
 export function AiWizard(){
+ const t=useTranslations('aiWizard');
+ const locale=useLocale();
  const [open,setOpen]=useState(false);
  const [skill,setSkill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
@@ -46,10 +50,26 @@ export function AiWizard(){
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
  const [listening,setListening]=useState(false);
+ const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
+ const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const fileInputRef=useRef<HTMLInputElement|null>(null);
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
  useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
+ useEffect(()=>{
+  if(!open)return;
+  setMicPermission('unknown');
+  let cancelled=false;
+  let permissionStatus:PermissionStatus|undefined;
+  if(!navigator.permissions?.query)return;
+  navigator.permissions.query({name:'microphone' as PermissionName}).then(status=>{
+   if(cancelled)return;
+   permissionStatus=status;
+   setMicPermission(status.state as MicPermission);
+   status.onchange=()=>setMicPermission(status.state as MicPermission);
+  }).catch(()=>setMicPermission('unknown'));
+  return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
+ },[open]);
  function reset(){setResult(null);setError(null);}
  function stopDictation(){
   const recognition=recognitionRef.current;
@@ -58,27 +78,52 @@ export function AiWizard(){
   if(recognition){try{recognition.stop();}catch{try{recognition.abort();}catch{}}}
  }
  function startDictation(){
-  if(listening)return;
+  if(listening||recognitionRef.current)return;
+  if(micPermission==='denied'){setMicError('permissionDenied');return;}
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognition)return;
+  if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
   const base=input.trim();
   let dictated='';
-  recognition.lang='de-DE';recognition.continuous=true;recognition.interimResults=true;
+  recognition.lang=locale==='en'?'en-US':'de-DE';
+  recognition.continuous=true;
+  recognition.interimResults=true;
   recognition.onresult=(event)=>{
-   let interim='';
    for(let i=event.resultIndex;i<event.results.length;i++){
     const transcript=event.results[i][0]?.transcript||'';
     if(event.results[i].isFinal)dictated+=transcript+' ';
-    else interim+=transcript;
    }
    if(dictated.trim())setInput([base,dictated.trim()].filter(Boolean).join(' '));
   };
-  recognition.onerror=()=>{setListening(false);recognitionRef.current=null;};
-  recognition.onend=()=>{setListening(false);recognitionRef.current=null;};
+  recognition.onerror=(event)=>{
+   if(recognitionRef.current!==recognition)return;
+   recognitionRef.current=null;
+   setListening(false);
+   if(event.error==='not-allowed'||event.error==='service-not-allowed'){
+    setMicPermission('denied');
+    setMicError('permissionDenied');
+   }else{
+    setMicError('startFailed');
+   }
+  };
+  recognition.onend=()=>{
+   if(recognitionRef.current===recognition){
+    recognitionRef.current=null;
+    setListening(false);
+   }
+  };
   recognitionRef.current=recognition;
+  setMicError(null);
   try{recognition.start();setListening(true);}
-  catch{recognitionRef.current=null;setListening(false);}
+  catch{
+   recognitionRef.current=null;
+   setListening(false);
+   setMicError('startFailed');
+  }
+ }
+ function toggleDictation(){
+  if(listening)stopDictation();
+  else startDictation();
  }
  async function run(){
   if(!input.trim()||loading)return;
@@ -172,9 +217,13 @@ export function AiWizard(){
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label="Zum Sprechen gedrückt halten" aria-pressed={listening} onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);startDictation();}} onPointerUp={event=>{event.preventDefault();stopDictation();if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);}} onPointerCancel={stopDictation} onLostPointerCapture={stopDictation} onContextMenu={event=>event.preventDefault()} className={'relative grid size-28 touch-none select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/></button>
+         <button type="button" aria-label={listening?t('microphoneStop'):t('microphoneStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/></button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!input.trim()} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
+        <p className="text-center text-[10px] text-black/40">{listening?t('microphoneListening'):t('microphoneTapToStart')}</p>
+        {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
+        {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
+        {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}</p>}
         {selectedFiles.length>0&&<div className="flex max-w-full flex-wrap justify-center gap-1.5">{selectedFiles.map((file,index)=><span key={file.name+file.lastModified+index} className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[10px] text-black/60"><span className="truncate">{file.name}</span><button type="button" aria-label={file.name+" entfernen"} onClick={()=>setSelectedFiles(current=>current.filter((_,i)=>i!==index))} className="font-black text-black/40 hover:text-[#e9167b]">×</button></span>)}</div>}
        </div></label>
       <div className="flex justify-center"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p></div>
