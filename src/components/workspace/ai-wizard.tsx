@@ -14,6 +14,27 @@ type SpeechRecognitionLike = {
 type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
 declare global { interface Window { SpeechRecognition?:SpeechRecognitionConstructor; webkitSpeechRecognition?:SpeechRecognitionConstructor; } }
 type MicPermission='granted'|'denied'|'prompt'|'unknown';
+type TextPlacement='top-left'|'top-right'|'bottom-left'|'bottom-right'|'center';
+function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>,canvasWidth:number){
+ const placement:TextPlacement=['top-left','top-right','bottom-left','bottom-right','center'].includes(String(design.textPlacement))?String(design.textPlacement) as TextPlacement:'bottom-left';
+ const composition=['minimal','editorial','campaign'].includes(String(design.composition))?String(design.composition):'editorial';
+ const light=design.overlay==='light';
+ const textColor=light?'#171717':'#ffffff';
+ const background=light?'#ffffff':'#171717';
+ const fontFamilies=['Arial','Georgia','Impact','Trebuchet MS','Verdana'];
+ const fontFamily=fontFamilies.includes(String(design.fontFamily))?String(design.fontFamily):'Arial';
+ const anchorX=placement.endsWith('left')?34:placement.endsWith('right')?66:50;
+ const anchorY=placement.startsWith('top')?19:placement.startsWith('bottom')?70:43;
+ const headline=String(design.headline||output.hook||'').trim().replace(/\\s+/g,' ').slice(0,52);
+ const subline=String(design.subline||'').trim().replace(/\\s+/g,' ').slice(0,72);
+ const cta=String(output.cta||'').trim().replace(/\\s+/g,' ').slice(0,48);
+ const layers:Array<Record<string,unknown>>=[];
+ if(headline)layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:anchorY,width:64,height:15,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background,fontSize:composition==='campaign'?30:32,fontFamily,fontWeight:900,emoji:'✦'});
+ if(subline&&composition!=='minimal')layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:Math.min(placement.startsWith('bottom')?84:placement==='center'?57:32,anchorY+14),width:58,height:9,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background,fontSize:15,fontFamily,fontWeight:600,emoji:'✦'});
+ if(cta&&composition==='campaign')layers.push({id:crypto.randomUUID(),type:'cta',x:anchorX,y:Math.min(placement.startsWith('bottom')?94:placement==='center'?70:45,anchorY+27),width:Math.min(46,Math.max(26,cta.length*1.35)),height:7,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:light?'#ffffff':'#171717',background:light?'#171717':'#ffe500',fontSize:14,fontFamily,fontWeight:800,emoji:'✦',shape:'pill'});
+ return layers;
+}
+
 type SkillId='content-creator'|'platform-adapter'|'creative-critic';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
@@ -156,7 +177,7 @@ export function AiWizard(){
      }catch(uploadError){uploadProblem=uploadError instanceof Error?uploadError.message:'Ein Bild konnte nicht hochgeladen werden.';break;}
     }
    }
-   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:'de',platforms:['instagram','facebook']}})});
+   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
     const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
@@ -172,17 +193,8 @@ export function AiWizard(){
    const format=formats.includes(String(design.format))?String(design.format):'portrait';
    const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
    const [width,height]=dimensions[format];
-   const validColor=(value:unknown,fallback:string)=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
-   const accent=validColor(design.accentColor,'#ff2e93'),textColor=validColor(design.textColor,'#ffffff');
-   const fontFamilies=['Arial','Georgia','Impact','Trebuchet MS','Verdana'];
-   const fontFamily=fontFamilies.includes(String(design.fontFamily))?String(design.fontFamily):'Arial';
-   const headline=String(design.headline||output.hook||'').trim().slice(0,100);
-   const subline=String(design.subline||'').trim().slice(0,100);
-   const cta=String(output.cta||'').trim().slice(0,80);
-   const layers:Array<Record<string,unknown>>=[];
-   if(headline)layers.push({id:crypto.randomUUID(),type:'text',x:50,y:design.overlay==='light'?24:68,width:86,height:24,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background:'#171717',fontSize:Math.min(76,Math.max(34,Math.round(width/16))),fontFamily,fontWeight:900,emoji:'✦'});
-   if(subline)layers.push({id:crypto.randomUUID(),type:'text',x:50,y:design.overlay==='light'?39:80,width:82,height:13,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background:'#343434',fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:600,emoji:'✦'});
-   if(cta)layers.push({id:crypto.randomUUID(),type:'cta',x:50,y:91,width:Math.min(72,Math.max(38,cta.length*2.2)),height:10,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:'#ffffff',background:accent,fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:900,emoji:'✦',shape:'pill'});
+   const headline=String(design.headline||output.hook||'').trim().slice(0,52);
+   const layers=createDesignLayers(design,output,width);
    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
