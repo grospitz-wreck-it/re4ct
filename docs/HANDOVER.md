@@ -1,3 +1,16 @@
+## Cloudflare Llama Guard: Moderationsaufruf korrigiert (15.12.2026)
+
+- Nutzer meldet beim Wizard: „Die Sicherheitsprüfung ist momentan nicht verfügbar.“
+- Diagnose im bisherigen `POST /api/ai/image`: Llama Guard wurde mit einer `system`- und einer `user`-Nachricht aufgerufen. Das modellspezifische Cloudflare-Schema dokumentiert für `messages[].role` nur `user` und `assistant`; die Nachrichtensequenz muss alternieren. Der Aufruf kann deshalb bereits bei der Request-Validierung scheitern.
+- Zweiter Robustheitsfehler: Die Antwort von Llama Guard kann laut Cloudflare als `response: { safe: boolean, categories: string[] }` geliefert werden. Der bisherige Code wandelte jedes Antwortobjekt in den String `[object Object]` um und konnte das Ergebnis nicht klassifizieren.
+- Korrektur: Moderationsanfrage sendet jetzt eine einzelne `user`-Nachricht mit der Klassifizierungsanweisung und dem zu prüfenden Prompt. Antwortparser akzeptiert sowohl `response.safe` als booleschen Wert als auch die textuelle `safe`/`unsafe`-Antwort. Netzwerk-/Providerfehler werden serverseitig mit Fehlername, Status und Cloudflare-Code protokolliert, ohne den Prompt zu loggen.
+- Fail-closed bleibt erhalten: unsicher → HTTP 422 `POLICY_VIOLATION`; technischer Fehler oder nicht eindeutige Antwort → HTTP 503; FLUX wird erst nach eindeutiger positiver Sicherheitsprüfung aufgerufen.
+- Keine Änderung an FLUX, R2, Datenbank, Secrets oder Dependencies. Live-Moderationstest steht aus.
+- Code-Commit und Buildstatus werden nach dem Build ergänzt. Bei Buildfehler sofort stoppen; keine weiteren Änderungen ohne erneute Freigabe.
+- Kein Merge nach `main`, kein Production-Deployment.
+
+---
+
 ## Build-Fix: imageIntent-Scope im AI-Wizard (15.12.2026)
 
 - Vercel-Build des Feature-Commits `5b53621525a051e2f9b240e8b4b165bd06eb5681` schlug beim TypeScript-Check fehl: `src/components/workspace/ai-wizard.tsx(259,322): Cannot find name 'imageIntent'`.
