@@ -20,7 +20,7 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
  const composition=['minimal','editorial','campaign'].includes(String(design.composition))?String(design.composition):'editorial';
  const light=design.overlay==='light';
  const textColor=light?'#171717':'#ffffff';
- const background=light?'#ffffff':'#171717';
+ const background='transparent';
  const fontFamilies=['Arial','Georgia','Impact','Trebuchet MS','Verdana'];
  const fontFamily=fontFamilies.includes(String(design.fontFamily))?String(design.fontFamily):'Arial';
  const anchorX=placement.endsWith('left')?34:placement.endsWith('right')?66:50;
@@ -29,8 +29,8 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
  const subline=String(design.subline||'').trim().replace(/\\s+/g,' ').slice(0,72);
  const cta=String(output.cta||'').trim().replace(/\\s+/g,' ').slice(0,48);
  const layers:Array<Record<string,unknown>>=[];
- if(headline)layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:anchorY,width:64,height:15,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background,fontSize:composition==='campaign'?30:32,fontFamily,fontWeight:900,emoji:'✦'});
- if(subline&&composition!=='minimal')layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:Math.min(placement.startsWith('bottom')?84:placement==='center'?57:32,anchorY+14),width:58,height:9,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background,fontSize:15,fontFamily,fontWeight:600,emoji:'✦'});
+ if(headline)layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:anchorY,width:76,height:18,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background,fontSize:composition==='campaign'?29:31,fontFamily,fontWeight:900,emoji:'✦'});
+ if(subline&&composition!=='minimal')layers.push({id:crypto.randomUUID(),type:'text',x:anchorX,y:Math.min(placement.startsWith('bottom')?84:placement==='center'?57:32,anchorY+14),width:68,height:10,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background,fontSize:16,fontFamily,fontWeight:600,emoji:'✦'});
  if(cta&&composition==='campaign')layers.push({id:crypto.randomUUID(),type:'cta',x:anchorX,y:Math.min(placement.startsWith('bottom')?94:placement==='center'?70:45,anchorY+27),width:Math.min(46,Math.max(26,cta.length*1.35)),height:7,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:light?'#ffffff':'#171717',background:light?'#171717':'#ffe500',fontSize:14,fontFamily,fontWeight:800,emoji:'✦',shape:'pill'});
  return layers;
 }
@@ -154,27 +154,28 @@ export function AiWizard(){
   try{
    let draft:{id:string;workspaceId:string}|null=null;
    const elements:Array<Record<string,unknown>>=[];
-   let uploadProblem='';
+   
    if(skill==='content-creator'){
     const initialized=await fetch('/api/ai/draft',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initialize:true})});
     const initialData=await initialized.json().catch(()=>({error:'Entwurf konnte nicht vorbereitet werden.'}));
     if(!initialized.ok||!initialData.id||!initialData.workspaceId)throw new Error(initialData.error||'Der Entwurf konnte nicht vorbereitet werden.');
     draft={id:initialData.id,workspaceId:initialData.workspaceId};
     for(const file of selectedFiles){
-     try{
-      if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
-      if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw new Error('Bitte JPEG, PNG, WebP oder AVIF wählen.');
-      if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
-      const bitmap=await createImageBitmap(file),imageWidth=bitmap.width,imageHeight=bitmap.height;bitmap.close();
-      if(imageWidth>12000||imageHeight>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
-      const preparedResponse=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,contentType:file.type,byteSize:file.size})});
-      const prepared=await preparedResponse.json();if(!preparedResponse.ok)throw new Error(prepared.error||'Upload konnte nicht vorbereitet werden.');
-      const put=await fetch(prepared.uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});
-      if(!put.ok)throw new Error('Das Bild konnte nicht übertragen werden.');
-      const completedResponse=await fetch('/api/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,assetId:prepared.assetId,storagePath:prepared.storagePath,mimeType:file.type,byteSize:file.size,width:imageWidth,height:imageHeight,title:'KI-Entwurf'})});
-      const completed=await completedResponse.json();if(!completedResponse.ok)throw new Error(completed.error||'Bild konnte nicht gespeichert werden.');
-      elements.push({id:completed.asset.id,assetId:completed.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
-     }catch(uploadError){uploadProblem=uploadError instanceof Error?uploadError.message:'Ein Bild konnte nicht hochgeladen werden.';break;}
+     if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
+     if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Bitte JPEG, PNG oder WebP verwenden. AVIF wird für die Bildanalyse noch nicht unterstützt.');
+     if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
+     const bitmap=await createImageBitmap(file),imageWidth=bitmap.width,imageHeight=bitmap.height;bitmap.close();
+     if(imageWidth>12000||imageHeight>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
+     const formData=new FormData();
+     formData.set('file',file,file.name);
+     formData.set('workspaceId',draft.workspaceId);
+     formData.set('contentPieceId',draft.id);
+     formData.set('width',String(imageWidth));
+     formData.set('height',String(imageHeight));
+     const uploaded=await fetch('/api/media/upload',{method:'POST',credentials:'same-origin',body:formData});
+     const uploadedData=await uploaded.json().catch(()=>({error:'Der Upload-Endpunkt hat keine gültige Antwort geliefert.'}));
+     if(!uploaded.ok||!uploadedData.asset?.id)throw new Error(uploadedData.error||'Bild konnte nicht gespeichert werden.');
+     elements.push({id:uploadedData.asset.id,assetId:uploadedData.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
     }
    }
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
