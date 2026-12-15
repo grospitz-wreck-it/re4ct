@@ -128,3 +128,9 @@
 ## Workspace Invite – Legacy Route
 - Die alte Route `/[locale]/invite/[token]` bleibt als Kompatibilitäts-Redirect erhalten und leitet zur kanonischen Route `/[locale]/workspace/invite/[token]` weiter. Locale muss bei Weiterleitung erhalten bleiben.
 - Server Actions mit zusätzlichen gebundenen Argumenten müssen bei jedem Form-Aufrufer geprüft werden; `bind(null, token, locale)` muss als FormAction verbleiben, wenn die Action danach das FormData-Argument erhält.
+
+
+## Workspace Invite – Preview-Build-Verifikation (15.12.2026)
+- Commit `9e61040075cfd43b06bf72c4ebadd5332606d4b0` behebt den TypeScript-Fehler der alten Einladungsroute durch locale-erhaltenden Redirect auf `/[locale]/workspace/invite/[token]`.
+- Preview Deployment `dpl_EtCbX7BPuoKARLvnUbNQTHKFEbH7` **READY**. Next.js 16.5.1 compile und TypeScript erfolgreich, 31/31 statische Seiten, Build Completed in 13s. npm-Warnungen `cache-dir` und install-scripts blieben nicht-blockierend.
+- Funktionaler End-to-End-Test der Einladung und tatsächliche Resend-Zustellung sind noch offen.

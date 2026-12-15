@@ -1,3 +1,12 @@
+## Workspace-Einladungen – Preview-Build erfolgreich (15.12.2026)
+
+- Fehlerursache im vorherigen Build war die alte, doppelte Route `/[locale]/invite/[token]`, die die geänderte Server Action mit unvollständiger Argumentbindung aufrief.
+- Fix: Legacy-Route leitet nun zur kanonischen Route `/[locale]/workspace/invite/[token]` um; Locale bleibt erhalten. Der E-Mail-Link führt bereits auf die kanonische Route.
+- Commit `9e61040075cfd43b06bf72c4ebadd5332606d4b0` auf `feat/workspace-team`.
+- Vercel Preview `dpl_EtCbX7BPuoKARLvnUbNQTHKFEbH7` ist **READY**: https://re4ct-mas9gja6r-grospitz-wreck-its-projects.vercel.app
+- Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich (3,9s), statische Seitengenerierung 31/31, Build Completed in 13s. Nur bestehende npm-Warnungen zu `cache-dir` und install-scripts; keine Buildfehler.
+- Noch keine visuelle oder funktionale Einladungstest-Abnahme, keine E-Mail ausgelöst. Kein Merge nach `main`, kein Production-Deployment.
+
 ## Workspace-Einladungen – Legacy-Routen-Fix (15.12.2026)
 
 - Preview-Build für Commit `3fc0f5483b1cf37c4d475eaf14441ccaecdfc2b9` schlug in TypeScript fehl: Die ältere Route `/[locale]/invite/[token]` bindet `acceptInvitation` noch mit nur dem Token, während die Action inzwischen zusätzlich die Locale erwartet.
