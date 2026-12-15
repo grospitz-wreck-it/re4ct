@@ -186,6 +186,9 @@
   "aiWizard": {
     "generatingImage": "Cloudflare erstellt ein passendes Bild …",
     "imageGenerationFailed": "Das Bild konnte nicht erstellt werden. Bitte versuche es erneut.",
-    "imageStorageFailed": "Das generierte Bild konnte nicht im Workspace gespeichert werden."
+    "imageStorageFailed": "Das generierte Bild konnte nicht im Workspace gespeichert werden.",
+    "thinking": "Dein Wizard denkt nach …",
+    "pleaseWait": "Das kann einen Moment dauern.",
+    "characterCount": "{count} / {max} Zeichen"
   }
 }
