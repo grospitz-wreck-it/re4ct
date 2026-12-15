@@ -1,3 +1,15 @@
+## Public Invite Onboarding – nach main gemergt und Production READY (15.12.2026)
+
+- PR #7 per Squash-Merge integriert: https://github.com/grospitz-wreck-it/re4ct/pull/7
+- Merge-Commit auf `main`: `410400e1f32ad5ddf84e8ea2ade825738b4c7568` (`fix(auth): allow public workspace invitation onboarding`).
+- Änderung in `src/proxy.ts`: Die tokenisierte Einladung `/workspace/invite/[token]` bzw. `/en/workspace/invite/[token]` ist ohne bestehende Session erreichbar. Andere Workspace-Routen bleiben sessiongeschützt.
+- Preview mit Code und Handover-Update: `dpl_nmRovMi5LQYwQFobgnN5E8K3fqLd`, **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (638ms), TypeScript erfolgreich (3,2s), 31/31 statische Seiten generiert. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts.
+- Production für Merge-Commit: `dpl_5NrspWP53jp422DxZFpxTbgNseV6`, **READY**; Aliases `https://re4ct.app` und `https://re4ct.vercel.app`. Next.js 16.5.1/Turbopack: Compile erfolgreich (834ms), TypeScript erfolgreich (3,2s); 31 statische Seiten werden generiert. Deployment-Status READY.
+- Ein früherer Zwischencommit schlug wegen doppelt escapeter Regex-Slashes fehl; Korrekturcommit ersetzte die Regex durch URL-Segmentprüfung. Der finale Preview- und Production-Build sind erfolgreich.
+- **Funktionale Einladungstest-Abnahme bleibt offen.** Noch nicht mit einem echten Browser geprüft: DE/EN-Direktaufruf ohne Session, vorausgefüllte und unveränderliche Einladungs-E-Mail, Account-Erstellung mit Passwort, Anmeldung eines bestehenden Accounts und Annahme der Einladung. Build-READY ist kein E2E-Nachweis.
+
+---
+
 ## Öffentlicher Zugriff auf Workspace-Einladungs-Onboarding (15.12.2026)
 
 - Ursache: Der allgemeine Session-Schutz in `src/proxy.ts` fing auch die öffentliche Route `/workspace/invite/[token]` ab und leitete eingeladene Personen ohne Konto/Session zum Login. Dadurch wurde das vorgesehene Onboarding zum Anlegen eines Accounts nicht erreicht.
