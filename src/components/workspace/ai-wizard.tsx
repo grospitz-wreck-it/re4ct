@@ -80,6 +80,7 @@ export function AiWizard(){
  const thumbDragRef=useRef<{index:number;pointerId:number;startX:number;startY:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null);
  const suppressThumbClick=useRef(false);
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
+ const dictationSessionRef=useRef(0);
  useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
@@ -97,17 +98,15 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
- function advanceDictationStage(){if(dictationStage==='briefing')setDictationStage('visual');}
  function selectDictationStage(stage:'briefing'|'visual'){
-  if(listening)stopDictation(false);
+  if(listening){stopDictation();dictationSessionRef.current+=1;}
   setDictationStage(stage);
   setMicError(null);
  }
- function stopDictation(advance=false){
+ function stopDictation(){
   const recognition=recognitionRef.current;
   recognitionRef.current=null;
   setListening(false);
-  if(advance)advanceDictationStage();
   if(recognition){try{recognition.stop();}catch{try{recognition.abort();}catch{}}}
  }
  function startDictation(){
@@ -117,24 +116,24 @@ export function AiWizard(){
   if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
   const target=dictationStage;
-  const currentValue=target==='briefing'?input:visualPrompt;
-  const base=currentValue.trim();
+  const sessionId=++dictationSessionRef.current;
   let dictated='';
   recognition.lang=locale==='en'?'en-US':'de-DE';
   recognition.continuous=true;
   recognition.interimResults=true;
   recognition.onresult=(event)=>{
+   if(sessionId!==dictationSessionRef.current)return;
    for(let i=event.resultIndex;i<event.results.length;i++){
-    const transcript=event.results[i][0]?.transcript||'';
-    if(event.results[i].isFinal)dictated+=transcript+' ';
+    const transcript=event.results[i][0]?.transcript?.trim()||'';
+    if(event.results[i].isFinal&&transcript)dictated=[dictated,transcript].filter(Boolean).join(' ');
    }
+   // A new recording replaces the selected mode's previous text; the other mode stays intact.
    if(dictated.trim()){
-    const nextValue=[base,dictated.trim()].filter(Boolean).join(' ');
-    if(target==='briefing')setInput(nextValue);else setVisualPrompt(nextValue);
+    if(target==='briefing')setInput(dictated.trim());else setVisualPrompt(dictated.trim());
    }
   };
   recognition.onerror=(event)=>{
-   if(recognitionRef.current!==recognition)return;
+   if(sessionId!==dictationSessionRef.current)return;
    recognitionRef.current=null;
    setListening(false);
    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
@@ -145,10 +144,9 @@ export function AiWizard(){
    }
   };
   recognition.onend=()=>{
-   if(recognitionRef.current===recognition){
-    recognitionRef.current=null;
+   if(sessionId===dictationSessionRef.current){
+    if(recognitionRef.current===recognition)recognitionRef.current=null;
     setListening(false);
-    if(target==='briefing')advanceDictationStage();
    }
   };
   recognitionRef.current=recognition;
@@ -161,7 +159,7 @@ export function AiWizard(){
   }
  }
  function toggleDictation(){
-  if(listening)stopDictation(true);
+  if(listening)stopDictation();
   else startDictation();
  }
  function removeSelectedFile(index:number){setSelectedFiles(current=>current.filter((_,i)=>i!==index));setActiveFileIndex(null);}
@@ -171,11 +169,11 @@ export function AiWizard(){
  function endThumbPointer(event:React.PointerEvent<HTMLDivElement>){const drag=thumbDragRef.current;if(!drag||drag.pointerId!==event.pointerId)return;if(drag.timer)clearTimeout(drag.timer);if(drag.active||suppressThumbClick.current){suppressThumbClick.current=true;window.setTimeout(()=>{suppressThumbClick.current=false;},100);}thumbDragRef.current=null;}
  function beginMouseThumbDrag(event:React.DragEvent<HTMLDivElement>,index:number){event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',String(index));}
  function dropMouseThumb(event:React.DragEvent<HTMLDivElement>,to:number){event.preventDefault();const from=Number(event.dataTransfer.getData('text/plain'));if(Number.isInteger(from))reorderSelectedFiles(from,to);}
-  const legacyImagePrompt=/(?:\b(?:erstelle|generiere|erzeuge|zeichne|male|create|generate|draw)\b.{0,45}\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b|\b(?:bild|motiv|illustration|grafik|image|artwork|visual)\b.{0,45}\b(?:erstellen|generieren|erzeugen|create|generate|draw)\b)/i.test(input)?input.trim():'';
-  const imagePrompt=skill==='image-generation'?input.trim():skill==='content-creator'?(visualPrompt.trim()||legacyImagePrompt):'';
-  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&Boolean(imagePrompt));
+  const activePrompt=skill==='image-generation'?input.trim():dictationStage==='briefing'?input.trim():visualPrompt.trim();
+  const imagePrompt=skill==='image-generation'?input.trim():skill==='content-creator'&&dictationStage==='visual'?visualPrompt.trim():'';
+  const imageIntent=skill==='image-generation'||(skill==='content-creator'&&dictationStage==='visual'&&Boolean(imagePrompt));
  async function run(){
-  if((!input.trim()&&!(skill==='content-creator'&&visualPrompt.trim()))||loading)return;
+  if(!activePrompt||loading)return;
   if(imageIntent&&selectedFiles.length){setError({title:t('imageGenFailed'),detail:locale==='en'?'Reference-image editing is not available yet. Remove attachments and try again.':'Bildgenerierung mit Referenzbildern ist noch nicht verfügbar. Bitte entferne die Anhänge und versuche es erneut.'});return;}
   setLoading(true);setProcessingStage('preparing');reset();
   const controller=new AbortController();
@@ -210,7 +208,7 @@ export function AiWizard(){
     }
    }
    setProcessingStage('writing');
-   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill:skill==='image-generation'?'content-creator':skill,input:(input.trim()||imagePrompt.trim()),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
+   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill:skill==='image-generation'?'content-creator':skill,input:activePrompt,contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
     const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
@@ -236,7 +234,7 @@ export function AiWizard(){
     const canvasDocument={version:3,format,mode:'single',width,height,elements,layers};
     setProcessingStage('saving');
     setProcessingStage('saving');
-   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||input.trim()).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
+   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||activePrompt).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
     const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
     if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
     setProcessingStage('opening');
@@ -294,7 +292,7 @@ export function AiWizard(){
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
          <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
-         <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||(!input.trim()&&!(skill==='content-creator'&&visualPrompt.trim()))} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
+         <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!(dictationStage==='briefing'?input.trim():visualPrompt.trim())} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
         <div className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#171717] p-1.5 shadow-[0_6px_18px_rgba(20,16,10,.16)]" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
          <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>

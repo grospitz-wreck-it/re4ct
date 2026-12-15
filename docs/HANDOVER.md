@@ -801,3 +801,21 @@
 - Preview-Build: `dpl_CZk2eEEgj8vudPR8qYPFDfYgWXiY` – **READY**.
 - Preview: https://re4ct-d69ali9c8-grospitz-wreck-its-projects.vercel.app
 - Nächster Schritt: PR nach `main`; nach Merge Production-Deployment prüfen.
+
+
+## 2026-12-15 – KI-Wizard: Diktat sicher dem ausgewählten Prompt zuordnen
+
+- Ursache des fehlerhaften Befüllens:
+  - Nach dem Ende einer Post-Aufnahme wechselte der Wizard automatisch in den Bildmodus.
+  - Beim manuellen Stoppen wurde ebenfalls ein Moduswechsel ausgelöst.
+  - Verspätete SpeechRecognition-Events konnten nach einem Wechsel noch den alten Prompt verändern.
+  - Beim Absenden hatte der gespeicherte Post-Text Vorrang vor der aktuell ausgewählten Bildbeschreibung.
+- Korrekturen:
+  - Post-Aufnahmen bleiben im Post-Modus; Bild-Aufnahmen bleiben im Bild-Modus. Kein automatischer Wechsel mehr nach Stop oder Ende der Spracherkennung.
+  - SpeechRecognition-Sitzungen erhalten eine fortlaufende ID. Ergebnisse einer verlassenen Sitzung werden nach einem Moduswechsel ignoriert.
+  - Eine neue Aufnahme ersetzt den Text im gerade ausgewählten Feld. Der Text des jeweils anderen Modus bleibt erhalten.
+  - Der KI-Aufruf verwendet ausschließlich den Prompt des aktuell ausgewählten Modus. Bildgenerierung wird nur im Modus „Bild“ ausgelöst.
+  - Der Generieren-Button ist nur aktiv, wenn das aktuell ausgewählte Promptfeld Inhalt hat.
+- Code-Commit: 16429971bec47e3a0ff2616339a3f63474113acf – fix(ai-wizard): route dictation to selected prompt mode.
+- Build/Preview und echte Sprachtests stehen noch aus. Besonders iOS Safari und Android Chrome prüfen: Post diktieren/stoppen, Bildmodus wählen/diktieren, zurück zu Post wechseln und gezielt neu aufnehmen; jeweils kontrollieren, dass nur das aktive Feld überschrieben wird und der richtige Prompt abgesendet wird.
+- Noch nicht nach main gemergt.
