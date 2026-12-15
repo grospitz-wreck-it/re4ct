@@ -1,3 +1,7 @@
+### Build-Nachtrag – Spracheingabe (15.12.2026)
+- Erster Production-Build des Diktat-Commits schlug mit einem Parserfehler „Expected unicode escape“ fehl. Ursache: versehentlich als Literal gespeicherte Zeilenumbruch-Escapes im TSX-Quelltext.
+- Quelltextformatierung korrigiert; Folge-Build läuft/steht aus. Spracheingabe ist bis zum erfolgreichen Build noch nicht freigegeben.
+
 
 ## KI-Wizard – Spracheingabe (15.12.2026)
 
