@@ -1,3 +1,19 @@
+## Supabase Security Hardening – 15.12.2026
+
+- Production-Supabase-Projekt `jdtiwgwnxoslrmzewwwn`: zwei versionierte Security-Migrationen erfolgreich angewendet:
+  - `20261215053530_security_hardening_anon_rpc_and_table_grants`
+  - `20261215053557_restrict_trigger_function_execution`
+- `anon` hat keine EXECUTE-Rechte mehr auf `create_workspace_with_owner`, `has_workspace_role`, `is_workspace_member` und `save_brand_kit`. `authenticated` und `service_role` behalten die benötigten Rechte.
+- Die SECURITY DEFINER-Helfer bleiben für `authenticated` ausführbar, weil sie in bestehenden Workspace-/Brand-RLS-Policies verwendet werden. Die Funktionskörper binden den angefragten User an `auth.uid()`; `search_path` ist leer. `create_workspace_with_owner` und `save_brand_kit` prüfen ebenfalls Authentifizierung und Workspace-Rolle.
+- `anon`-Tabellenrechte auf `content_pieces`, `content_piece_targets` und `content_media_assets` vollständig widerrufen. Vorhandene Workspace-RLS-Policies und authenticated-Rechte bleiben erhalten.
+- `public.set_updated_at()` erhält festen leeren `search_path` und ist nicht mehr direkt durch PUBLIC/anon/authenticated/service_role ausführbar; Trigger bleiben Datenbank-intern.
+- Nachprüfung per SQL: anon EXECUTE auf den vier RPCs = false; authenticated/service_role = true. anon SELECT/INSERT/UPDATE/DELETE auf den drei Content-Tabellen = false; authenticated-Zugriffe bleiben vorhanden.
+- Supabase Security Advisor nach Fix: keine anon SECURITY DEFINER Findings und kein mutable-search_path Finding mehr. Erwartete Warnung bleibt für die vier SECURITY DEFINER-Funktionen gegenüber authenticated, da diese bewusst für RPCs bzw. RLS genutzt werden. Drei Info-Findings „RLS enabled, no policy“ bleiben für `content_piece_publications`, `social_account_tokens`, `social_oauth_states`; sie sind absichtlich service_role-only und haben keine anon/authenticated Tabellenrechte.
+- Noch offen: Supabase Auth „Leaked Password Protection“ ist deaktiviert. Diese Auth-Einstellung ist nicht per SQL-Migration änderbar und muss im Supabase Dashboard unter Authentication / Security and Protection aktiviert werden. Advisor-Dokumentation: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection
+- Vercel Preview für Code-Commit `1c91a194bdab6973432a5550a43348c611100c83`: Deployment `dpl_vdWGTXAry4DCh278c26HNdY3idWq` ist **READY**. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich (3,9s), 25/25 statische Seiten generiert; Build abgeschlossen in 12s. Nur nicht-blockierende npm-Warnungen (`cache-dir`, Install-Scripts für `@parcel/watcher` und `@swc/core`). Preview: https://re4ct-ao0l1shk8-grospitz-wreck-its-projects.vercel.app
+- Kein Merge nach main und kein Production-App-Deployment ausgelöst.
+- Security-Migrationen liegen im Feature-Branch `feat/supabase-security-hardening`; Basis ist `e775a00292af906ce1cf0155fa17b5b348db592e`.
+
 ## Build-Verifikation – 15.12.2026
 - Commit `8c3109ba956a55129e726d011a13a2b30b6c154d` auf `feat/content-studio-i18n-audit` (Branch auf einen Commit gegenüber main zurückgeführt).
 - Vercel Preview Deployment `dpl_8xh5CmmtzRzWXe5ko351qKY3k3v8` ist **READY**. Next.js 16.5.1: Optimized production build kompiliert erfolgreich, TypeScript-Prüfung abgeschlossen, Route-Output erzeugt; Build Completed in 18s. Keine Buildfehler.
