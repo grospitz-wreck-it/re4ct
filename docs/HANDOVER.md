@@ -494,3 +494,14 @@
 - Team ist in Desktop- und Mobile-Navigation verlinkt. UI enthält Owner/Admin/Editor; Viewer bleibt aus der UI ausgeschlossen.
 - WICHTIG: Build und Supabase-Migration sind noch nicht ausgeführt. Vor Verwendung Migration anwenden und Preview-Build prüfen. Kein Merge nach main und kein Production-Deployment ohne explizite Freigabe.
 - Offene technische Abnahme: E-Mail-Mailversand, mehrere Workspaces pro Nutzer / Workspace-Switcher, Ownership-Transfer und Workspace-Löschung sind nicht Teil dieses ersten Schnitts. Einladungs-URL-Basis nutzt `NEXT_PUBLIC_SITE_URL` mit Fallback auf `https://re4ct.app`.
+
+
+### Build-Abschluss – Teamverwaltung Preview (15.12.2026)
+
+- Finaler Branch-Commit `66503722a6152d2c4e958ccfe1addfc956e05fb9` auf `feat/workspace-team`.
+- Vercel Preview Deployment `dpl_LZxarpbKyxiTJDgrKnAzYYCNUxb6` ist **READY**: Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich (9,4s), 31/31 statische Seiten generiert, Build Completed in 17s.
+- Frühere Preview des ersten Zwischenstands `dpl_CTxVmWDDUG13qrXzXQngJKELj2cA` war ebenfalls READY; danach wurde der Einladungsannahme-Link aus dem geschützten Workspace-Routenbereich nach `/[locale]/invite/[token]` verlegt, damit nicht angemeldete Empfänger beim Login nicht den Tokenpfad verlieren. Finaler Build ist auf dem korrigierten Stand.
+- Preview URL: `https://re4ct-50cd3v4w0-grospitz-wreck-its-projects.vercel.app`.
+- Supabase-Migration wurde absichtlich NICHT auf Production angewendet. Ohne Migration funktionieren Datenbankoperationen der Teamseite noch nicht. Migration erst nach Review/Freigabe anwenden.
+- Kein PR-Merge, kein Update von `main`, kein Production-Deployment. Keine echte E-Mail-Zustellung oder eingeladene Testperson geprüft; keine Browser-E2E-Abnahme durchgeführt.
+- Nächste Schritte: SQL-Migration prüfen und kontrolliert anwenden; Preview mit echtem Owner/Admin/Editor-Konto testen; Einladung an eine passende E-Mail senden (Link manuell teilen), Ablauf/Widerruf/Einmalannahme testen; danach PR-Review und separate Freigabe für Merge/Production.
