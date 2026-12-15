@@ -148,3 +148,9 @@
 - Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf ausschließlich Editor-Mitglieder verwalten. Diese Regeln sind serverseitig zu erzwingen.
 - Locale-erhaltende Einladungslinks: DE `/workspace/invite/[token]`, EN `/en/workspace/invite/[token]`.
 - Jede sichtbare Änderung bleibt zweisprachig (DE/EN).
+
+
+## Workspace-Team – Build-Fix (15.12.2026)
+- Server Action `acceptInvitation` erhält Token, Locale und das von Next.js angehängte `FormData` in korrekter Reihenfolge. Beide Einladungsseiten binden Token und Locale explizit.
+- Preview-Build für `badc33c61dbbc37c86b5b5f9a1a0ce24d8439f29` ist READY (Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich).
+- Vorheriger TypeScript-Fehler in den beiden Form-Action-Aufrufen ist damit behoben. Kein Testmailversand, kein Production-Deployment.

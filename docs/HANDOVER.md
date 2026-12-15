@@ -1,3 +1,15 @@
+## Workspace-Team: Server-Action-Bindung repariert – Preview READY (15.12.2026)
+
+- Nutzer hat die Reparatur nach dem TypeScript-Fehler ausdrücklich freigegeben.
+- Ursache: `acceptInvitation(token, locale)` war als Server-Action direkt an `<form action>` gebunden. Next.js hängt `FormData` als letztes Argument an; die vorherige Signatur und Bindung passten nicht zum Form-Action-Vertrag.
+- Fix in `src/app/[locale]/workspace/team/actions.ts`: Signatur ist jetzt `acceptInvitation(token, locale, _formData: FormData)`. Beide Einladungsseiten binden Token und Locale explizit mit `acceptInvitation.bind(null, token, locale)`. Login-Weiterleitung behält die Locale und führt zur kanonischen Workspace-Einladungsroute.
+- Fix-Commit: `badc33c61dbbc37c86b5b5f9a1a0ce24d8439f29` (`fix(workspace): bind invitation action locale correctly`).
+- Preview Deployment `dpl_arg1FzfkDiHwt8WGZNrxPWxmZzvS` ist **READY**: https://re4ct-ceygjq15d-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Kompilierung erfolgreich (770ms), TypeScript erfolgreich, Deployment READY. npm-Warnungen zu `cache-dir` und Install-Scripts bleiben nicht blockierend.
+- Der vorherige Commit `9ce792f1cf0bd36cfac76284d45c982f0ef36951` schlug ausschließlich beim TypeScript-Check wegen der fehlerhaften Form-Action-Bindung fehl; dieser Fehler ist mit dem obigen Commit behoben.
+- Kein Testmailversand, kein Merge nach `main`, kein Production-Deployment. Visuelle und funktionale Abnahme der Einladung bleibt offen.
+
+---
+
 ## Workspace-Team: Resend-Templates, Einladungsname und Rollenrechte (15.12.2026)
 
 - In Arbeit auf `feat/workspace-team` auf Basis `d0c3286ec4640a605af5e1e302ae7e93fd7aadc1`.
