@@ -91,6 +91,7 @@ export async function POST(request:Request){
    return NextResponse.json({error:message,diagnostic:{provider:error.provider,model:error.model,upstreamStatus:status??null,providerCode:code??null}},{status:502});
   }
   const code=error instanceof Error?error.message:'';
+  if(code==='AI_IMAGE_INPUT_PROVIDER_UNSUPPORTED')return NextResponse.json({error:'Die Bildanalyse ist mit dem aktuell gewählten Gemini-Provider noch nicht verfügbar. Bitte Cloudflare Workers AI oder OpenAI als Provider verwenden.'},{status:400});
   const status=code==='AI_PROVIDER_NOT_CONFIGURED'||code==='AI_PROVIDER_INVALID'?503:502;
   console.error('[ai.generate] internal failure',JSON.stringify({code:code||'UNKNOWN'}));
   return NextResponse.json({error:status===503?'AI provider is not configured.':'AI generation failed. Please try again.'},{status});

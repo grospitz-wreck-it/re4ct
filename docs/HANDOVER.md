@@ -7,7 +7,7 @@
 - Provider-Hinweis: Cloudflare Workers AI/Gemma 4 und OpenAI unterstützen den Bild-Content-Payload. Gemini ist für diesen Bildpfad noch nicht umgesetzt und wird mit einer Provider-Fehlermeldung abgewiesen, statt Bilder still zu ignorieren.
 - Bild-IDs werden ausschließlich akzeptiert, wenn sie im angemeldeten Workspace und genau zum betreffenden Content-Piece gehören. R2-URLs sind signiert und laufen nach einer Stunde ab.
 - Noch zu testen: echter Browser-Upload mit Bild, Vision-Aufruf mit realem R2-Asset, mobile Darstellung und Editor-Übergabe. Fehlgeschlagene KI-Aufrufe können einen vorbereiteten Draft mit Platzhaltertext hinterlassen; Cleanup bleibt offen.
-- Build/Test: folgt nach diesem Implementierungsabschnitt. Keine DB-Migration und keine neuen Environment-Variablen.
+- Build/Test: Vercel Production Build wird nach dem Commit geprüft. Keine DB-Migration und keine neuen Environment-Variablen.
 - Nächster Schritt: Build- und TypeScript-Ergebnis prüfen, danach einen echten Bild-Upload und Vision-Aufruf mit einem Testmotiv durchspielen; erst anschließend die Layout-Engine auf mehrere visuell unterscheidbare Layout-Familien umstellen.
 - Folge-Chat zuerst lesen: `src/components/workspace/ai-wizard.tsx`, `src/app/api/ai/draft/route.ts`, `src/app/api/ai/generate/route.ts`, `src/lib/ai/types.ts`, `src/lib/ai/provider.ts` und dieses Handover.
 
