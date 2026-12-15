@@ -182,5 +182,14 @@
     "formatWarningOther": "Dein aktuelles Format weicht davon ab. Alle Slides werden einheitlich zugeschnitten; prüfe dabei wichtige Bildinhalte an den Rändern.",
     "formatWarningStory": "9:16 ist ein Story-Format und nicht für Carousel-Posts geeignet.",
     "applyRecommendation": "Empfehlung übernehmen"
+  },
+  "aiWizard": {
+    "microphoneStart": "Mikrofonaufnahme starten",
+    "microphoneStop": "Aufnahme beenden",
+    "microphoneListening": "Aufnahme läuft – erneut tippen zum Beenden.",
+    "microphoneTapToStart": "Zum Sprechen einmal tippen, zum Beenden erneut tippen.",
+    "microphoneUnsupported": "Die Spracheingabe wird von diesem Browser nicht unterstützt.",
+    "microphonePermissionDenied": "Der Mikrofonzugriff ist blockiert. Erlaube ihn in den Website-Einstellungen deines Browsers.",
+    "microphoneStartFailed": "Die Mikrofonaufnahme konnte nicht gestartet werden. Prüfe Mikrofon und Browser-Einstellungen."
   }
 }
