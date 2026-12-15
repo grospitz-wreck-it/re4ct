@@ -70,7 +70,6 @@ export function AiWizard(){
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
  const [listening,setListening]=useState(false);
- const [micStopping,setMicStopping]=useState(false);
  const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
@@ -82,7 +81,6 @@ export function AiWizard(){
  const suppressThumbClick=useRef(false);
  const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
  const dictationSessionRef=useRef(0);
- const dictationPhaseRef=useRef<'idle'|'active'|'stopping'>('idle');
  useEffect(()=>()=>{recognitionRef.current?.abort();},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
@@ -101,33 +99,24 @@ export function AiWizard(){
  },[open]);
  function reset(){setResult(null);setError(null);}
  function selectDictationStage(stage:'briefing'|'visual'){
-  // Stop the current browser session before changing the target. Its late events
-  // are invalidated and cannot write into the newly selected field.
-  if(recognitionRef.current&&dictationPhaseRef.current==='active')stopDictation();
+  if(recognitionRef.current)stopDictation();
   setDictationStage(stage);
   setMicError(null);
  }
  function stopDictation(){
   const recognition=recognitionRef.current;
-  if(!recognition||dictationPhaseRef.current!=='active')return;
-  dictationPhaseRef.current='stopping';
+  // Release the UI reference immediately, as in the previously working
+  // implementation. Old callbacks are ignored by the instance/session guards.
+  recognitionRef.current=null;
   dictationSessionRef.current+=1;
-  setMicStopping(true);
-  try{recognition.stop();}
-  catch{
-   try{recognition.abort();}catch{}
-   if(recognitionRef.current===recognition){
-    recognitionRef.current=null;
-    dictationPhaseRef.current='idle';
-   }
-   setListening(false);
-   setMicStopping(false);
+  setListening(false);
+  if(recognition){
+   try{recognition.stop();}
+   catch{try{recognition.abort();}catch{}}
   }
  }
  function startDictation(){
-  if(dictationPhaseRef.current!=='idle'||recognitionRef.current)return;
-  // Permissions API state is advisory only; let SpeechRecognition perform the
-  // actual permission check because Safari/WebKit can report stale states.
+  if(listening||recognitionRef.current)return;
   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!Recognition){setMicError('unsupported');return;}
   const recognition=new Recognition();
@@ -137,67 +126,49 @@ export function AiWizard(){
   recognition.lang=locale==='en'?'en-US':'de-DE';
   recognition.continuous=true;
   recognition.interimResults=true;
-  recognition.onstart=()=>{
-   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current)return;
-   dictationPhaseRef.current='active';
-   setListening(true);
-   setMicStopping(false);
-  };
   recognition.onresult=(event)=>{
-   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current||dictationPhaseRef.current!=='active')return;
+   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current)return;
    for(let i=event.resultIndex;i<event.results.length;i++){
     const transcript=event.results[i][0]?.transcript?.trim()||'';
     if(event.results[i].isFinal&&transcript)dictated=[dictated,transcript].filter(Boolean).join(' ');
    }
-   // Each recording replaces only the field selected when that recording began.
+   // A recording replaces only the prompt selected when it was started.
    if(dictated.trim()){
     if(target==='briefing')setInput(dictated.trim());else setVisualPrompt(dictated.trim());
    }
   };
-  const release=()=>{
-   if(recognitionRef.current!==recognition)return false;
-   recognitionRef.current=null;
-   dictationPhaseRef.current='idle';
-   setListening(false);
-   setMicStopping(false);
-   return true;
-  };
   recognition.onerror=(event)=>{
-   const isCurrent=recognitionRef.current===recognition&&sessionId===dictationSessionRef.current;
-   release();
-   if(!isCurrent||event.error==='aborted')return;
+   if(recognitionRef.current!==recognition||sessionId!==dictationSessionRef.current)return;
+   recognitionRef.current=null;
+   setListening(false);
    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
     setMicPermission('denied');
     setMicError('permissionDenied');
-   }else{
+   }else if(event.error!=='aborted'){
     console.warn('[AI Wizard] SpeechRecognition error:',event.error);
     setMicError('startFailed');
    }
   };
   recognition.onend=()=>{
-   // Only the owning instance may update UI state; stale events must not stop
-   // a later recording.
-   release();
+   if(recognitionRef.current!==recognition)return;
+   recognitionRef.current=null;
+   setListening(false);
   };
   recognitionRef.current=recognition;
-  dictationPhaseRef.current='active';
   setMicError(null);
-  setMicStopping(false);
-  try{recognition.start();}
-  catch(error){
-   if(recognitionRef.current===recognition){
-    recognitionRef.current=null;
-    dictationPhaseRef.current='idle';
-   }
+  try{
+   recognition.start();
+   setListening(true);
+  }catch(error){
+   if(recognitionRef.current===recognition)recognitionRef.current=null;
    setListening(false);
-   setMicStopping(false);
    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
    setMicError('startFailed');
   }
  }
  function toggleDictation(){
-  if(dictationPhaseRef.current==='active')stopDictation();
-  else if(dictationPhaseRef.current==='idle')startDictation();
+  if(listening)stopDictation();
+  else startDictation();
  }
  function removeSelectedFile(index:number){setSelectedFiles(current=>current.filter((_,i)=>i!==index));setActiveFileIndex(null);}
  function reorderSelectedFiles(from:number,to:number){setSelectedFiles(current=>{if(from===to||from<0||to<0||from>=current.length||to>=current.length)return current;const next=[...current];const [item]=next.splice(from,1);next.splice(to,0,item);return next;});setActiveFileIndex(active=>active===null?null:active===from?to:from<active&&to>=active?active-1:from>active&&to<=active?active+1:active);}
@@ -328,7 +299,7 @@ export function AiWizard(){
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} disabled={micStopping} onClick={toggleDictation} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
+         <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!(dictationStage==='briefing'?input.trim():visualPrompt.trim())} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
         <div className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#171717] p-1.5 shadow-[0_6px_18px_rgba(20,16,10,.16)]" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
