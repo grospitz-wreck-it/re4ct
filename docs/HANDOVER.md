@@ -244,3 +244,10 @@
 - Der erste Build des JSON-Modus-Patches schlug mit „Unterminated template“ in `src/lib/ai/provider.ts` fehl. Ursache war ein fehlerhaft escaptes Template-Literal in der URL-Zusammensetzung.
 - URL-Erzeugung auf String-Konkatenation umgestellt; keine Änderung an Provider-Konfiguration oder Secrets.
 - Folge-Build für den Korrekturcommit läuft/steht aus. Bis READY wird die KI-Funktion nicht als repariert oder live bestätigt.
+
+
+### Finaler Build-Abschluss – JSON-Modus (15.12.2026)
+- Korrekturcommit `140802eed38f6ce8694709cde52cd6c41d9afc86` ist auf Production **READY**: Deployment `dpl_HZ9j8gEeCRwpNzuwEfkX9LFUhr14`, Aliases `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich in 818ms; TypeScript abgeschlossen in 5,4s; 26/26 statische Seiten generiert; Build Completed in 16s; Deployment completed.
+- Ein zwischenzeitlicher Build des vorherigen Zwischencommits schlug wegen „Unterminated template“ fehl; die URL-Zusammensetzung wurde danach korrigiert. Der finale Build des Korrekturcommits ist erfolgreich.
+- Keine separate lokale Lint-Ausführung. Echter Live-KI-Aufruf nach Deployment noch nicht bestätigt; Nutzerabnahme des Wizards bleibt offen.
