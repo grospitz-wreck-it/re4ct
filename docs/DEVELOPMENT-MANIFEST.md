@@ -134,3 +134,9 @@
 - Commit `9e61040075cfd43b06bf72c4ebadd5332606d4b0` behebt den TypeScript-Fehler der alten Einladungsroute durch locale-erhaltenden Redirect auf `/[locale]/workspace/invite/[token]`.
 - Preview Deployment `dpl_EtCbX7BPuoKARLvnUbNQTHKFEbH7` **READY**. Next.js 16.5.1 compile und TypeScript erfolgreich, 31/31 statische Seiten, Build Completed in 13s. npm-Warnungen `cache-dir` und install-scripts blieben nicht-blockierend.
 - Funktionaler End-to-End-Test der Einladung und tatsächliche Resend-Zustellung sind noch offen.
+
+
+## Workspace-Einladung – E-Mail-Validierung (15.12.2026)
+- Server Action validiert E-Mail-Adressen mit /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/; Backslashes im Regex dürfen nicht doppelt maskiert werden.
+- Formularfelder email und role müssen als benannte FormData-Felder übermittelt werden.
+- Fix-Commit afc2175ccd97b7358a6f491b81de1ac5bee8eec5 auf feat/workspace-team; Preview dpl_2nUMUhCQduL91eZfctjomoEjabyR ist READY. Nach jedem Build HANDOVER aktualisieren.
