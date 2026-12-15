@@ -1,3 +1,20 @@
+## Workspace-Einladungen: eigenständiges Onboarding – Preview READY (15.12.2026)
+
+- Nutzerfreigabe zur Umsetzung: reguläre Registrierung bleibt separat und unverändert unter `/register`; ausschließlich Einladungslinks führen in den neuen Onboarding-Ablauf.
+- Neue kanonische Route `/[locale]/workspace/invite/[token]`: validiert den Token serverseitig gegen `workspace_invitations`, prüft Widerruf, Annahme und Ablaufzeit und zeigt Workspace, Rolle sowie die unveränderliche Einladungs-E-Mail.
+- Neue Nutzer können Name, Passwort und Passwortbestätigung eingeben. Die E-Mail wird über den gültigen Einladungslink verifiziert; der Server legt den Auth-Account mit `email_confirm: true` über den ausschließlich serverseitigen Admin-Client an. Danach erfolgt die Anmeldung mit E-Mail/Passwort und die Annahme über die bestehende `accept_workspace_invitation`-RPC. Die Membership wird damit direkt dem eingeladenen Workspace zugeordnet.
+- Bestehende Accounts können im selben Screen auf Anmeldung wechseln; die E-Mail bleibt fest. Bereits eingeloggte Nutzer sehen die Annahme direkt, sofern ihre E-Mail passt; bei abweichender Session kann der Account gewechselt werden.
+- Die alte Route `/[locale]/invite/[token]` ist jetzt ein Locale-erhaltender Redirect auf die kanonische Route. Keine Änderung an `/register`, `/login` oder dem regulären Signup-Flow.
+- Supabase-Prüfung: Für `auth.users` wurden keine nicht-internen Trigger gefunden. Damit wird durch den Invite-CreateUser-Pfad kein automatisch getriggerter persönlicher Workspace erzeugt. Die Annahme-RPC fügt ausschließlich die Membership zum Workspace der Einladung hinzu.
+- Keine Datenbankmigration, keine Änderung an Supabase-RLS/RPC, keine neuen Environment-Variablen oder Dependencies. Der Supabase-Secret-Key bleibt ausschließlich serverseitig. Keine Testmail ausgelöst.
+- Geänderte Dateien: `src/app/[locale]/workspace/team/actions.ts`, `src/app/[locale]/workspace/invite/[token]/page.tsx`, `src/app/[locale]/invite/[token]/page.tsx`, neu `src/components/auth/invitation-onboarding.tsx`.
+- Commits: `e2323681a67fcc883c9c0f38cad5614877872f34` (Invite-Onboarding), `aee17cd7bdd32dc6ed8813ee5e09cd66425ba552` (lokalisierte Fehlermeldungen).
+- Preview Deployment `dpl_5YmeAtteqhHZuFudEWwpfs9FrGsZ` ist **READY**: https://re4ct-3esz9cptq-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,9s), 31/31 statische Seiten generiert, Build Completed in 17s. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
+- Noch offen: funktionaler End-to-End-Test mit einer ausdrücklich freigegebenen Testadresse (neue Einladung, Registrierung, Session, Membership, Workspace-Ziel) sowie Login mit einem bestehenden Account. Kein Testkonto angelegt, keine E-Mail versendet, kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview mit einer kontrollierten Testeinladung abnehmen; danach ggf. gezielt Fehler beheben. Der reguläre Signup muss separat kurz gegengeprüft werden, damit die Trennung erhalten bleibt.
+
+---
+
 ## Workspace-Team: Server-Action-Bindung repariert – Preview READY (15.12.2026)
 
 - Nutzer hat die Reparatur nach dem TypeScript-Fehler ausdrücklich freigegeben.
