@@ -91,3 +91,11 @@
 - Provider-Aufrufe ausschließlich serverseitig. Secrets niemals an den Browser geben. KI-Endpunkte benötigen Authentifizierung, Workspace-Rollenprüfung und serverseitiges Rate-Limit.
 - Keine zusätzliche Datenbank, Queue, Vektor-Datenbank, SDK-Abhängigkeit oder Microservice-Schicht ohne nachgewiesenen Bedarf. Skills/Prompts und Provider-Vertrag zunächst im bestehenden Next.js-Monolithen halten.
 - KI-Scores sind redaktionelle Heuristiken, keine Prognosen für Reichweite, Engagement oder Conversion.
+
+
+## AI-native Content-Erstellung – Transparenter Wizard-Fortschritt (15.12.2026)
+- Der primäre Einstieg in die Content-Erstellung ist ein sprach-/texteingabeorientierter Wizard: zuerst Briefing, danach optional separate Bildbeschreibung. Spezial-Skills bleiben sekundär erreichbar (Progressive Disclosure).
+- Bei mehrstufigen KI-/Medienoperationen benennt der Wizard den aktuell laufenden Arbeitsschritt verständlich. Wo sinnvoll, werden grobe, ausdrücklich unverbindliche Zeitspannen kommuniziert; keine scheinpräzise Prozent-/Countdown-Angabe.
+- Die Anzeige bildet reale Workflow-Phasen ab: Entwurf vorbereiten, optionale Medien hochladen, Text/Design generieren, optional Bild generieren, Entwurf speichern und Studio öffnen. Prozentwerte sind diskrete Phasenindikatoren und keine Messung des tatsächlichen Rechenfortschritts.
+- Statusmeldungen sind in Deutsch und Englisch verfügbar und über eine Live-Region zugänglich. Kein Polling und keine zusätzliche Telemetrie-Infrastruktur.
+- Zeitrichtwerte können je nach Provider, Modell, Auslastung, Bildanzahl und Dateigröße abweichen. Bei Timeouts/Fehlern wird weiterhin der konkrete Fehlerzustand gezeigt.

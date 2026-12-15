@@ -14,6 +14,7 @@ type SpeechRecognitionLike = {
 type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
 declare global { interface Window { SpeechRecognition?:SpeechRecognitionConstructor; webkitSpeechRecognition?:SpeechRecognitionConstructor; } }
 type MicPermission='granted'|'denied'|'prompt'|'unknown';
+type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
 type TextPlacement='top-left'|'top-right'|'bottom-left'|'bottom-right'|'center';
 function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>,canvasWidth:number){
  const placement:TextPlacement=['top-left','top-right','bottom-left','bottom-right','center'].includes(String(design.textPlacement))?String(design.textPlacement) as TextPlacement:'bottom-left';
@@ -70,6 +71,7 @@ export function AiWizard(){
  const [visualPrompt,setVisualPrompt]=useState('');
  const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
  const [loading,setLoading]=useState(false);
+ const [processingStage,setProcessingStage]=useState<ProcessingStage>('preparing');
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
@@ -163,7 +165,7 @@ export function AiWizard(){
  async function run(){
   if(!input.trim()||loading)return;
   if(imageIntent&&selectedFiles.length){setError({title:t('imageGenFailed'),detail:locale==='en'?'Reference-image editing is not available yet. Remove attachments and try again.':'Bildgenerierung mit Referenzbildern ist noch nicht verfügbar. Bitte entferne die Anhänge und versuche es erneut.'});return;}
-  setLoading(true);reset();
+  setLoading(true);setProcessingStage('preparing');reset();
   const controller=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),120000);
   try{
@@ -171,10 +173,12 @@ export function AiWizard(){
    const elements:Array<Record<string,unknown>>=[];
    
    if(skill==='content-creator'||imageIntent){
+    setProcessingStage('preparing');
     const initialized=await fetch('/api/ai/draft',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initialize:true})});
     const initialData=await initialized.json().catch(()=>({error:'Entwurf konnte nicht vorbereitet werden.'}));
     if(!initialized.ok||!initialData.id||!initialData.workspaceId)throw new Error(initialData.error||'Der Entwurf konnte nicht vorbereitet werden.');
     draft={id:initialData.id,workspaceId:initialData.workspaceId};
+    if(selectedFiles.length)setProcessingStage('uploading');
     for(const file of selectedFiles){
      if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
      if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Bitte JPEG, PNG oder WebP verwenden. AVIF wird für die Bildanalyse noch nicht unterstützt.');
@@ -193,6 +197,7 @@ export function AiWizard(){
      elements.push({id:uploadedData.asset.id,assetId:uploadedData.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
     }
    }
+   setProcessingStage('writing');
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill:skill==='image-generation'?'content-creator':skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
@@ -203,6 +208,7 @@ export function AiWizard(){
    if(!data.output||typeof data.output!=='object')throw new Error('Die Antwort enthält kein verwertbares Ergebnis.');
    const generated=data as ApiResult;
    if(imageIntent){
+    setProcessingStage('image');
     if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
     const generatedImage=await fetch('/api/ai/image',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({contentPieceId:draft.id,prompt:imagePrompt})});
     const imageData=await generatedImage.json().catch(()=>({error:'Ungültige Bildgenerierungs-Antwort.'}));
@@ -216,9 +222,12 @@ export function AiWizard(){
     elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||width,height:imageData.asset.height||height,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
     const layers=createDesignLayers(design,output,width);
     const canvasDocument={version:3,format,mode:'single',width,height,elements,layers};
-    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||input.trim()).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
+    setProcessingStage('saving');
+    setProcessingStage('saving');
+   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||input.trim()).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
     const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
     if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
+    setProcessingStage('opening');
     window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
     return;
    }
@@ -239,6 +248,7 @@ export function AiWizard(){
    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
+   setProcessingStage('opening');
    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
@@ -277,7 +287,7 @@ export function AiWizard(){
         {selectedFiles.length>0&&<div className="flex max-w-full flex-wrap justify-center gap-1.5">{selectedFiles.map((file,index)=><span key={file.name+file.lastModified+index} className="inline-flex max-w-[190px] items-center gap-1.5 rounded-full border border-black/10 bg-white px-2.5 py-1 text-[10px] text-black/60"><span className="truncate">{file.name}</span><button type="button" aria-label={file.name+" entfernen"} onClick={()=>setSelectedFiles(current=>current.filter((_,i)=>i!==index))} className="font-black text-black/40 hover:text-[#e9167b]">×</button></span>)}</div>}
        </div></label>
       <div className="flex justify-center"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p></div>
-      {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{imageIntent?t('imageGenLoading'):t('generatingText')}</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
+      {loading&&<div role="status" aria-live="polite" aria-atomic="true" className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{t('progressTitle')}</p><p className="mt-0.5 text-sm font-semibold text-[#171717]">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}` as 'progressPreparing'|'progressUploading'|'progressWriting'|'progressImage'|'progressSaving'|'progressOpening')}</p><p className="mt-0.5 text-[11px] text-black/50">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}Time` as 'progressPreparingTime'|'progressUploadingTime'|'progressWritingTime'|'progressImageTime'|'progressSavingTime'|'progressOpeningTime')}</p></div></div><span className="shrink-0 text-xs font-black tabular-nums text-[#df176f]">{{preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage]}%</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-gradient-to-r from-[#ff2e93] to-[#ff8cbe] transition-[width] duration-700 ease-out" style={{width:({preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage])+'%'}}/></div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-black/35"><span className={processingStage==='preparing'?'font-bold text-[#df176f]':''}>{t('progressStepPrepare')}</span><span className={processingStage==='writing'?'font-bold text-[#df176f]':''}>{t('progressStepText')}</span>{imageIntent&&<span className={processingStage==='image'?'font-bold text-[#df176f]':''}>{t('progressStepImage')}</span>}<span className={processingStage==='saving'?'font-bold text-[#df176f]':''}>{t('progressStepSave')}</span></div></div>}
       {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}{error.diagnostic?.upstreamStatus?` · Cloudflare HTTP ${error.diagnostic.upstreamStatus}`:''}</p>}{error.diagnostic&&<div className="mt-2 rounded-xl border border-[#d44d45]/10 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#8e4843]"><p>Provider: {error.diagnostic.provider} · Modell: {error.diagnostic.model}</p>{error.diagnostic.providerCode&&<p>Cloudflare-Fehlercode: {error.diagnostic.providerCode}</p>}</div>}</div></div></div>}
       {result&&<section aria-live="polite" className="space-y-3"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-black text-[#24764d]"><CheckCircle size={18} weight="fill"/> Antwort erhalten</div><button type="button" onClick={copyResult} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-[10px] font-bold text-black/55 hover:bg-black/[.03]"><Copy size={13}/>{copied?'Kopiert':'JSON kopieren'}</button></div><OutputView result={result}/><div className="flex flex-wrap items-center gap-2 border-t border-black/[.07] pt-3 text-[10px] text-black/40"><span className="rounded-full bg-white px-2.5 py-1 font-bold uppercase">{result.provider}</span><span>{result.model}</span></div></section>}
       <p className="text-center text-[10px] leading-relaxed text-black/30">Testmodus · Noch keine Speicherung oder Veröffentlichung · maximal 10 Anfragen pro Minute</p>
