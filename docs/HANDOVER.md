@@ -482,3 +482,15 @@
 - Code-Commits auf `main`: `758f8d4` (Designschema im Skill), `9cd171f` (Draft-API), `99c29ca` (Wizard-Flow), `8c91ec8` (Hashtag-Sanitizing), `55b2808` (Upload-Fehlermeldung), `69f41c7` (Upload-Zeitbudget).
 - Production-Deployment für finalen Code-Commit `69f41c7`: `dpl_DCF951AaEQeiwUafcYLd9xrBVPY9`, Status **READY**, Alias `https://re4ct.app`. Vercel-Build: Next.js compile erfolgreich (752ms), TypeScript erfolgreich (4,6s), 27/27 statische Seiten generiert, Build Completed in 13s. Keine separate lokale Lint-Ausführung.
 - Nächste Abnahme: mit echtem Foto und Content-Brief im Wizard testen; prüfen, ob Foto im Editor erscheint, Bildlook und Layer stimmig sind, speichern/erneut öffnen funktioniert und Carousel bei mehreren Bildern korrekt geladen wird. Zusätzlich echte Bildanalyse separat planen.
+
+
+## Teamverwaltung / Workspace-Einladungen (15.12.2026)
+
+- Implementierungsstand auf Branch `feat/workspace-team`, ausgehend von `main` Commit `df9f4e26e0c7090f964408d2bfb24cd805447cae`.
+- Bestehende `workspaces`- und `workspace_memberships`-Tabellen werden weiterverwendet; vorhandener Workspace und Owner bleiben erhalten.
+- Neue Tabelle `workspace_invitations`: Einladungen für `admin` und `editor`, SHA-256-Token-Hash, Ablauf nach sieben Tagen, Widerruf und Annahmezeitpunkt. Kein Mailversand; Link wird nach Erstellung angezeigt und kann kopiert werden.
+- Annahme nur nach Login mit exakt passender E-Mail-Adresse über `accept_workspace_invitation` RPC; Token ist einmalig und wird nicht im Klartext gespeichert.
+- Teamverwaltung listet Mitglieder und offene Einladungen. Owner/Admin dürfen einladen und Einladungen widerrufen. Nur Owner darf Admins herabstufen/entfernen. Owner kann nicht über die Mitgliederliste verändert oder entfernt werden.
+- Team ist in Desktop- und Mobile-Navigation verlinkt. UI enthält Owner/Admin/Editor; Viewer bleibt aus der UI ausgeschlossen.
+- WICHTIG: Build und Supabase-Migration sind noch nicht ausgeführt. Vor Verwendung Migration anwenden und Preview-Build prüfen. Kein Merge nach main und kein Production-Deployment ohne explizite Freigabe.
+- Offene technische Abnahme: E-Mail-Mailversand, mehrere Workspaces pro Nutzer / Workspace-Switcher, Ownership-Transfer und Workspace-Löschung sind nicht Teil dieses ersten Schnitts. Einladungs-URL-Basis nutzt `NEXT_PUBLIC_SITE_URL` mit Fallback auf `https://re4ct.app`.

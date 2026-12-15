@@ -1,0 +1,101 @@
+'use server';
+
+import {createHash, randomBytes} from 'node:crypto';
+import {revalidatePath} from 'next/cache';
+import {redirect} from 'next/navigation';
+import {createClient} from '@/lib/supabase/server';
+import {createAdminClient} from '@/lib/supabase/admin';
+
+async function context() {
+  const supabase = await createClient();
+  if (!supabase) throw new Error('Supabase ist nicht konfiguriert.');
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const {data:membership,error} = await supabase.from('workspace_memberships')
+    .select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+  if (error || !membership) throw new Error('Kein Workspace gefunden.');
+  if (!['owner','admin'].includes(membership.role)) throw new Error('Du darfst das Team nicht verwalten.');
+  return {user,workspaceId:membership.workspace_id,role:membership.role};
+}
+
+export async function createInvitation(formData: FormData) {
+  const {user,workspaceId} = await context();
+  const email = String(formData.get('email') || '').trim().toLowerCase();
+  const role = String(formData.get('role') || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Bitte gib eine gültige E-Mail-Adresse ein.');
+  if (!['admin','editor'].includes(role)) throw new Error('Ungültige Rolle.');
+  const admin = createAdminClient();
+  const {data:existing} = await admin.from('workspace_memberships').select('user_id')
+    .eq('workspace_id',workspaceId);
+  const userIds = (existing||[]).map(x=>x.user_id);
+  if (userIds.length) {
+    const {data:{users}} = await admin.auth.admin.listUsers({perPage:1000});
+    if (users.some(u=>userIds.includes(u.id) && u.email?.toLowerCase()===email))
+      throw new Error('Diese Person ist bereits Mitglied des Workspaces.');
+  }
+  const token = randomBytes(32).toString('base64url');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const {error} = await admin.from('workspace_invitations').insert({
+    workspace_id:workspaceId,email,role,token_hash:tokenHash,invited_by:user.id,
+    expires_at:new Date(Date.now()+7*24*60*60*1000).toISOString()
+  });
+  if (error) {
+    if (error.code==='23505') throw new Error('Für diese E-Mail-Adresse gibt es bereits eine offene Einladung.');
+    throw new Error('Einladung konnte nicht erstellt werden.');
+  }
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://re4ct.app';
+  return {success:true,inviteUrl:origin+'/workspace/invite/'+token,email};
+}
+
+export async function revokeInvitation(formData: FormData) {
+  const {workspaceId} = await context();
+  const id = String(formData.get('id')||'');
+  const admin=createAdminClient();
+  const {error}=await admin.from('workspace_invitations').update({revoked_at:new Date().toISOString()})
+    .eq('id',id).eq('workspace_id',workspaceId).is('accepted_at',null).is('revoked_at',null);
+  if(error) throw new Error('Einladung konnte nicht widerrufen werden.');
+  revalidatePath('/workspace/team');
+}
+
+export async function updateMemberRole(formData: FormData) {
+  const {workspaceId,role} = await context();
+  const userId=String(formData.get('userId')||''), nextRole=String(formData.get('role')||'');
+  if(!['admin','editor'].includes(nextRole)) throw new Error('Ungültige Rolle.');
+  const admin=createAdminClient();
+  const {data:target}=await admin.from('workspace_memberships').select('role')
+    .eq('workspace_id',workspaceId).eq('user_id',userId).maybeSingle();
+  if(!target || target.role==='owner') throw new Error('Die Owner-Rolle kann hier nicht geändert werden.');
+  if(role==='admin' && target.role==='admin' && nextRole==='editor') {
+    // Admins may manage members, but cannot demote another admin.
+    throw new Error('Nur der Owner darf Admins herabstufen.');
+  }
+  const {error}=await admin.from('workspace_memberships').update({role:nextRole})
+    .eq('workspace_id',workspaceId).eq('user_id',userId).neq('role','owner');
+  if(error) throw new Error('Rolle konnte nicht geändert werden.');
+  revalidatePath('/workspace/team');
+}
+
+export async function removeMember(formData: FormData) {
+  const {workspaceId,role} = await context();
+  const userId=String(formData.get('userId')||'');
+  const admin=createAdminClient();
+  const {data:target}=await admin.from('workspace_memberships').select('role')
+    .eq('workspace_id',workspaceId).eq('user_id',userId).maybeSingle();
+  if(!target || target.role==='owner') throw new Error('Der Owner kann nicht entfernt werden.');
+  if(role==='admin' && target.role==='admin') throw new Error('Nur der Owner darf Admins entfernen.');
+  const {error}=await admin.from('workspace_memberships').delete()
+    .eq('workspace_id',workspaceId).eq('user_id',userId).neq('role','owner');
+  if(error) throw new Error('Mitglied konnte nicht entfernt werden.');
+  revalidatePath('/workspace/team');
+}
+
+export async function acceptInvitation(token: string) {
+  const supabase=await createClient();
+  if(!supabase) redirect('/login');
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user) redirect('/login?next='+encodeURIComponent('/workspace/invite/'+token));
+  const hash=createHash('sha256').update(token).digest('hex');
+  const {data:workspaceId,error}=await supabase.rpc('accept_workspace_invitation',{p_token_hash:hash});
+  if(error || !workspaceId) redirect('/workspace/invite/'+token+'?error=invalid');
+  redirect('/workspace');
+}

@@ -99,3 +99,11 @@
 - Die Anzeige bildet reale Workflow-Phasen ab: Entwurf vorbereiten, optionale Medien hochladen, Text/Design generieren, optional Bild generieren, Entwurf speichern und Studio öffnen. Prozentwerte sind diskrete Phasenindikatoren und keine Messung des tatsächlichen Rechenfortschritts.
 - Statusmeldungen sind in Deutsch und Englisch verfügbar und über eine Live-Region zugänglich. Kein Polling und keine zusätzliche Telemetrie-Infrastruktur.
 - Zeitrichtwerte können je nach Provider, Modell, Auslastung, Bildanzahl und Dateigröße abweichen. Bei Timeouts/Fehlern wird weiterhin der konkrete Fehlerzustand gezeigt.
+
+
+## Teamverwaltung – Rollen- und Einladungsumfang (15.12.2026)
+- Im Frontend sind ausschließlich Owner, Admin und Editor auswählbar. Viewer ist bis auf Weiteres nicht Teil des Produktumfangs der UI.
+- Workspace-Mitgliedschaften werden nicht direkt durch authentifizierte Clients angelegt oder geändert. Mitgliedschaftsänderungen laufen über autorisierte Serveraktionen bzw. die abgesicherte Einladungsannahme-RPC.
+- Einladungen enthalten nur gehashte, einmalig verwendbare Tokens, sind sieben Tage gültig und an die eingeladene E-Mail-Adresse gebunden.
+- E-Mail-Versand darf nur als erfolgreich dargestellt werden, wenn ein real konfigurierter Versanddienst den Versand bestätigt. Bis dahin Link zum Kopieren.
+- Owner bleibt unantastbar durch Admin/Editor-Aktionen; Admin darf keine Admin-Rolle vergeben oder andere Admins herabstufen/entfernen.
