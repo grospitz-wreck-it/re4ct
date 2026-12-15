@@ -19,6 +19,16 @@ export async function POST(request:Request){
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
  if(!membership||!['owner','admin','editor'].includes(membership.role))return NextResponse.json({error:'Keine Berechtigung zum Erstellen von Entwürfen.'},{status:403});
  let body:any;try{body=await request.json();}catch{return NextResponse.json({error:'Ungültige Anfrage.'},{status:400});}
+ if(body?.initialize===true){
+  const {data:brand}=await supabase.from('brands').select('id').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+  const {data:piece,error}=await supabase.from('content_pieces').insert({
+   workspace_id:membership.workspace_id,created_by:user.id,brand_id:brand?.id||null,title:'KI-Entwurf',
+   content_type:'text_post',hook:'',caption:'Entwurf wird erstellt …',cta:'',hashtags:[],status:'draft',
+   canvas_document:{version:3,format:'portrait',mode:'single',width:1080,height:1350,elements:[],layers:[]}
+  }).select('id').single();
+  if(error||!piece){console.error('[ai.draft] initialize failed',error?.code||'unknown');return NextResponse.json({error:'Der Entwurf konnte nicht vorbereitet werden.'},{status:500});}
+  return NextResponse.json({id:piece.id,workspaceId:membership.workspace_id,brandId:brand?.id||null});
+ }
  const title=typeof body.title==='string'?body.title.trim().slice(0,160):'KI-Entwurf';
  const hook=typeof body.hook==='string'?body.hook.trim().slice(0,500):'';
  const caption=typeof body.caption==='string'?body.caption.trim().slice(0,10000):'';
@@ -44,7 +54,10 @@ export async function PATCH(request:Request){
  if(typeof body.id!=='string'||!validCanvas(body.canvasDocument))return NextResponse.json({error:'Ungültige Designdaten.'},{status:400});
  const ids=body.canvasDocument.elements.map((item:any)=>item.assetId);
  if(ids.length){const {data:assets}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',body.id).in('id',ids);if((assets||[]).length!==ids.length)return NextResponse.json({error:'Ein Bild konnte dem Entwurf nicht zugeordnet werden.'},{status:400});}
- const {error}=await supabase.from('content_pieces').update({canvas_document:body.canvasDocument,content_type:ids.length?'image_post':'text_post'}).eq('id',body.id).eq('workspace_id',membership.workspace_id).eq('status','draft');
+ const updates:any={canvas_document:body.canvasDocument,content_type:ids.length?'image_post':'text_post'};
+ for(const field of ['title','hook','caption','cta'])if(typeof body[field]==='string')updates[field]=body[field].trim().slice(0,field==='caption'?10000:field==='hook'||field==='cta'?500:160);
+ if(Array.isArray(body.hashtags))updates.hashtags=body.hashtags.filter((tag:unknown)=>typeof tag==='string').slice(0,30).map((tag:string)=>tag.replace(/^#/,'').replace(/[^a-zA-Z0-9_äöüÄÖÜß]/g,'').slice(0,60)).filter(Boolean);
+ const {error}=await supabase.from('content_pieces').update(updates).eq('id',body.id).eq('workspace_id',membership.workspace_id).eq('status','draft');
  if(error)return NextResponse.json({error:'Das Design konnte nicht gespeichert werden.'},{status:500});
  return NextResponse.json({ok:true});
 }

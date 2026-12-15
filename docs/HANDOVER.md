@@ -1,3 +1,16 @@
+## KI-Bildverständnis: multimodaler Wizard-Ablauf (15.12.2026)
+
+- Wizard-Ablauf für Content-Creator umgestellt: zunächst einen authentifizierten Draft im Workspace anlegen, ausgewählte Bilder direkt zu R2 hochladen und dort verifizieren lassen, danach die gespeicherten Assets serverseitig anhand Workspace- und Content-Piece-Zugehörigkeit auflösen.
+- Die KI-Route erstellt kurzlebige signierte R2-Lese-URLs und übergibt die Bilder als OpenAI-kompatible `image_url`-Content-Parts an Workers AI. Die Bilder stehen vor dem Text im Prompt. Es werden keine Bildbytes/Base64-Daten durch den Next.js-Request geschleust.
+- Das Modell erhält Analyseaufgaben zu Motiv, Bildaufbau, Farben, Licht, Fokus, Negativraum und vorhandenem Text. Die Analyse soll die kreative Ausgabe und das Layout beeinflussen.
+- Der Draft-PATCH speichert nun auch generierte Caption-/Hook-/CTA-/Hashtag-Felder, nicht nur das Canvas-Dokument.
+- Provider-Hinweis: Cloudflare Workers AI/Gemma 4 und OpenAI unterstützen den Bild-Content-Payload. Gemini ist für diesen Bildpfad noch nicht umgesetzt und wird mit einer Provider-Fehlermeldung abgewiesen, statt Bilder still zu ignorieren.
+- Bild-IDs werden ausschließlich akzeptiert, wenn sie im angemeldeten Workspace und genau zum betreffenden Content-Piece gehören. R2-URLs sind signiert und laufen nach einer Stunde ab.
+- Noch zu testen: echter Browser-Upload mit Bild, Vision-Aufruf mit realem R2-Asset, mobile Darstellung und Editor-Übergabe. Fehlgeschlagene KI-Aufrufe können einen vorbereiteten Draft mit Platzhaltertext hinterlassen; Cleanup bleibt offen.
+- Build/Test: folgt nach diesem Implementierungsabschnitt. Keine DB-Migration und keine neuen Environment-Variablen.
+- Nächster Schritt: Build- und TypeScript-Ergebnis prüfen, danach einen echten Bild-Upload und Vision-Aufruf mit einem Testmotiv durchspielen; erst anschließend die Layout-Engine auf mehrere visuell unterscheidbare Layout-Familien umstellen.
+- Folge-Chat zuerst lesen: `src/components/workspace/ai-wizard.tsx`, `src/app/api/ai/draft/route.ts`, `src/app/api/ai/generate/route.ts`, `src/lib/ai/types.ts`, `src/lib/ai/provider.ts` und dieses Handover.
+
 ## R2-Medienupload – CORS-Konfiguration korrigiert (15.12.2026)
 
 - Cloudflare-Konto und R2-Bucket `re4ct-media` geprüft. Die vorhandene CORS-Regel erlaubte bereits `PUT`, `Content-Type` und die Produktionsdomain `https://re4ct.app`, aber nicht die zuletzt verwendete Vercel-Deployment-URL.

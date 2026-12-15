@@ -86,7 +86,32 @@ export function AiWizard(){
   const controller=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),120000);
   try{
-   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),context:{language:'de',platforms:['instagram','facebook']}})});
+   let draft:{id:string;workspaceId:string}|null=null;
+   const elements:Array<Record<string,unknown>>=[];
+   let uploadProblem='';
+   if(skill==='content-creator'){
+    const initialized=await fetch('/api/ai/draft',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({initialize:true})});
+    const initialData=await initialized.json().catch(()=>({error:'Entwurf konnte nicht vorbereitet werden.'}));
+    if(!initialized.ok||!initialData.id||!initialData.workspaceId)throw new Error(initialData.error||'Der Entwurf konnte nicht vorbereitet werden.');
+    draft={id:initialData.id,workspaceId:initialData.workspaceId};
+    for(const file of selectedFiles){
+     try{
+      if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
+      if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw new Error('Bitte JPEG, PNG, WebP oder AVIF wählen.');
+      if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
+      const bitmap=await createImageBitmap(file),imageWidth=bitmap.width,imageHeight=bitmap.height;bitmap.close();
+      if(imageWidth>12000||imageHeight>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
+      const preparedResponse=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,contentType:file.type,byteSize:file.size})});
+      const prepared=await preparedResponse.json();if(!preparedResponse.ok)throw new Error(prepared.error||'Upload konnte nicht vorbereitet werden.');
+      const put=await fetch(prepared.uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});
+      if(!put.ok)throw new Error('Das Bild konnte nicht übertragen werden.');
+      const completedResponse=await fetch('/api/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,assetId:prepared.assetId,storagePath:prepared.storagePath,mimeType:file.type,byteSize:file.size,width:imageWidth,height:imageHeight,title:'KI-Entwurf'})});
+      const completed=await completedResponse.json();if(!completedResponse.ok)throw new Error(completed.error||'Bild konnte nicht gespeichert werden.');
+      elements.push({id:completed.asset.id,assetId:completed.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
+     }catch(uploadError){uploadProblem=uploadError instanceof Error?uploadError.message:'Ein Bild konnte nicht hochgeladen werden.';break;}
+    }
+   }
+   const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
     const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
@@ -113,32 +138,12 @@ export function AiWizard(){
    if(headline)layers.push({id:crypto.randomUUID(),type:'text',x:50,y:design.overlay==='light'?24:68,width:86,height:24,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background:'#171717',fontSize:Math.min(76,Math.max(34,Math.round(width/16))),fontFamily,fontWeight:900,emoji:'✦'});
    if(subline)layers.push({id:crypto.randomUUID(),type:'text',x:50,y:design.overlay==='light'?39:80,width:82,height:13,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background:'#343434',fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:600,emoji:'✦'});
    if(cta)layers.push({id:crypto.randomUUID(),type:'cta',x:50,y:91,width:Math.min(72,Math.max(38,cta.length*2.2)),height:10,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:'#ffffff',background:accent,fontSize:Math.min(34,Math.max(20,Math.round(width/34))),fontFamily,fontWeight:900,emoji:'✦',shape:'pill'});
-   const created=await fetch('/api/ai/draft',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[],canvasDocument:{version:3,format,mode:'single',width,height,elements:[],layers}})});
-   const draft=await created.json().catch(()=>({error:'Entwurf konnte nicht angelegt werden.'}));
-   if(!created.ok||!draft.id||!draft.workspaceId)throw new Error(draft.error||'Der Entwurf konnte nicht angelegt werden.');
-   const elements:Array<Record<string,unknown>>=[];
-   let uploadProblem='';
-   for(const file of selectedFiles){
-    try{
-     if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
-     if(!['image/jpeg','image/png','image/webp','image/avif'].includes(file.type))throw new Error('Bitte JPEG, PNG, WebP oder AVIF wählen.');
-     if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
-     const bitmap=await createImageBitmap(file),imageWidth=bitmap.width,imageHeight=bitmap.height;bitmap.close();
-     if(imageWidth>12000||imageHeight>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
-     const preparedResponse=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,contentType:file.type,byteSize:file.size})});
-     const prepared=await preparedResponse.json();if(!preparedResponse.ok)throw new Error(prepared.error||'Upload konnte nicht vorbereitet werden.');
-     const put=await fetch(prepared.uploadUrl,{method:'PUT',headers:{'Content-Type':file.type},body:file});
-     if(!put.ok)throw new Error('Das Bild konnte nicht übertragen werden.');
-     const completedResponse=await fetch('/api/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,assetId:prepared.assetId,storagePath:prepared.storagePath,mimeType:file.type,byteSize:file.size,width:imageWidth,height:imageHeight,title:headline||'KI-Entwurf'})});
-     const completed=await completedResponse.json();if(!completedResponse.ok)throw new Error(completed.error||'Bild konnte nicht gespeichert werden.');
-     elements.push({id:completed.asset.id,assetId:completed.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
-    }catch(uploadError){uploadProblem=uploadError instanceof Error?uploadError.message:'Ein Bild konnte nicht hochgeladen werden.';break;}
-   }
+   if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
    for(const element of elements)element.adjustments=adjustments;
    const canvasDocument={version:3,format,mode:elements.length>1?'carousel':'single',width,height,elements,layers};
-   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument})});
+   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id)+(uploadProblem?'&error=ai_media_upload':''));

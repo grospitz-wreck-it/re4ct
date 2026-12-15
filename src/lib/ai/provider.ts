@@ -25,6 +25,8 @@ function extractOpenAiText(data:any){const value=data?.choices?.[0]?.message?.co
 export async function completeWithAi(request:AiCompletionRequest):Promise<AiCompletionResult>{
  const provider=providerName();
  const timeout=AbortSignal.timeout(50_000);
+ const hasImages=request.messages.some(message=>Array.isArray(message.content)&&message.content.some(part=>part.type==='image_url'));
+ if(hasImages&&provider==='gemini')throw new Error('AI_IMAGE_INPUT_PROVIDER_UNSUPPORTED');
  if(provider==='cloudflare'){
   const account=required('CLOUDFLARE_ACCOUNT_ID'),token=required('CLOUDFLARE_AI_TOKEN'),model=process.env.CLOUDFLARE_AI_MODEL?.trim()||'@cf/google/gemma-4-26b-a4b-it';
   const endpoint='https://api.cloudflare.com/client/v4/accounts/'+account+'/ai/v1/chat/completions';
@@ -45,7 +47,7 @@ export async function completeWithAi(request:AiCompletionRequest):Promise<AiComp
  const key=required('GEMINI_API_KEY'),model=process.env.GEMINI_MODEL?.trim()||'gemini-2.5-flash';
  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
  const system=request.messages.find(message=>message.role==='system')?.content||'';
- const user=request.messages.filter(message=>message.role==='user').map(message=>message.content).join('\n\n');
+ const user=request.messages.filter(message=>message.role==='user').map(message=>typeof message.content==='string'?message.content:message.content.filter((part:any)=>part.type==='text').map((part:any)=>part.text).join('')).join('\n\n');
  const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:request.maxTokens??1200,temperature:request.temperature??0.4,responseMimeType:'application/json'}}),signal:timeout,cache:'no-store'});
  const data=await readProviderJson(response,provider,model),text=(data?.candidates?.[0]?.content?.parts||[]).map((part:any)=>typeof part.text==='string'?part.text:'').join('').trim();
  if(!text)throw new AiProviderError('AI_PROVIDER_EMPTY_RESPONSE',provider,model,response.status);
