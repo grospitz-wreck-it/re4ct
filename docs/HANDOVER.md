@@ -819,3 +819,18 @@
 - Code-Commit: 16429971bec47e3a0ff2616339a3f63474113acf – fix(ai-wizard): route dictation to selected prompt mode.
 - Build/Preview und echte Sprachtests stehen noch aus. Besonders iOS Safari und Android Chrome prüfen: Post diktieren/stoppen, Bildmodus wählen/diktieren, zurück zu Post wechseln und gezielt neu aufnehmen; jeweils kontrollieren, dass nur das aktive Feld überschrieben wird und der richtige Prompt abgesendet wird.
 - Noch nicht nach main gemergt.
+
+
+## 2026-12-15 – KI-Wizard: SpeechRecognition nach Moduswechsel sauber freigeben
+
+- Regression aus dem vorherigen Diktat-Fix: Beim Wechsel von Post/Bild wurde die aktive Recognition-Instanz sofort aus `recognitionRef` entfernt, obwohl `recognition.stop()` asynchron beendet wird. Zusätzlich wurde die Session-ID erhöht, wodurch der alte `onend`-Handler die Instanz wegen der veralteten ID nicht mehr freigab. Ein erneuter Start traf dadurch auf eine noch laufende Browser-Recognition und schlug mit `InvalidStateError`/Startfehler fehl.
+- Korrektur:
+  - Die Recognition-Instanz bleibt bis zum tatsächlichen `onend`/ `onerror` in `recognitionRef` reserviert.
+  - Ein Neustart wird blockiert, solange die vorherige Instanz noch beendet wird.
+  - `onend` gibt die Instanz unabhängig von der Session-ID frei; die Session-ID schützt weiterhin vor verspäteten Transkript-Ergebnissen.
+  - Beim absichtlichen Stoppen wird kein irreführender Berechtigungsfehler für `aborted` angezeigt.
+- Code-Commit auf main: `98e59597e94141fce6df66f5e2da6606b9a3387a`.
+- Production Deployment: `dpl_4CPUkmDCUxXqtH6H4efXmLxjhqtj` – **READY**.
+- Live: https://re4ct.app
+- Build: Next.js Build abgeschlossen; TypeScript und Routen-Generierung liefen erfolgreich.
+- Noch zu prüfen: tatsächlicher Wechsel Post → Bild → Post und wiederholte Aufnahmen auf iOS Safari und Android Chrome. Build-READY bestätigt nur die Kompilierung, keinen Geräte-Mikrofontest.
