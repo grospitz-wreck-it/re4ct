@@ -26,10 +26,15 @@ export default async function proxy(request: NextRequest) {
   // Refresh/validate the Supabase session before deciding whether a route is protected.
   const {data: {user}} = await supabase.auth.getUser();
   const pathname = request.nextUrl.pathname;
-  const isWorkspaceRoute = /^\\/(?:de\\/|en\\/)?workspace(?:\\/|$)/.test(pathname);
+  const segments = pathname.split('/').filter(Boolean);
+  const workspaceIndex = segments[0] === 'de' || segments[0] === 'en' ? 1 : 0;
+  const isWorkspaceRoute = segments[workspaceIndex] === 'workspace';
   // Invitation pages must remain public so invitees can create their account
   // before they have a session. The token is validated again on the page/actions.
-  const isWorkspaceInviteRoute = /^\\/(?:de\\/|en\\/)?workspace\\/invite\\/[^/]+\\/?$/.test(pathname);
+  const isWorkspaceInviteRoute =
+    isWorkspaceRoute &&
+    segments[workspaceIndex + 1] === 'invite' &&
+    segments.length === workspaceIndex + 3;
 
   if (isWorkspaceRoute && !isWorkspaceInviteRoute && !user) {
     const localePrefix = pathname.startsWith('/en/') ? '/en' : '';
