@@ -115,3 +115,11 @@
 - Einladungslinks in Preview müssen auf den Preview-Host zeigen; Production nutzt NEXT_PUBLIC_SITE_URL. Tokens dürfen weder in Logs noch in Analytics erscheinen.
 - E-Mail-Inhalte und Statusmeldungen müssen Deutsch und Englisch unterstützen. Absender ist re4ct <team@re4ct.app> (Domain vom Nutzer verifiziert).
 - E-Mail-Versand nur nach erfolgreicher Authentifizierung und Owner/Admin-Rollenprüfung; Empfängeradresse stammt aus dem validierten Formular. Niemals aus dem Browser direkt an Resend senden.
+
+
+## Workspace-Einladungen – Migration und Rollen-/Routing-Sicherheit (15.12.2026)
+- Supabase Production-Migration `20261215144119_workspace_invitations` angelegt und verifiziert. `workspace_invitations` ist RLS-geschützt; authenticated darf lesen (Owner/Admin Policy), nicht schreiben. Invitation-Schreibzugriffe laufen über service_role. Membership-INSERT/UPDATE/DELETE sind für anon/authenticated entzogen; Änderungen laufen über vertrauenswürdige Serveraktionen bzw. die abgesicherte Annahme-RPC.
+- `accept_workspace_invitation(text)` ist nur für authenticated ausführbar, prüft JWT-E-Mail, Ablauf, Widerruf und Einmaligkeit. Die Membership-Unique-Constraint auf `(workspace_id,user_id)` wurde vor Migration bestätigt.
+- Einladungs-URLs müssen auf `/[locale]/workspace/invite/[token]` zeigen. DE nutzt aufgrund `localePrefix: 'as-needed'` keinen Prefix, EN nutzt `/en`. Login-, Fehler- und Erfolgsredirects erhalten Locale.
+- Rollenregel: Nur Owner darf Admins einladen oder Admin-Rollen vergeben. Admin darf Editoren einladen/verwalten, aber keine Adminrechte vergeben oder andere Admins herabstufen/entfernen.
+- Alle Änderungen an Server Actions und UI müssen Deutsch/Englisch abdecken. Nach jedem Build HANDOVER aktualisieren; Buildfehler bedeuten sofortigen Stopp.

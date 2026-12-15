@@ -1,3 +1,13 @@
+## Workspace-Einladungen – Datenbankmigration und Routen-/Rollenfix (15.12.2026)
+
+- Supabase Production-Projekt `jdtiwgwnxoslrmzewwwn`: Migration `20261215144119_workspace_invitations` erfolgreich angewendet. Tabelle `workspace_invitations`, RLS-SELECT für Owner/Admin, Service-Role-Schreibzugriff und einmalige `accept_workspace_invitation(text)`-RPC angelegt.
+- Verifikation direkt in Postgres: Tabelle vorhanden; authenticated hat SELECT, aber kein INSERT auf Invitations; service_role darf einfügen. authenticated hat keine INSERT-/UPDATE-/DELETE-Rechte mehr auf `workspace_memberships`; service_role behält INSERT. RPC EXECUTE: authenticated=true, anon=false. Migration ist in der Supabase-Historie registriert.
+- Membership-Unique-Constraint `(workspace_id,user_id)` wurde vor Anwendung bestätigt; damit ist das `ON CONFLICT` der Annahme-RPC gültig.
+- Code-Fixes im Branch `feat/workspace-team`: Einladungs-URL zeigt jetzt auf die tatsächlich vorhandene Route `/[locale]/workspace/invite/[token]` (DE ohne Prefix, EN mit `/en`). Login- und Erfolgs-/Fehler-Redirects behalten Locale und Route bei. Einladungsseite ist DE/EN.
+- Rollenregeln serverseitig verschärft: Admin kann keine Admin-Einladung verschicken und keine Admin-Rolle vergeben. Owner kann weiterhin Admins einladen/zuweisen. Admins können weiterhin Editoren verwalten; Owner bleibt geschützt.
+- Code-Commit/Preview-Build folgen; bis dahin kein echter Mailversand, kein Merge nach `main`, kein Production-Deployment.
+- Nächster Schritt: Preview-Buildstatus prüfen, danach einen kontrollierten Einladungs-/Annahme-Test mit ausdrücklich freigegebener Testadresse durchführen.
+
 ## Resend: automatischer Versand von Workspace-Einladungen (15.12.2026)
 
 - Resend-Domain und API-Key wurden vom Nutzer als verifiziert bzw. in Vercel hinterlegt bestätigt. Secret-Wert wurde nicht ausgelesen oder protokolliert.
