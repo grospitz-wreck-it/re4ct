@@ -1,3 +1,12 @@
+
+## KI-Wizard – Leeres Eingabefeld und Timeout-Diagnose (15.12.2026)
+
+- Beispieltext wurde als initialer Eingabewert entfernt. Das Textfeld startet leer; die kurze Anleitung steht ausschließlich als Placeholder im Feld und wird weder angezeigt noch mit an die KI gesendet. Beim ersten Klick ist daher nichts zu löschen.
+- Vercel Runtime Error Cluster bestätigte den gemeldeten 502-Fehler als Provider-Timeout: `The operation was aborted due to timeout` am `/api/ai/generate`-Endpoint. Kein Beleg für einen erneuten Modell-/Berechtigungsfehler. Ein separater älterer Fehler zeigte noch das alte, abgekündigte Modell im Deployment vor dem Modellwechsel.
+- Provider-Timeout von 45 auf 50 Sekunden erhöht; API-Route hat weiterhin 60 Sekunden maximale Laufzeit. Timeout wird jetzt gezielt als HTTP 504 mit verständlicher Meldung zurückgegeben, statt als unspezifischer HTTP 502 `AI generation failed`. Client-Abbruch auf 58 Sekunden angepasst.
+- Code-Commits: `06b377b` (leeres Promptfeld), `7705c98` (Provider-Timeout 50s), `842bc7b` (Timeout als 504). Build-/Deploymentstatus nach diesen Änderungen noch zu prüfen. Keine Lint-Ausführung dokumentiert.
+- Die KI-Bildverarbeitung ist weiterhin nicht implementiert: ausgewählte Bilddateien sind UI-seitig sichtbar, werden aber nicht an den Generierungsendpunkt übergeben.
+
 ## KI-Wizard – Drei Aktionsbuttons und Dateiauswahl (15.12.2026)
 
 - Eingabe-Aktionsleiste auf drei nebeneinanderliegende Buttons umgestellt: links kleiner gelber Datei-Button, mittig unverändert großer schwarzer Push-to-talk-Mikrofonbutton, rechts pinker KI-Generieren-Button.
