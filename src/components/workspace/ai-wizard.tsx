@@ -99,15 +99,23 @@ export function AiWizard(){
  },[open]);
  function reset(){setResult(null);setError(null);}
  function selectDictationStage(stage:'briefing'|'visual'){
-  if(listening){stopDictation();dictationSessionRef.current+=1;}
+  if(listening)stopDictation();
   setDictationStage(stage);
   setMicError(null);
  }
  function stopDictation(){
   const recognition=recognitionRef.current;
-  recognitionRef.current=null;
-  setListening(false);
-  if(recognition){try{recognition.stop();}catch{try{recognition.abort();}catch{}}}
+  if(!recognition){setListening(false);return;}
+  // Keep the instance reserved until its asynchronous onend fires.
+  // Starting another instance before then throws InvalidStateError in Safari/Chrome.
+  dictationSessionRef.current+=1;
+  try{recognition.stop();}
+  catch{
+   try{recognition.abort();}
+   catch{}
+   if(recognitionRef.current===recognition)recognitionRef.current=null;
+   setListening(false);
+  }
  }
  function startDictation(){
   if(listening||recognitionRef.current)return;
@@ -133,21 +141,22 @@ export function AiWizard(){
    }
   };
   recognition.onerror=(event)=>{
-   if(sessionId!==dictationSessionRef.current)return;
-   recognitionRef.current=null;
+   const isCurrentSession=sessionId===dictationSessionRef.current;
+   if(recognitionRef.current===recognition)recognitionRef.current=null;
    setListening(false);
+   if(!isCurrentSession)return;
    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
     setMicPermission('denied');
     setMicError('permissionDenied');
-   }else{
+   }else if(event.error!=='aborted'){
     setMicError('startFailed');
    }
   };
   recognition.onend=()=>{
-   if(sessionId===dictationSessionRef.current){
-    if(recognitionRef.current===recognition)recognitionRef.current=null;
-    setListening(false);
-   }
+   // Always release the old instance, even after its transcript session was invalidated.
+   // Otherwise the next Post/Bild recording remains blocked by the stale ref.
+   if(recognitionRef.current===recognition)recognitionRef.current=null;
+   setListening(false);
   };
   recognitionRef.current=recognition;
   setMicError(null);
