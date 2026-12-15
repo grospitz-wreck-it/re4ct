@@ -1,3 +1,11 @@
+## KI-Wizard – Push-to-talk-Mikrofon (15.12.2026)
+
+- Diktat-UI vereinfacht: ein einzelner großer runder Mikrofon-Button unter dem Texteingabefeld; kein zusätzlicher Text, kein separater Stop-Button und keine Status-/Fehlertexte.
+- Push-to-talk statt Toggle: Pointer-Down startet die deutsche Browser-Spracherkennung, Pointer-Up beendet sie. Pointer-Cancel und verlorener Pointer-Capture beenden ebenfalls; Touch wird über Pointer Events und `touch-none` behandelt.
+- Während des Gedrückthaltens erscheint eine animierte Wellenform hinter dem Mikrofon. Erkanntes finales Transkript wird dem Textfeld hinzugefügt; KI-Anfrage bleibt ein separater bewusster Schritt.
+- Stop setzt den UI-Status sofort zurück und ruft `recognition.stop()` auf; bei einem Browserfehler wird still beendet. Kein Audio-Upload und keine zusätzliche API.
+- Build und reale Touch-/Mikrofonabnahme nach diesem UI-Umbau: ausstehend.
+
 ### Build-Nachtrag – Spracheingabe (15.12.2026)
 - Erster Production-Build des Diktat-Commits schlug mit einem Parserfehler „Expected unicode escape“ fehl. Ursache: versehentlich als Literal gespeicherte Zeilenumbruch-Escapes im TSX-Quelltext.
 - Quelltextformatierung korrigiert; Folge-Build läuft/steht aus. Spracheingabe ist bis zum erfolgreichen Build noch nicht freigegeben.
