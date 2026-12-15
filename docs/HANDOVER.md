@@ -1,3 +1,13 @@
+## R2-Medienupload – CORS-Konfiguration korrigiert (15.12.2026)
+
+- Cloudflare-Konto und R2-Bucket `re4ct-media` geprüft. Die vorhandene CORS-Regel erlaubte bereits `PUT`, `Content-Type` und die Produktionsdomain `https://re4ct.app`, aber nicht die zuletzt verwendete Vercel-Deployment-URL.
+- Die konkrete Deployment-Origin `https://re4ct-2m15oytnj-grospitz-wreck-its-projects.vercel.app` wurde zur bestehenden Allowlist ergänzt. Die Regel wurde anschließend per Cloudflare API erneut gelesen und der gespeicherte Zustand bestätigt.
+- Bestehende Origins und Methoden wurden beibehalten; keine pauschale Freigabe für `*.vercel.app`. Kein Server-Proxy eingeführt: Das würde die 10-MB-Uploads unnötig durch das Vercel-Request-Limit führen.
+- Code unverändert; keine Migration, keine neuen Environment-Variablen, kein Build erforderlich. Noch kein echter Browser-Upload mit Datei als End-to-End-Test durchgeführt.
+- Das aktuell konfigurierte Modell `@cf/google/gemma-4-26b-a4b-it` besitzt laut Cloudflare Vision-Unterstützung. Die vorhandene Provider-Schnittstelle sendet bisher jedoch ausschließlich Text. Die Bilddateien werden aktuell erst nach der Textgenerierung hochgeladen.
+- Nächster Schritt: multimodalen Ablauf ergänzen, ohne Bilder als große Base64-Payload durch die Next.js-Request-Route zu schicken. Dafür nach dem R2-Upload die gespeicherten Assets serverseitig anhand Workspace-/Content-Piece-Zugehörigkeit laden und in den Vision-Request einbetten. Danach das Bildverständnis in die Layout-Auswahl einfließen lassen.
+- Startanweisung Folge-Chat: zuerst `src/components/workspace/ai-wizard.tsx`, `src/app/api/ai/generate/route.ts`, `src/lib/ai/provider.ts`, `src/lib/ai/types.ts`, `src/app/api/media/complete/route.ts` und diesen Handover lesen. Den Wizard-Ablauf so umbauen, dass Textgenerierung und Medienanalyse sauber zusammenarbeiten; danach Build/Typecheck und echten Upload testen.
+ 
 
 ## KI-Wizard – Leeres Eingabefeld und Timeout-Diagnose (15.12.2026)
 
