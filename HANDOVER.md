@@ -95,3 +95,15 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Danach **Sprint 1**: Workspace, Memberships/Rollen, RLS, Brand Management, Brand Kit/Brand Voice und Locale/Zeitzone.
 - Den vom Nutzer gewünschten Einstieg in Sprint 1 nicht mit einer ungeprüften Neuinitialisierung verwechseln: Sprint 0 ist im bisherigen Manifest weiterhin die notwendige technische Voraussetzung.
 - Dieser Dokumentationszyklus enthält keinen App-Code und keinen ausgeführten Build; kein Build-Erfolg behaupten.
+
+
+---
+
+## Aktualisierung 15.12.2026 – Carousel-Formatführung im Content Studio
+
+- Carousel-Formatempfehlung abhängig von ausgewählten Zielkonten ergänzt: Instagram allein → 4:5 (1080 × 1350); Facebook allein → 1:1 (1080 × 1080); Instagram + Facebook → 1:1 als gemeinsames Format.
+- Bei neuem Entwurf passt sich die Empfehlung automatisch an, solange der Nutzer noch kein Format bewusst gewählt hat. Gespeicherte Formate bleiben erhalten; nach manueller Auswahl wird das Format bei Zielkontoänderungen nicht ungefragt überschrieben.
+- Im Carousel erscheint bei Abweichung ein re4ct-Brand-Hinweis (Pink/Gelb) mit Erklärung und Aktion zum Übernehmen der Empfehlung. Der Hinweis ist bewusst eine Empfehlung und kein künstliches Plattform-Verbot.
+- 9:16 wird im Carousel-Kontext ausdrücklich als Story-Format gekennzeichnet. Die bestehende Export-Pipeline rendert weiterhin alle Slides einheitlich als JPEG in derselben Canvas-Größe.
+- Deutsche und englische Übersetzungen ergänzt.
+- Build/Typecheck/Preview: noch ausstehend; nach Implementierung ausführen und dieses Handover mit Ergebnis aktualisieren.
