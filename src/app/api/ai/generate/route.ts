@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
 import {consumeApiRateLimit} from '@/lib/security/rate-limit';
-import {completeWithAi} from '@/lib/ai/provider';
+import {AiProviderError,completeWithAi} from '@/lib/ai/provider';
 import {getSkill} from '@/lib/ai/skills';
 import type {Re4ctSkillId} from '@/lib/ai/types';
 
@@ -47,8 +47,21 @@ export async function POST(request:Request){
   try{output=JSON.parse(result.text);}catch{return NextResponse.json({error:'The AI returned an invalid structured response. Please retry.'},{status:502});}
   return NextResponse.json({skill:skill.id,output,provider:result.provider,model:result.model});
  }catch(error){
+  if(error instanceof AiProviderError){
+   const status=error.upstreamStatus,code=error.providerCode;
+   console.error('[ai.generate] upstream provider failure',JSON.stringify({provider:error.provider,model:error.model,upstreamStatus:status??null,providerCode:code??null}));
+   let message='Cloudflare Workers AI hat die Anfrage abgelehnt.';
+   if(status===401||status===403)message='Cloudflare hat die Anfrage nicht autorisiert. Bitte Token und Workers-AI-Berechtigungen prüfen.';
+   else if(status===404)message='Cloudflare findet das angeforderte Modell oder den API-Endpunkt nicht. Bitte Modellkonfiguration prüfen.';
+   else if(status===429)message='Das Cloudflare-Kontingent oder Rate-Limit wurde erreicht. Bitte später erneut versuchen.';
+   else if(status!==undefined&&status>=500)message='Cloudflare Workers AI ist momentan nicht verfügbar.';
+   else if(error.message==='AI_PROVIDER_EMPTY_RESPONSE')message='Cloudflare hat eine leere KI-Antwort geliefert.';
+   else if(error.message==='AI_PROVIDER_INVALID_RESPONSE')message='Cloudflare hat keine gültige JSON-Antwort geliefert.';
+   return NextResponse.json({error:message,diagnostic:{provider:error.provider,model:error.model,upstreamStatus:status??null,providerCode:code??null}},{status:502});
+  }
   const code=error instanceof Error?error.message:'';
   const status=code==='AI_PROVIDER_NOT_CONFIGURED'||code==='AI_PROVIDER_INVALID'?503:502;
+  console.error('[ai.generate] internal failure',JSON.stringify({code:code||'UNKNOWN'}));
   return NextResponse.json({error:status===503?'AI provider is not configured.':'AI generation failed. Please try again.'},{status});
  }
 }

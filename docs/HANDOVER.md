@@ -205,3 +205,15 @@
 - Neue Datei: src/components/workspace/ai-wizard.tsx. Workspace-Layout bindet den Floating Wizard ein. Keine DB-Migration und keine neuen Dependencies (Radix Dialog und Phosphor Icons bereits vorhanden).
 - Prüfungen: noch nicht ausgeführt. GitHub-Änderung erstellt einen einzelnen Commit; Vercel-Deploymentstatus nach Commit prüfen. Vor Freigabe müssen npm run lint, npm run typecheck und npm run build erfolgreich sein. Anschließend echte UI-Anfrage mit aktivem Provider testen.
 - Nächster Schritt: Build-/Typecheck-Ergebnis prüfen, Wizard in Production visuell testen, Provider-Aufruf verifizieren und danach den ersten KI-Entwurf als bewusst bestätigbaren Vorschlag in den Content-Studio-Flow integrieren.
+
+
+---
+
+## Cloudflare-AI-Fehlerdiagnose (15.12.2026)
+
+- Provider-Adapter liest strukturierte Fehlerantworten statt Upstream-HTTP-Fehler pauschal zu verwerfen. Ein typisierter AiProviderError transportiert Provider, Modell, Upstream-HTTP-Status und – falls vorhanden – den Provider-Fehlercode.
+- API protokolliert ausschließlich Provider, Modell, Upstream-Status und Fehlercode; keine Tokens, Prompts oder vollständigen Provider-Antworten. Die API liefert eine begrenzte Diagnose an den Wizard und ordnet 401/403, 404, 429 und 5xx verständlichen Hinweisen zu.
+- Wizard zeigt neben dem eigenen HTTP-Status den Cloudflare-Upstream-Status, Provider, Modell und Fehlercode.
+- Cloudflare-Token-Berechtigungen wurden anhand des Nutzer-Screenshots geprüft: Workers AI Read und Edit sind vorhanden. Damit ist ein einfacher Berechtigungsfehler weniger wahrscheinlich, aber nicht ausgeschlossen (z. B. falscher/alter Token in Vercel).
+- Codeänderung noch nicht gebaut oder live getestet. Nach Commit Vercel-Build prüfen und anschließend einen KI-Aufruf ausführen; erst dann ist die eigentliche Fehlerursache belegt.
+- Sicherheitsgrenze: keine Ausgabe von Tokenwerten, Authorization-Headern, Prompts oder vollständigen Upstream-Fehler-Bodies.

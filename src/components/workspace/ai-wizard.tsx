@@ -6,6 +6,7 @@ import {ArrowClockwise,CheckCircle,Copy,MagicWand,PaperPlaneRight,Sparkle,Warnin
 
 type SkillId='content-creator'|'platform-adapter'|'creative-critic';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
+type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
 const skills:{id:SkillId;label:string;description:string}[]=[
  {id:'content-creator',label:'Beitrag erstellen',description:'Aus einer Idee wird ein Social-Post.'},
  {id:'platform-adapter',label:'Plattformen anpassen',description:'Eine Vorlage wird für mehrere Kanäle adaptiert.'},
@@ -34,7 +35,7 @@ export function AiWizard(){
  const [input,setInput]=useState('Erstelle einen neugierig machenden Social-Media-Beitrag über die Eröffnung eines neuen Jugendzentrums.');
  const [loading,setLoading]=useState(false);
  const [result,setResult]=useState<ApiResult|null>(null);
- const [error,setError]=useState<{title:string;detail:string;status?:number}|null>(null);
+ const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
  function reset(){setResult(null);setError(null);}
  async function run(){
@@ -47,7 +48,7 @@ export function AiWizard(){
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
    if(!response.ok){
     const messages:Record<number,string>={401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
-    setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status});
+    setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status,diagnostic:data.diagnostic&&typeof data.diagnostic==='object'?data.diagnostic as ApiDiagnostic:undefined});
     return;
    }
    if(!data.output||typeof data.output!=='object')throw new Error('Die Antwort enthält kein verwertbares Ergebnis.');
@@ -76,7 +77,7 @@ export function AiWizard(){
       <label className="block"><span className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Deine Idee oder dein Entwurf</span><textarea value={input} onChange={e=>{setInput(e.target.value);if(error||result)reset();}} rows={4} maxLength={8000} placeholder="Was möchtest du erstellen oder prüfen lassen?" className="w-full resize-y rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/></label>
       <div className="flex items-center justify-between gap-3"><p className="text-[10px] text-black/35">{input.length.toLocaleString('de-DE')} / 8.000 Zeichen</p><button type="button" onClick={run} disabled={loading||!input.trim()} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#ff2e93] px-5 text-xs font-black text-white shadow-[0_7px_18px_rgba(255,46,147,.22)] transition hover:bg-[#e9167b] disabled:cursor-not-allowed disabled:opacity-50">{loading?<><ArrowClockwise size={16} className="animate-spin"/> KI arbeitet …</>:<><PaperPlaneRight size={16} weight="fill"/> KI testen</>}</button></div>
       {loading&&<div className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">Dein Wizard denkt nach …</p><p className="mt-0.5 text-[11px] text-black/45">Das kann einen Moment dauern.</p></div></div></div>}
-      {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}</p>}</div></div></div>}
+      {error&&<div role="alert" className="rounded-2xl border border-[#e45c54]/25 bg-[#fff1ef] p-4"><div className="flex items-start gap-3"><WarningCircle size={21} weight="fill" className="mt-0.5 shrink-0 text-[#d44d45]"/><div className="min-w-0"><p className="text-sm font-black text-[#9d302a]">{error.title}</p><p className="mt-1 text-xs leading-relaxed text-[#8e4843]">{error.detail}</p>{error.status&&<p className="mt-2 text-[10px] font-bold uppercase tracking-wider text-[#a65a53]">HTTP {error.status}{error.diagnostic?.upstreamStatus?` · Cloudflare HTTP ${error.diagnostic.upstreamStatus}`:''}</p>}{error.diagnostic&&<div className="mt-2 rounded-xl border border-[#d44d45]/10 bg-white/70 p-2.5 text-[10px] leading-relaxed text-[#8e4843]"><p>Provider: {error.diagnostic.provider} · Modell: {error.diagnostic.model}</p>{error.diagnostic.providerCode&&<p>Cloudflare-Fehlercode: {error.diagnostic.providerCode}</p>}</div>}</div></div></div>}
       {result&&<section aria-live="polite" className="space-y-3"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2 text-xs font-black text-[#24764d]"><CheckCircle size={18} weight="fill"/> Antwort erhalten</div><button type="button" onClick={copyResult} className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3 text-[10px] font-bold text-black/55 hover:bg-black/[.03]"><Copy size={13}/>{copied?'Kopiert':'JSON kopieren'}</button></div><OutputView result={result}/><div className="flex flex-wrap items-center gap-2 border-t border-black/[.07] pt-3 text-[10px] text-black/40"><span className="rounded-full bg-white px-2.5 py-1 font-bold uppercase">{result.provider}</span><span>{result.model}</span></div></section>}
       <p className="text-center text-[10px] leading-relaxed text-black/30">Testmodus · Noch keine Speicherung oder Veröffentlichung · maximal 10 Anfragen pro Minute</p>
      </div>
