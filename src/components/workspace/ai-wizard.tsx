@@ -285,10 +285,6 @@ export function AiWizard(){
       <div className="block">
        <div className="mb-2 flex items-center justify-between gap-3">
         <span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{dictationStage==='briefing'?(locale==='en'?'Post':'Dein Post'):(locale==='en'?'Image description':'Bildbeschreibung')}</span>
-        <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-black/[.07] bg-white p-1" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
-         <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition '+(dictationStage==='briefing'?'bg-[#171717] text-white':'text-black/45 hover:bg-black/[.04]')}><PencilSimple size={14} weight="bold"/>{locale==='en'?'Post':'Post'}</button>
-         <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-bold transition '+(dictationStage==='visual'?'bg-[#171717] text-white':'text-black/45 hover:bg-black/[.04]')}><ImageIcon size={14} weight="bold"/>{locale==='en'?'Image':'Bild'}</button>
-        </div>
        </div>
        <textarea value={dictationStage==='briefing'?input:visualPrompt} onChange={e=>{if(dictationStage==='briefing')setInput(e.target.value);else setVisualPrompt(e.target.value);if(error||result)reset();}} rows={4} maxLength={dictationStage==='briefing'?8000:3000} placeholder={dictationStage==='briefing'?t('briefingPlaceholder'):t('visualPromptPlaceholder')} className="h-36 w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
       </div>
