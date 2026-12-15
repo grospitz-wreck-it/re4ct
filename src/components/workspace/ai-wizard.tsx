@@ -108,9 +108,21 @@ export function AiWizard(){
  },[open]);
  function reset(){setResult(null);setError(null);}
  function selectDictationStage(stage:'briefing'|'visual'){
-  if(listening)stopDictation();
+  // Switching Post/Bild fully resets dictation: the text so far is already in the field (live transcript),
+  // so the old recognizer is aborted and discarded and the next recording starts from a clean instance.
+  resetDictation();
   setDictationStage(stage);
   setMicError(null);
+  setMicErrorCode(null);
+ }
+ function resetDictation(){
+  clearPendingDictation();
+  const old=recognitionRef.current;
+  recognitionRef.current=null;
+  dictationRef.current=null;
+  setListening(false);
+  dbg('reset');
+  if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;try{old.abort();}catch{}}
  }
  function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-14);setMicDebug(micDebugRef.current.join(' '));}
  function clearPendingDictation(){

@@ -900,3 +900,10 @@
 - TEMPORÄR: kleine Ereigniszeile unter dem Mikrofon (`micDebug`, z. B. `go-visual start audio speech R2/f0 stop R2/f1 end`). Zeigt, welche SpeechRecognition-Events iOS liefert. Nach erfolgreicher Geräteprüfung entfernen (State `micDebug`/`micDebugRef`, `dbg()`, Aufrufe, `<p>`-Zeile, `onaudiostart`/`onspeechstart` im Typ).
 - Prüfung: `tsc --noEmit` sauber, ESLint ohne neue Befunde. Gerätetest steht aus.
 
+## AI Wizard – Diktat: Post/Bild-Umschalter setzt Diktat komplett zurück (2026-12-15)
+
+- Befund nach v3: Erste Aufnahme inkl. Live-Text funktioniert, zweite nicht. Idee des Nutzers: den Post/Bild-Umschalter als Reset nutzen.
+- Änderung (nur Diktatlogik): `selectDictationStage()` ruft `resetDictation()` auf – wartende Starts werden verworfen, die Recognition-Instanz wird abgebrochen und freigegeben (Handler entfernt, `abort()`), `dictationRef` und `listening` werden zurückgesetzt. Die nächste Aufnahme legt eine frische Instanz an. Text geht dabei nicht verloren, da das Transkript live ins Feld geschrieben wird.
+- Temporäre Diagnosezeile (`micDebug`) bleibt bis zur Geräteprüfung; sie zeigt jetzt zusätzlich `reset`.
+- Gerätetest steht aus.
+
