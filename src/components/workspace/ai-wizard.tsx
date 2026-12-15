@@ -84,7 +84,7 @@ export function AiWizard(){
   if(!input.trim()||loading)return;
   setLoading(true);reset();
   const controller=new AbortController();
-  const timeout=window.setTimeout(()=>controller.abort(),58000);
+  const timeout=window.setTimeout(()=>controller.abort(),120000);
   try{
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill,input:input.trim(),context:{language:'de',platforms:['instagram','facebook']}})});
    const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
@@ -144,7 +144,7 @@ export function AiWizard(){
    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id)+(uploadProblem?'&error=ai_media_upload':''));
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
-   setError({title:aborted?'Die Anfrage dauert zu lange.':'Der Entwurf konnte nicht erstellt werden.',detail:aborted?'Nach 58 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
+   setError({title:aborted?'Die Anfrage dauert zu lange.':'Der Entwurf konnte nicht erstellt werden.',detail:aborted?'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
   }finally{window.clearTimeout(timeout);setLoading(false);}
  }
  async function copyResult(){
