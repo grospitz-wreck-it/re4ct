@@ -36,6 +36,18 @@ export default async function proxy(request: NextRequest) {
     segments[workspaceIndex + 1] === 'invite' &&
     segments.length === workspaceIndex + 3;
 
+  if (isWorkspaceInviteRoute) {
+    // Serve invitation onboarding outside the protected workspace layout.
+    // The browser keeps the original invite URL; only the internal route changes.
+    const locale = segments[0] === 'en' ? 'en' : 'de';
+    const token = segments[workspaceIndex + 2];
+    const rewriteUrl = request.nextUrl.clone();
+    rewriteUrl.pathname = `/${locale}/invite/${token}`;
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl);
+    response.cookies.getAll().forEach(cookie => rewriteResponse.cookies.set(cookie));
+    return rewriteResponse;
+  }
+
   if (isWorkspaceRoute && !isWorkspaceInviteRoute && !user) {
     const localePrefix = pathname.startsWith('/en/') ? '/en' : '';
     const loginUrl = request.nextUrl.clone();
