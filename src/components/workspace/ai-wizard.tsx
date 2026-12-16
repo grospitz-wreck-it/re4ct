@@ -253,6 +253,29 @@ export function AiWizard(){
     .catch(error=>{dbg('gum-err:'+(error instanceof Error?error.name:'?'));doStart();});
    return;
   }
+  if(mode==='ctx'){
+   const AudioContextClass=window.AudioContext||(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
+   if(AudioContextClass){
+    try{
+     setListening(true);
+     const context=new AudioContextClass();
+     dbg('ctx-'+context.state);
+     const oscillator=context.createOscillator();
+     const gain=context.createGain();
+     gain.gain.value=0;
+     oscillator.connect(gain);
+     gain.connect(context.destination);
+     oscillator.start();
+     oscillator.stop(context.currentTime+0.12);
+     context.resume().catch(()=>undefined).finally(()=>{
+      setTimeout(()=>{context.close().catch(()=>undefined).finally(()=>{dbg('ctx-closed');doStart();});},250);
+     });
+     return;
+    }catch{
+     dbg('ctx-err');
+    }
+   }
+  }
   doStart();
  }
  function startDictation(){
