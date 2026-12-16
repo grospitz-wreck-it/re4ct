@@ -23,7 +23,7 @@
   - `content_media_assets.mime_type` erlaubt nun zusätzlich `video/mp4`; `byte_size` maximal 209715200; nullable `duration_ms` mit Check 1–900000 ms.
   - `content_pieces.content_type` erlaubt zusätzlich `video_post`.
 - Verifikation:
-  - GitHub Actions CI für Commit `f887de79e2d7ec46ac7b0bebf191f2832b3a56a6`, Run `49792926010` (#387): npm install erfolgreich; `npm run typecheck` erfolgreich.
+  - GitHub Actions CI für den aktuellen Code-Commit `24cb9791cc0f3ab3beeb260d3d372ec529d6ae7a`, Run `49793197327` (#389): npm install erfolgreich; `npm run typecheck` erfolgreich.
   - `npm run lint` scheitert weiterhin an bereits bestehenden Fehlern außerhalb dieser Änderung, u. a. `social-accounts-dialog.tsx` (setState in Effects), `src/lib/ai/provider.ts` (no-explicit-any) und `src/proxy.ts` (prefer-const); insgesamt 50 Fehler/22 Warnungen. Daher wurde `npm run build` im CI-Workflow übersprungen. Die vorherigen Typfehler in den Video-Änderungen wurden korrigiert; Typecheck des aktuellen Commits ist grün.
   - Vercel Deployment-Status konnte nicht unabhängig verifiziert werden: Vercel API antwortet mit 403 Forbidden. Keine Behauptung, dass Production-Deployment READY ist.
   - Noch kein echter MP4-End-to-End-Test gegen Instagram, Facebook oder LinkedIn durchgeführt. LinkedIn-Text-Publishing wurde zuvor live erfolgreich getestet; Bild-/Carousel-/Video-E2E bleiben gesondert abzunehmen.
@@ -32,7 +32,7 @@
   - Die tatsächlichen Video-Codecs werden nicht serverseitig dekodiert; Meta/LinkedIn prüfen die Datei beim Import und können ungeeignete MP4-Codecs/Parameter ablehnen.
   - Signierte R2-URLs haben begrenzte Gültigkeit; Instagram/Meta müssen das Video während des Containerimports abrufen können.
   - Nächster Schritt: zuerst Vercel Preview/Production Buildstatus prüfen, dann mit einem kleinen MP4 (3–10 Sekunden) einen Test je verbundener Plattform ausführen. Fehlerstatus/Logs prüfen und keine Veröffentlichung blind wiederholen.
-- Letzter bekannter Code-Commit: `24cb9791cc0f3ab3beeb260d3d372ec529d6ae7a` (`Clarify video media controls`). Der letzte erfolgreiche Typecheck und Lint-Fehlschlag stammen aus CI-Run `49792926010` auf dem direkten Vorgänger-Commit `f887de79`; der anschließende UI-only Commit hat nur die Video-Zähleranzeige und den Foto-Button bei vorhandenem Video angepasst und wartet noch auf einen eigenen CI-Lauf. Folge-Chat: dieses Handover und `re4ct-development-manifest.md` lesen; danach Video-Upload-Flow, `publish-content/route.ts` und Studio prüfen.
+- Letzter bekannter Code-Commit: `24cb9791cc0f3ab3beeb260d3d372ec529d6ae7a` (`Clarify video media controls`). Der letzte Code-Commit enthält zusätzlich nur die Video-Zähleranzeige und deaktiviert den Foto-Button bei vorhandenem Video. Folge-Chat: dieses Handover und `re4ct-development-manifest.md` lesen; danach Video-Upload-Flow, `publish-content/route.ts` und Studio prüfen.
 
 ---
 
