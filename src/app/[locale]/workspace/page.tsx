@@ -44,7 +44,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
     <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
       <DashboardWeek items={(calendarItems||[]) as any}/>
-      <section aria-label="Beitrag erstellen und Plattformen" className="relative isolate mt-4 overflow-hidden rounded-[30px] border border-white bg-[#fffefa] p-4 shadow-[0_14px_35px_rgba(27,31,45,.07)] sm:rounded-[34px] sm:p-6">
+      <section aria-label="Beitrag erstellen und Plattformen" className="comic-card relative isolate mt-4 overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:rounded-[34px] sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-[#ffe500]/90 blur-[1px]"/>
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-12 -z-10 h-32 w-[55%] -rotate-6 rounded-[50%] bg-gradient-to-r from-[#f00078] to-[#ff1687]"/>
         <div className="flex items-center gap-3 sm:gap-5">
