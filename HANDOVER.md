@@ -214,3 +214,17 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Code-Commit: `7a23397b8ad66a5a7145d3f764cdacf34cd4d81f` (`Instrument iOS dictation restart trigger`).
 - Production-Deployment: `dpl_7oyx8miQbDHGv67LHNarN3z3QzRx`, **READY**, Alias `https://re4ct.app`.
 - Build erfolgreich (Deployment READY). Diese Änderung ist Diagnoseinstrumentierung, keine behauptete Behebung des iOS-Fehlers.
+
+
+---
+
+## AI Wizard – Frische SpeechRecognition-Instanz pro Aufnahme (16.12.2026)
+
+- Nutzer bestätigte weiterhin: erste Aufnahme funktioniert, ab der zweiten funktioniert die Erkennung nicht zuverlässig. Logs zeigen zweite Session mit `go-briefing start audio finish-requested E:audio-capture E:aborted end-natural`.
+- Die bisherige Produktionsimplementierung verwendete dieselbe `SpeechRecognition`-Instanz für mehrere Aufnahmen. Das widerspricht dem erfolgreichen isolierten iPhone-Experiment, in dem für jede Runde eine neue Instanz erstellt wurde.
+- Änderung: `runRecognition()` erstellt jetzt bei jedem bewussten Start ein neues `SpeechRecognition`-Objekt, registriert alle Events neu und setzt `recognitionRef.current` beim passenden `onend` wieder auf `null`. So kann keine bereits beendete iOS/WebKit-Instanz wiederverwendet werden.
+- Vorige Pending-Queue-Blockade und 1.200-ms-Schutz nach Ende bleiben bestehen.
+- Code-Commit: `5c214975b1501624f4bfb60a1e9be3b4af6f3678` (`Create fresh speech recognition instance for every take`).
+- Production-Deployment: `dpl_Bos8tbnxbs2risGxFr6dJ7ZbyeJz`, **READY**, Alias `https://re4ct.app`.
+- Build erfolgreich (Deployment READY).
+- iPhone-Verifikation ausstehend. Testkriterium: zwei oder mehr Aufnahmen nacheinander; jede Aufnahme muss eine neue Recognition-Instanz verwenden. Keine Behauptung, dass iOS-Laufzeit bereits verifiziert ist.
