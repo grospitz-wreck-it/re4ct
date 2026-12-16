@@ -1061,3 +1061,17 @@
 - Production-Deployment für Code-Commit `71fd9280dff718765fac3d67f078bc7d8ee53cb5`: `dpl_8Sg9Po7eZvNrcbMNM95KM9HKoXC9`, **READY**; Aliases enthalten `https://re4ct.app`.
 - Next.js 16.5.1/Turbopack: Compile erfolgreich (715 ms), TypeScript erfolgreich (3,0 s), 31/31 statische Seiten generiert; Build abgeschlossen und Deployment READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben bestehen.
 - Damit ist der Testmodus unter `https://re4ct.app/speech-recognition-repro.html` bereitgestellt. Kein echter iPhone-Test aus dieser Umgebung; der Workaround ist noch nicht als wirksam bestätigt.
+
+
+## 2026-12-16 – SpeechRecognition-Experiment: speechSynthesis per Nutzeraktion freischalten
+
+- iPhone-Test des vorherigen Experiments: erste Recognition-Runde endete natürlich und lieferte ein finales Transkript. Danach wurde keine Sprachausgabe gehört; im Log fehlten `wa.tts.start`, `wa.tts.end` und ein Start der zweiten Runde.
+- Recherchehinweis: WebKit verlangt auf iOS für den Start von SpeechSynthesis zunächst eine Nutzeraktion. Ein späterer `speechSynthesis.speak()`-Aufruf aus `SpeechRecognition.onend` kann deshalb ignoriert werden, ohne dass ein sichtbarer Fehler entsteht. Siehe WebKit-Implementierung und Bug 223473.
+- Änderung ausschließlich in `public/speech-recognition-repro.html`, weiterhin isolierter Testmodus:
+  - Beim Tippen auf „Workaround-Test starten“ wird `speechSynthesis.speak()` synchron innerhalb des Click-Handlers aufgerufen („Test startet. Erste Aufnahme.“), um die iOS-Gesture-Sperre freizuschalten.
+  - Erst nach `SpeechSynthesisUtterance.onend` beginnt Runde 1.
+  - Nach jeder natürlich beendeten Recognition-Runde wird „Nächste Aufnahme“ gesprochen; nach deren `onend` startet die nächste frische Recognition-Instanz.
+  - Zusätzliche Logs: `wa.tts.speak.call` und `wa.tts.speak.returned` mit `speaking/pending`; synchron geworfene Fehler werden als `wa.tts.speak.threw` protokolliert.
+- AI Wizard und Basistest bleiben unverändert. Keine Audiodaten werden gespeichert oder übertragen.
+- Code-Commit auf `main`: `9497e204bc341b4b34bae5af42d665bc28095f21`.
+- Build/Deployment und anschließender Geräte-Test stehen noch aus. Erwarteter Ablauf: beim Start muss „Test startet. Erste Aufnahme.“ hörbar sein; danach Aufnahme 1, „Nächste Aufnahme“, Aufnahme 2 usw. Wenn bereits die erste Ansage fehlt, Log mit `wa.tts.speak.call/returned` und Status sichern.
