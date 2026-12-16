@@ -1633,3 +1633,21 @@
 - Keine Datenbankmigration, API-/Serverlogik-, Dependency- oder Environment-Änderung.
 - Verifikation: Vercel-Production-Deployment für aktuellen Code-Commit `d942249b287eba954052488520e20b6e91df3212`, ID `dpl_8xgjgsg2brfHAQXRVGM5rrmZ1Sdd`, beim letzten Abruf **BUILDING**. Gesamtbuild noch nicht bestätigt; kein lokaler Repo-Checkout/Build ausgeführt.
 - Nächster Schritt: Deploymentstatus prüfen und Handover mit READY/ERROR aktualisieren. Danach Content Studio auf Desktop und schmalem iPhone-Viewport visuell prüfen; besonders Buttonüberlagerungen, Icongrößen, Feldlesbarkeit, SVG-Hintergrund und die weiterhin unveränderten Draft-Karten kontrollieren.
+
+
+## 2026-12-16 – Content Studio: Modulrahmen, Icon-Aktionen und Planung
+
+- Nutzerwunsch: Modul-Outlines schwarz; „Medien hinzufügen“ nur als Icon; Social-Plattform-Vorschau-Buttons ohne Text und mit größeren Icons; Planungsfeld darf nicht aus dem Modul wachsen; Desktop-Datum links und Uhrzeit rechts; Entfernen-Aktion als Papierkorb-Icon mit dezenter Animation.
+- `src/components/workspace/content-studio.tsx`:
+  - Content-Maschine und Modulpanels mit kräftig schwarzen Konturen.
+  - Social-Account- und Brand-Module ebenfalls als schwarze, 2px umrandete Panels.
+  - Medien hinzufügen ist nun ein pinker quadratischer Icon-Button mit großem Plus, zugänglichem aria-label und Tooltip.
+  - Instagram-/Facebook-/LinkedIn-Vorschauumschalter sind icon-only, mit größeren Plattformlogos, Plattformfarben im Ruhezustand und pinkem aktivem Zustand. aria-label/title bleiben vorhanden.
+  - `datetime-local` durch zwei responsive native Controls ersetzt: Datum links, Uhrzeit rechts auf Desktop; untereinander auf schmalen Screens. Beide Inputs haben `min-w-0`, `max-w-full`, `w-full` und `box-sizing:border-box`, um Overflow im Modul zu verhindern.
+  - Lokale Datum-/Uhrzeit-Helfer erzeugen stabile lokale Eingabewerte; Änderungen aktualisieren weiterhin `scheduledAt` und das versteckte `scheduled_at` ISO-Feld für die bestehende Save-/Schedule-Action. Beim Setzen eines Datums ohne vorhandene Uhrzeit wird 09:00 als Startwert gesetzt.
+  - Planungsentfernung ist nun ein Icon-only Papierkorb-Button mit aria-label/title. Dezente Wackelanimation beim Hover; bei `prefers-reduced-motion` deaktiviert.
+- `src/components/workspace/content-studio.css`: schwarze Modulrahmen, responsive Scheduling-Input-Breiten, Icon-Button-Größe und Papierkorb-Hoveranimation ergänzt.
+- Keine neue Dependency, Migration, API-/Serverlogik oder Environment-Änderung.
+- Commits: `3e2bc0ea1c49ccca9a4597f61543aac5e5c79d9e` (gebündelte UI-Änderungen), `6fbd5e6a8a67041af9a58afc345f12e3dde9f659` (robuste lokale Datums-/Zeitformatierung).
+- Buildstatus beim letzten Abruf: Vercel-Production-Deployment `dpl_HJdTTAKoLgxMh9uRTMhecjfTWDYP` für Commit `6fbd5e6` war **BUILDING**; bisher nur Dependency-Installation sichtbar, kein Buildresultat. Kein lokaler Checkout/Build in dieser Umgebung ausgeführt.
+- Nächster Schritt: Deploymentstatus prüfen und nachfolgend dieses Handover mit READY/ERROR aktualisieren. Danach auf Desktop und Mobile prüfen: Datums-/Zeitwerte inklusive Zeitzone, Hidden-Field-Übernahme, Modul-Overflow, Icon-Button-Bedienbarkeit und Papierkorb-Hover.
