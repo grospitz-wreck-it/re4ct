@@ -64,7 +64,7 @@ function linkedinHeaders(token:string,json=false):HeadersInit{
  return {Authorization:`Bearer ${token}`,'LinkedIn-Version':LINKEDIN_API_VERSION,'X-Restli-Protocol-Version':'2.0.0',...(json?{'Content-Type':'application/json'}:{})};
 }
 async function linkedinRequest<T extends JsonRecord>(path:string,token:string,body?:JsonRecord):Promise<{data:T;response:Response}>{
- if(!/^\\d{6}$/.test(LINKEDIN_API_VERSION))throw graphError('LINKEDIN_API_VERSION muss das Format YYYYMM haben.',500);
+ if(!/^\d{6}$/.test(LINKEDIN_API_VERSION))throw graphError('LINKEDIN_API_VERSION muss das Format YYYYMM haben.',500);
  const response=await fetch(`https://api.linkedin.com/rest/${path}`,{
   method:body?'POST':'GET',headers:linkedinHeaders(token,Boolean(body)),
   ...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'
