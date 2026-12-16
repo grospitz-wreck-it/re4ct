@@ -1,3 +1,20 @@
+## 2026-12-16 – Social Connector: Layering und Verbindungsaktionen (Preview-Folgekorrektur)
+
+- Nutzerfeedback zum ersten Preview: Modal wurde vom sticky Workspace-Header überlagert; verbundene Plattformen zeigten weiterhin „Verbinden“; CTA-Farben entsprachen nicht dem re4ct-Farbschema.
+- Korrekturen in `src/components/workspace/social-accounts-dialog.tsx`:
+  - Modal wird jetzt per React Portal direkt in `document.body` gerendert und nutzt einen hohen Overlay-z-index. Damit liegt es außerhalb des gestapelten Workspace-Content-Kontexts und über dem sticky Header.
+  - Meta-CTA ist zustandsabhängig: bei bestehender Verbindung „Entkoppeln“, bei fehlender Verbindung „Verbinden“.
+  - „Verbinden“ nutzt Gelb (`#ffe500`) mit dunkler Schrift; „Entkoppeln“ nutzt Pink (`#f00078`) mit weißer Schrift; nicht verfügbare Plattformen bleiben deaktiviert in neutralem Grau/Schwarz („Demnächst“).
+  - Vor dem Trennen erscheint eine Bestätigung, die klar benennt, dass alle Facebook- und Instagram-Konten dieses Workspaces getrennt werden.
+- Neue Server Action `disconnectMetaConnection` in `src/app/[locale]/workspace/social-accounts/actions.ts`: prüft angemeldeten Nutzer, Workspace-Mitgliedschaft und Rolle (owner/admin/editor) serverseitig und löscht anschließend alle Meta-Account-Datensätze der beiden unterstützten Account-Typen für genau diesen Workspace. Zugehörige Tokens werden durch den bestehenden FK-CASCADE entfernt. Keine clientseitigen Service-Role-Zugriffe.
+- Build/Preview für Code-Commit `294fa1feeef6da627216e416e9d518b966430269`: Vercel Deployment `dpl_Aoc5Xw3MnoTSZuG1hBFTqxfyoLGh` **READY**. Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben bestehen.
+- Kein Datenbank-Schemawechsel. Noch kein manueller Browser-/Mobile-E2E-Test aus dieser Umgebung; insbesondere Overlay-Verhalten und Entkoppeln nach Nutzerbestätigung bitte in der Preview prüfen.
+- Preview: `https://re4ct-czz00mc6j-grospitz-wreck-its-projects.vercel.app` (Branch-Alias bleibt stabil: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`).
+- Code-Commits: `e2390f1a132f20dd73d72e311d0b2cb7c4f140fd` (Portal/CTA), `294fa1feeef6da627216e416e9d518b966430269` (serverseitiges Entkoppeln).
+- Nächster Schritt: Preview auf Desktop und Mobile prüfen. Erst nach Freigabe nach `main` übernehmen.
+
+---
+
 ## 2026-12-16 – Social Connector: Multi-Plattform-UI (Preview)
 
 - Umsetzung auf Branch `preview/social-connector-ui`; keine Änderungen an `main` und keine Production-Veröffentlichung.
