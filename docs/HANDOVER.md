@@ -1582,3 +1582,18 @@
 - Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
 - Verifikation: Vercel Production-Deployment `dpl_2TUgFGBEYm5F2AffmDa2KCZJHyny` für den Code-Commit ist **READY**. Turbopack-Compile und TypeScript-Prüfung wurden erfolgreich abgeschlossen; Production-Aliases enthalten `https://re4ct.app`. Keine Buildfehler gemeldet.
 - Nächster Schritt: Deploymentstatus bis READY/ERROR prüfen; danach Handover-Buildstatus ergänzen und Desktop/Mobile visuell abnehmen. Desktop muss weiße Karten ohne farbige Streifen zeigen; farbige Aktionsflächen bleiben ausschließlich Teil der mobilen Swipe-Geste.
+
+
+## 2026-12-16 – Content-Studio-Formatwheel: Arcade-Optik und iPhone-Scroll-Verhalten
+
+- Nutzerwunsch: Slotmachine mit kräftiger schwarzer Umrandung, gelbem Innenbereich, größeren Icons/Texten; iPhone-Scrollen soll ohne sichtbares Zittern/Ruckeln laufen. Carousel-Symbol soll die Mehrbild-Funktion klarer vermitteln.
+- `src/components/workspace/content-studio.tsx`:
+  - Formatwheel: 3-px-schwarze Außenkontur, gelber Hintergrund (`#FFE500`), schwarzer versetzter Arcade-Schatten und schwarzer Rahmen um das aktive Auswahlfenster.
+  - Zeilenhöhe auf 44 px erhöht; Format-Icons auf 20 px, Text auf 14 px und Checkmark auf 17 px vergrößert.
+  - Scroll-Handler löst während der Bewegung keine laufenden React-State-Updates mehr aus. Die Auswahl wird 150 ms nach dem letzten Scroll-Event übernommen; dadurch sollen iOS-Snap-/Render-Konflikte reduziert werden.
+  - `scroll-behavior: smooth` aus dem scrollbaren Element entfernt, damit programmatisches Smooth-Scrolling nicht mit Touch-/Momentum-Scrolling konkurriert. `-webkit-overflow-scrolling: touch` und `overscroll-y-contain` ergänzt.
+  - Carousel-Button verwendet nun das Phosphor-Icon `Images` statt `SquaresFour`.
+- Code-Commit: `9b3ca5f3e5aee1d7f3eb98b652c88df73d4acd12`.
+- Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
+- Verifikation: Vercel Production-Deployment `dpl_FdVP4fofjJKF7DDeZcnaueFfT1jc` wurde gestartet; Status beim letzten Abruf **BUILDING**. Build-Ergebnis und iPhone-Verhalten sind noch nicht bestätigt.
+- Nächster Schritt: Deployment bis READY/ERROR prüfen; danach Handover um Buildstatus ergänzen. Anschließend auf echtem iPhone Formatwheel mit langsamem und schnellem Wischen testen. Falls das iOS-Zittern bleibt, Scroll-Snap-Verhalten gezielt auf dem Gerät weiter isolieren.
