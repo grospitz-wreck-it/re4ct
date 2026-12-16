@@ -94,14 +94,22 @@ async function uploadLinkedInImage(ownerUrn:string,token:string,sourceUrl:string
  if(!uploadResponse.ok)throw graphError('LinkedIn hat den Bild-Upload abgelehnt.',uploadResponse.status);
  return image;
 }
-async function publishLinkedIn(memberId:string,token:string,caption:string,title:string,imageUrl:string|null,imageMimeType:string|null){
+async function publishLinkedIn(memberId:string,token:string,caption:string,title:string,imageUrls:string[],imageMimeTypes:string[]){
  const author=`urn:li:person:${memberId}`;
- const image=imageUrl?await uploadLinkedInImage(author,token,imageUrl,imageMimeType||'image/jpeg'):null;
+ const images:string[]=[];
+ for(let index=0;index<imageUrls.length;index++){
+  images.push(await uploadLinkedInImage(author,token,imageUrls[index],imageMimeTypes[index]||'image/jpeg'));
+ }
+ const content=images.length>1
+  ?{multiImage:{images:images.map(id=>({id,altText:title||'Beitrag'}))}}
+  :images.length===1
+   ?{media:{title:title||'Beitrag',id:images[0]}}
+   :undefined;
  const payload:JsonRecord={
   author,commentary:caption,visibility:'PUBLIC',
   distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},
   lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false,
-  ...(image?{content:{media:{title:title||'Beitrag',id:image}}}:{})
+  ...(content?{content}:{})
  };
  let response:Response;
  try{({response}=await linkedinRequest<JsonRecord>('posts',token,payload));}
@@ -184,8 +192,10 @@ export async function GET(request:Request){
    }else if(account.account_type==='facebook_page'){
     externalId=isCarousel?await publishFacebookCarousel(account.page_id||account.provider_account_id,token,imageUrls,caption):await publishFacebook(account.page_id||account.provider_account_id,token,imageUrls[0]||null,caption);
    }else if(account.provider==='linkedin'&&account.account_type==='linkedin_member'){
-    if(isStory||isCarousel||imageUrls.length>1)throw graphError('LinkedIn unterstützt in dieser Integration derzeit Textbeiträge oder einzelne Feed-Bilder. Stories und Carousels sind nicht verfügbar.',422);
-    externalId=await publishLinkedIn(account.provider_account_id,token,caption,piece.title||'Beitrag',imageUrls[0]||null,slides[0]?.mime_type||'image/jpeg');
+    if(isStory)throw graphError('Stories sind für LinkedIn nicht verfügbar.',422);
+    if(isCarousel&&(imageUrls.length<2||imageUrls.length>10))throw graphError('LinkedIn-Multi-Image-Beiträge benötigen 2 bis 10 Bilder.',422);
+    if(imageUrls.length>1&&!isCarousel)throw graphError('Mehrere Bilder müssen als Carousel angelegt sein.',422);
+    externalId=await publishLinkedIn(account.provider_account_id,token,caption,piece.title||'Beitrag',imageUrls,slides.map((slide:any)=>slide.mime_type||'image/jpeg'));
    }else throw graphError('Dieser Kontotyp wird noch nicht unterstützt.',422);
    await db.from('content_piece_publications').update({status:'published',external_post_id:externalId,published_at:new Date().toISOString(),last_error:null}).eq('id',job.id);
    published++;
