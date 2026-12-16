@@ -32,7 +32,7 @@ export function DashboardWeek({items}:{items:Planned[]}){
  function pointerDown(e:React.PointerEvent<HTMLDivElement>){if(e.pointerType==='mouse')return;pointer.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}
  function pointerUp(e:React.PointerEvent<HTMLDivElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;pointer.current=null;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.25){suppressClick.current=true;shiftWeek(dx<0?'next':'prev');window.setTimeout(()=>{suppressClick.current=false;},450);}}
  function chooseDay(key:string){if(suppressClick.current||slide)return;setActive(active===key?null:key);}
- return <section className="relative isolate overflow-hidden rounded-[30px] bg-[#101114] p-4 text-white shadow-[0_18px_45px_rgba(16,17,20,.16)] sm:rounded-[34px] sm:p-6">
+ return <section className="comic-card relative isolate overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#101114] p-4 text-white shadow-[5px_5px_0_#171717] sm:rounded-[34px] sm:p-6">
   <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 700 520" preserveAspectRatio="none">
     <path d="M360 520C415 445 460 415 520 405C585 394 645 414 700 455V520Z" fill="#f00078"/>
