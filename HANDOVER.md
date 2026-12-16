@@ -141,3 +141,19 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Erster Build von `f52e412` schlug wegen des Timer-Ref-Typs fehl (`number` vs. `Timeout`); korrigiert im Folgecommit.
 - Finaler Production-Build für `5e1d756`: Deployment `dpl_GfbdfzA93x73VpY71Rz1DN9Rmdzb`, **READY**, Alias `https://re4ct.app`. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,5 s), 31/31 statische Seiten generiert, Build in 12 s abgeschlossen. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (@parcel/watcher, @swc/core).
 - Reale iPhone-Interaktion nach Integration noch nicht verifiziert. Insbesondere prüfen: Tap während des Sprechens, natürliche Pause, TTS-Ende, erneute Aufnahme, Wechsel Post/Bild und Schließen des Wizards während des Cooldowns.
+
+
+---
+
+## AI Wizard – Aufnahmezeit und Punkt-Cooldown (16.12.2026)
+
+- UX-Korrektur nach Nutzerfeedback: Der 12-Sekunden-Zeitraum beginnt jetzt unmittelbar beim Start der Aufnahme, nicht erst beim manuellen Beenden.
+- Während die SpeechRecognition läuft, wechselt der Mikrofonbutton von Schwarz auf Pink. Um den Button werden zwölf gelbe Punkte in Ein-Sekunden-Schritten sichtbar.
+- Wird vorher manuell beendet, wechselt der Button sofort zurück auf Schwarz; die Punktanzeige läuft unabhängig davon bis zum Ende der ursprünglichen 12 Sekunden weiter.
+- Nach zwölf Sekunden wird – falls SpeechRecognition noch aktiv ist – das natürliche Ende angefordert. Es wird weiterhin kein reguläres `stop()` oder `abort()` zum Beenden verwendet.
+- Wenn SpeechRecognition vorher durch eine natürliche Sprechpause endet, wird der Button ebenfalls schwarz; die Punkte bleiben bis zum Ende der 12 Sekunden sichtbar.
+- Die UI kehrt erst nach natürlichem Recognition-Ende, abgeschlossener Sprachausgabe und Ablauf des 12-Sekunden-Fensters in den Ausgangszustand zurück.
+- Umsetzung auf `main`: Code-Commits `b65e2c662764525714c97a51b6a061cb6552f15c`, `2bf6a0f94ea56a91f0a174166e2f0faa816db1ba`, `cc2b78336c373049c5e7c5892605b97094c80896`.
+- Production-Deployment für finalen Code-Commit `cc2b783`: `dpl_AUA8cj7vJensfoSuwKV8CiJHmGiH`, Status **READY**, Aliase `https://re4ct.app`.
+- Next.js 16.5.1/Turbopack: Compile erfolgreich in ca. 1,0 s, TypeScript erfolgreich in 5,3 s, 31/31 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (@parcel/watcher, @swc/core).
+- Noch offen: reale iPhone-Prüfung des neuen Button-/Punkt-Timings und des automatischen natürlichen Endes nach zwölf Sekunden. Ein erfolgreicher Build belegt nicht die iOS-Laufzeitfunktion.
