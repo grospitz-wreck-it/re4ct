@@ -1597,3 +1597,18 @@
 - Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
 - Verifikation: Vercel Production-Deployment `dpl_FdVP4fofjJKF7DDeZcnaueFfT1jc` wurde gestartet; Status beim letzten Abruf **BUILDING**. Build-Ergebnis und iPhone-Verhalten sind noch nicht bestätigt.
 - Nächster Schritt: Deployment bis READY/ERROR prüfen; danach Handover um Buildstatus ergänzen. Anschließend auf echtem iPhone Formatwheel mit langsamem und schnellem Wischen testen. Falls das iOS-Zittern bleibt, Scroll-Snap-Verhalten gezielt auf dem Gerät weiter isolieren.
+
+
+## 2026-12-16 – Content-Studio-Steuerleiste kompakter und bündig
+
+- Nutzerwunsch: Slotmachine schmaler; Bild-/Carousel-Buttons auf gleiche Höhe bringen; rote/pinke Akzente in der Slotmachine vollständig entfernen; Formatzeilen höchstens mit kurzen, mittig gesetzten gepunkteten Trennern andeuten.
+- `src/components/workspace/content-studio.tsx`:
+  - Formatwheel auf maximal 190 px Breite begrenzt; bleibt flexibel für schmale Viewports.
+  - Einzelbild- und Carousel-Buttons auf 68 × 92 px vergrößert und auf gleiche Höhe wie das Wheel gebracht; Icons auf 30 px vergrößert, kurze Labels ergänzt.
+  - Slotmachine ohne pinke/rote Akzente: aktive Icons und Checkmark schwarz, Auswahlfenster schwarz umrandet.
+  - Zwischen den Formatzeilen nur kurze, mittig platzierte gepunktete Linien mit deutlichem seitlichem Abstand; nicht über die volle Breite.
+  - Gelber Innenbereich, kräftiger schwarzer Außenrahmen und Arcade-Schatten bleiben erhalten.
+- Code-Commit: `b9dda78f975c74aad22c856ed314f5d3cace50c7`.
+- Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
+- Verifikation: Vercel Production-Deployment `dpl_4uhXdQQsaHRdcWKzDREDWPsZ4yuj` für den Code-Commit gestartet; Status beim letzten Abruf **BUILDING**. Gesamtbuild noch nicht bestätigt.
+- Nächster Schritt: Deploymentstatus bis READY/ERROR prüfen und Buildstatus ergänzen; anschließend die neue gemeinsame Steuerleiste auf Desktop und iPhone visuell prüfen.
