@@ -995,3 +995,10 @@
 - Reihenfolge: `abort`, `delay`, `single`, zuletzt `gum`. Zwischen den Modi die Zeile antippen und prüfen, dass der Modus vorne stimmt.
 - Noch nicht auf einem iPhone getestet. Nach Abschluss der Untersuchung Schalter, Modi und temporäre Diagnoseanzeige entfernen.
 - Build/Deployment nach Einbau: Vercel Production `READY` (Deployment `dpl_ALJCBmPyPngzE7qZeABpjPfm3TZ8`, Commit `5958cd1882e4e31b76a6ef04e939c719f7537a8f`). Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich (3,5 s), 31 statische Seiten generiert; Build abgeschlossen in 12 s. Keine blockierenden Fehler; vorhandene npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core`.
+
+### Ergebnisse Testmodi gum/delay und neuer Modus ctx (2026-12-16)
+- `gum` (zweimal) und `delay`: Folgeaufnahme scheitert unverändert (`start audio stop audio-end E:aborted end`, kein `speech`/`R…`). `gum-ok` belegt, dass der Mikrofonzugriff erlaubt ist. Weder Wartezeit (3 s) noch explizites Öffnen/Freigeben des Mikrofons löst das Problem. Das `E:aborted` folgt auf das manuelle Stoppen (kein Selbstabbruch).
+- Noch nicht ausgewertet: `abort`, `single`.
+- Neuer Modus `ctx` (einzige neue Variable): vor `start()` wird ein stiller `AudioContext` aktiviert (`resume()`, kurzer Nullpegel-Oszillator) und nach ca. 250 ms geschlossen; erst dann startet die Spracherkennung. Zeile zeigt `ctx-<state>`, `ctx-closed`, bei Fehlern `ctx-err`.
+- Der Test ist ein Experiment. Ein erfolgreicher `AudioContext.resume()` beweist nicht, dass derselbe native Audiopfad wie bei SpeechRecognition verwendet wird.
+- Build/Deployment nach Einbau: noch ausstehend; iPhone-Test des Modus `ctx` steht ebenfalls aus.
