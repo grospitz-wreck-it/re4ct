@@ -1,3 +1,19 @@
+## 2026-12-16 – Separate LinkedIn Community Management API connection
+
+- New LinkedIn app `re4ct-community` is kept separate from the existing publishing app. Publishing OAuth variables and `social_account_tokens` are unchanged.
+- New Vercel variables required: `LINKEDIN_COMMUNITY_CLIENT_ID`, `LINKEDIN_COMMUNITY_CLIENT_SECRET`, `LINKEDIN_COMMUNITY_REDIRECT_URI`. Community redirect must exactly match LinkedIn app settings: `https://re4ct.app/api/social/linkedin/community/callback`.
+- Added separate OAuth routes at `/api/social/linkedin/community/connect` and `/api/social/linkedin/community/callback`. Requested scopes: `r_member_profileAnalytics` and `r_member_postAnalytics` (plus `openid profile`). OAuth state and workspace-role checks reuse existing secure flow.
+- Community access tokens are encrypted with existing `SOCIAL_TOKEN_ENCRYPTION_KEY` and stored separately in `social_account_community_tokens`; publishing token storage is not overwritten.
+- Added migration `20261216194000_create_linkedin_community_tokens.sql`; applied successfully to Supabase project `jdtiwgwnxoslrmzewwwn`. RLS enabled, public/authenticated access revoked, service_role granted.
+- Daily metric sync now uses the separate Community token for LinkedIn, while Meta continues using existing social_account_tokens. LinkedIn Marketing API version set to 202611 (latest documented active version as of 2026-12-16).
+- Community OAuth callback immediately requests `GET /rest/memberFollowersCount?q=me` and stores a same-day follower snapshot. Scheduled cron continues daily at 03:15 UTC. The dashboard offers a separate “LinkedIn-Analytics verbinden” action when a LinkedIn publishing account exists but the Community token is not connected.
+- LinkedIn's docs confirm `r_member_profileAnalytics` is required for member follower counts and `r_member_postAnalytics` for member post metrics. Access still depends on Community Management API approval and member consent.
+- No changes to the existing publishing app credentials, OAuth callback, or publishing token.
+- Verification: migration applied. OAuth/API flow requires a real browser consent test using the new LinkedIn app; no LinkedIn credentials are available to this environment. Build/typecheck must be confirmed by Vercel after commit.
+- Next: connect Community app in Performance, confirm first follower snapshot is recorded; then implement/use post-level analytics endpoint and persist impressions/reactions/comments/shares.
+
+---
+
 
 - Nach der ersten Implementierung statische Typ-/Darstellungsprüfung nachgeschärft: ungenutzte Hilfskomponente und Icon-Import entfernt, Panel-Icon typisiert; Donut-Segmente werden proportional zu den tatsächlichen Followerzahlen berechnet und zeigen bei Gesamtwert 0 einen neutralen Ring.
 ## 2026-12-16 – Performance-Dashboard visuell und funktional an Referenz angenähert

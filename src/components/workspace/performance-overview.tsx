@@ -79,7 +79,7 @@ function TopPosts({posts}:{posts:Post[]}){
     :<div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-[#faf8f3] px-4 py-6 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[4px_4px_0_#ff2e93]"><TrendUp size={23} weight="bold"/></span><p className="mt-3 text-xs font-black">Noch keine Top-Beiträge</p><p className="mt-1 max-w-xs text-[10px] leading-4 text-black/45">Sobald Beiträge veröffentlicht und Insights verfügbar sind, erscheinen hier deine stärksten Inhalte.</p></div>}
   </div>;
 }
-export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account[];posts:Post[];loadError:boolean}){
+export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityConnected}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean}){
   const [range,setRange]=useState('30'),[accountFilter,setAccountFilter]=useState('all');
   const cutoff=useMemo(()=>{const d=new Date();d.setDate(d.getDate()-Number(range));return d.toISOString().slice(0,10);},[range]);
   const selectedAccounts=accounts.filter(a=>accountFilter==='all'||a.id===accountFilter);
@@ -101,6 +101,7 @@ export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account
       <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center gap-3"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-[#171717] shadow-[5px_5px_0_#ff2e93]"><ChartLineUp size={25} weight="bold"/></span><div><h1 className="text-[2rem] font-black leading-none tracking-[-.065em] sm:text-4xl">Performance<span className="text-[#ff2e93]">!</span></h1><p className="mt-1 text-[10px] font-bold uppercase tracking-[.16em] text-black/35">Deine Social-Performance auf einen Blick</p></div></div>
         <div className="flex flex-wrap items-center gap-2">
+          {accounts.some(a=>a.provider==='linkedin')&&!linkedinCommunityConnected&&<a href="/api/social/linkedin/community/connect" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#0a66c2] px-4 text-xs font-black text-white shadow-[3px_3px_0_#ffe500] transition-transform hover:-translate-y-0.5"><LinkedinLogo size={16} weight="fill"/> LinkedIn-Analytics verbinden</a>}
           <label className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-[#fffefa] px-3 text-xs font-bold shadow-sm"><CalendarBlank size={16}/><span className="sr-only">Zeitraum</span><select value={range} onChange={e=>setRange(e.target.value)} className="bg-transparent outline-none"><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option><option value="365">Letzte 12 Monate</option></select></label>
           <label className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-[#fffefa] px-3 text-xs font-bold shadow-sm"><ShareNetwork size={16}/><span className="sr-only">Kanal</span><select value={accountFilter} onChange={e=>setAccountFilter(e.target.value)} className="max-w-40 bg-transparent outline-none"><option value="all">Alle Kanäle</option>{accounts.map(a=><option key={a.id} value={a.id}>{platform(a.account_type,a.provider).label} · {a.name}</option>)}</select></label>
         </div>
