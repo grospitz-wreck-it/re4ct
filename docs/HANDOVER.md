@@ -1,3 +1,26 @@
+## 2026-12-16 – Social Connector Redesign und Overview-Status
+
+- Nutzerfreigabe: Social-Connector-Dialog visuell an die re4ct-Identität anpassen und den Plattformstatus auf der Workspace-Overview nach einer neuen Verbindung korrekt aktualisieren.
+- Umsetzung auf dem bestehenden Branch `preview/social-connector-ui`; kein neuer Feature-Branch, keine Production-Änderung, keine Datenbankmigration und keine neuen Dependencies.
+- `src/components/workspace/social-accounts-dialog.tsx`:
+  - Dialog visuell neu gestaltet: dunkler Hero-Header, Signalgelb/Pink, kräftige Plattform-Icons, farbige Verbindungszustände und deutlichere Account-Zeilen.
+  - Verbindungsstatus unterscheidet jetzt verbundene und pausierte Konten.
+  - Bestehende Aktionen erhalten: Meta-Verbindung workspaceweit trennen (mit Bestätigung), einzelne Konten aktivieren/pausieren oder trennen (mit Bestätigung).
+  - Modal-Portal, Escape-/Backdrop-Schließen und Body-Scroll-Sperre bleiben erhalten.
+- `src/app/[locale]/workspace/page.tsx`:
+  - LinkedIn wird jetzt korrekt über `account_type='linkedin_member'` erkannt. Zuvor war für LinkedIn `accountType: null` hinterlegt, wodurch die Overview-Kachel nach erfolgreichem OAuth grau blieb.
+  - Statusmodell unterscheidet verknüpft/aktiv (gelb), verknüpft/pausiert (pink) und nicht verknüpft/nicht verfügbar (grau).
+  - Die Overview liest die Social Accounts serverseitig bei jedem dynamischen Seitenaufruf. Der LinkedIn-Callback leitet auf `/workspace` zurück; Pausieren/Trennen revalidiert `/workspace`. Dadurch wird der Status nach Verbindung und Kontenänderungen neu geladen.
+- Build/Preview:
+  - Code-Commits: `16e9e8c0562d19f581b70331782edec76f5f7384` (Dialog-Redesign), `784ff36b6304733993a39db15d8661079f4b9208` (Overview-Status), `67b8bef131c4dfbb1de72bb1bf37a67c0db64596` (Meta-Entkoppeln im Redesign erhalten).
+  - Vercel Preview Deployment `dpl_6comeh7UFeryLtLWz4YyE7R2nPvo` für `67b8bef`: **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (839 ms), TypeScript erfolgreich (4,3 s), 34/34 statische Seiten generiert; Build abgeschlossen in 12 s.
+  - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen weiter.
+  - Stabiler Preview-Branch-Alias: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`. Das Deployment ist unter `https://re4ct-kc52fi1ai-grospitz-wreck-its-projects.vercel.app` erreichbar.
+- Noch offen: visueller Browser-/Mobile-Abnahmetest durch den Nutzer. Insbesondere Dialog auf Desktop/Mobil, LinkedIn-Kachel nach OAuth, Meta-/LinkedIn-Kontenstatus, Pausieren und Trennen prüfen. Build READY bestätigt Compile/TypeScript, aber keinen manuellen UI-E2E-Test.
+- Nächster Schritt: Preview aufrufen und Social Connector sowie Overview visuell abnehmen. Erst nach Freigabe weitere Plattformen oder Production-Merge angehen.
+
+---
+
 ## 2026-12-16 – LinkedIn OAuth Preview-Callback korrigiert
 
 - Nutzer-E2E-Test zeigte: Der Verbindungsdialog lädt auf Preview, der Browser wurde nach LinkedIn-Autorisierung jedoch auf `https://re4ct.app/api/social/linkedin/callback` zurückgeleitet. Damit landete der OAuth-Callback auf Production statt auf der Preview-Route.
