@@ -1,3 +1,4 @@
+- `.env.example` ergänzt um die getrennten Publishing- und Community-App-Variablen; keine Secrets eingetragen.
 ## 2026-12-16 – Separate LinkedIn Community Management API connection
 
 - New LinkedIn app `re4ct-community` is kept separate from the existing publishing app. Publishing OAuth variables and `social_account_tokens` are unchanged.
