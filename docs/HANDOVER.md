@@ -1,3 +1,30 @@
+## 2026-12-16 – LinkedIn Publishing-Adapter (persönliches Profil)
+
+- Nutzerauftrag: LinkedIn-Publishing-Adapter im bestehenden Veröffentlichungs-Worker implementieren.
+- Umsetzung auf dem bestehenden Branch `preview/social-connector-ui`; keine Änderungen an `main`/Production, keine neue Branch, keine DB-Migration, keine neuen Dependencies.
+- `src/app/api/cron/publish-content/route.ts`:
+  - Provider/Account-Typ werden beim Laden des Publishing-Jobs berücksichtigt; LinkedIn-Token und gespeicherte Scopes werden serverseitig geladen und entschlüsselt.
+  - LinkedIn-Veröffentlichung nur bei gültigem Token, nicht abgelaufenem Token und vorhandenem Scope `w_member_social`.
+  - Posts API über `POST https://api.linkedin.com/rest/posts` mit `LinkedIn-Version` (Default `202609`, optional per `LINKEDIN_API_VERSION` konfigurierbar) und `X-Restli-Protocol-Version: 2.0.0`.
+  - Persönlicher Autor wird als `urn:li:person:<provider_account_id>` gebildet.
+  - Unterstützt: öffentliche Textbeiträge und Beiträge mit genau einem JPEG-/PNG-Bild. Bilder werden aus dem bestehenden Supabase-/R2-Medienspeicher geladen, über LinkedIn Images API `initializeUpload` registriert, an die von LinkedIn zurückgegebene Upload-URL übertragen und anschließend als Image-URN im Post verwendet.
+  - LinkedIn Post-ID wird aus `x-restli-id` in `content_piece_publications.external_post_id` gespeichert; Status und `published_at` laufen über das bestehende Jobmodell.
+  - Stories und Carousels werden für LinkedIn serverseitig abgewiesen; keine Unterstützung für Unternehmensseiten, Videos oder Multi-Image-Beiträge in diesem Schritt.
+  - Fehlerverhalten: 4xx (außer 409/429) permanent; 409/429 und Upload-/API-Fehler mit explizitem HTTP-Status können nach bestehender Backoff-Logik erneut versucht werden. Netzwerkfehler bzw. mehrdeutige Fehler beim Erstellen des Posts und 5xx beim Posts-POST landen in `needs_review`, um Doppelposts zu vermeiden. Fehlende Post-ID nach erfolgreicher API-Antwort ebenfalls `needs_review`.
+  - LinkedIn-Upload-URL wird auf HTTPS und den LinkedIn-Upload-Host/Pfad begrenzt, bevor der Bearer Token übertragen wird.
+- `src/app/[locale]/workspace/studio/actions.ts`: geplante LinkedIn-Beiträge sind wieder erlaubt, aber Stories/Carousels/mehrere Bilder werden vor dem Speichern serverseitig abgewiesen. Text und Einzelbild bleiben zulässig.
+- `src/components/workspace/content-studio.tsx`: verständliche Meldung für nicht unterstützte LinkedIn-Formate.
+- Datenbank: Live-Schema vorab read-only geprüft. `social_account_tokens.scopes` ist vorhanden; bestehende Tabellen/Felder reichen aus. Keine Migration und keine SQL-Änderung.
+- Umgebung: keine neue Pflichtvariable. Optional `LINKEDIN_API_VERSION` (Format `YYYYMM`); Default ist `202609`. Bestehender globaler Publishing-Schalter `META_PUBLISHING_ENABLED` bleibt unverändert und steuert weiterhin den gesamten Cron-Publisher.
+- Relevante Code-Commits auf demselben Branch: `e6a99e584f37410c8e0a29900d7b3835f5c6e12e`, `39a25b799b737c2b8c8b911a52ffc93a0756f66d`, `ac40ef02565f2321fe1df6492bcb87041ed7f27a`, `0eb084d6acdcd147cddd45832412f2600295154f`, `925418da2cf6e79319e78c7525608b667abda286` (dazwischen weitere kleine Korrektur-Commits für UI-/Schedule-Validierung).
+- Build: Vercel Preview Deployment `dpl_2vUHr4uHSjUCBEnDJ1BUeNznE9YM`, Commit `925418d`: **READY**. Next.js 16.5.1/Turbopack Compile erfolgreich (692 ms); TypeScript erfolgreich (3,7 s); statische Seitengenerierung gestartet und Deployment READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen.
+- API-Grundlage: LinkedIn Posts API und Images API; die Posts API erfordert `w_member_social`, die versionierten REST-Requests verwenden `LinkedIn-Version` und `X-Restli-Protocol-Version: 2.0.0`. Bei der Images API wird kein GET auf das Bild ausgeführt (w_member_social allein ist dafür write-only).
+- **Noch nicht live verifiziert:** Es wurde kein Testbeitrag auf LinkedIn veröffentlicht. Die echte API-Berechtigung, der konkrete persönliche URN und der Upload-/Post-Ablauf müssen mit dem verbundenen Preview-Konto durch einen ausdrücklich geplanten Testbeitrag geprüft werden. Der Vercel-Build bestätigt Compile/TypeScript, nicht die externe LinkedIn-E2E-Funktion.
+- Nächster Schritt: Preview öffnen, einen kleinen LinkedIn-Text-Testbeitrag und danach einen Einzelbild-Testbeitrag planen und veröffentlichen. Bei 403 Scope-/Produktfreigabe prüfen; bei `needs_review` zuerst das LinkedIn-Profil auf einen bereits veröffentlichten Beitrag prüfen, nicht blind erneut auslösen.
+- Folge-Chat zuerst: dieses Handover und `re4ct-development-manifest.md` lesen; danach `src/app/api/cron/publish-content/route.ts`, LinkedIn OAuth Callback und die Studio-Schedule-Validierung prüfen.
+
+---
+
 ## 2026-12-16 – LinkedIn im Content Studio
 
 - Nutzerhinweis: LinkedIn war nach erfolgreichem OAuth noch nicht als Ziel im Content Generator/Content Studio auswählbar.
