@@ -1,3 +1,20 @@
+## 2026-12-16 – LinkedIn: persönliches Profil verbinden (Preview)
+
+- LinkedIn Developer Portal: Nutzer bestätigt, dass das Produkt **Share on LinkedIn** aktiviert ist. Vercel-Variablen `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` und `LINKEDIN_REDIRECT_URI` sind für Preview und Production angelegt; geheime Werte wurden nicht ausgelesen. Der tatsächlich hinterlegte Redirect-URI-Wert konnte wegen Secret-Sichtbarkeit nicht verifiziert werden.
+- Umsetzung auf `preview/social-connector-ui`, keine Änderungen an `main`/Production:
+  - `GET /api/social/linkedin/connect`: Workspace-Mitgliedschaft/Rolle prüfen, einmaligen OAuth-State in `social_oauth_states` speichern, LinkedIn Authorization Code Flow mit `openid profile w_member_social` starten.
+  - `GET /api/social/linkedin/callback`: State einmalig konsumieren, angemeldeten Nutzer und Workspace erneut prüfen, Code serverseitig gegen Access Token tauschen, Profil über `https://api.linkedin.com/v2/userinfo` laden, Token mit AES-256-GCM verschlüsselt in `social_account_tokens` speichern.
+  - LinkedIn-Mitglied wird als `provider='linkedin'`, `account_type='linkedin_member'` in `social_accounts` gespeichert; Reconnect upsertet über Workspace/Provider/Typ/Provider-ID.
+  - Social Connector zeigt LinkedIn als verbindbar; Status, Profilname und Icon werden in der Kontenliste dargestellt. Meta-Verhalten bleibt separat.
+  - Migration `20261216120000_add_linkedin_social_accounts.sql` erweitert Provider- und Account-Type-Constraints.
+- Build: Vercel Preview Deployment `dpl_7aWyoMxPWa948xGMmQCKagqc4gZQ` (**READY**), Commit `119094a2010a2bd5c33624c4c13055aae9af963b`. Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Der erste Build scheiterte ausschließlich an einer zu engen Status-Union im UI; korrigiert im Folgecommit. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben bestehen.
+- Preview: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`.
+- **Noch nicht erledigt:** Migration ist im Repository, aber noch nicht auf Supabase angewendet. LinkedIn-Redirect-URL in der Developer-App muss exakt `https://re4ct.app/api/social/linkedin/callback` (Production) und für Preview die passende Preview-Callback-URL enthalten; tatsächlichen Wert von `LINKEDIN_REDIRECT_URI` prüfen. Anschließend OAuth mit echtem LinkedIn-Konto testen.
+- Einschränkung: Aktuell persönliches Mitgliedsprofil und Share-on-LinkedIn Scope. Unternehmensseiten sind nicht Teil dieses Schritts und benötigen weitere LinkedIn-Produkte/Berechtigungen. Kein Publishing-Endpoint in diesem Schritt.
+- Nächste Schritte: Redirect-URI-Wert/App-Auth-Einstellung verifizieren; Migration in passender Datenbankumgebung anwenden; Preview-OAuth mit Nutzerkonto testen; danach ggf. Publishing-Flow für persönliche Profilposts ergänzen.
+  
+---
+
 ## 2026-12-16 – Social Connector: Layering und Verbindungsaktionen (Preview-Folgekorrektur)
 
 - Nutzerfeedback zum ersten Preview: Modal wurde vom sticky Workspace-Header überlagert; verbundene Plattformen zeigten weiterhin „Verbinden“; CTA-Farben entsprachen nicht dem re4ct-Farbschema.
