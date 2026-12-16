@@ -5,7 +5,7 @@ import {createR2UploadUrl} from '@/lib/r2';
 import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 
 export const runtime='nodejs';
-const mimeToExt:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
+const mimeToExt:Record<string,string>={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif','video/mp4':'mp4'};\nconst MAX_IMAGE_BYTES=10*1024*1024,MAX_VIDEO_BYTES=200*1024*1024;
 export async function POST(request:Request){
  try{
   const body=await request.json();
@@ -13,7 +13,7 @@ export async function POST(request:Request){
   const contentPieceId=String(body.contentPieceId||'')||null;
   const contentType=String(body.contentType||'');
   const byteSize=Number(body.byteSize);
-  if(!workspaceId||!mimeToExt[contentType]||!Number.isInteger(byteSize)||byteSize<1||byteSize>10*1024*1024) return NextResponse.json({error:'Ungültige Bilddaten.'},{status:400});
+  const maxBytes=contentType==='video/mp4'?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;\n  if(!workspaceId||!mimeToExt[contentType]||!Number.isInteger(byteSize)||byteSize<1||byteSize>maxBytes) return NextResponse.json({error:contentType==='video/mp4'?'Ungültige Videodatei. Maximal 200 MB MP4.':'Ungültige Bilddaten. Maximal 10 MB.'},{status:400});
   const supabase=await createClient();if(!supabase)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:membership}=await supabase.from('workspace_memberships').select('role').eq('workspace_id',workspaceId).eq('user_id',user.id).maybeSingle();
