@@ -1,3 +1,14 @@
+## 2026-12-16 – Performance-Dashboard: kompakte Datenübersicht statt leerer Platzhalter
+
+- Screenshot-Feedback: Follower-Bereich wirkte durch hohe Einzelkarten und leere 64-px-Sparkline-Platzhalter aufgebläht; zu wenig Information im ersten sichtbaren Bereich.
+- Follower-Wachstum auf kompakte, tabellarische Kanalzeilen umgestellt: Account/Status, Followerzahl, Zeitraumwachstum und kleine Verlaufsgrafik in einer Zeile. Wenn noch keine zwei Messpunkte vorliegen, erscheint nur ein kurzer Inline-Hinweis statt eines großen leeren Diagrammblocks.
+- Plattformübersicht entschlackt: kompakte Balken und kurze Erklärung statt großflächiger schwarzer Infokarte. KPI-Kacheln zusätzlich leicht verdichtet.
+- Responsives Verhalten: auf breiten Viewports zwei klar proportionierte Spalten; auf kleinen Viewports untereinander. Brand-Farben bleiben Akzente, nicht Hintergrundflächen.
+- Keine Datenlogik, API, Datenbank, Abhängigkeiten oder Environment-Variablen geändert.
+- Verifikation: Quelltext geprüft; lokaler Build/Typecheck nicht ausgeführt. GitHub/Vercel-Check nach Push prüfen.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: Informationshierarchie am ersten Viewport ausgerichtet
 
 - Layout nach der gezeigten Dashboard-Referenz neu geordnet: Titel und Zeitraumfilter bleiben oben; darunter stehen vier kompakte KPI-Karten in einer Reihe (auf schmalen Displays 2×2). Keine großflächige dunkle KPI-Hero-Fläche mehr.
