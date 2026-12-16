@@ -5,13 +5,13 @@ import {createClient} from '@/lib/supabase/server';
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
 import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
-import {ArrowRight,Check,FacebookLogo,InstagramLogo,LinkedinLogo,TiktokLogo,YoutubeLogo,PinterestLogo,Sparkle} from '@phosphor-icons/react/dist/ssr';
+import {ArrowRight,Check,Pause,FacebookLogo,InstagramLogo,LinkedinLogo,TiktokLogo,YoutubeLogo,PinterestLogo,Sparkle} from '@phosphor-icons/react/dist/ssr';
 
 type Platform={key:string;label:string;Icon:React.ElementType;accountType:string|null};
 const platforms:Platform[]=[
  {key:'facebook',label:'Facebook',Icon:FacebookLogo,accountType:'facebook_page'},
  {key:'instagram',label:'Instagram',Icon:InstagramLogo,accountType:'instagram_professional'},
- {key:'linkedin',label:'LinkedIn',Icon:LinkedinLogo,accountType:null},
+ {key:'linkedin',label:'LinkedIn',Icon:LinkedinLogo,accountType:'linkedin_member'},
  {key:'tiktok',label:'TikTok',Icon:TiktokLogo,accountType:null},
  {key:'youtube',label:'YouTube',Icon:YoutubeLogo,accountType:null},
  {key:'pinterest',label:'Pinterest',Icon:PinterestLogo,accountType:null}
@@ -29,7 +29,9 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   }
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
   const {data: accounts,error: accountsError} = await supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace.id).order('created_at',{ascending:false});
-  const connectedTypes=new Set((accounts||[]).filter(account=>account.is_enabled).map(account=>account.account_type));
+  const accountRows=accounts||[];
+  const linkedTypes=new Set(accountRows.map(account=>account.account_type));
+  const enabledTypes=new Set(accountRows.filter(account=>account.is_enabled).map(account=>account.account_type));
   const {data: calendarItems} = await supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100);
   const params = await searchParams;
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
@@ -49,17 +51,33 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
         </div>
         <div className="mt-4 grid grid-cols-6 gap-2 sm:mt-5 sm:gap-3">
           {platforms.map(({key,label,Icon,accountType})=>{
-            const active=Boolean(accountType&&connectedTypes.has(accountType));
-            return <div key={key} aria-label={label+(active?' verbunden':' nicht verbunden oder noch nicht verfügbar')} title={active?label+' verbunden':label+' nicht verbunden oder noch nicht verfügbar'} className={'relative grid aspect-square min-w-0 place-items-center rounded-[17px] border transition sm:rounded-[20px] '+(active?'border-[#f3d900] bg-[#ffe500] text-[#171717]':'border-[#e7e8ec] bg-[#f0f1f4] text-[#a2a4ac]')}>
+            const linked=Boolean(accountType&&linkedTypes.has(accountType));
+            const active=Boolean(accountType&&enabledTypes.has(accountType));
+            const paused=linked&&!active;
+            const stateLabel=active?'verbunden':paused?'verbunden, pausiert':'nicht verbunden oder noch nicht verfügbar';
+            return <div
+              key={key}
+              aria-label={label+' '+stateLabel}
+              title={label+' · '+stateLabel}
+              className={
+                'relative grid aspect-square min-w-0 place-items-center rounded-[17px] border transition sm:rounded-[20px] '+
+                (active
+                  ?'border-[#f3d900] bg-[#ffe500] text-[#171717] shadow-[0_3px_0_rgba(0,0,0,.08)]'
+                  :paused
+                    ?'border-[#f00078]/30 bg-[#fff0f7] text-[#e9167b]'
+                    :'border-[#e7e8ec] bg-[#f0f1f4] text-[#a2a4ac]')
+              }
+            >
               <Icon size={25} weight="fill" className="sm:size-[31px]"/>
               {active&&<span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-[#fffefa] bg-[#ed1685] text-white shadow-sm sm:size-7"><Check size={14} weight="bold"/></span>}
+              {paused&&<span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-2 border-[#fffefa] bg-[#f00078] text-white shadow-sm sm:size-7"><Pause size={12} weight="fill"/></span>}
               <span className="sr-only">{label}</span>
             </div>;
           })}
         </div>
         {accountsError&&<p className="mt-2 text-xs text-red-600">Verbindungsstatus konnte gerade nicht geladen werden.</p>}
       </section>
-      <SocialAccountsDialog accounts={accounts||[]} loadError={Boolean(accountsError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
+      <SocialAccountsDialog accounts={accountRows} loadError={Boolean(accountsError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
     </div>
   </div>;
 }

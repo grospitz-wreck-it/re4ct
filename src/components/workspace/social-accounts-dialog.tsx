@@ -1,17 +1,41 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {useRouter} from 'next/navigation';
-import {FacebookLogo,InstagramLogo,LinkSimple,X,CheckCircle,XCircle,ArrowSquareOut,PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo} from '@phosphor-icons/react';
-import {disconnectSocialAccount,setSocialAccountEnabled} from '@/app/[locale]/workspace/social-accounts/actions';
+import {
+  FacebookLogo,InstagramLogo,LinkSimple,X,Check,CheckCircle,XCircle,
+  PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo,LinkBreak,ClockCountdown
+} from '@phosphor-icons/react';
+import {
+  disconnectMetaConnection,disconnectSocialAccount,setSocialAccountEnabled
+} from '@/app/[locale]/workspace/social-accounts/actions';
 
-type SocialAccount = {id:string;account_type:string;name:string;username:string|null;is_enabled:boolean};
-type Props = {accounts:SocialAccount[];initialOpen?:boolean;status?:string;error?:string;canManage:boolean;loadError?:boolean;hideTrigger?:boolean};
+type SocialAccount = {
+  id:string;
+  account_type:string;
+  name:string;
+  username:string|null;
+  is_enabled:boolean;
+};
+type Props = {
+  accounts:SocialAccount[];
+  initialOpen?:boolean;
+  status?:string;
+  error?:string;
+  canManage:boolean;
+  loadError?:boolean;
+  hideTrigger?:boolean;
+};
 
 const errorText:Record<string,string> = {
   config:'Die Verbindung ist gerade nicht verfügbar.',
   forbidden:'Dir fehlen die Rechte für diese Aktion.',
   meta_config:'Die Meta-App ist noch nicht vollständig konfiguriert.',
+  linkedin_config:'Die LinkedIn-App ist noch nicht vollständig konfiguriert.',
+  linkedin_denied:'Die LinkedIn-Verbindung wurde abgebrochen.',
+  linkedin_exchange:'LinkedIn konnte die Verbindung nicht abschließen. Prüfe Client-Daten und Redirect-URL.',
+  linkedin_profile:'LinkedIn hat kein Profil für die Verbindung zurückgegeben.',
   oauth_state:'Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut verbinden.',
   no_pages:'Meta hat keine verwaltbaren Facebook-Seiten gefunden.',
   meta_exchange:'Meta konnte die Verbindung nicht abschließen. Prüfe App-Modus und Berechtigungen.',
@@ -20,60 +44,235 @@ const errorText:Record<string,string> = {
   not_found:'Das Konto wurde nicht gefunden.'
 };
 
-export function SocialAccountsDialog({accounts,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false}:Props) {
+const platforms = [
+  {key:'meta',label:'Meta',detail:'Facebook & Instagram',Icon:PlugsConnected,iconClass:'text-[#1877f2]',iconBg:'bg-[#eaf2ff]',accent:'from-[#1877f2] to-[#8b5cf6]',available:true},
+  {key:'tiktok',label:'TikTok',detail:'Videos & Kurzformate',Icon:TiktokLogo,iconClass:'text-black',iconBg:'bg-[#f0f0f0]',accent:'from-[#171717] to-[#5b5b5b]',available:false},
+  {key:'youtube',label:'YouTube',detail:'Videos & Shorts',Icon:YoutubeLogo,iconClass:'text-[#e62117]',iconBg:'bg-[#fff0ef]',accent:'from-[#ff3b30] to-[#e62117]',available:false},
+  {key:'linkedin',label:'LinkedIn',detail:'Persönliches Profil',Icon:LinkedinLogo,iconClass:'text-[#0a66c2]',iconBg:'bg-[#e8f3ff]',accent:'from-[#0a66c2] to-[#39a3e8]',available:true}
+];
+
+export function SocialAccountsDialog({
+  accounts,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false
+}:Props) {
   const [open,setOpen]=useState(initialOpen);
+  const [portalReady,setPortalReady]=useState(false);
   const router=useRouter();
-  useEffect(()=>{
-    if(initialOpen) setOpen(true);
-  },[initialOpen]);
-  useEffect(()=>{
-    if(!open) return;
-    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false);};
-    document.addEventListener('keydown',onKey);
-    document.body.style.overflow='hidden';
-    return ()=>{document.removeEventListener('keydown',onKey);document.body.style.overflow='';};
-  },[open]);
+
+  useEffect(()=>setPortalReady(true),[]);
+  useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen]);
+
   function close(){
     setOpen(false);
     router.replace('/workspace',{scroll:false});
   }
+
+  useEffect(()=>{
+    if(!open)return;
+    const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);router.replace('/workspace',{scroll:false});}};
+    const previousOverflow=document.body.style.overflow;
+    document.addEventListener('keydown',onKey);
+    document.body.style.overflow='hidden';
+    return ()=>{
+      document.removeEventListener('keydown',onKey);
+      document.body.style.overflow=previousOverflow;
+    };
+  },[open,router]);
+
+  const metaAccounts=accounts.filter(account=>['facebook_page','instagram_professional'].includes(account.account_type));
+  const linkedinAccounts=accounts.filter(account=>account.account_type==='linkedin_member');
+  const metaConnected=metaAccounts.length>0;
+  const linkedinConnected=linkedinAccounts.length>0;
+  const connectedPlatformCount=Number(metaConnected)+Number(linkedinConnected);
+
   return <>
-    {!hideTrigger&&<button type="button" onClick={()=>setOpen(true)} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-xs font-semibold text-black/50 transition hover:bg-black/5 hover:text-black" aria-haspopup="dialog" aria-expanded={open}><PlugsConnected size={17}/>Social accounts{accounts.length>0&&<span className="ml-auto rounded-full bg-black/[.06] px-2 py-0.5 text-[9px] font-bold text-black/55">{accounts.length}</span>}</button>}
-    {open&&<div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[3px]" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
-      <section role="dialog" aria-modal="true" aria-labelledby="social-dialog-title" className="w-full max-w-[760px] max-h-[88dvh] overflow-y-auto rounded-[28px] border border-black/10 bg-[#fffefa] shadow-[0_24px_90px_rgba(0,0,0,.22)]">
-        <header className="flex items-center justify-between border-b border-black/[.07] px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-xl bg-[#ffe500]"><PlugsConnected size={19}/></div>
-            <div><h2 id="social-dialog-title" className="text-xl font-black sm:text-2xl">Social accounts</h2><p className="mt-1 text-sm text-black/45">{accounts.length} verbundene Konten</p></div>
+    {!hideTrigger&&<button
+      type="button" onClick={()=>setOpen(true)} aria-haspopup="dialog" aria-expanded={open}
+      className="group flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-xs font-bold text-black/55 transition hover:bg-[#ffe500] hover:text-black"
+    >
+      <span className="grid size-8 place-items-center rounded-lg bg-[#ffe500] text-black transition group-hover:bg-white"><PlugsConnected size={17} weight="fill"/></span>
+      Social Accounts
+      {accounts.length>0&&<span className="ml-auto rounded-full bg-black/[.06] px-2.5 py-1 text-[10px] font-black text-black/60">{accounts.length}</span>}
+    </button>}
+
+    {open&&portalReady&&createPortal(
+      <div
+        className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-[#111]/60 p-3 backdrop-blur-md sm:p-6"
+        onMouseDown={event=>{if(event.target===event.currentTarget)close();}}
+      >
+        <section
+          role="dialog" aria-modal="true" aria-labelledby="social-dialog-title"
+          className="relative my-auto w-full max-w-[900px] overflow-hidden rounded-[30px] border border-white/70 bg-[#fffefa] shadow-[0_30px_120px_rgba(0,0,0,.35)] sm:rounded-[36px]"
+        >
+          <div className="relative isolate overflow-hidden bg-[#171717] px-5 pb-7 pt-6 text-white sm:px-8 sm:pb-8 sm:pt-7">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-24 -z-10 size-64 rounded-full bg-[#ffe500] opacity-95"/>
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 right-20 -z-10 h-48 w-[65%] -rotate-[13deg] rounded-[50%] bg-gradient-to-r from-[#f00078] to-[#ff4aa3]"/>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[0_5px_0_rgba(0,0,0,.18)] sm:size-14">
+                  <PlugsConnected size={27} weight="fill"/>
+                </div>
+                <div className="min-w-0">
+                  <p className="mb-1 text-[9px] font-black uppercase tracking-[.22em] text-[#ffe500] sm:text-[10px]">re4ct · channel control</p>
+                  <h2 id="social-dialog-title" className="text-[23px] font-black leading-none tracking-[-.045em] sm:text-[30px]">Social Connector<span className="text-[#ff2e93]">.</span></h2>
+                  <p className="mt-2 text-[11px] font-medium text-white/60 sm:text-sm">Alle Kanäle. Ein gemeinsamer Workflow.</p>
+                </div>
+              </div>
+              <button
+                type="button" onClick={close} aria-label="Schließen"
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white/75 transition hover:rotate-90 hover:bg-[#f00078] hover:text-white"
+              ><X size={19} weight="bold"/></button>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white/85 backdrop-blur">
+                <span className="size-2 rounded-full bg-[#ffe500] shadow-[0_0_0_3px_rgba(255,229,0,.15)]"/>
+                {connectedPlatformCount} {connectedPlatformCount===1?'Plattform':'Plattformen'} verbunden
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold text-white/85">
+                <span className="size-1.5 rounded-full bg-[#ff2e93]"/>
+                {accounts.length} {accounts.length===1?'Konto':'Konten'} im Workspace
+              </span>
+            </div>
           </div>
-          <button type="button" onClick={close} aria-label="Schließen" className="grid size-8 place-items-center rounded-full text-black/45 hover:bg-black/5"><X size={17}/></button>
-        </header>
-        <div className="px-7 py-6 sm:px-9 sm:py-8">
-          {(status==='connected'||status==='saved'||status==='disconnected')&&<p role="status" className="mb-3 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">{status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}</p>}
-          {error&&<p role="alert" className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</p>}
-          {loadError&&<p role="alert" className="mb-3 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">Konten konnten nicht geladen werden.</p>}
-          {accounts.length>0?<div className="max-h-[min(52vh,520px)] divide-y divide-black/[.07] overflow-y-auto">
-            {accounts.map(account=><div key={account.id} className="flex items-center gap-4 py-5">
-              <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-[#f3f1eb]">{account.account_type==='instagram_professional'?<InstagramLogo size={29} weight="fill" className={account.is_enabled?'text-[#d62976]':'text-black/25'}/>:<FacebookLogo size={29} weight="fill" className={account.is_enabled?'text-[#1877f2]':'text-black/25'}/>}</div>
-              <div className="min-w-0 flex-1"><p className="truncate text-base font-bold">{account.name}</p><p className="mt-1 text-sm text-black/45">{account.account_type==='instagram_professional'?'Instagram Professional':'Facebook-Seite'}{account.username?' · @'+account.username:''}</p></div>
-              <span className={account.is_enabled?'text-emerald-700':'text-black/35'} title={account.is_enabled?'Aktiv':'Pausiert'}>{account.is_enabled?<CheckCircle size={16}/>:<XCircle size={16}/>}</span>
-              {canManage&&<div className="flex shrink-0 items-center gap-1">
-                <form action={setSocialAccountEnabled}><input type="hidden" name="account_id" value={account.id}/><input type="hidden" name="enabled" value={String(!account.is_enabled)}/><button type="submit" className="rounded-lg px-2 py-1.5 text-[10px] font-semibold text-black/50 hover:bg-black/5">{account.is_enabled?'Pausieren':'Aktivieren'}</button></form>
-                <form action={disconnectSocialAccount}><input type="hidden" name="account_id" value={account.id}/><button type="submit" aria-label={account.name+' trennen'} title="Trennen" className="grid size-7 place-items-center rounded-lg text-black/35 hover:bg-red-50 hover:text-red-600"><X size={14}/></button></form>
+
+          <div className="max-h-[min(68dvh,720px)] overflow-y-auto px-5 py-6 sm:px-8 sm:py-7">
+            {(status==='connected'||status==='linkedin_connected'||status==='saved'||status==='disconnected')&&
+              <div role="status" className="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-[#e9fff5] px-4 py-3 text-[11px] font-bold text-emerald-900">
+                <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-emerald-600"><CheckCircle size={19} weight="fill"/></span>
+                {status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}
               </div>}
-            </div>)}
-          </div>:<div className="rounded-xl border border-dashed border-black/10 bg-[#f7f5f0]/70 px-4 py-6 text-center">
-            <div className="mx-auto grid size-10 place-items-center rounded-xl bg-[#ffe500]"><LinkSimple size={19}/></div>
-            <p className="mt-3 text-xs font-bold">Noch keine Konten verbunden</p>
-            <p className="mx-auto mt-1 max-w-xs text-[11px] leading-5 text-black/45">Verbinde Meta einmalig. Wir übernehmen deine verwaltbaren Facebook-Seiten und verknüpften Instagram-Professional-Konten.</p>
-          </div>}
-          <div className="mt-6 border-t border-black/[.07] pt-5"><p className="mb-3 text-xs font-black uppercase tracking-[.14em] text-black/40">Plattformen</p><div className="grid grid-cols-5 gap-2 sm:gap-3">{[{key:'instagram_professional',label:'Instagram',Icon:InstagramLogo,active:accounts.some(a=>a.account_type==='instagram_professional'&&a.is_enabled),color:'text-[#d62976]'},{key:'facebook_page',label:'Facebook',Icon:FacebookLogo,active:accounts.some(a=>a.account_type==='facebook_page'&&a.is_enabled),color:'text-[#1877f2]'},{key:'tiktok',label:'TikTok',Icon:TiktokLogo,active:false,color:'text-black'},{key:'youtube',label:'YouTube',Icon:YoutubeLogo,active:false,color:'text-[#e62117]'},{key:'linkedin',label:'LinkedIn',Icon:LinkedinLogo,active:false,color:'text-[#0a66c2]'}].map(({key,label,Icon,active,color})=><div key={key} className={'flex min-w-0 flex-col items-center gap-2 rounded-2xl p-3 '+(active?'bg-[#f7f5f0]':'bg-[#f7f5f0] text-black/25')}><Icon size={28} weight="fill" className={active?color:'text-black/25'}/><span className="text-[10px] font-semibold">{label}</span><span className={'text-[9px] font-bold '+(active?'text-emerald-600':'text-black/30')}>{active?'Connected':'Demnächst'}</span></div>)}</div></div>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[.07] pt-4">
-            <p className="max-w-[230px] text-[9px] leading-4 text-black/35">Nur Facebook-Seiten und Instagram Business-/Creator-Konten.</p>
-            {canManage?<a href="/api/social/meta/connect" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-[#ff2e93] px-6 text-sm font-bold text-white shadow-sm transition hover:bg-[#e91e83]"><LinkSimple size={14}/>Meta verbinden <ArrowSquareOut size={13}/></a>:<span className="text-[10px] text-black/40">Nur Owner, Admins und Editors können verbinden.</span>}
+            {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</div>}
+            {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
+
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">Deine Verbindungen</p>
+                <h3 className="mt-1 text-[21px] font-black tracking-[-.04em] sm:text-2xl">Plattformen verwalten</h3>
+              </div>
+              <span className="rounded-full bg-[#ffe500] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.08em] text-black">Connect your world</span>
+            </div>
+
+            <div className="overflow-hidden rounded-[22px] border border-black/10 bg-white">
+              {platforms.map(({key,label,detail,Icon,iconClass,iconBg,available},index)=>{
+                const platformAccounts=key==='meta'?metaAccounts:key==='linkedin'?linkedinAccounts:[];
+                const connected=platformAccounts.length>0;
+                const enabledCount=platformAccounts.filter(account=>account.is_enabled).length;
+                const pausedCount=platformAccounts.length-enabledCount;
+                const connectHref=key==='meta'?'/api/social/meta/connect':'/api/social/linkedin/connect';
+                const unlinkAccount=key==='linkedin'?platformAccounts[0]:null;
+                return <div
+                  key={key}
+                  className={'flex min-h-[76px] items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 '+(index?'border-t border-black/[.07]':'')}
+                >
+                  <div className={'grid size-11 shrink-0 place-items-center rounded-[15px] '+iconBg}>
+                    <Icon size={25} weight="fill" className={iconClass}/>
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-[13px] font-black tracking-[-.02em] sm:text-sm">{label}</h4>
+                      {connected&&<span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#087a4b]">
+                        <CheckCircle size={13} weight="fill"/>Verknüpft
+                      </span>}
+                    </div>
+                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]">{detail}</p>
+                    {connected&&<p className="mt-1 text-[9px] font-semibold text-black/50">
+                      {platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabledCount} aktiv{pausedCount>0?' · '+pausedCount+' pausiert':''}
+                    </p>}
+                  </div>
+                  {connected
+                    ?key==='meta'&&canManage
+                      ?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
+                        <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                          <LinkBreak size={15} weight="bold"/>Entkoppeln
+                        </button>
+                      </form>
+                      :key==='linkedin'&&canManage&&unlinkAccount
+                        ?<form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
+                          <input type="hidden" name="account_id" value={unlinkAccount.id}/>
+                          <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                            <LinkBreak size={15} weight="bold"/>Entkoppeln
+                          </button>
+                        </form>
+                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078]/10 px-3 text-[10px] font-black text-[#d9006c]">
+                          <CheckCircle size={15} weight="fill"/>Verknüpft
+                        </span>
+                    :available&&canManage
+                      ?<a href={connectHref} className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
+                        <LinkSimple size={15} weight="bold"/>Verknüpfen
+                      </a>
+                      :!available
+                        ?<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-3 text-[10px] font-black text-white">
+                          <ClockCountdown size={15} weight="bold"/>Demnächst
+                        </span>
+                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-black/[.06] px-3 text-[10px] font-bold text-black/40">
+                          <XCircle size={15}/>Keine Rechte
+                        </span>}
+                </div>;
+              })}
+            </div>
+
+            <div className="mt-8">
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">Deine Accounts</p>
+                  <h3 className="mt-1 text-lg font-black tracking-[-.035em]">Verbundene Konten</h3>
+                </div>
+                <span className="text-[9px] font-bold text-black/35">Aktivieren · Pausieren · Trennen</span>
+              </div>
+
+              {accounts.length>0
+                ?<div className="overflow-hidden rounded-[22px] border border-black/[.08] bg-white">
+                  {accounts.map((account,index)=>{
+                    const isInstagram=account.account_type==='instagram_professional';
+                    const isLinkedIn=account.account_type==='linkedin_member';
+                    const AccountIcon=isInstagram?InstagramLogo:isLinkedIn?LinkedinLogo:FacebookLogo;
+                    const iconColor=isInstagram?'text-[#d62976]':isLinkedIn?'text-[#0a66c2]':'text-[#1877f2]';
+                    const iconBackground=isInstagram?'bg-[#fff0f6]':isLinkedIn?'bg-[#eaf4ff]':'bg-[#edf4ff]';
+                    return <div key={account.id} className={'flex items-center gap-3 px-3 py-3.5 sm:gap-4 sm:px-4 '+(index?'border-t border-black/[.06]':'')}>
+                      <div className={'grid size-11 shrink-0 place-items-center rounded-[15px] '+iconBackground}>
+                        <AccountIcon size={24} weight="fill" className={iconColor}/>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[12px] font-black">{account.name}</p>
+                        <p className="mt-0.5 truncate text-[10px] font-medium text-black/40">
+                          {isInstagram?'Instagram Professional':isLinkedIn?'LinkedIn-Profil':'Facebook-Seite'}{account.username?' · @'+account.username:''}
+                        </p>
+                      </div>
+                      <span title={account.is_enabled?'Aktiv':'Pausiert'} className={'hidden items-center gap-1 rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[.06em] sm:inline-flex '+(account.is_enabled?'bg-[#e8fff3] text-[#087a4b]':'bg-[#fff5d8] text-[#946200]')}>
+                        <span className={'size-1.5 rounded-full '+(account.is_enabled?'bg-[#08a66a]':'bg-[#e5a000]')}/>{account.is_enabled?'Aktiv':'Pausiert'}
+                      </span>
+                      {canManage&&<div className="flex shrink-0 items-center gap-1">
+                        <form action={setSocialAccountEnabled}>
+                          <input type="hidden" name="account_id" value={account.id}/>
+                          <input type="hidden" name="enabled" value={String(!account.is_enabled)}/>
+                          <button type="submit" title={account.is_enabled?'Konto pausieren':'Konto aktivieren'} aria-label={account.is_enabled?'Konto pausieren':'Konto aktivieren'} className="grid size-9 place-items-center rounded-xl text-black/45 transition hover:bg-[#fff3c2] hover:text-black">
+                            {account.is_enabled?<XCircle size={19}/>:<CheckCircle size={19}/>}
+                          </button>
+                        </form>
+                        <form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Dieses Social-Media-Konto wirklich trennen?'))event.preventDefault();}}>
+                          <input type="hidden" name="account_id" value={account.id}/>
+                          <button type="submit" title="Konto trennen" aria-label={account.name+' trennen'} className="grid size-9 place-items-center rounded-xl text-black/35 transition hover:bg-[#ffe7f1] hover:text-[#e00070]"><X size={17} weight="bold"/></button>
+                        </form>
+                      </div>}
+                    </div>;
+                  })}
+                </div>
+                :<div className="relative overflow-hidden rounded-[22px] border border-dashed border-black/15 bg-[#f8f6f0] px-5 py-8 text-center">
+                  <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-32 rounded-full bg-[#ffe500]/70"/>
+                  <div className="relative mx-auto grid size-12 place-items-center rounded-2xl bg-[#171717] text-[#ffe500]"><PlugsConnected size={23} weight="fill"/></div>
+                  <p className="relative mt-3 text-[12px] font-black">Noch keine Konten verbunden</p>
+                  <p className="relative mx-auto mt-1 max-w-sm text-[10px] leading-5 text-black/45">Verbinde Meta oder LinkedIn, um deine verfügbaren Social-Media-Konten zu übernehmen.</p>
+                </div>}
+            </div>
+
+            <div className="mt-6 flex items-start gap-2 rounded-2xl bg-[#f5f3ed] px-3.5 py-3 text-[9px] leading-5 text-black/45">
+              <PlugsConnected size={15} weight="fill" className="mt-0.5 shrink-0 text-[#e9167b]"/>
+              Weitere Plattformen folgen. Verfügbare Veröffentlichungsziele hängen von den jeweiligen API-Berechtigungen ab.
+            </div>
           </div>
-        </div>
-      </section>
-    </div>}
+        </section>
+      </div>,
+      document.body
+    )}
   </>;
 }

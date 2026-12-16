@@ -58,6 +58,59 @@ async function publishFacebookCarousel(pageId:string,token:string,imageUrls:stri
  const attached:string[]=[];for(const imageUrl of imageUrls){const photo=await graph<{id:string}>(`${pageId}/photos`,token,{url:imageUrl,published:'false'},'POST');attached.push(JSON.stringify({media_fbid:photo.id}));}
  const result=await graph<{id:string}>(`${pageId}/feed`,token,{message:caption,attached_media:'['+attached.join(',')+']'},'POST');return result.id;
 }
+
+const LINKEDIN_API_VERSION=process.env.LINKEDIN_API_VERSION||'202609';
+function linkedinHeaders(token:string,json=false):HeadersInit{
+ return {Authorization:`Bearer ${token}`,'LinkedIn-Version':LINKEDIN_API_VERSION,'X-Restli-Protocol-Version':'2.0.0',...(json?{'Content-Type':'application/json'}:{})};
+}
+async function linkedinRequest<T extends JsonRecord>(path:string,token:string,body?:JsonRecord):Promise<{data:T;response:Response}>{
+ if(!/^\d{6}$/.test(LINKEDIN_API_VERSION))throw graphError('LINKEDIN_API_VERSION muss das Format YYYYMM haben.',500);
+ const response=await fetch(`https://api.linkedin.com/rest/${path}`,{
+  method:body?'POST':'GET',headers:linkedinHeaders(token,Boolean(body)),
+  ...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok){
+  const message=typeof data.message==='string'?data.message:typeof data.error==='string'?data.error:'LinkedIn API request failed.';
+  throw graphError(message,response.status,typeof data.serviceErrorCode==='number'?data.serviceErrorCode:undefined);
+ }
+ return {data:data as T,response};
+}
+async function uploadLinkedInImage(ownerUrn:string,token:string,sourceUrl:string,mimeType:string){
+ if(!['image/jpeg','image/png'].includes(mimeType))throw graphError('LinkedIn unterstützt hier nur JPEG- und PNG-Bilder.',422);
+ const source=await fetch(sourceUrl,{cache:'no-store'});
+ if(!source.ok)throw graphError('Das Beitragsbild konnte nicht aus dem Medienspeicher geladen werden.',source.status);
+ const bytes=Buffer.from(await source.arrayBuffer());
+ if(!bytes.length||bytes.length>20*1024*1024)throw graphError('Das LinkedIn-Bild ist leer oder größer als 20 MB.',422);
+ const initialized=await linkedinRequest<{value?:{uploadUrl?:string;image?:string}}>('images?action=initializeUpload',token,{initializeUploadRequest:{owner:ownerUrn}});
+ const uploadUrl=initialized.data.value?.uploadUrl,image=initialized.data.value?.image;
+ if(!uploadUrl||!image)throw graphError('LinkedIn hat keine gültige Upload-URL für das Bild zurückgegeben.',502);
+ const parsedUploadUrl=new URL(uploadUrl);
+ if(parsedUploadUrl.protocol!=='https:'||parsedUploadUrl.hostname!=='www.linkedin.com'||!parsedUploadUrl.pathname.startsWith('/dms-uploads/'))throw graphError('LinkedIn hat eine ungültige Bild-Upload-URL zurückgegeben.',502);
+ let uploadResponse:Response;
+ try{
+  uploadResponse=await fetch(uploadUrl,{method:'PUT',headers:{Authorization:`Bearer ${token}`,'Content-Type':mimeType},body:bytes,cache:'no-store'});
+ }catch{throw graphError('Die Bildübertragung an LinkedIn wurde unterbrochen. Der Upload wird erneut versucht.',503);}
+ if(!uploadResponse.ok)throw graphError('LinkedIn hat den Bild-Upload abgelehnt.',uploadResponse.status);
+ return image;
+}
+async function publishLinkedIn(memberId:string,token:string,caption:string,title:string,imageUrl:string|null,imageMimeType:string|null){
+ const author=`urn:li:person:${memberId}`;
+ const image=imageUrl?await uploadLinkedInImage(author,token,imageUrl,imageMimeType||'image/jpeg'):null;
+ const payload:JsonRecord={
+  author,commentary:caption,visibility:'PUBLIC',
+  distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},
+  lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false,
+  ...(image?{content:{media:{title:title||'Beitrag',id:image}}}:{})
+ };
+ let response:Response;
+ try{({response}=await linkedinRequest<JsonRecord>('posts',token,payload));}
+ catch(error){const e=error as GraphError;if(e.httpStatus!==undefined&&e.httpStatus>=500)throw new Error('LinkedIn hat beim Erstellen des Beitrags einen Serverfehler gemeldet. Bitte das Profil prüfen, bevor erneut veröffentlicht wird.');throw error;}
+ const postId=response.headers.get('x-restli-id');
+ if(!postId)throw new Error('LinkedIn hat den Beitrag angenommen, aber keine Post-ID zurückgegeben. Bitte Veröffentlichung im Profil prüfen.');
+ return postId;
+}
+
 async function publishFacebook(pageId:string,token:string,imageUrl:string|null,caption:string){
  if(imageUrl){
   const result=await graph<{id:string;post_id?:string}>(`${pageId}/photos`,token,{url:imageUrl,caption},'POST');
@@ -102,21 +155,22 @@ export async function GET(request:Request){
   processed++;
   try{
    const [{data:piece,error:contentError},{data:account,error:accountError},{data:tokenRow,error:tokenError}]=await Promise.all([
-    db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,workspace_id,publication_media').eq('id',job.content_piece_id).single(),
-    db.from('social_accounts').select('id,account_type,provider_account_id,page_id,name,is_enabled').eq('id',job.social_account_id).single(),
-    db.from('social_account_tokens').select('access_token_ciphertext,token_expires_at').eq('social_account_id',job.social_account_id).single()
+    db.from('content_pieces').select('id,title,caption,hashtags,content_type,scheduled_at,workspace_id,publication_media').eq('id',job.content_piece_id).single(),
+    db.from('social_accounts').select('id,provider,account_type,provider_account_id,page_id,name,is_enabled').eq('id',job.social_account_id).single(),
+    db.from('social_account_tokens').select('access_token_ciphertext,token_expires_at,scopes').eq('social_account_id',job.social_account_id).single()
    ]);
    if(contentError||!piece||accountError||!account||tokenError||!tokenRow)throw graphError('Beitrag, Zielkonto oder Verbindungstoken fehlt.',422);
    if(!account.is_enabled)throw graphError('Das ausgewählte Social-Konto ist deaktiviert.',422);
-   if(tokenRow.token_expires_at&&new Date(tokenRow.token_expires_at).getTime()<=Date.now())throw graphError('Die Meta-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.',401);
+   if(tokenRow.token_expires_at&&new Date(tokenRow.token_expires_at).getTime()<=Date.now())throw graphError(account.provider==='linkedin'?'Die LinkedIn-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.':'Die Meta-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.',401);
    const token=decryptSocialToken(tokenRow.access_token_ciphertext);
-   const publicationMedia=piece.publication_media as {format?:string;mode?:string;width?:number;height?:number;slides?:{storage_path:string;storage_provider:string;width:number;height:number}[];storage_path?:string;storage_provider?:string}|null;
+   if(account.provider==='linkedin'&&!(tokenRow.scopes||[]).includes('w_member_social'))throw graphError('Die LinkedIn-Verbindung besitzt nicht die Berechtigung w_member_social. Bitte LinkedIn erneut verbinden.',403);
+   const publicationMedia=piece.publication_media as {format?:string;mode?:string;width?:number;height?:number;slides?:{storage_path:string;storage_provider:string;mime_type?:string;width:number;height:number}[];storage_path?:string;storage_provider?:string}|null;
    let slides=publicationMedia?.slides||[];
    if(!slides.length&&piece.content_type==='image_post'){
-    if(publicationMedia?.storage_path)slides=[{storage_path:publicationMedia.storage_path,storage_provider:publicationMedia.storage_provider||'supabase',width:publicationMedia.width||1080,height:publicationMedia.height||1350}];
+    if(publicationMedia?.storage_path)slides=[{storage_path:publicationMedia.storage_path,storage_provider:publicationMedia.storage_provider||'supabase',mime_type:'image/jpeg',width:publicationMedia.width||1080,height:publicationMedia.height||1350}];
     else{const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);slides=[original];}
    }
-   const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für Meta bereitgestellt werden.',500);imageUrls.push(imageUrl);}
+   const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für die Veröffentlichung bereitgestellt werden.',500);imageUrls.push(imageUrl);}
    const isStory=publicationMedia?.format==='story';
    const isCarousel=publicationMedia?.mode==='carousel'||piece.content_type==='carousel_post'||imageUrls.length>1;
    if(isStory&&account.account_type!=='instagram_professional')throw graphError('9:16 Story-Format ist derzeit nur für Instagram verfügbar.',422);
@@ -129,6 +183,9 @@ export async function GET(request:Request){
     externalId=isCarousel?await publishInstagramCarousel(account.provider_account_id,token,imageUrls,caption):await publishInstagram(account.provider_account_id,token,imageUrls[0],caption,isStory);
    }else if(account.account_type==='facebook_page'){
     externalId=isCarousel?await publishFacebookCarousel(account.page_id||account.provider_account_id,token,imageUrls,caption):await publishFacebook(account.page_id||account.provider_account_id,token,imageUrls[0]||null,caption);
+   }else if(account.provider==='linkedin'&&account.account_type==='linkedin_member'){
+    if(isStory||isCarousel||imageUrls.length>1)throw graphError('LinkedIn unterstützt in dieser Integration derzeit Textbeiträge oder einzelne Feed-Bilder. Stories und Carousels sind nicht verfügbar.',422);
+    externalId=await publishLinkedIn(account.provider_account_id,token,caption,piece.title||'Beitrag',imageUrls[0]||null,slides[0]?.mime_type||'image/jpeg');
    }else throw graphError('Dieser Kontotyp wird noch nicht unterstützt.',422);
    await db.from('content_piece_publications').update({status:'published',external_post_id:externalId,published_at:new Date().toISOString(),last_error:null}).eq('id',job.id);
    published++;
@@ -138,12 +195,12 @@ export async function GET(request:Request){
    const attempts=job.attempts+1;
    // Transport/timeout failures can be ambiguous: require manual inspection to avoid duplicate posts.
    const ambiguous=!(error instanceof Error)||e.httpStatus===undefined;
-   const permanent=(e.httpStatus!==undefined&&e.httpStatus>=400&&e.httpStatus<500&&e.httpStatus!==429);
+   const permanent=(e.httpStatus!==undefined&&e.httpStatus>=400&&e.httpStatus<500&&e.httpStatus!==409&&e.httpStatus!==429);
    const nextStatus=ambiguous?'needs_review':permanent||attempts>=MAX_ATTEMPTS?'failed':'retry_wait';
    const delayMinutes=Math.min(60,5*Math.pow(2,attempts-1));
    await db.from('content_piece_publications').update({status:nextStatus,last_error:message,next_attempt_at:new Date(Date.now()+delayMinutes*60_000).toISOString()}).eq('id',job.id);
    if(nextStatus==='failed')failed++;if(nextStatus==='needs_review')review++;
-   console.error('Meta publication failed',JSON.stringify({jobId:job.id,attempts,status:nextStatus,message}));
+   console.error('Social publication failed',JSON.stringify({jobId:job.id,attempts,status:nextStatus,message}));
   }
  }
  // Derive the parent status from all target results; one successful target never hides another failure.

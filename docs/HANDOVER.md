@@ -1,3 +1,175 @@
+## 2026-12-16 – LinkedIn Publishing-Adapter (persönliches Profil)
+
+- Nutzerauftrag: LinkedIn-Publishing-Adapter im bestehenden Veröffentlichungs-Worker implementieren.
+- Umsetzung auf dem bestehenden Branch `preview/social-connector-ui`; keine Änderungen an `main`/Production, keine neue Branch, keine DB-Migration, keine neuen Dependencies.
+- `src/app/api/cron/publish-content/route.ts`:
+  - Provider/Account-Typ werden beim Laden des Publishing-Jobs berücksichtigt; LinkedIn-Token und gespeicherte Scopes werden serverseitig geladen und entschlüsselt.
+  - LinkedIn-Veröffentlichung nur bei gültigem Token, nicht abgelaufenem Token und vorhandenem Scope `w_member_social`.
+  - Posts API über `POST https://api.linkedin.com/rest/posts` mit `LinkedIn-Version` (Default `202609`, optional per `LINKEDIN_API_VERSION` konfigurierbar) und `X-Restli-Protocol-Version: 2.0.0`.
+  - Persönlicher Autor wird als `urn:li:person:<provider_account_id>` gebildet.
+  - Unterstützt: öffentliche Textbeiträge und Beiträge mit genau einem JPEG-/PNG-Bild. Bilder werden aus dem bestehenden Supabase-/R2-Medienspeicher geladen, über LinkedIn Images API `initializeUpload` registriert, an die von LinkedIn zurückgegebene Upload-URL übertragen und anschließend als Image-URN im Post verwendet.
+  - LinkedIn Post-ID wird aus `x-restli-id` in `content_piece_publications.external_post_id` gespeichert; Status und `published_at` laufen über das bestehende Jobmodell.
+  - Stories und Carousels werden für LinkedIn serverseitig abgewiesen; keine Unterstützung für Unternehmensseiten, Videos oder Multi-Image-Beiträge in diesem Schritt.
+  - Fehlerverhalten: 4xx (außer 409/429) permanent; 409/429 und Upload-/API-Fehler mit explizitem HTTP-Status können nach bestehender Backoff-Logik erneut versucht werden. Netzwerkfehler bzw. mehrdeutige Fehler beim Erstellen des Posts und 5xx beim Posts-POST landen in `needs_review`, um Doppelposts zu vermeiden. Fehlende Post-ID nach erfolgreicher API-Antwort ebenfalls `needs_review`.
+  - LinkedIn-Upload-URL wird auf HTTPS und den LinkedIn-Upload-Host/Pfad begrenzt, bevor der Bearer Token übertragen wird.
+- `src/app/[locale]/workspace/studio/actions.ts`: geplante LinkedIn-Beiträge sind wieder erlaubt, aber Stories/Carousels/mehrere Bilder werden vor dem Speichern serverseitig abgewiesen. Text und Einzelbild bleiben zulässig.
+- `src/components/workspace/content-studio.tsx`: verständliche Meldung für nicht unterstützte LinkedIn-Formate.
+- Datenbank: Live-Schema vorab read-only geprüft. `social_account_tokens.scopes` ist vorhanden; bestehende Tabellen/Felder reichen aus. Keine Migration und keine SQL-Änderung.
+- Umgebung: keine neue Pflichtvariable. Optional `LINKEDIN_API_VERSION` (Format `YYYYMM`); Default ist `202609`. Bestehender globaler Publishing-Schalter `META_PUBLISHING_ENABLED` bleibt unverändert und steuert weiterhin den gesamten Cron-Publisher.
+- Relevante Code-Commits auf demselben Branch: `e6a99e584f37410c8e0a29900d7b3835f5c6e12e`, `39a25b799b737c2b8c8b911a52ffc93a0756f66d`, `ac40ef02565f2321fe1df6492bcb87041ed7f27a`, `0eb084d6acdcd147cddd45832412f2600295154f`, `925418da2cf6e79319e78c7525608b667abda286` (dazwischen weitere kleine Korrektur-Commits für UI-/Schedule-Validierung).
+- Build: Vercel Preview Deployment `dpl_2vUHr4uHSjUCBEnDJ1BUeNznE9YM`, Commit `925418d`: **READY**. Next.js 16.5.1/Turbopack Compile erfolgreich (692 ms); TypeScript erfolgreich (3,7 s); statische Seitengenerierung gestartet und Deployment READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen.
+- API-Grundlage: LinkedIn Posts API und Images API; die Posts API erfordert `w_member_social`, die versionierten REST-Requests verwenden `LinkedIn-Version` und `X-Restli-Protocol-Version: 2.0.0`. Bei der Images API wird kein GET auf das Bild ausgeführt (w_member_social allein ist dafür write-only).
+- **Noch nicht live verifiziert:** Es wurde kein Testbeitrag auf LinkedIn veröffentlicht. Die echte API-Berechtigung, der konkrete persönliche URN und der Upload-/Post-Ablauf müssen mit dem verbundenen Preview-Konto durch einen ausdrücklich geplanten Testbeitrag geprüft werden. Der Vercel-Build bestätigt Compile/TypeScript, nicht die externe LinkedIn-E2E-Funktion.
+- Nächster Schritt: Preview öffnen, einen kleinen LinkedIn-Text-Testbeitrag und danach einen Einzelbild-Testbeitrag planen und veröffentlichen. Bei 403 Scope-/Produktfreigabe prüfen; bei `needs_review` zuerst das LinkedIn-Profil auf einen bereits veröffentlichten Beitrag prüfen, nicht blind erneut auslösen.
+- Folge-Chat zuerst: dieses Handover und `re4ct-development-manifest.md` lesen; danach `src/app/api/cron/publish-content/route.ts`, LinkedIn OAuth Callback und die Studio-Schedule-Validierung prüfen.
+
+---
+
+## 2026-12-16 – LinkedIn im Content Studio
+
+- Nutzerhinweis: LinkedIn war nach erfolgreichem OAuth noch nicht als Ziel im Content Generator/Content Studio auswählbar.
+- Ursache: `ContentStudio` typisierte `Account.account_type` ausschließlich als `facebook_page | instagram_professional`; Zielauswahl zeigte nur Facebook/Instagram. Der AI Wizard übergab außerdem fest `['instagram','facebook']` als Plattformkontext.
+- Änderungen:
+  - `src/components/workspace/content-studio.tsx`: `linkedin_member` in Account-Typ aufgenommen; LinkedIn-Logo, LinkedIn-Profil-Label und LinkedIn-Farbfläche in Zielkonto-Auswahl; LinkedIn in der Live-Preview-Auswahl ergänzt.
+  - `src/components/workspace/ai-wizard.tsx`: KI-Generierung erhält jetzt Plattformkontext `instagram, facebook, linkedin`.
+  - `src/app/[locale]/workspace/studio/actions.ts`: geplante Veröffentlichung mit LinkedIn-Ziel wird serverseitig mit `linkedin_publishing_unavailable` abgewiesen. Grund: Der aktuelle Cron-Publisher unterstützt ausschließlich Facebook Pages und Instagram Professional; LinkedIn ist im Connector/OAuth vorhanden, aber noch nicht im Publishing-Worker. LinkedIn-Ziele können als Entwurf gespeichert werden.
+- Keine DB-Migration, keine neuen Dependencies, kein neuer Branch. Änderungen auf `preview/social-connector-ui`.
+- Commits:
+  - `1910188887e666685c0fbec702c42b14c8ea2fae` – Content Studio LinkedIn-Ziel und Preview
+  - `9558839016992e926422fcf209e288fa213f0601` – AI Wizard Plattformkontext
+  - `6610bf6b2c2fc0a039f7fc0c310ef36e1e4edbf8` – LinkedIn Scheduling-Schutz
+- Vercel Preview Deployment `dpl_BNN9DZRfDY7wpCUB5CxzrHsHAwci`: **READY**. Next.js 16.5.1/Turbopack compile erfolgreich; TypeScript erfolgreich in 5.1 s; statische Seitengenerierung gestartet und Build READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen.
+- Preview: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`
+- Noch offen: LinkedIn-Publishing-Adapter im `src/app/api/cron/publish-content/route.ts` implementieren und testen (LinkedIn Posts API, Token scopes/expiry, Text- und Medienbeiträge, externe Post-ID, Retry-/Fehlerzustände). Bis dahin keine LinkedIn-Termine planen; Entwürfe sind möglich.
+- Nächster Schritt: Nutzer prüft LinkedIn im Content Studio: Zielkonto erscheint, ist auswählbar, Live-Preview LinkedIn umschaltbar, Entwurf speichern. Danach Publishing-Adapter als eigener Arbeitsschritt.
+
+---
+
+## 2026-12-16 – Social Connector: kompakte Plattformliste
+
+- Nutzerfeedback zum ersten Dialog-Redesign: Plattform-Cards waren zu dominant, bunte Kantenstreifen wirkten wie generische UI-Elemente, die drei Aktionen waren uneinheitlich. Gewünschte Semantik: Gelb = Verknüpfen, Pink = Entkoppeln, Schwarz = Demnächst; alle Aktionsflächen gleich groß.
+- Umsetzung in `src/components/workspace/social-accounts-dialog.tsx` auf dem bestehenden Branch `preview/social-connector-ui`:
+  - Vier großen Plattform-Cards durch eine kompakte, durchgehende Liste mit schmalen Zeilen ersetzt.
+  - Plattform-Icon und Name links, Beschreibung und Konten-/Aktivstatus darunter, einheitliche Aktion rechts.
+  - Einheitliche Aktionsfläche: 132 × 40 px.
+  - Gelb + LinkSimple-Icon: Verknüpfen.
+  - Pink + LinkBreak-Icon: Entkoppeln.
+  - Schwarz + ClockCountdown-Icon: Demnächst.
+  - Meta-Entkoppeln trennt die Meta-Konten des Workspace; LinkedIn-Entkoppeln entfernt das verknüpfte LinkedIn-Konto. Beide mit Bestätigungsdialog.
+  - Vorhandene Aktivieren/Pausieren/Trennen-Aktionen in der Kontenliste darunter bleiben erhalten.
+  - Keine neuen Dependencies und keine Datenbankänderungen.
+- Build/Preview:
+  - Commit: `0f6c5036b14613d14348567622a0120f2cadb3a9` – `Compact social platforms into uniform action list`.
+  - Vercel Preview Deployment `dpl_7NQJ4EudbV2cw491KyneB4vQHjPL`: **READY**. Next.js 16.5.1/Turbopack Compile erfolgreich (994 ms); TypeScript-Prüfung abgeschlossen; Deployment READY.
+  - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Offen: visueller Browser-/Mobile-Abnahmetest durch den Nutzer. Insbesondere Zeilenabstände, Buttonbreiten auf schmalen Mobilgeräten, Bestätigungsdialoge und tatsächliches Entkoppeln von Meta/LinkedIn prüfen.
+- Preview-Branch-Alias: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`.
+- Nächster Schritt: Nutzer prüft die kompakte Liste; danach gezielt auf Feedback reagieren. Keine Production-Änderung ohne Freigabe.
+
+---
+
+## 2026-12-16 – Social Connector Redesign und Overview-Status
+
+- Nutzerfreigabe: Social-Connector-Dialog visuell an die re4ct-Identität anpassen und den Plattformstatus auf der Workspace-Overview nach einer neuen Verbindung korrekt aktualisieren.
+- Umsetzung auf dem bestehenden Branch `preview/social-connector-ui`; kein neuer Feature-Branch, keine Production-Änderung, keine Datenbankmigration und keine neuen Dependencies.
+- `src/components/workspace/social-accounts-dialog.tsx`:
+  - Dialog visuell neu gestaltet: dunkler Hero-Header, Signalgelb/Pink, kräftige Plattform-Icons, farbige Verbindungszustände und deutlichere Account-Zeilen.
+  - Verbindungsstatus unterscheidet jetzt verbundene und pausierte Konten.
+  - Bestehende Aktionen erhalten: Meta-Verbindung workspaceweit trennen (mit Bestätigung), einzelne Konten aktivieren/pausieren oder trennen (mit Bestätigung).
+  - Modal-Portal, Escape-/Backdrop-Schließen und Body-Scroll-Sperre bleiben erhalten.
+- `src/app/[locale]/workspace/page.tsx`:
+  - LinkedIn wird jetzt korrekt über `account_type='linkedin_member'` erkannt. Zuvor war für LinkedIn `accountType: null` hinterlegt, wodurch die Overview-Kachel nach erfolgreichem OAuth grau blieb.
+  - Statusmodell unterscheidet verknüpft/aktiv (gelb), verknüpft/pausiert (pink) und nicht verknüpft/nicht verfügbar (grau).
+  - Die Overview liest die Social Accounts serverseitig bei jedem dynamischen Seitenaufruf. Der LinkedIn-Callback leitet auf `/workspace` zurück; Pausieren/Trennen revalidiert `/workspace`. Dadurch wird der Status nach Verbindung und Kontenänderungen neu geladen.
+- Build/Preview:
+  - Code-Commits: `16e9e8c0562d19f581b70331782edec76f5f7384` (Dialog-Redesign), `784ff36b6304733993a39db15d8661079f4b9208` (Overview-Status), `67b8bef131c4dfbb1de72bb1bf37a67c0db64596` (Meta-Entkoppeln im Redesign erhalten).
+  - Vercel Preview Deployment `dpl_6comeh7UFeryLtLWz4YyE7R2nPvo` für `67b8bef`: **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich (839 ms), TypeScript erfolgreich (4,3 s), 34/34 statische Seiten generiert; Build abgeschlossen in 12 s.
+  - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen weiter.
+  - Stabiler Preview-Branch-Alias: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`. Das Deployment ist unter `https://re4ct-kc52fi1ai-grospitz-wreck-its-projects.vercel.app` erreichbar.
+- Noch offen: visueller Browser-/Mobile-Abnahmetest durch den Nutzer. Insbesondere Dialog auf Desktop/Mobil, LinkedIn-Kachel nach OAuth, Meta-/LinkedIn-Kontenstatus, Pausieren und Trennen prüfen. Build READY bestätigt Compile/TypeScript, aber keinen manuellen UI-E2E-Test.
+- Nächster Schritt: Preview aufrufen und Social Connector sowie Overview visuell abnehmen. Erst nach Freigabe weitere Plattformen oder Production-Merge angehen.
+
+---
+
+## 2026-12-16 – LinkedIn OAuth Preview-Callback korrigiert
+
+- Nutzer-E2E-Test zeigte: Der Verbindungsdialog lädt auf Preview, der Browser wurde nach LinkedIn-Autorisierung jedoch auf `https://re4ct.app/api/social/linkedin/callback` zurückgeleitet. Damit landete der OAuth-Callback auf Production statt auf der Preview-Route.
+- Ursache bestätigt: In Vercel existierte `LINKEDIN_REDIRECT_URI` nur gemeinsam für Production und Preview; kein Branch-Override war gesetzt.
+- Vercel-Branch-Override erstellt:
+  - Variable: `LINKEDIN_REDIRECT_URI`
+  - Branch: `preview/social-connector-ui`
+  - Wert: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app/api/social/linkedin/callback`
+  - Production-Wert bleibt unverändert.
+- **Noch vom Nutzer in LinkedIn Developer Portal einzutragen:** dieselbe Preview-Callback-URL exakt in die Liste der Authorized redirect URLs aufnehmen. Production-URL `https://re4ct.app/api/social/linkedin/callback` bleibt zusätzlich eingetragen.
+- Danach ist ein neuer Preview-Deployment erforderlich, damit die Branch-Environment-Variable in den Serverless Functions aktiv wird. Erst anschließend OAuth erneut auf dem stabilen Preview-Branch-Alias starten.
+- Der beim fehlgeschlagenen Test sichtbare OAuth-Code in der Browser-URL ist kurzlebig und nicht als Access Token zu behandeln; keine vollständigen Callback-URLs mit `code=` weitergeben oder veröffentlichen.
+- Status: Ursache eingegrenzt und Vercel-Branch-Override angelegt; neuer Build und erneuter OAuth-E2E-Test stehen aus. Keine Änderungen an Production-Code oder Production-Umgebungsvariablen.
+
+---
+
+## 2026-12-16 – LinkedIn OAuth: Datenbankmigration angewendet
+
+- Nutzer hat bestätigt, dass die LinkedIn-App-Produkte und OAuth-Einstellungen eingerichtet sind (inkl. Share on LinkedIn und OpenID Connect).
+- Vor dem Datenbankwechsel wurden die Live-Schemafelder von `social_accounts`, `social_account_tokens`, `social_oauth_states` und `workspace_memberships`, die Check-Constraints sowie der Upsert-Unique-Index geprüft. Die Implementierung passt zu den bestehenden Meta-Strukturen.
+- Supabase-Projekt `re4ct` (`jdtiwgwnxoslrmzewwwn`) ist **ACTIVE_HEALTHY**. Migration erfolgreich angewendet; Supabase führt sie unter Version `20261216102332`, Name `add_linkedin_social_accounts`.
+- Verifiziert: Provider-Constraint erlaubt jetzt `meta` und `linkedin`; Account-Type-Constraint erlaubt `facebook_page`, `instagram_professional` und `linkedin_member`. Bestehende Meta-Werte bleiben erhalten.
+- Migrationsdatei im Branch auf den tatsächlich angewendeten Versionsstempel `20261216102332_add_linkedin_social_accounts.sql` angeglichen; die vorherige Datei mit dem abweichenden Zeitstempel wurde entfernt.
+- **Noch nicht getestet:** echter LinkedIn-OAuth-Login und Speicherung eines verbundenen Profils. Build READY ist kein OAuth-E2E-Nachweis. Publishing-Endpoint und Unternehmensseiten sind weiterhin nicht enthalten.
+- Preview-Branch bleibt `preview/social-connector-ui`; kein Merge nach `main`, keine Production-Veröffentlichung.
+- Nächster Schritt: Preview mit eingeloggtem re4ct-Nutzer öffnen, LinkedIn verbinden und Callback/Profilanzeige prüfen. Bei Fehler den `social_error`-Wert und die Vercel Function Logs auswerten.
+
+---
+
+## 2026-12-16 – LinkedIn: persönliches Profil verbinden (Preview)
+
+- LinkedIn Developer Portal: Nutzer bestätigt, dass das Produkt **Share on LinkedIn** aktiviert ist. Vercel-Variablen `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` und `LINKEDIN_REDIRECT_URI` sind für Preview und Production angelegt; geheime Werte wurden nicht ausgelesen. Der tatsächlich hinterlegte Redirect-URI-Wert konnte wegen Secret-Sichtbarkeit nicht verifiziert werden.
+- Umsetzung auf `preview/social-connector-ui`, keine Änderungen an `main`/Production:
+  - `GET /api/social/linkedin/connect`: Workspace-Mitgliedschaft/Rolle prüfen, einmaligen OAuth-State in `social_oauth_states` speichern, LinkedIn Authorization Code Flow mit `openid profile w_member_social` starten.
+  - `GET /api/social/linkedin/callback`: State einmalig konsumieren, angemeldeten Nutzer und Workspace erneut prüfen, Code serverseitig gegen Access Token tauschen, Profil über `https://api.linkedin.com/v2/userinfo` laden, Token mit AES-256-GCM verschlüsselt in `social_account_tokens` speichern.
+  - LinkedIn-Mitglied wird als `provider='linkedin'`, `account_type='linkedin_member'` in `social_accounts` gespeichert; Reconnect upsertet über Workspace/Provider/Typ/Provider-ID.
+  - Social Connector zeigt LinkedIn als verbindbar; Status, Profilname und Icon werden in der Kontenliste dargestellt. Meta-Verhalten bleibt separat.
+  - Migration `20261216120000_add_linkedin_social_accounts.sql` erweitert Provider- und Account-Type-Constraints.
+- Build: Vercel Preview Deployment `dpl_7aWyoMxPWa948xGMmQCKagqc4gZQ` (**READY**), Commit `119094a2010a2bd5c33624c4c13055aae9af963b`. Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Der erste Build scheiterte ausschließlich an einer zu engen Status-Union im UI; korrigiert im Folgecommit. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben bestehen.
+- Preview: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`.
+- **Noch nicht erledigt:** Migration ist im Repository, aber noch nicht auf Supabase angewendet. LinkedIn-Redirect-URL in der Developer-App muss exakt `https://re4ct.app/api/social/linkedin/callback` (Production) und für Preview die passende Preview-Callback-URL enthalten; tatsächlichen Wert von `LINKEDIN_REDIRECT_URI` prüfen. Anschließend OAuth mit echtem LinkedIn-Konto testen.
+- Einschränkung: Aktuell persönliches Mitgliedsprofil und Share-on-LinkedIn Scope. Unternehmensseiten sind nicht Teil dieses Schritts und benötigen weitere LinkedIn-Produkte/Berechtigungen. Kein Publishing-Endpoint in diesem Schritt.
+- Nächste Schritte: Redirect-URI-Wert/App-Auth-Einstellung verifizieren; Migration in passender Datenbankumgebung anwenden; Preview-OAuth mit Nutzerkonto testen; danach ggf. Publishing-Flow für persönliche Profilposts ergänzen.
+  
+---
+
+## 2026-12-16 – Social Connector: Layering und Verbindungsaktionen (Preview-Folgekorrektur)
+
+- Nutzerfeedback zum ersten Preview: Modal wurde vom sticky Workspace-Header überlagert; verbundene Plattformen zeigten weiterhin „Verbinden“; CTA-Farben entsprachen nicht dem re4ct-Farbschema.
+- Korrekturen in `src/components/workspace/social-accounts-dialog.tsx`:
+  - Modal wird jetzt per React Portal direkt in `document.body` gerendert und nutzt einen hohen Overlay-z-index. Damit liegt es außerhalb des gestapelten Workspace-Content-Kontexts und über dem sticky Header.
+  - Meta-CTA ist zustandsabhängig: bei bestehender Verbindung „Entkoppeln“, bei fehlender Verbindung „Verbinden“.
+  - „Verbinden“ nutzt Gelb (`#ffe500`) mit dunkler Schrift; „Entkoppeln“ nutzt Pink (`#f00078`) mit weißer Schrift; nicht verfügbare Plattformen bleiben deaktiviert in neutralem Grau/Schwarz („Demnächst“).
+  - Vor dem Trennen erscheint eine Bestätigung, die klar benennt, dass alle Facebook- und Instagram-Konten dieses Workspaces getrennt werden.
+- Neue Server Action `disconnectMetaConnection` in `src/app/[locale]/workspace/social-accounts/actions.ts`: prüft angemeldeten Nutzer, Workspace-Mitgliedschaft und Rolle (owner/admin/editor) serverseitig und löscht anschließend alle Meta-Account-Datensätze der beiden unterstützten Account-Typen für genau diesen Workspace. Zugehörige Tokens werden durch den bestehenden FK-CASCADE entfernt. Keine clientseitigen Service-Role-Zugriffe.
+- Build/Preview für Code-Commit `294fa1feeef6da627216e416e9d518b966430269`: Vercel Deployment `dpl_Aoc5Xw3MnoTSZuG1hBFTqxfyoLGh` **READY**. Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben bestehen.
+- Kein Datenbank-Schemawechsel. Noch kein manueller Browser-/Mobile-E2E-Test aus dieser Umgebung; insbesondere Overlay-Verhalten und Entkoppeln nach Nutzerbestätigung bitte in der Preview prüfen.
+- Preview: `https://re4ct-czz00mc6j-grospitz-wreck-its-projects.vercel.app` (Branch-Alias bleibt stabil: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`).
+- Code-Commits: `e2390f1a132f20dd73d72e311d0b2cb7c4f140fd` (Portal/CTA), `294fa1feeef6da627216e416e9d518b966430269` (serverseitiges Entkoppeln).
+- Nächster Schritt: Preview auf Desktop und Mobile prüfen. Erst nach Freigabe nach `main` übernehmen.
+
+---
+
+## 2026-12-16 – Social Connector: Multi-Plattform-UI (Preview)
+
+- Umsetzung auf Branch `preview/social-connector-ui`; keine Änderungen an `main` und keine Production-Veröffentlichung.
+- `src/components/workspace/social-accounts-dialog.tsx` überarbeitet:
+  - Meta wird als gemeinsame Verbindung für Facebook und Instagram dargestellt.
+  - TikTok, YouTube und LinkedIn sind als eigene Plattform-Karten vorbereitet und eindeutig als „In Vorbereitung“ / „Demnächst“ gekennzeichnet.
+  - Verbundene Konten bleiben separat sichtbar und können wie bisher aktiviert, pausiert oder getrennt werden.
+  - Dialogtitel, Status-/Kontenzähler, responsive Karten und klarere CTA-Hierarchie überarbeitet.
+- Wichtig: Dies ist bewusst ein UI-/Preview-Schritt. Nur Meta hat aktuell einen funktionierenden OAuth-Flow. Die anderen Plattform-Karten lösen noch keine Verbindung aus; es wurden keine LinkedIn-/TikTok-/YouTube-OAuth-Routen, API-Berechtigungen oder Publishing-Funktionen vorgetäuscht.
+- Datenbank/Migrationen: keine. Das bestehende Schema erlaubt aktuell ausschließlich `provider='meta'`; vor dem Speichern weiterer Provider muss dieses Schema in einer eigenen Migration erweitert und die jeweiligen OAuth-/Token-Flows umgesetzt werden.
+- Build/Preview: Vercel Preview für Commit `7a163a6293198da23f7129f9885ce6bdaad5ec68` ist **READY** (Deployment `dpl_3HJ6npkx1W9mKmX3qXdSC9sSzUjT`). Next.js 16.5.1/Turbopack: Compile erfolgreich (1,3 s), TypeScript erfolgreich (5,4 s), 32/32 statische Seiten generiert; Build abgeschlossen in 16 s. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bleiben bestehen. Keine separate lokale Lint-Ausführung; kein manueller Browser-/Mobile-E2E-Test aus dieser Umgebung.
+- Code-Commit: `24d77e9f63a5b11bf4b2b53b783a1f719f29a1fd`.
+- Preview-URL: `https://re4ct-p27m1bd3d-grospitz-wreck-its-projects.vercel.app` (Branch-URL: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`). Nach dieser Handover-Ergänzung wird Vercel erneut deployen; die Preview-URL des Branches bleibt der Einstiegspunkt. Nächster Schritt: UI auf Desktop und Mobile prüfen. Erst nach Freigabe den UI-Teil in `main` übernehmen und weitere Provider einzeln technisch anbinden.
+
+---
+
 ## 2026-12-16 – Vorbereitung LinkedIn-Anbindung
 
 - Ziel des nächsten Features: LinkedIn als weitere Social-Plattform in re4ct anbinden. Nutzer sollen ihr LinkedIn-Konto verbinden und beim jeweiligen Content-Piece einfach auswählen können, auf welchen verbundenen Plattformen bzw. Zielkonten der Beitrag erscheinen soll.
