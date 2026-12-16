@@ -32,7 +32,7 @@
   - Die tatsächlichen Video-Codecs werden nicht serverseitig dekodiert; Meta/LinkedIn prüfen die Datei beim Import und können ungeeignete MP4-Codecs/Parameter ablehnen.
   - Signierte R2-URLs haben begrenzte Gültigkeit; Instagram/Meta müssen das Video während des Containerimports abrufen können.
   - Nächster Schritt: zuerst Vercel Preview/Production Buildstatus prüfen, dann mit einem kleinen MP4 (3–10 Sekunden) einen Test je verbundener Plattform ausführen. Fehlerstatus/Logs prüfen und keine Veröffentlichung blind wiederholen.
-- Letzter bekannter Code-Commit: `f887de79e2d7ec46ac7b0bebf191f2832b3a56a6` (`Match video preview aspect ratio`). Folge-Chat: dieses Handover und `re4ct-development-manifest.md` lesen; danach Video-Upload-Flow, `publish-content/route.ts` und Studio prüfen.
+- Letzter bekannter Code-Commit: `24cb9791cc0f3ab3beeb260d3d372ec529d6ae7a` (`Clarify video media controls`). Der letzte erfolgreiche Typecheck und Lint-Fehlschlag stammen aus CI-Run `49792926010` auf dem direkten Vorgänger-Commit `f887de79`; der anschließende UI-only Commit hat nur die Video-Zähleranzeige und den Foto-Button bei vorhandenem Video angepasst und wartet noch auf einen eigenen CI-Lauf. Folge-Chat: dieses Handover und `re4ct-development-manifest.md` lesen; danach Video-Upload-Flow, `publish-content/route.ts` und Studio prüfen.
 
 ---
 
