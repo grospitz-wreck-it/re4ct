@@ -172,10 +172,6 @@ export function AiWizard(){
   setListening(false);
   if(!cooldownDeadlineRef.current)startCaptureTimer();
   dbg('finish-requested');
-  // Prime speech synthesis directly in the tap gesture without audible output.
-  if('speechSynthesis' in window){
-   try{window.speechSynthesis.cancel();const unlock=new SpeechSynthesisUtterance(' ');unlock.lang=locale==='en'?'en-US':'de-DE';window.speechSynthesis.speak(unlock);}catch{}
-  }
  }
  function selectDictationStage(stage:'briefing'|'visual'){
   // Keep the active session bound to its original field; wait for onend before another start.
@@ -213,7 +209,7 @@ export function AiWizard(){
     if(event.error==='not-allowed'||event.error==='service-not-allowed'){
      setMicPermission('denied');
      setMicError('permissionDenied');
-    }else if(event.error!=='aborted'){
+    }else if(event.error!=='aborted'&&!(event.error==='audio-capture'&&finishRequestedRef.current)){
      console.warn('[AI Wizard] SpeechRecognition error:',event.error);
      setMicErrorCode(event.error);
      setMicError('startFailed');
@@ -239,22 +235,10 @@ export function AiWizard(){
     }
     if(finishRequestedRef.current){
      clearPendingDictation();
-     const complete=()=>{
-      ttsFinishedRef.current=true;
-      const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-      setCooldownRemaining(remaining);
-      if(remaining===0)clearCooldown();
-     };
-     if('speechSynthesis' in window){
-      try{
-       const utterance=new SpeechSynthesisUtterance(locale==='en'?'Recording finished.':'Aufnahme beendet.');
-       utterance.lang=locale==='en'?'en-US':'de-DE';
-       utterance.rate=1.15;
-       utterance.onend=complete;
-       utterance.onerror=complete;
-       window.speechSynthesis.speak(utterance);
-      }catch{complete();}
-     }else complete();
+     ttsFinishedRef.current=true;
+     const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+     setCooldownRemaining(remaining);
+     if(remaining===0)clearCooldown();
      return;
     }
     setListening(false);
