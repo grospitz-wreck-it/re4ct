@@ -183,11 +183,11 @@ export function AiWizard(){
   setMicErrorCode(null);
  }
  function runRecognition(target:'briefing'|'visual',lang:string){
-  let recognition=recognitionRef.current;
-  if(!recognition){
-   const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-   if(!Recognition){setMicError('unsupported');return;}
-   recognition=new Recognition();
+  // iOS/WebKit may leave a completed instance unusable. Always create a fresh
+  // SpeechRecognition object for each deliberate recording.
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){setMicError('unsupported');return;}
+  const recognition=new Recognition();
    recognition.onresult=(event)=>{
     const session=dictationRef.current;
     if(!session){dbg('R-orphan');return;}
@@ -234,6 +234,7 @@ export function AiWizard(){
     dbg('end-natural');
     lastEndRef.current=Date.now();
     if(recognitionRef.current!==recognition)return;
+    recognitionRef.current=null;
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
     if(!finishRequestedRef.current){
@@ -248,8 +249,7 @@ export function AiWizard(){
     setListening(false);
     return;
    };
-   recognitionRef.current=recognition;
-  }
+  recognitionRef.current=recognition;
   if(recognitionPhaseRef.current!=='idle'||finishRequestedRef.current){
    dbg('start-blocked-'+recognitionPhaseRef.current);
    return;
