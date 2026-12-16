@@ -1,3 +1,16 @@
+## 2026-12-16 – Erste Performance-Übersicht
+
+- Nutzerauftrag: schlanke Performance-Übersicht in re4ct-CI, zusätzlich Follower-/Abonnenten-Wachstum je Kanal. Batterievisualisierung für spätere Beitrags-Scores: Füllstand von unten nach oben, kontinuierlich 0–100 %, Ampelfarben Rot/Orange/Gelb/Grün. Nutzer bevorzugt einen großen zusammenhängenden Commit statt vieler Einzelcommits.
+- Neue Route: src/app/[locale]/workspace/performance/page.tsx. Lädt verbundene Social Accounts und veröffentlichte Einträge aus content_piece_publications für das aktuelle Workspace.
+- Neue Client-Komponente: src/components/workspace/performance-overview.tsx. Dunkler Charcoal-Hero mit Pink-/Gelb-Akzenten, KPI-Bereich, Follower-Wachstum pro Account, Kanal-Publishing-Übersicht, Liste veröffentlichter Beiträge und Batterie-SVG für künftige Performance-Scores. Zeitraumfilter 7/30/90/365 Tage.
+- Navigation: Desktop-Sidebar und Mobile-Navigation führen nun auf /workspace/performance.
+- Datenwahrheit: Es werden aktuell keine Reichweiten-, Interaktions-, Engagement-, Klick- oder Followerzahlen erfunden. Diese Felder zeigen bis zur Insights-API-Anbindung bewusst einen ausstehenden Status. Kanalbalken zählen nur tatsächliche veröffentlichte Content-Piece-Publikationen im gewählten Zeitraum; das ist keine Performance-Messung.
+- Keine Migration, keine neuen Dependencies, keine neuen Environment-Variablen. Noch keine Meta/LinkedIn Insights-Berechtigungen oder API-Synchronisierung implementiert.
+- Verifikation: GitHub-API-basierte Änderung; kein lokaler Checkout verfügbar, daher kein lokaler Typecheck/Build. CI/Vercel Build nach Commit prüfen. Insbesondere Supabase PostgREST Relation-Filter content_piece.workspace_id und TypeScript-Typen der Joins prüfen.
+- Offene nächste Schritte: Meta OAuth scopes für Insights prüfen/ergänzen (Facebook Page Insights + Instagram Insights), LinkedIn Analytics Product/Scope-Zugang prüfen; Datenmodell für zeitgestempelte Snapshots der Followerstände und Post-Metriken festlegen; danach serverseitige Sync-Jobs und Score-Normalisierung implementieren.
+
+---
+
 ## 2026-12-16 – Einheitlicher Medien-Upload in Studio und Wizard
 
 - Nutzerauftrag: ein gemeinsamer Upload-Einstieg für Foto und Video im Content Studio; Foto-/Video-Anhänge auch im AI Wizard.
