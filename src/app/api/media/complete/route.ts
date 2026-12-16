@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
-import {createR2ReadUrl,deleteR2Object,verifyR2Object,getR2ObjectBytes} from '@/lib/r2';
+import {createR2ReadUrl,deleteR2Object,verifyR2Object,getR2ObjectBytes,getR2ObjectPrefix} from '@/lib/r2';
 import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 import {matchesImageSignature} from '@/lib/media/image-signature';
 
@@ -31,8 +31,8 @@ export async function POST(request:Request){
   if(!allowedByRateLimit)return NextResponse.json({error:'Zu viele Upload-Abschlüsse. Bitte kurz warten.'},{status:429});
   const head=await verifyR2Object(key);
   if(Number(head.ContentLength)!==byteSize||head.ContentType!==mimeType)return NextResponse.json({error:'Die hochgeladene Datei stimmt nicht mit den Angaben überein.'},{status:400});
-  const bytes=await getR2ObjectBytes(key);
-  const validContent=mimeType==='video/mp4'?isMp4(bytes):matchesImageSignature(bytes,mimeType); if(bytes.byteLength!==byteSize||!validContent){
+  const bytes=mimeType==='video/mp4'?await getR2ObjectPrefix(key,16):await getR2ObjectBytes(key);
+  const validContent=mimeType==='video/mp4'?isMp4(bytes):matchesImageSignature(bytes,mimeType); if((mimeType!=='video/mp4'&&bytes.byteLength!==byteSize)||!validContent){
    await deleteR2Object(key);
    return NextResponse.json({error:'Dateiformat und tatsächlicher Dateiinhalt stimmen nicht überein.'},{status:400});
   }
