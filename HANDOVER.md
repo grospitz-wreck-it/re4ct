@@ -171,3 +171,16 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Production-Deployment für `990b44b`: `dpl_4MoXkyzjjWAx6FFymrXnUZ9SDEZG`, **READY**, Alias `https://re4ct.app`.
 - Next.js 16.5.1 Build erfolgreich; TypeScript und statische Seitengenerierung abgeschlossen. Nur bekannte, nicht blockierende npm-Warnungen.
 - Reale iPhone-Verifikation steht aus. Insbesondere prüfen, ob 12-Sekunden-Ende und vorzeitiges Beenden nun ohne `audio-capture` funktionieren. Der Build allein kann iOS/WebKit-Verhalten nicht bestätigen.
+
+
+---
+
+## AI Wizard – Verhindern eines Neustarts nach Aufnahmeende (16.12.2026)
+
+- Nutzerlog zeigte nach `end-natural` unerwartet `go-briefing`, `start`, `audio`: eine zweite Aufnahme wurde aus der Pending-Queue gestartet, obwohl der Wizard bereits beenden sollte.
+- Ursache: Bei einem Recognition-Fehler wird `listening=false` gesetzt, während die Recognition-Phase noch `stopping` ist. Ein erneuter Tap konnte in diesem Zeitfenster bislang eine neue Diktation als `pendingDictationRef` vormerken. Das bisherige `onend` startete diesen Pending-Eintrag anschließend.
+- Korrektur: Während die Recognition nicht `idle` ist, wird ein Startversuch jetzt verworfen statt in eine Warteschlange gelegt. Nach `onend` wird kein Pending-Diktat mehr gestartet; das Ende schließt die Session und beendet den Cooldown-Zyklus.
+- Code-Commit: `e337327552ae2d8f8511ad08cb3359fa23147524` (`Prevent queued dictation restart after natural end`).
+- Production-Deployment: `dpl_7KtL5wit9a37mTaafGggrpRuhwwv`, **READY**, Alias `https://re4ct.app`.
+- Build: Next.js 16.5.1/Turbopack; Compile erfolgreich in 700 ms, TypeScript erfolgreich in 3,4 s, 31/31 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts.
+- iPhone-Laufzeit noch zu testen. Erwartetes Log: Nach `end-natural` darf kein `go-briefing`/zweites `start` mehr erscheinen, bis der Nutzer bewusst erneut auf den Mikrofonbutton tippt.
