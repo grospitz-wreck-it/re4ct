@@ -82,7 +82,7 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
   }catch(e){setMessage(e instanceof Error?e.message:'Upload fehlgeschlagen.');}
   finally{setUploading(false);if(gallery.current)gallery.current.value='';if(camera.current)camera.current.value='';}
  }
- async async function uploadVideoFile(file:File|null){
+ async function uploadVideoFile(file:File|null){
  if(!file||uploading)return;
  if(media.length){setMessage('Ein Video kann nicht mit Bildern kombiniert werden. Bitte entferne zuerst die Bilder.');return;}
  if(file.type!=='video/mp4'||!file.name.toLowerCase().endsWith('.mp4')){setMessage('Bitte eine MP4-Datei auswählen.');return;}
