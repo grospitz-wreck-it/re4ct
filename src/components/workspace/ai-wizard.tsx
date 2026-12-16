@@ -140,7 +140,7 @@ export function AiWizard(){
    setCooldownRemaining(remaining);
    if(remaining===0){
     if(cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
-    if(listening&&!finishRequestedRef.current)requestNaturalEnd();
+    if(recognitionPhaseRef.current!=='idle'&&!finishRequestedRef.current)requestNaturalEnd();
     else if(finishRequestedRef.current&&ttsFinishedRef.current)clearCooldown();
    }
   },100);
@@ -233,6 +233,10 @@ export function AiWizard(){
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
     const pending=pendingDictationRef.current;
+    if(!finishRequestedRef.current&&!pending){
+     finishRequestedRef.current=true;
+     setFinishRequested(true);
+    }
     if(finishRequestedRef.current){
      clearPendingDictation();
      const complete=()=>{
@@ -290,6 +294,7 @@ export function AiWizard(){
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
     recognitionRef.current=null;
+    clearCooldown();
     setListening(false);
     console.warn('[AI Wizard] SpeechRecognition could not start:',error);
     setMicErrorCode(error instanceof Error?error.name:'start');
