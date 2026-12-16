@@ -1016,3 +1016,16 @@
 - Wichtige Präzisierung: `E:aborted` folgt in diesen beiden Folgeaufnahmen auf den manuellen Stop/Abort. Es belegt keinen spontanen Abbruch durch iOS. Der belastbare Fehlerbefund ist: Nach `start audio` fehlen `speech` und Recognition-Ergebnisse.
 - Nächste Entscheidung: keine weiteren Varianten desselben `SpeechRecognition`-Lifecycles. Technisch getrennten Weg evaluieren: `MediaRecorder` plus serverseitige Transkription. Vor Umsetzung klären, wie die Anforderung „Text erscheint live während des Sprechens“ erfüllt werden kann; eine reine Transkription nach Aufnahmeende wäre funktional ein Rückschritt. Diagnoseanzeige bis zum Geräte-Abnahmetest beibehalten.
 - Keine Codeänderung und kein Build in diesem Schritt; nur Testergebnis dokumentiert.
+
+
+## 2026-12-16 – SpeechRecognition-Minimalreproduktion in Production bereitgestellt
+
+- Die zuvor nur lokal verwendete, frameworkfreie Browser-Testseite ist jetzt als statische Datei unter `public/speech-recognition-repro.html` in das Next.js-Projekt integriert.
+- Live-Test-URL: `https://re4ct.app/speech-recognition-repro.html`. Die Datei liegt unter `public/`; der bestehende Proxy-Matcher schließt Pfade mit Dateiendung aus, sodass die Diagnose ohne Workspace-Login erreichbar ist.
+- Die Seite nutzt eine wiederverwendete `SpeechRecognition`-Instanz für bis zu fünf manuell gestartete Aufnahmen, zeigt Live-Transkript und Browser-/Geräteinformationen und protokolliert API-Aufrufe sowie Audio-, Sound-, Speech-, Result-, Fehler-, Fokus- und Visibility-Events. Protokoll kann kopiert oder als NDJSON heruntergeladen werden. Es werden keine Audiodaten gespeichert oder übertragen; die eigentliche Browser-Spracherkennung verwendet weiterhin den nativen Browserdienst.
+- Gegenüber der lokalen Datei: statische Beispiel-/Mac-Logzeilen und lokale `file://`-Angaben wurden entfernt. Das Ereignisprotokoll startet auf der Live-Seite leer und enthält nur Ereignisse der aktuellen Sitzung.
+- Neuer Code-Commit auf `main`: `c499408af6dc14332d68059fde33b4b3a4ca964b`.
+- Mac-Testdatei des Nutzers (`speech-recognition-2026-12-16T07-09-37.124Z.ndjson`): vier Aufnahmen endeten mit `audiostart → audioend → error: network → end`; keine `speechstart`- oder `result`-Events. Fünfter Start wurde manuell gestoppt und endete ohne Audio-/Sprachereignisse. Dieser Befund stammt aus einem lokalen Test und ist kein Test der neuen Production-Seite.
+- Build/Deployment: wird nach dem Handover-Commit über Vercel geprüft. Noch kein Live-Aufruf und kein Geräte-E2E-Test bestätigt.
+- Nächster Schritt: Production-Deployment auf READY prüfen, danach die Live-URL auf Mac und iPhone öffnen und je Gerät einen frischen NDJSON-Log exportieren. Bei Mac-Vergleich den bisherigen lokalen Test nicht mit dem Production-Test vermischen.
+- Folge-Chat: zuerst dieses Handover und `re4ct-development-manifest.md` lesen; danach Deployment für Commit `c499408` prüfen und den Live-Teststatus ergänzen.
