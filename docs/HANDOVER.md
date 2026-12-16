@@ -1,3 +1,19 @@
+## 2026-12-16 – LinkedIn OAuth Preview-Callback korrigiert
+
+- Nutzer-E2E-Test zeigte: Der Verbindungsdialog lädt auf Preview, der Browser wurde nach LinkedIn-Autorisierung jedoch auf `https://re4ct.app/api/social/linkedin/callback` zurückgeleitet. Damit landete der OAuth-Callback auf Production statt auf der Preview-Route.
+- Ursache bestätigt: In Vercel existierte `LINKEDIN_REDIRECT_URI` nur gemeinsam für Production und Preview; kein Branch-Override war gesetzt.
+- Vercel-Branch-Override erstellt:
+  - Variable: `LINKEDIN_REDIRECT_URI`
+  - Branch: `preview/social-connector-ui`
+  - Wert: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app/api/social/linkedin/callback`
+  - Production-Wert bleibt unverändert.
+- **Noch vom Nutzer in LinkedIn Developer Portal einzutragen:** dieselbe Preview-Callback-URL exakt in die Liste der Authorized redirect URLs aufnehmen. Production-URL `https://re4ct.app/api/social/linkedin/callback` bleibt zusätzlich eingetragen.
+- Danach ist ein neuer Preview-Deployment erforderlich, damit die Branch-Environment-Variable in den Serverless Functions aktiv wird. Erst anschließend OAuth erneut auf dem stabilen Preview-Branch-Alias starten.
+- Der beim fehlgeschlagenen Test sichtbare OAuth-Code in der Browser-URL ist kurzlebig und nicht als Access Token zu behandeln; keine vollständigen Callback-URLs mit `code=` weitergeben oder veröffentlichen.
+- Status: Ursache eingegrenzt und Vercel-Branch-Override angelegt; neuer Build und erneuter OAuth-E2E-Test stehen aus. Keine Änderungen an Production-Code oder Production-Umgebungsvariablen.
+
+---
+
 ## 2026-12-16 – LinkedIn OAuth: Datenbankmigration angewendet
 
 - Nutzer hat bestätigt, dass die LinkedIn-App-Produkte und OAuth-Einstellungen eingerichtet sind (inkl. Share on LinkedIn und OpenID Connect).
