@@ -92,3 +92,17 @@
 @media (prefers-reduced-motion: reduce) {
   .studio-module-content .studio-trash-button:hover svg { animation: none; }
 }
+
+
+/* Solid black offset shadows: the complete arcade edge, not only its outline. */
+.studio-module-content .studio-machine-panel,
+.studio-module-content .studio-module-card {
+  box-shadow: 5px 5px 0 #171717 !important;
+}
+.studio-module-content .studio-schedule-fields input[type="date"] {
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
