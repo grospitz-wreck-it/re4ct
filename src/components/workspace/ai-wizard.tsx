@@ -236,28 +236,22 @@ export function AiWizard(){
     if(recognitionRef.current!==recognition)return;
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
-    const pending=pendingDictationRef.current;
-    if(!finishRequestedRef.current&&!pending){
+    if(!finishRequestedRef.current){
      finishRequestedRef.current=true;
      setFinishRequested(true);
     }
-    if(finishRequestedRef.current){
-     clearPendingDictation();
-     ttsFinishedRef.current=true;
-     const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-     setCooldownRemaining(remaining);
-     if(remaining===0)clearCooldown();
-     return;
-    }
+    clearPendingDictation();
+    ttsFinishedRef.current=true;
+    const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+    setCooldownRemaining(remaining);
+    if(remaining===0)clearCooldown();
     setListening(false);
-    if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
+    return;
    };
    recognitionRef.current=recognition;
   }
-  if(recognitionPhaseRef.current!=='idle'){
-   pendingDictationRef.current={target,lang};
-   dbg('wait');
-   setListening(true);
+  if(recognitionPhaseRef.current!=='idle'||finishRequestedRef.current){
+   dbg('start-blocked-'+recognitionPhaseRef.current);
    return;
   }
   const mode=micModeRef.current;
@@ -335,10 +329,7 @@ export function AiWizard(){
   if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
   const lang=locale==='en'?'en-US':'de-DE';
   if(recognitionPhaseRef.current!=='idle'){
-   pendingDictationRef.current={target:dictationStage,lang};
-   dbg('wait');
-   setMicError(null);
-   setListening(true);
+   dbg('start-blocked-'+recognitionPhaseRef.current);
    return;
   }
   runRecognition(dictationStage,lang);
