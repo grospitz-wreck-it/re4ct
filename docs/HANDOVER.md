@@ -1001,4 +1001,4 @@
 - Noch nicht ausgewertet: `abort`, `single`.
 - Neuer Modus `ctx` (einzige neue Variable): vor `start()` wird ein stiller `AudioContext` aktiviert (`resume()`, kurzer Nullpegel-Oszillator) und nach ca. 250 ms geschlossen; erst dann startet die Spracherkennung. Zeile zeigt `ctx-<state>`, `ctx-closed`, bei Fehlern `ctx-err`.
 - Der Test ist ein Experiment. Ein erfolgreicher `AudioContext.resume()` beweist nicht, dass derselbe native Audiopfad wie bei SpeechRecognition verwendet wird.
-- Build/Deployment nach Einbau: noch ausstehend; iPhone-Test des Modus `ctx` steht ebenfalls aus.
+- Erster Vercel-Build nach Einbau schlug im Typecheck fehl: `MIC_MODES`-Union enthielt `ctx` noch nicht, obwohl der `ctx`-Zweig bereits ergänzt war (TS2367). Korrektur: `ctx` in die Modusliste aufgenommen. Korrigierter Build läuft; iPhone-Test steht aus.
