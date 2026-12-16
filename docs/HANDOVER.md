@@ -1,3 +1,16 @@
+## 2026-12-16 – Performance-Übersicht: kompakter Arcade-KPI-Einstieg
+
+- Nutzerfeedback: erster Performance-Entwurf war zu textlastig und langweilig; gewünschte Richtung ist lebendig, spielerisch und farbstark, aber mit vorhandenen Next.js/Tailwind/CSS-Mitteln umsetzbar.
+- `src/components/workspace/performance-overview.tsx`: oberer Bereich neu gestaltet. Erklärungstexte und große Community-Insights-Einleitung entfernt; kompakter Titel mit Zeitraumfilter und vier KPI-Kacheln (Follower gesamt, Follower-Wachstum im Zeitraum, veröffentlichte Posts, aktive Kanäle).
+- Visuelle Sprache: kräftiges Pink/Gelb/Violett/Türkis, asymmetrische Dekorflächen, dicke Konturen, versetzte Schatten, kompakte Typografie. Keine 3D-Assets, keine neue Library und keine zusätzlichen Dependencies.
+- Alle Werte stammen aus den vorhandenen Account-/Snapshot-/Publication-Daten. Reichweite und Engagement werden bewusst nicht als KPIs angezeigt, da diese Daten aktuell nicht zuverlässig verfügbar sind.
+- Unterhalb bleiben die bestehenden Kanalverläufe, Plattformübersicht und veröffentlichten Beiträge erhalten.
+- Keine Migration, keine Environment-Änderung, keine Social-API-Änderung.
+- Verifikation: kein lokaler Checkout verfügbar; Lint/Typecheck/Build konnten in dieser Umgebung nicht lokal ausgeführt werden. Nach Push GitHub CI und Cloudflare-/Vercel-Build prüfen; mobile Ansicht in Production visuell abnehmen.
+- Nächster Schritt: tatsächliche KPI-Daten und mobile Darstellung auf iPhone prüfen; anschließend bei Bedarf Abstände/Typografie feinjustieren.
+
+---
+
 ## 2026-12-16 – LinkedIn-Verbindung vorübergehend auf Basisrechte zurückgestellt
 
 - Nutzerauftrag: LinkedIn zunächst wieder verbinden können, bevor die zusätzlichen API-/Analytics-Produktanträge geklärt sind.
