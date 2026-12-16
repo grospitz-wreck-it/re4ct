@@ -131,6 +131,20 @@ export function AiWizard(){
   finishRequestedRef.current=false;
   ttsFinishedRef.current=false;
  }
+ function startCaptureTimer(){
+  if(cooldownIntervalRef.current)window.clearInterval(cooldownIntervalRef.current);
+  cooldownDeadlineRef.current=Date.now()+12000;
+  setCooldownRemaining(12);
+  cooldownIntervalRef.current=window.setInterval(()=>{
+   const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+   setCooldownRemaining(remaining);
+   if(remaining===0){
+    if(cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
+    if(listening&&!finishRequestedRef.current)requestNaturalEnd();
+    else if(finishRequestedRef.current&&ttsFinishedRef.current)clearCooldown();
+   }
+  },100);
+ }
  function resetDictation(){
   startTokenRef.current+=1;
   clearPendingDictation();
@@ -156,14 +170,7 @@ export function AiWizard(){
   ttsFinishedRef.current=false;
   setFinishRequested(true);
   setListening(false);
-  cooldownDeadlineRef.current=Date.now()+12000;
-  setCooldownRemaining(12);
-  if(cooldownIntervalRef.current)window.clearInterval(cooldownIntervalRef.current);
-  cooldownIntervalRef.current=window.setInterval(()=>{
-   const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-   setCooldownRemaining(remaining);
-   if(remaining===0&&cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
-  },100);
+  if(!cooldownDeadlineRef.current)startCaptureTimer();
   dbg('finish-requested');
   // Prime speech synthesis directly in the tap gesture without audible output.
   if('speechSynthesis' in window){
@@ -276,6 +283,7 @@ export function AiWizard(){
    }
    try{
     dbg('go-'+target+(mode==='stop'?'':'-'+mode));
+    startCaptureTimer();
     recognition.start();
     setListening(true);
    }catch(error){
@@ -474,8 +482,8 @@ export function AiWizard(){
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onClick={toggleDictation} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105':'')+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
-          {finishRequested&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full -rotate-90"><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeOpacity=".16" strokeWidth="2.5" strokeDasharray="1 4"/><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 4" style={{animation:'wizardCooldown 12s linear forwards'}}/></svg>}
+         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onClick={toggleDictation} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(listening?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
+          {(listening||finishRequested)&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full -rotate-90"><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeOpacity=".10" strokeWidth="2.5" strokeDasharray="1 4"/><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 4" style={{animation:'wizardCooldown 12s linear forwards'}}/></svg>}
           {listening&&!finishRequested&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}
           <span className={'relative z-10 transition-opacity duration-500 '+(finishRequested?'opacity-0':'opacity-100')}><Microphone size={listening?30:36} weight="fill"/></span>
           {!listening&&!finishRequested&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}
