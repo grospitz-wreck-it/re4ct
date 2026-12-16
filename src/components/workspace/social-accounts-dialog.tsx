@@ -5,7 +5,7 @@ import {createPortal} from 'react-dom';
 import {useRouter} from 'next/navigation';
 import {
   FacebookLogo,InstagramLogo,LinkSimple,X,Check,CheckCircle,XCircle,
-  ArrowSquareOut,PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo
+  PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo,LinkBreak,ClockCountdown
 } from '@phosphor-icons/react';
 import {
   disconnectMetaConnection,disconnectSocialAccount,setSocialAccountEnabled
@@ -152,62 +152,62 @@ export function SocialAccountsDialog({
               <span className="rounded-full bg-[#ffe500] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.08em] text-black">Connect your world</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {platforms.map(({key,label,detail,Icon,iconClass,iconBg,accent,available})=>{
+            <div className="overflow-hidden rounded-[22px] border border-black/10 bg-white">
+              {platforms.map(({key,label,detail,Icon,iconClass,iconBg,available},index)=>{
                 const platformAccounts=key==='meta'?metaAccounts:key==='linkedin'?linkedinAccounts:[];
                 const connected=platformAccounts.length>0;
-                const enabled=platformAccounts.some(account=>account.is_enabled);
-                return <article
+                const enabledCount=platformAccounts.filter(account=>account.is_enabled).length;
+                const pausedCount=platformAccounts.length-enabledCount;
+                const connectHref=key==='meta'?'/api/social/meta/connect':'/api/social/linkedin/connect';
+                const unlinkAccount=key==='linkedin'?platformAccounts[0]:null;
+                return <div
                   key={key}
-                  className={
-                    'group relative isolate overflow-hidden rounded-[24px] border p-4 transition duration-200 sm:p-5 '+
-                    (connected
-                      ?'border-[#f00078]/25 bg-[#fff4f9] shadow-[0_5px_18px_rgba(240,0,120,.07)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(240,0,120,.11)]'
-                      :available
-                        ?'border-black/10 bg-white shadow-[0_4px_18px_rgba(20,20,20,.045)] hover:-translate-y-0.5 hover:border-[#ffe500] hover:shadow-[0_12px_28px_rgba(20,20,20,.08)]'
-                        :'border-black/[.06] bg-[#f5f4f0]')}
+                  className={'flex min-h-[76px] items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 '+(index?'border-t border-black/[.07]':'')}
                 >
-                  {connected&&<div aria-hidden="true" className={'pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r '+accent}/>}
-                  <div className="flex items-start gap-3">
-                    <div className={'relative grid size-[54px] shrink-0 place-items-center rounded-[18px] shadow-sm '+iconBg}>
-                      <Icon size={29} weight="fill" className={iconClass}/>
-                      {connected&&<span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full border-[3px] border-[#fff4f9] bg-[#f00078] text-white"><Check size={12} weight="bold"/></span>}
-                    </div>
-                    <div className="min-w-0 flex-1 pt-0.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-[15px] font-black tracking-[-.025em]">{label}</h4>
-                        {connected
-                          ?<span className={'rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-[.08em] '+(enabled?'bg-[#e5fff2] text-[#087a4b]':'bg-[#fff0c2] text-[#8a5a00]')}>{enabled?'Verbunden':'Pausiert'}</span>
-                          :!available
-                            ?<span className="rounded-full bg-black/[.06] px-2 py-1 text-[8px] font-black uppercase tracking-[.08em] text-black/40">In Vorbereitung</span>
-                            :<span className="rounded-full bg-[#fff7c2] px-2 py-1 text-[8px] font-black uppercase tracking-[.08em] text-black/65">Bereit zum Verbinden</span>}
-                      </div>
-                      <p className="mt-1 text-[11px] font-medium text-black/45">{detail}</p>
-                      {connected&&<p className="mt-2 text-[10px] font-bold text-black/55">{platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabled?'einsatzbereit':'aktuell pausiert'}</p>}
-                    </div>
+                  <div className={'grid size-11 shrink-0 place-items-center rounded-[15px] '+iconBg}>
+                    <Icon size={25} weight="fill" className={iconClass}/>
                   </div>
-
-                  <div className="mt-4 flex min-h-10 items-center justify-between gap-3 border-t border-black/[.07] pt-3">
-                    <p className="text-[10px] font-medium text-black/40">
-                      {connected?'Verbindung eingerichtet':available?'Einmal verbinden, Konten übernehmen':'Wird als Nächstes ergänzt'}
-                    </p>
-                    {available&&canManage&&!connected
-                      ?<a href={key==='meta'?'/api/social/meta/connect':'/api/social/linkedin/connect'} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#ffe500] px-4 text-[10px] font-black text-black shadow-[0_3px_0_rgba(0,0,0,.12)] transition hover:-translate-y-0.5 hover:bg-[#ffed36] hover:shadow-[0_5px_0_rgba(0,0,0,.12)]">
-                        <LinkSimple size={14} weight="bold"/>Verbinden<ArrowSquareOut size={12} weight="bold"/>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-[13px] font-black tracking-[-.02em] sm:text-sm">{label}</h4>
+                      {connected&&<span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#087a4b]">
+                        <CheckCircle size={13} weight="fill"/>Verknüpft
+                      </span>}
+                    </div>
+                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]">{detail}</p>
+                    {connected&&<p className="mt-1 text-[9px] font-semibold text-black/50">
+                      {platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabledCount} aktiv{pausedCount>0?' · '+pausedCount+' pausiert':''}
+                    </p>}
+                  </div>
+                  {connected
+                    ?key==='meta'&&canManage
+                      ?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
+                        <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                          <LinkBreak size={15} weight="bold"/>Entkoppeln
+                        </button>
+                      </form>
+                      :key==='linkedin'&&canManage&&unlinkAccount
+                        ?<form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
+                          <input type="hidden" name="account_id" value={unlinkAccount.id}/>
+                          <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                            <LinkBreak size={15} weight="bold"/>Entkoppeln
+                          </button>
+                        </form>
+                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078]/10 px-3 text-[10px] font-black text-[#d9006c]">
+                          <CheckCircle size={15} weight="fill"/>Verknüpft
+                        </span>
+                    :available&&canManage
+                      ?<a href={connectHref} className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
+                        <LinkSimple size={15} weight="bold"/>Verknüpfen
                       </a>
-                      :connected
-                        ?key==='meta'&&canManage
-                          ?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
-                            <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#f00078] px-3 text-[9px] font-black text-white transition hover:bg-[#d9006c]"><X size={12} weight="bold"/>Entkoppeln</button>
-                          </form>
-                          :<span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#087a4b]"><CheckCircle size={16} weight="fill"/>Verknüpft</span>
-                        :!available
-                          ?<span className="inline-flex h-9 items-center rounded-full bg-black/[.06] px-3 text-[9px] font-bold text-black/35">Demnächst</span>
-                          :!canManage
-                            ?<span className="text-[10px] font-semibold text-black/35">Keine Berechtigung</span>
-                            :null}
-                  </div>
-                </article>;
+                      :!available
+                        ?<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-3 text-[10px] font-black text-white">
+                          <ClockCountdown size={15} weight="bold"/>Demnächst
+                        </span>
+                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-black/[.06] px-3 text-[10px] font-bold text-black/40">
+                          <XCircle size={15}/>Keine Rechte
+                        </span>}
+                </div>;
               })}
             </div>
 
