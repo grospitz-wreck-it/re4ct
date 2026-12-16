@@ -206,6 +206,14 @@ export function AiWizard(){
     dbg('E:'+event.error);
     recognitionPhaseRef.current='stopping';
     setListening(false);
+    if(finishRequestedRef.current){
+     ttsFinishedRef.current=true;
+     const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+     setCooldownRemaining(remaining);
+     if(remaining===0)clearCooldown();
+    }else if(event.error!=='aborted'){
+     clearCooldown();
+    }
     if(event.error==='not-allowed'||event.error==='service-not-allowed'){
      setMicPermission('denied');
      setMicError('permissionDenied');
