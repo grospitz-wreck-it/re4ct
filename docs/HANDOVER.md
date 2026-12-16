@@ -1,3 +1,22 @@
+## 2026-12-16 – Performance-Dashboard visuell und funktional an Referenz angenähert
+
+- Nutzerfeedback: Das bisherige Dashboard entsprach der Vorlage nur in der groben Anordnung. Gewünscht sind deutlich mehr Icons, Plattformkennzeichen, Diagrammdetails, Tabellen, kräftige re4ct-Farben und ein vollständiger Dashboard-Eindruck.
+- src/components/workspace/performance-overview.tsx umfassend überarbeitet:
+  - KPI-Zeile mit Followern, Reichweite, Interaktionen und Beiträgen; fehlende Insights werden in der Oberfläche mit 0 dargestellt.
+  - Re4ct-Pink/Gelb sowie ergänzende re4ct-Akzentfarben für plattformunabhängige Elemente; Plattformfarben und eigene Phosphor-Icons für Instagram, Facebook und LinkedIn.
+  - Community-Wachstum als dauerhaft sichtbares SVG-Liniendiagramm mit Achsen, Gitternetz, Datumslabels, Linien und Legende. Ohne Messwerte bleibt die Kurve bei 0 statt eine leere Platzhalterfläche zu zeigen.
+  - Community-Mix als Donut mit Gesamtzahl, Plattform-Icons, Followerzahlen und Prozentanteilen; Nullwerte bleiben sichtbar.
+  - Veröffentlichungen als gruppiertes Balkendiagramm mit Plattformfarben, Icons, Zeitintervallen und Summen.
+  - Top-Beiträge als eigener Bereich; bis Insights vorhanden sind, werden Beiträge nicht fälschlich nach Engagement gerankt. Der leere Zustand ist gestaltet.
+  - Letzte Beiträge als kompakte Tabelle mit Plattform-Icons, Datum sowie Reichweite/Interaktionen/Engagement (bis Insights verfügbar sind: 0).
+  - Responsives Layout für schmale und breite Displays; keine neue Chart-Library oder Dependency.
+- Die Datenabfrage und vorhandenen Supabase-Fehler werden nicht verschleiert: Ein Quellenfehler wird weiterhin dezent angezeigt, die Oberfläche bleibt dennoch mit 0-Werten und Diagrammen benutzbar. Datenbank/API-Abfragen und Metrik-Sync wurden in diesem Schritt nicht geändert.
+- Keine Migration, keine Environment-Änderung, keine neue Dependency.
+- Verifikation: Quelltext auf Basis des letzten bestätigten main-Commits ec72148177048bc49db19902349cf49cc5df46a8 geändert. In dieser Umgebung kein lokaler Repo-Checkout und daher kein lokaler Lint/Typecheck/Build. GitHub/Vercel-Checks nach Push prüfen; insbesondere Phosphor-Icon-Exports und responsive Darstellung kontrollieren.
+- Nächster Schritt: Buildstatus abwarten, Performance-Seite in Desktop und Mobile prüfen und danach Datenquellenfehler separat anhand der Supabase-Abfrage diagnostizieren.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: Buildfehler durch nicht verfügbares Icon behoben
 
 - Vercel-Produktionsbuild für Commit 137f608 meldete, dass `Layers` nicht aus `@phosphor-icons/react` exportiert wird.
