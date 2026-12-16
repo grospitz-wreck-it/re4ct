@@ -70,6 +70,12 @@ export function AiWizard(){
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
  const [listening,setListening]=useState(false);
+ const [finishRequested,setFinishRequested]=useState(false);
+ const [cooldownRemaining,setCooldownRemaining]=useState(0);
+ const finishRequestedRef=useRef(false);
+ const cooldownDeadlineRef=useRef(0);
+ const cooldownIntervalRef=useRef<ReturnType<typeof setInterval>|null>(null);
+ const ttsFinishedRef=useRef(false);
  const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
  const [micErrorCode,setMicErrorCode]=useState<string|null>(null);
@@ -117,10 +123,18 @@ export function AiWizard(){
  function cycleMicMode(){const next=MIC_MODES[(MIC_MODES.indexOf(micModeRef.current)+1)%MIC_MODES.length];micModeRef.current=next;setMicMode(next);micDebugRef.current=[];setMicDebug('');}
  function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-26);setMicDebug(micDebugRef.current.join(' '));}
  function clearPendingDictation(){pendingDictationRef.current=null;}
+ function clearCooldown(){
+  if(cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
+  cooldownDeadlineRef.current=0;
+  setCooldownRemaining(0);
+  setFinishRequested(false);
+  finishRequestedRef.current=false;
+  ttsFinishedRef.current=false;
+ }
  function resetDictation(){
-  // Hard reset only when the wizard closes/unmounts. abort() releases asynchronously on iOS.
   startTokenRef.current+=1;
   clearPendingDictation();
+  clearCooldown();
   const old=recognitionRef.current;
   recognitionRef.current=null;
   dictationRef.current=null;
@@ -129,26 +143,38 @@ export function AiWizard(){
   dbg('reset');
   if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}
  }
- function stopDictation(){
+ function finishCooldownIfReady(){
+  if(cooldownRemaining<=0&&ttsFinishedRef.current){
+   clearCooldown();
+   setListening(false);
+  }
+ }
+ function requestNaturalEnd(){
+  if(finishRequestedRef.current||recognitionPhaseRef.current==='idle')return;
   clearPendingDictation();
-  const recognition=recognitionRef.current;
-  if(!recognition||recognitionPhaseRef.current==='idle'||recognitionPhaseRef.current==='stopping')return;
-  recognitionPhaseRef.current='stopping';
+  finishRequestedRef.current=true;
+  ttsFinishedRef.current=false;
+  setFinishRequested(true);
   setListening(false);
-  // TEMPORARY experiment (see micMode): abort() ends the recording at once; the transcript is already written live.
-  startTokenRef.current+=1;
-  const abortMode=micModeRef.current==='abort';
-  dbg(abortMode?'abort':'stop');
-  try{if(abortMode)recognition.abort();else recognition.stop();}
-  catch(error){
-   console.warn('[AI Wizard] SpeechRecognition stop failed:',error);
-   try{recognition.abort();}catch{}
+  cooldownDeadlineRef.current=Date.now()+12000;
+  setCooldownRemaining(12);
+  if(cooldownIntervalRef.current)window.clearInterval(cooldownIntervalRef.current);
+  cooldownIntervalRef.current=window.setInterval(()=>{
+   const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+   setCooldownRemaining(remaining);
+   if(remaining===0&&cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
+  },100);
+  dbg('finish-requested');
+  // Prime speech synthesis directly in the tap gesture without audible output.
+  if('speechSynthesis' in window){
+   try{window.speechSynthesis.cancel();const unlock=new SpeechSynthesisUtterance(' ');unlock.lang=locale==='en'?'en-US':'de-DE';window.speechSynthesis.speak(unlock);}catch{}
   }
  }
  function selectDictationStage(stage:'briefing'|'visual'){
   // Keep the active session bound to its original field; wait for onend before another start.
   clearPendingDictation();
-  if(recognitionPhaseRef.current==='starting'||recognitionPhaseRef.current==='active')stopDictation();
+  if(recognitionPhaseRef.current==='starting'||recognitionPhaseRef.current==='active'){requestNaturalEnd();return;}
+  if(finishRequestedRef.current)return;
   setDictationStage(stage);
   setMicError(null);
   setMicErrorCode(null);
@@ -194,13 +220,33 @@ export function AiWizard(){
    recognition.onspeechend=()=>dbg('speech-end');
    recognition.onspeechstart=()=>dbg('speech');
    recognition.onend=()=>{
-    dbg('end');
+    dbg('end-natural');
     lastEndRef.current=Date.now();
     if(recognitionRef.current!==recognition)return;
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
-    setListening(false);
     const pending=pendingDictationRef.current;
+    if(finishRequestedRef.current){
+     clearPendingDictation();
+     const complete=()=>{
+      ttsFinishedRef.current=true;
+      const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
+      setCooldownRemaining(remaining);
+      if(remaining===0)clearCooldown();
+     };
+     if('speechSynthesis' in window){
+      try{
+       const utterance=new SpeechSynthesisUtterance(locale==='en'?'Recording finished.':'Aufnahme beendet.');
+       utterance.lang=locale==='en'?'en-US':'de-DE';
+       utterance.rate=1.15;
+       utterance.onend=complete;
+       utterance.onerror=complete;
+       window.speechSynthesis.speak(utterance);
+      }catch{complete();}
+     }else complete();
+     return;
+    }
+    setListening(false);
     if(pending){clearPendingDictation();runRecognition(pending.target,pending.lang);}
    };
    recognitionRef.current=recognition;
@@ -213,7 +259,7 @@ export function AiWizard(){
   }
   const mode=micModeRef.current;
   recognition.lang=lang;
-  recognition.continuous=mode!=='single';
+  recognition.continuous=false;
   recognition.interimResults=true;
   dictationRef.current={target,text:''};
   recognitionPhaseRef.current='starting';
@@ -280,7 +326,7 @@ export function AiWizard(){
   doStart();
  }
  function startDictation(){
-  if(listening)return;
+  if(listening||finishRequestedRef.current)return;
   if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
   const lang=locale==='en'?'en-US':'de-DE';
   if(recognitionPhaseRef.current!=='idle'){
@@ -293,7 +339,8 @@ export function AiWizard(){
   runRecognition(dictationStage,lang);
  }
  function toggleDictation(){
-  if(listening)stopDictation();
+  if(finishRequestedRef.current)return;
+  if(listening)requestNaturalEnd();
   else startDictation();
  }
  function removeSelectedFile(index:number){setSelectedFiles(current=>current.filter((_,i)=>i!==index));setActiveFileIndex(null);}
@@ -408,6 +455,7 @@ export function AiWizard(){
   <button type="button" onClick={()=>setOpen(true)} aria-label="re4ct Wizard öffnen" className="fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-5 z-[60] inline-flex h-14 items-center gap-2.5 rounded-full border border-white/60 bg-[#171717] px-5 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]">
    <span className="grid size-8 place-items-center rounded-full bg-[#ffe500] text-[#171717]"><MagicWand size={18} weight="fill"/></span><span>Wizard</span><Sparkle size={15} weight="fill" className="text-[#ff7db8]"/>
   </button>
+  <style jsx global>{`@keyframes wizardCooldown{from{stroke-dasharray:1 4;stroke-dashoffset:0}to{stroke-dasharray:1 4;stroke-dashoffset:420}}`}</style>
   <Dialog.Root open={open} onOpenChange={next=>{if(!next)resetDictation();setOpen(next);}}>
    <Dialog.Portal>
     <Dialog.Overlay className="fixed inset-0 z-[70] bg-[#171717]/45 backdrop-blur-sm"/>
@@ -419,13 +467,19 @@ export function AiWizard(){
         <span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{dictationStage==='briefing'?(locale==='en'?'Post':'Dein Post'):(locale==='en'?'Image description':'Bildbeschreibung')}</span>
        </div>
        <textarea value={dictationStage==='briefing'?input:visualPrompt} onChange={e=>{if(dictationStage==='briefing')setInput(e.target.value);else setVisualPrompt(e.target.value);if(error||result)reset();}} rows={4} maxLength={dictationStage==='briefing'?8000:3000} placeholder={dictationStage==='briefing'?t('briefingPlaceholder'):t('visualPromptPlaceholder')} className="h-36 w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
+       {finishRequested&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Finishing recording … '+cooldownRemaining+'s':'Aufnahme wird beendet … '+cooldownRemaining+' s'}</p>}
       </div>
         {selectedFiles.length>0&&<div className="w-full min-w-0"><div ref={thumbListRef} onPointerMove={moveThumbPointer} onPointerUp={endThumbPointer} onPointerCancel={endThumbPointer} className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}}>{selectedFiles.map((file,index)=><div key={file.name+file.lastModified+file.size+index} data-thumb-index={index} draggable onDragStart={e=>beginMouseThumbDrag(e,index)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseThumb(e,index)} onPointerDown={e=>beginThumbPointer(e,index)} onContextMenu={e=>e.preventDefault()} className={'relative size-[68px] min-w-[68px] shrink-0 select-none overflow-visible rounded-xl border-2 bg-white transition '+(activeFileIndex===index?'border-[#ff2e93] shadow-[0_0_0_2px_rgba(255,46,147,.12)]':'border-transparent')}><button type="button" onClick={()=>{if(suppressThumbClick.current){suppressThumbClick.current=false;return;}setActiveFileIndex(activeFileIndex===index?null:index);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveFileIndex(activeFileIndex===index?null:index);}}} aria-label={locale==='en'?'Select image '+(index+1):'Bild '+(index+1)+' auswählen'} className="size-full overflow-hidden rounded-[9px] bg-white"><img src={filePreviewUrls[index]} alt={file.name} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">{index+1}</span><span className="absolute left-1 top-1 rounded bg-white/90 p-1 text-black/50"><DotsSixVertical size={12}/></span></button>{activeFileIndex===index&&<button type="button" aria-label={locale==='en'?'Remove image':'Bild entfernen'} onClick={()=>removeSelectedFile(index)} className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full border-2 border-white bg-[#e53935] text-white shadow-md"><Trash size={12} weight="bold"/></button>}</div>)}</div></div>}
       <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={listening?t('microphoneStop'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening} onClick={toggleDictation} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105 bg-[#ff2e93] text-white shadow-[0_0_0_12px_rgba(255,46,147,.12),0_12px_35px_rgba(233,22,123,.3)]':'bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] hover:scale-[1.03]')}><span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{listening&&Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span><Microphone size={listening?30:36} weight="fill" className="relative z-10"/>{!listening&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}</button>
+         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onClick={toggleDictation} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full bg-[#171717] text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-transform duration-150 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(listening?'scale-105':'')+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
+          {finishRequested&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full -rotate-90"><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeOpacity=".16" strokeWidth="2.5" strokeDasharray="1 4"/><circle cx="56" cy="56" r="51" fill="none" stroke="#ffe500" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 4" style={{animation:'wizardCooldown 12s linear forwards'}}/></svg>}
+          {listening&&!finishRequested&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}
+          <span className={'relative z-10 transition-opacity duration-500 '+(finishRequested?'opacity-0':'opacity-100')}><Microphone size={listening?30:36} weight="fill"/></span>
+          {!listening&&!finishRequested&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}
+         </button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!(dictationStage==='briefing'?input.trim():visualPrompt.trim())} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
         <div className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#171717] p-1.5 shadow-[0_6px_18px_rgba(20,16,10,.16)]" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
