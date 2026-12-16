@@ -87,20 +87,6 @@ export function AiWizard(){
   mediaStreamRef.current=null;
  },[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
- useEffect(()=>{
-  if(!open)return;
-  setMicPermission('unknown');
-  let cancelled=false;
-  let permissionStatus:PermissionStatus|undefined;
-  if(!navigator.permissions?.query)return;
-  navigator.permissions.query({name:'microphone' as PermissionName}).then(status=>{
-   if(cancelled)return;
-   permissionStatus=status;
-   setMicPermission(status.state as MicPermission);
-   status.onchange=()=>setMicPermission(status.state as MicPermission);
-  }).catch(()=>setMicPermission('unknown'));
-  return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
- },[open]);
  function reset(){setResult(null);setError(null);}
  function clearRecordingTimer(){
   if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}
@@ -349,7 +335,7 @@ export function AiWizard(){
        </div>
        <textarea value={dictationStage==='briefing'?input:visualPrompt} onChange={e=>{if(dictationStage==='briefing')setInput(e.target.value);else setVisualPrompt(e.target.value);if(error||result)reset();}} rows={4} maxLength={dictationStage==='briefing'?8000:3000} placeholder={dictationStage==='briefing'?t('briefingPlaceholder'):t('visualPromptPlaceholder')} className="h-36 w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
        {recordingStatus==='recording'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Recording … '+recordingSeconds+'s':'Aufnahme läuft … '+recordingSeconds+' s'}</p>}
-        {recordingStatus==='transcribing'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Transcribing recording …':'Aufnahme wird transkribiert …'}</p>}</p>}
+        {recordingStatus==='transcribing'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Transcribing recording …':'Aufnahme wird transkribiert …'}</p>}
       </div>
         {selectedFiles.length>0&&<div className="w-full min-w-0"><div ref={thumbListRef} onPointerMove={moveThumbPointer} onPointerUp={endThumbPointer} onPointerCancel={endThumbPointer} className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}}>{selectedFiles.map((file,index)=><div key={file.name+file.lastModified+file.size+index} data-thumb-index={index} draggable onDragStart={e=>beginMouseThumbDrag(e,index)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseThumb(e,index)} onPointerDown={e=>beginThumbPointer(e,index)} onContextMenu={e=>e.preventDefault()} className={'relative size-[68px] min-w-[68px] shrink-0 select-none overflow-visible rounded-xl border-2 bg-white transition '+(activeFileIndex===index?'border-[#ff2e93] shadow-[0_0_0_2px_rgba(255,46,147,.12)]':'border-transparent')}><button type="button" onClick={()=>{if(suppressThumbClick.current){suppressThumbClick.current=false;return;}setActiveFileIndex(activeFileIndex===index?null:index);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveFileIndex(activeFileIndex===index?null:index);}}} aria-label={locale==='en'?'Select image '+(index+1):'Bild '+(index+1)+' auswählen'} className="size-full overflow-hidden rounded-[9px] bg-white"><img src={filePreviewUrls[index]} alt={file.name} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">{index+1}</span><span className="absolute left-1 top-1 rounded bg-white/90 p-1 text-black/50"><DotsSixVertical size={12}/></span></button>{activeFileIndex===index&&<button type="button" aria-label={locale==='en'?'Remove image':'Bild entfernen'} onClick={()=>removeSelectedFile(index)} className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full border-2 border-white bg-[#e53935] text-white shadow-md"><Trash size={12} weight="bold"/></button>}</div>)}</div></div>}
       <div className="mt-4 flex flex-col items-center gap-3">
