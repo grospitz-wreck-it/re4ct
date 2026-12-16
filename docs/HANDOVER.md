@@ -975,3 +975,22 @@
 - Testablauf: (1) normal (ohne Parameter) zwei Aufnahmen im selben Feld, Zeile sichern, dabei in der zweiten Aufnahme 5–10 s sprechen; (2) mit `?micmode=abort` wiederholen, Zeile sichern. Erst danach über eine Lösung entscheiden.
 - `getUserMedia()` bewusst zurückgestellt (zusätzliche Berechtigungs-/Lifecycle-Komplexität, beweist keine Wirkung auf die Web-Speech-Audioverarbeitung).
 - Temporär: Diagnosezeile und `?micmode=abort` nach Abschluss der Untersuchung entfernen.
+
+
+## AI Wizard – Diktat: Testmodi in der Diagnosezeile (2026-12-16)
+
+### Ausgangsbefund
+- Der URL-Schalter `?micmode=abort` war auf dem iPhone nicht wirksam: die Diagnose zeigte weiterhin `stop`. Ein Stop-vs-Abort-Vergleich lag daher nicht vor.
+- Zwei Aufnahmen direkt hintereinander: Die zweite endet nach `start audio` mit `E:aborted`, ohne `speech` oder `R…`. Nach kurzem Bildschirm-Aus/An funktionierte eine Folgeaufnahme wieder. Das ist ein beobachteter Zusammenhang, kein Beweis für die Ursache.
+
+### Temporäre Teststeuerung
+- Die URL-Abfrage wurde durch einen antippbaren Schalter in der grauen Diagnosezeile ersetzt. Tippen wechselt zyklisch `stop → abort → delay → gum → single → stop`; der aktive Modus steht als `[modus]` am Zeilenanfang.
+- `stop`: bisheriges Verhalten; `abort`: `abort()` statt `stop()`; `delay`: Folgeaufnahme frühestens 3 Sekunden nach dem letzten `end`; `gum`: `getUserMedia({audio:true})` öffnen und Track vor Web-Speech-Start wieder freigeben; `single`: `continuous=false`.
+- Die Modi verändern gezielt den Testablauf. Insbesondere `delay` und `gum` rufen `recognition.start()` zeitversetzt bzw. in einem Promise-Callback auf und können dadurch selbst iOS-spezifisches Verhalten beeinflussen. `gum` ist ein Experiment, keine empfohlene Produktionslösung.
+- Ein Start-Token verwirft verzögerte Starts nach Stop, Reset oder Unmount; keine Aufnahme darf nach dem Schließen des Wizards nachträglich starten.
+
+### Testablauf
+- Je Modus: Modus zuerst antippen, erste Aufnahme 5–10 Sekunden sprechen und beenden; direkt danach zweite Aufnahme 5–10 Sekunden sprechen. Gesamte Diagnosezeile sichern.
+- Erfolg der zweiten Aufnahme: während des Sprechens erscheinen `speech` und mindestens ein `R…`.
+- Reihenfolge: `abort`, `delay`, `single`, zuletzt `gum`. Zwischen den Modi die Zeile antippen und prüfen, dass der Modus vorne stimmt.
+- Noch nicht auf einem iPhone getestet. Nach Abschluss der Untersuchung Schalter, Modi und temporäre Diagnoseanzeige entfernen.
