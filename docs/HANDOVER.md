@@ -1,3 +1,13 @@
+## 2026-12-16 – Performance-Dashboard: Informationshierarchie am ersten Viewport ausgerichtet
+
+- Layout nach der gezeigten Dashboard-Referenz neu geordnet: Titel und Zeitraumfilter bleiben oben; darunter stehen vier kompakte KPI-Karten in einer Reihe (auf schmalen Displays 2×2). Keine großflächige dunkle KPI-Hero-Fläche mehr.
+- Darunter ein 12-Spalten-Dashboard: Follower-Wachstum erhält auf Desktop 8 Spalten, Plattformübersicht 4 Spalten. Auf Mobile werden die Bereiche gestapelt. Veröffentlichte Beiträge folgen als breite Tabelle darunter.
+- Re4ct-Markenwelt bleibt über Pink-/Gelb-Akzente, dunkle Typografie, versetzte Schatten und dezente schräge Layer erhalten, ohne den sichtbaren Bereich mit Dekoration zu überladen.
+- Datenlogik, Zeitraumfilter, API und Datenbank unverändert. Keine Dependency- oder Environment-Änderung.
+- Verifikation: Quelltextänderung geprüft; lokaler Build/Typecheck nicht ausgeführt. Vercel-Check nach Push prüfen.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: KPI-Bereich deutlich verdichtet
 
 - Rückmeldung: Vier Kennzahlen beanspruchten zu viel Bildschirmfläche im Verhältnis zum Informationswert.
