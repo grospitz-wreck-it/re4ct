@@ -1002,3 +1002,9 @@
 - Neuer Modus `ctx` (einzige neue Variable): vor `start()` wird ein stiller `AudioContext` aktiviert (`resume()`, kurzer Nullpegel-Oszillator) und nach ca. 250 ms geschlossen; erst dann startet die Spracherkennung. Zeile zeigt `ctx-<state>`, `ctx-closed`, bei Fehlern `ctx-err`.
 - Der Test ist ein Experiment. Ein erfolgreicher `AudioContext.resume()` beweist nicht, dass derselbe native Audiopfad wie bei SpeechRecognition verwendet wird.
 - Erster Vercel-Build nach Einbau schlug im Typecheck fehl: `MIC_MODES`-Union enthielt `ctx` noch nicht, obwohl der `ctx`-Zweig bereits ergänzt war (TS2367). Korrektur: `ctx` in die Modusliste aufgenommen. Korrigierter Build läuft; iPhone-Test steht aus.
+
+### iPhone-Test ctx (2026-12-16)
+- Trace: `[ctx] go-briefing-ctx start audio speech R1/f0 … stop audio-end speech-end R1/f1 end ctx-suspended ctx-closed go-briefing-ctx start audio stop audio-end E:aborted Ende`.
+- Erste Aufnahme funktioniert einschließlich verspätetem finalem Ergebnis nach `stop`; direkte zweite Aufnahme startet, liefert aber weder `speech` noch `R…` und endet nach manuellem Stop mit `E:aborted`.
+- `ctx` löst das Folgeaufnahmeproblem nicht. `ctx-suspended` zeigt den initialen AudioContext-Zustand; `ctx-closed` belegt nur das Schließen des Kontexts, nicht eine Wiederherstellung der nativen SpeechRecognition-Audiosession.
+- Nächste Auswertung: Modi `abort` und `single` sind weiterhin offen. Keine weitere AudioContext-Variante ohne neue Hypothese einbauen. Falls die übrigen Modi ebenfalls scheitern, Entscheidung über MediaRecorder + serverseitige Transkription; dabei Live-Text-Anforderung ausdrücklich berücksichtigen.
