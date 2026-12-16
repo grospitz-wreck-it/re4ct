@@ -85,6 +85,8 @@ async function uploadLinkedInImage(ownerUrn:string,token:string,sourceUrl:string
  const initialized=await linkedinRequest<{value?:{uploadUrl?:string;image?:string}}>('images?action=initializeUpload',token,{initializeUploadRequest:{owner:ownerUrn}});
  const uploadUrl=initialized.data.value?.uploadUrl,image=initialized.data.value?.image;
  if(!uploadUrl||!image)throw graphError('LinkedIn hat keine gültige Upload-URL für das Bild zurückgegeben.',502);
+ const parsedUploadUrl=new URL(uploadUrl);
+ if(parsedUploadUrl.protocol!=='https:'||parsedUploadUrl.hostname!=='www.linkedin.com'||!parsedUploadUrl.pathname.startsWith('/dms-uploads/'))throw graphError('LinkedIn hat eine ungültige Bild-Upload-URL zurückgegeben.',502);
  let uploadResponse:Response;
  try{
   uploadResponse=await fetch(uploadUrl,{method:'PUT',headers:{Authorization:`Bearer ${token}`,'Content-Type':mimeType},body:bytes,cache:'no-store'});
@@ -193,7 +195,7 @@ export async function GET(request:Request){
    const attempts=job.attempts+1;
    // Transport/timeout failures can be ambiguous: require manual inspection to avoid duplicate posts.
    const ambiguous=!(error instanceof Error)||e.httpStatus===undefined;
-   const permanent=(e.httpStatus!==undefined&&e.httpStatus>=400&&e.httpStatus<500&&e.httpStatus!==429);
+   const permanent=(e.httpStatus!==undefined&&e.httpStatus>=400&&e.httpStatus<500&&e.httpStatus!==409&&e.httpStatus!==429);
    const nextStatus=ambiguous?'needs_review':permanent||attempts>=MAX_ATTEMPTS?'failed':'retry_wait';
    const delayMinutes=Math.min(60,5*Math.pow(2,attempts-1));
    await db.from('content_piece_publications').update({status:nextStatus,last_error:message,next_attempt_at:new Date(Date.now()+delayMinutes*60_000).toISOString()}).eq('id',job.id);
