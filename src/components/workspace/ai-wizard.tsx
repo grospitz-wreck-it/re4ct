@@ -6,7 +6,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Paperclip,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
 type RecordingStatus='idle'|'recording'|'transcribing';
-type ProcessingStage=type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
+type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
 type TextPlacement='top-left'|'top-right'|'bottom-left'|'bottom-right'|'center';
 function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>,canvasWidth:number){
  const placement:TextPlacement=['top-left','top-right','bottom-left','bottom-right','center'].includes(String(design.textPlacement))?String(design.textPlacement) as TextPlacement:'bottom-left';
