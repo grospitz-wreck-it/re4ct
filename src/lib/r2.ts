@@ -32,3 +32,9 @@ export async function getR2ObjectBytes(key:string){
  if(!result.Body)throw new Error('R2-Objekt hat keinen Inhalt.');
  return result.Body.transformToByteArray();
 }
+
+export async function getR2ObjectPrefix(key:string,length=16){
+ const result=await getR2Client().send(new GetObjectCommand({Bucket:bucket!,Key:key,Range:`bytes=0-${Math.max(1,length)-1}`}));
+ if(!result.Body)throw new Error('R2-Objekt hat keinen Inhalt.');
+ return result.Body.transformToByteArray();
+}
