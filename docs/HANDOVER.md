@@ -1666,3 +1666,13 @@
 - Code-Änderungen auf `main`: `e318bd0bfda4a702cc10ddca42a92c498ef1ef47` (UI), `8e2dd5c63d2d3f6c7a0b2a0251682ea27d9af0b7` (CSS), `4f6afe756ece6262b6c61e1f01e1da18efafe0d8` (Handover).
 - Verifikation: Production-Deployment `dpl_ELDeW9w7DBUoCGxt9zmWYZTDa2r4` für Handover-Commit `4f6afe7` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (4,1 s), 39/39 statische Seiten generiert; Deployment-Aliases enthalten `https://re4ct.app`. Keine Buildfehler; nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
 - Keine echte Browser-/Geräteabnahme in diesem Schritt. Insbesondere das Öffnen des nativen Date-Pickers auf Desktop und Mobile sowie die neue Icon-Button-Anordnung anschließend visuell prüfen.
+
+
+## 2026-12-16 – Re4ct Comic-Card-Designsystem
+
+- Nutzerwunsch: Die Live Preview soll dieselbe schwarze Outline und denselben harten Versatzschatten wie die Content-Maschine erhalten. Der Comic-Stil soll als konsistente Designsprache über alle Workspace-Seiten hinweg eingesetzt werden.
+- Globales Token `.comic-card` in `src/app/globals.css`: 2px Ink-Black-Kontur (#171717) plus 5px harter schwarzer Versatzschatten; Fokuszustand erhält einen dezenten pinken Außenring. Optionale Klasse `.comic-card-interactive` für interaktive Karten mit leichtem Hover-Lift.
+- Bereits übertragen auf zentrale Flächen: Live Preview (äußerer Rahmen und Post-Mockup), Dashboard-Wochenübersicht und Workspace-CTA, Performance-KPIs/Diagrammflächen/Tabelle, Planner-Kalender, Brandbook-Karten/Empty State und Team-Verwaltungskarten.
+- Bestehende Innenflächen, Status-Badges, Formularfelder, Dialoge und kleine Controls bleiben bewusst differenziert; der Stil wird auf tragende Karten und Hauptmodule angewendet statt wahllos auf jedes verschachtelte Element.
+- Keine neue Dependency, Migration, Datenbank- oder Serverlogik.
+- Buildstatus nach Deployment ergänzen; anschließend Desktop und Mobile prüfen, insbesondere die Live-Preview-Rahmen und die dunkle Dashboard-Wochenkarte.
