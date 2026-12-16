@@ -174,6 +174,7 @@ export function AiWizard(){
   dbg('finish-requested');
  }
  function selectDictationStage(stage:'briefing'|'visual'){
+  dbg('stage-select-'+stage);
   // Keep the active session bound to its original field; wait for onend before another start.
   clearPendingDictation();
   if(recognitionPhaseRef.current==='starting'||recognitionPhaseRef.current==='active'){requestNaturalEnd();return;}
@@ -325,6 +326,7 @@ export function AiWizard(){
   doStart();
  }
  function startDictation(){
+  dbg('startDictation-'+(listening?'listening':'idle')+'-'+recognitionPhaseRef.current+'-'+(finishRequestedRef.current?'finishing':'open'));
   if(listening||finishRequestedRef.current)return;
   if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
   const lang=locale==='en'?'en-US':'de-DE';
@@ -342,6 +344,7 @@ export function AiWizard(){
   runRecognition(dictationStage,lang);
  }
  function toggleDictation(){
+  dbg('toggle-'+(listening?'listening':'idle')+'-'+recognitionPhaseRef.current+'-'+(finishRequestedRef.current?'finishing':'open'));
   if(finishRequestedRef.current)return;
   if(listening)requestNaturalEnd();
   else startDictation();
@@ -476,7 +479,7 @@ export function AiWizard(){
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onClick={toggleDictation} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(listening?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
+         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onPointerDown={()=>dbg('mic-pointerdown')} onClick={()=>{dbg('mic-click');toggleDictation();}} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(listening?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
           {(listening||finishRequested)&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full">{Array.from({length:12},(_,i)=><circle key={i} cx="56" cy="5" r="2" fill="#ffe500" opacity={12-cooldownRemaining>i?1:.12} transform={`rotate(${i*30} 56 56)`}/>)}</svg>}
           {listening&&!finishRequested&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}
           <span className={'relative z-10 transition-opacity duration-500 '+(finishRequested?'opacity-0':'opacity-100')}><Microphone size={listening?30:36} weight="fill"/></span>
