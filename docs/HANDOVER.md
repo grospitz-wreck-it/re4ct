@@ -1327,3 +1327,13 @@
 - AI Wizard und Basistest bleiben unverändert. Keine Audiodaten werden gespeichert oder übertragen.
 - Code-Commit auf `main`: `9497e204bc341b4b34bae5af42d665bc28095f21`.
 - Build/Deployment und anschließender Geräte-Test stehen noch aus. Erwarteter Ablauf: beim Start muss „Test startet. Erste Aufnahme.“ hörbar sein; danach Aufnahme 1, „Nächste Aufnahme“, Aufnahme 2 usw. Wenn bereits die erste Ansage fehlt, Log mit `wa.tts.speak.call/returned` und Status sichern.
+
+
+## 2026-12-16 – Fix für Vercel-Produktionsbuild (Video-Editor)
+
+- Vercel-Build für Commit `1ac918c` brach beim Parsen von `src/components/workspace/content-studio.tsx` ab: In Zeile 102 stand versehentlich `async async function removeMedia(...)`.
+- Ursache war eine doppelte `async`-Deklaration; kein Fehler in Vercel-Konfiguration oder Datenbank.
+- Korrektur: `async async function removeMedia(id:string)` zu `async function removeMedia(id:string)` geändert. Funktionslogik unverändert.
+- Fix-Commit auf `main`: `fc9645e304cc44f0a55527321481e04f8b139356`.
+- Der von Vercel gemeldete Parsingfehler ist damit im Quellcode behoben. Ein erneuter Vercel-Produktionsbuild wurde in diesem Schritt noch nicht beobachtet; Build-Ergebnis daher **ausstehend**.
+- Nächster Schritt: Vercel-Deployment für Commit `fc9645e` abwarten und vollständiges Build-Log prüfen. Erst nach erfolgreichem Build den Video-Upload/Preview-Flow testen. Keine Social-Veröffentlichung ohne ausdrückliche Freigabe.
