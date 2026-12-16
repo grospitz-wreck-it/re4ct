@@ -1054,3 +1054,10 @@
 - Code-Commit auf `main`: `71fd9280dff718765fac3d67f078bc7d8ee53cb5`.
 - Noch offen: Vercel-Build/Deployment und echter iPhone-Test. Ein erfolgreicher Build belegt nicht, dass der Workaround auf iOS funktioniert.
 - iPhone-Test: Seite neu laden, Workaround-Test starten, in jeder Runde deutlich sprechen und zwischen den Runden die Sprachausgabe abwarten. Erwartet: fünf Folgen aus `wa.event.start → wa.event.speechstart/result → wa.event.end → wa.tts.start → wa.tts.end`, danach jeweils neuer Start. NDJSON-Log inklusive Geräte-/Browserinformationen sichern. Zusätzlich prüfen, ob die TTS-Ausgabe die nächste Recognition-Session beeinflusst oder Audio/Mikrofon dauerhaft stummschaltet.
+
+
+### Build-Ergebnis Workaround-Experiment (16.12.2026, Ergänzung)
+
+- Production-Deployment für Code-Commit `71fd9280dff718765fac3d67f078bc7d8ee53cb5`: `dpl_8Sg9Po7eZvNrcbMNM95KM9HKoXC9`, **READY**; Aliases enthalten `https://re4ct.app`.
+- Next.js 16.5.1/Turbopack: Compile erfolgreich (715 ms), TypeScript erfolgreich (3,0 s), 31/31 statische Seiten generiert; Build abgeschlossen und Deployment READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben bestehen.
+- Damit ist der Testmodus unter `https://re4ct.app/speech-recognition-repro.html` bereitgestellt. Kein echter iPhone-Test aus dieser Umgebung; der Workaround ist noch nicht als wirksam bestätigt.
