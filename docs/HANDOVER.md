@@ -1,3 +1,41 @@
+## 2026-12-16 – Einfacher Video-Upload und Video-Publishing
+
+- Nutzerauftrag: einen einfachen Video-Editor/Upload im Content Studio vorbereiten; Schnitt-/Bearbeitungsfunktionen kommen später. Umsetzung auf `main`, keine neue Feature-Branch und keine neuen Dependencies.
+- Studio / Medien:
+  - `src/components/workspace/content-studio.tsx`: separater MP4-Datei-Upload, Metadaten-Auslesen im Browser (Dauer, Breite, Höhe), Upload-Fortschritt über vorhandenen Zustand, Videovorschau mit nativen Browser-Controls und Entfernen des Videos.
+  - Video und Bilder sind im MVP gegenseitig exklusiv; ein Content-Piece enthält genau ein Video oder die bisherige Bild-/Carousel-Auswahl. Keine Video-Schnittfunktionen, Overlays, Untertitel, Transcodierung oder Thumbnail-Erzeugung.
+  - MP4, max. 200 MB, max. 15 Minuten. Der Browser prüft Metadaten; der Server prüft Dateigröße, MIME/Storage-Metadaten und MP4-`ftyp`-Signatur. Die Signaturprüfung lädt nur einen kleinen R2-Range-Header, nicht das gesamte Video.
+  - `src/app/[locale]/workspace/studio/page.tsx` lädt zusätzlich `duration_ms`; `actions.ts` validiert, dass ein Video-Asset allein im Content-Piece liegt und setzt `content_type='video_post'`.
+- Upload / Storage:
+  - `src/app/api/media/upload-url/route.ts`: MP4 wird über den vorhandenen R2-Presigned-PUT-Flow bis 200 MB akzeptiert; Bildlimit bleibt 10 MB.
+  - `src/app/api/media/complete/route.ts`: prüft Upload-Metadaten und MP4-Signatur, speichert `duration_ms` und erzeugt bei einem neuen Content-Piece den Typ `video_post`.
+  - `src/lib/r2.ts`: `getR2ObjectPrefix` liest zur Signaturprüfung nur den angeforderten Byte-Bereich.
+- Publishing:
+  - `src/app/api/cron/publish-content/route.ts`: Video-Publishing über native Plattform-APIs:
+    - Instagram Professional: Reels-Container mit `video_url`, Statusprüfung und `media_publish`; Mindestdauer 3 Sekunden.
+    - Facebook Page: `/{page_id}/videos` mit `file_url`.
+    - LinkedIn Member: Videos API `initializeUpload`, Upload der angegebenen Byte-Bereiche, `finalizeUpload`, anschließend Posts API mit Video-URN.
+  - Video-Datei bleibt im R2-Speicher; keine dauerhafte Binärspeicherung in PostgreSQL. Die Plattformen laden die signierte R2-URL bzw. die LinkedIn-Upload-Chunks.
+  - Bestehende Text-/Bild-/Carousel-Pfade bleiben getrennt. LinkedIn Multi-Image-Carousels (2–10 Bilder) sind seit den vorangegangenen Commits auf `main` freigegeben; Stories bleiben gesperrt.
+- Datenbankmigration:
+  - Datei: `supabase/migrations/20261216150000_add_video_media_assets.sql`.
+  - Supabase-Projekt `jdtiwgwnxoslrmzewwwn`: Migration `add_video_media_assets` erfolgreich angewendet und live read-only verifiziert.
+  - `content_media_assets.mime_type` erlaubt nun zusätzlich `video/mp4`; `byte_size` maximal 209715200; nullable `duration_ms` mit Check 1–900000 ms.
+  - `content_pieces.content_type` erlaubt zusätzlich `video_post`.
+- Verifikation:
+  - GitHub Actions CI für Commit `f887de79e2d7ec46ac7b0bebf191f2832b3a56a6`, Run `49792926010` (#387): npm install erfolgreich; `npm run typecheck` erfolgreich.
+  - `npm run lint` scheitert weiterhin an bereits bestehenden Fehlern außerhalb dieser Änderung, u. a. `social-accounts-dialog.tsx` (setState in Effects), `src/lib/ai/provider.ts` (no-explicit-any) und `src/proxy.ts` (prefer-const); insgesamt 50 Fehler/22 Warnungen. Daher wurde `npm run build` im CI-Workflow übersprungen. Die vorherigen Typfehler in den Video-Änderungen wurden korrigiert; Typecheck des aktuellen Commits ist grün.
+  - Vercel Deployment-Status konnte nicht unabhängig verifiziert werden: Vercel API antwortet mit 403 Forbidden. Keine Behauptung, dass Production-Deployment READY ist.
+  - Noch kein echter MP4-End-to-End-Test gegen Instagram, Facebook oder LinkedIn durchgeführt. LinkedIn-Text-Publishing wurde zuvor live erfolgreich getestet; Bild-/Carousel-/Video-E2E bleiben gesondert abzunehmen.
+- Offene Punkte / Risiken:
+  - LinkedIn Video Upload läuft innerhalb des bestehenden Cron-Workers mit `maxDuration=60`; große/langsame Uploads können das Zeitlimit erreichen. Vor Freigabe mit einem kleinen MP4 testen; bei Bedarf Upload-/Publishing-Architektur bzw. Function-Laufzeit gezielt anpassen.
+  - Die tatsächlichen Video-Codecs werden nicht serverseitig dekodiert; Meta/LinkedIn prüfen die Datei beim Import und können ungeeignete MP4-Codecs/Parameter ablehnen.
+  - Signierte R2-URLs haben begrenzte Gültigkeit; Instagram/Meta müssen das Video während des Containerimports abrufen können.
+  - Nächster Schritt: zuerst Vercel Preview/Production Buildstatus prüfen, dann mit einem kleinen MP4 (3–10 Sekunden) einen Test je verbundener Plattform ausführen. Fehlerstatus/Logs prüfen und keine Veröffentlichung blind wiederholen.
+- Letzter bekannter Code-Commit: `f887de79e2d7ec46ac7b0bebf191f2832b3a56a6` (`Match video preview aspect ratio`). Folge-Chat: dieses Handover und `re4ct-development-manifest.md` lesen; danach Video-Upload-Flow, `publish-content/route.ts` und Studio prüfen.
+
+---
+
 ## 2026-12-16 – LinkedIn Publishing-Adapter (persönliches Profil)
 
 - Nutzerauftrag: LinkedIn-Publishing-Adapter im bestehenden Veröffentlichungs-Worker implementieren.
