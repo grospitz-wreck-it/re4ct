@@ -1029,3 +1029,11 @@
 - Build/Deployment: wird nach dem Handover-Commit über Vercel geprüft. Noch kein Live-Aufruf und kein Geräte-E2E-Test bestätigt.
 - Nächster Schritt: Production-Deployment auf READY prüfen, danach die Live-URL auf Mac und iPhone öffnen und je Gerät einen frischen NDJSON-Log exportieren. Bei Mac-Vergleich den bisherigen lokalen Test nicht mit dem Production-Test vermischen.
 - Folge-Chat: zuerst dieses Handover und `re4ct-development-manifest.md` lesen; danach Deployment für Commit `c499408` prüfen und den Live-Teststatus ergänzen.
+
+
+### Build-Ergebnis Minimalreproduktion (16.12.2026, Ergänzung)
+
+- Production-Deployment für den Code-Commit `c499408af6dc14332d68059fde33b4b3a4ca964b`: `dpl_8Urx1XvpZxtnjM4WUdrxE5viWRoG`, **READY**; Aliases enthalten `https://re4ct.app`.
+- Vercel-Build: Next.js 16.5.1/Turbopack; Compile erfolgreich (362 ms), TypeScript erfolgreich (3,5 s), 31/31 statische Seiten generiert. Keine Buildfehler. Vorhandene npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend.
+- Der Build belegt die erfolgreiche Bereitstellung des statischen Assets, nicht die tatsächliche Funktion der SpeechRecognition-API auf einem bestimmten Endgerät. Die Live-Seite wurde in diesem Schritt noch nicht interaktiv auf Mac/iPhone getestet.
+- Handover-Stand zuletzt aktualisiert mit Commit `ad8921916d67490e86ec7ed8a77147e7093fd8b7`; diese Ergänzung dokumentiert das READY-Ergebnis.
