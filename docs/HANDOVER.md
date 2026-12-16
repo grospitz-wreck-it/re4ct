@@ -1,3 +1,13 @@
+## 2026-12-16 – Performance-Design: schräge, zweilagige Brand-Formen
+
+- Logo-Referenz geprüft: `public/re4ct-mark.svg` nutzt die Markenfarben Pink `#FF2E93` und Gelb `#FFE500` sowie eine kantige, diagonale Formsprache.
+- In `src/components/workspace/performance-overview.tsx` eine wiederverwendbare SVG-Dekorform `BrandLayers` ergänzt: zwei versetzte, schräge Flächen als sichtbare Layer. Farben werden je nach KPI-Kachel variiert bzw. getauscht.
+- Die Formen ersetzen die generischen Kreis-/Glow-Dekorationen im KPI-Header und in den pinken/gelben KPI-Karten. Zahlen, Datenlogik und übrige Performance-Bereiche bleiben unverändert.
+- Keine neue Dependency, Migration oder Environment-Änderung.
+- Verifikation: kein lokaler Checkout; kein lokaler Lint/Typecheck/Build. GitHub CI nach Push abwarten und mobile Darstellung prüfen.
+
+---
+
 ## 2026-12-16 – Performance-Übersicht: kompakter Arcade-KPI-Einstieg
 
 - Nutzerfeedback: erster Performance-Entwurf war zu textlastig und langweilig; gewünschte Richtung ist lebendig, spielerisch und farbstark, aber mit vorhandenen Next.js/Tailwind/CSS-Mitteln umsetzbar.

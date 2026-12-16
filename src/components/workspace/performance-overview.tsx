@@ -10,6 +10,7 @@ const platforms:Record<string,{label:string;Icon:typeof InstagramLogo;accent:str
 function platform(type:string){return platforms[type]||{label:type,Icon:ShareNetwork,accent:palette.pink,connect:'/workspace'};}
 function number(value:number|null|undefined){return typeof value==='number'?new Intl.NumberFormat('de-DE').format(value):'—';}
 function date(value:string){return new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(value));}
+function BrandLayers({pink='#ff2e93',yellow='#ffe500',className=''}:{pink?:string;yellow?:string;className?:string}){return <svg aria-hidden="true" viewBox="0 0 120 100" className={className} fill="none"><path d="M37 5h43L43 95H0L37 5Z" fill={pink}/><path d="M77 5h43L83 95H40L77 5Z" fill={yellow}/></svg>;}
 function Battery({score}:{score:number|null}){const fill=score===null?0:score;const color=score===null?'#d7d4ce':score<=20?'#ef233c':score<=40?'#f97316':score<=60?'#facc15':score<=80?'#84cc16':'#22c55e';return <svg aria-label={score===null?'Noch keine Performance-Bewertung':`Performance ${score} von 100`} role="img" viewBox="0 0 42 68" className="h-10 w-auto"><rect x="15" y="1" width="12" height="5" rx="2.5" fill={palette.ink}/><rect x="3" y="6" width="36" height="60" rx="8" fill={palette.paper} stroke={palette.ink} strokeWidth="2.5"/><rect x="7" y={10+50*(1-fill/100)} width="28" height={50*fill/100} rx="3" fill={color}/></svg>;}
 function Sparkline({snapshots}:{snapshots:Snapshot[]}){const rows=snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null);if(rows.length<2)return <div className="flex h-16 items-center justify-center rounded-xl bg-[#f7f5f0] text-[10px] text-black/40">{rows.length?'Der Verlauf entsteht mit den nächsten Messungen.':'Noch keine Messwerte vorhanden.'}</div>;const vals=rows.map(s=>s.followers_count as number),min=Math.min(...vals),spread=Math.max(1,Math.max(...vals)-min),pts=vals.map((v,i)=>`${i/(vals.length-1)*100},${38-(v-min)/spread*30}`).join(' ');return <div className="rounded-xl bg-[#f7f5f0] px-3 py-2"><svg viewBox="0 0 100 42" preserveAspectRatio="none" className="h-14 w-full"><polyline points={pts} fill="none" stroke={palette.pink} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/></svg><div className="flex justify-between text-[9px] text-black/35"><span>{date(rows[0].snapshot_date)}</span><span>{date(rows[rows.length-1].snapshot_date)}</span></div></div>;}
 export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account[];posts:Post[];loadError:boolean}){
@@ -28,21 +29,21 @@ export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account
  </div>
  {loadError&&<div role="status" className="mb-4 rounded-2xl border-2 border-[#ff2e93]/35 bg-[#fff0f7] p-3 text-sm font-semibold text-[#9d1558]">Ein Teil der Performance-Daten konnte gerade nicht geladen werden.</div>}
  <section className="relative mb-7 overflow-hidden rounded-[30px] border-[3px] border-[#171717] bg-[#171717] p-3.5 text-white shadow-[7px_8px_0_#ff2e93] sm:p-5">
-  <div aria-hidden className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-[#ff2e93]/35 blur-2xl"/>
-  <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-12 size-52 rounded-full bg-[#ffe500]/25 blur-2xl"/>
+  <BrandLayers className="pointer-events-none absolute -right-8 -top-9 h-40 w-40 rotate-12 opacity-20"/>
+  <BrandLayers pink="#ffe500" yellow="#ff2e93" className="pointer-events-none absolute -bottom-16 -left-8 h-36 w-36 -rotate-12 opacity-15"/>
   <div className="relative mb-3 flex items-center justify-between gap-2 px-1">
    <span className="text-[9px] font-black uppercase tracking-[.22em] text-[#ffe500]">Deine Zahlen. Dein Wachstum.</span>
    <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-black text-white/70">{accounts.filter(a=>a.is_enabled).length} KANÄLE</span>
   </div>
   <div className="relative grid grid-cols-2 gap-2.5 sm:gap-3">
    <article className="relative min-h-[132px] overflow-hidden rounded-[23px] border-2 border-[#ff2e93] bg-gradient-to-br from-[#ff2e93] via-[#f31888] to-[#a70e68] p-3.5 text-white shadow-[0_5px_0_#8d0b59] sm:min-h-[154px] sm:p-4">
-    <div aria-hidden className="absolute -right-5 -top-7 size-24 rounded-full border-[13px] border-white/15"/>
+    <BrandLayers className="pointer-events-none absolute -right-3 -top-3 h-28 w-28 rotate-6 opacity-25"/>
     <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Follower</span><UsersThree size={23} weight="fill"/></div>
     <div className="mt-3 text-[clamp(1.7rem,7vw,2.6rem)] font-black leading-none tracking-[-.06em] tabular-nums">{rows.some(a=>a.latest)?number(followers):'—'}</div>
     <div className="mt-2 inline-flex rounded-full bg-[#171717] px-2.5 py-1 text-[10px] font-black text-[#ffe500]">{hasGrowth?(growth>0?'+':'')+number(growth)+' im Zeitraum':'Messung läuft an'}</div>
    </article>
    <article className="relative min-h-[132px] overflow-hidden rounded-[23px] border-2 border-[#ffe500] bg-[#ffe500] p-3.5 text-[#171717] shadow-[0_5px_0_#b8a600] sm:min-h-[154px] sm:p-4">
-    <div aria-hidden className="absolute -right-5 -bottom-10 size-28 rounded-full border-[15px] border-black/10"/>
+    <BrandLayers pink="#171717" yellow="#ffffff" className="pointer-events-none absolute -right-3 -bottom-5 h-28 w-28 -rotate-6 opacity-[.12]"/>
     <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Wachstum</span><TrendUp size={23} weight="bold"/></div>
     <div className="mt-3 text-[clamp(1.7rem,7vw,2.6rem)] font-black leading-none tracking-[-.06em] tabular-nums">{hasGrowth?(growth>0?'+':'')+number(growth):'—'}</div>
     <div className="mt-2 text-[10px] font-extrabold text-black/60">Follower im Zeitraum</div>
