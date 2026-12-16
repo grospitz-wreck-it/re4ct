@@ -51,3 +51,23 @@ html { min-height: 100%; -webkit-text-size-adjust: 100%; overflow-x: clip; touch
 body { min-height: 100dvh; overscroll-behavior-y: contain; overflow-x: clip; touch-action: pan-y; }
 input, textarea, select, button { -webkit-tap-highlight-color: transparent; }
 @supports (padding: env(safe-area-inset-bottom)) { .safe-area-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
+
+
+/* Re4ct comic-card system: bold ink outline and hard offset shadow. */
+.comic-card {
+  border: 2px solid #171717 !important;
+  box-shadow: 5px 5px 0 #171717 !important;
+}
+.comic-card:focus-within {
+  outline: 2px solid rgba(255, 46, 147, .22);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .comic-card.comic-card-interactive {
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .comic-card.comic-card-interactive:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 6px 6px 0 #171717 !important;
+  }
+}
