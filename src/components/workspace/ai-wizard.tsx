@@ -5,16 +5,8 @@ import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Paperclip,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
-type SpeechRecognitionLike = {
- continuous:boolean; interimResults:boolean; lang:string;
- onresult:((event:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>} )=>void)|null;
- onstart:(()=>void)|null; onaudiostart?:(()=>void)|null; onspeechstart?:(()=>void)|null; onaudioend?:(()=>void)|null; onsoundstart?:(()=>void)|null; onsoundend?:(()=>void)|null; onspeechend?:(()=>void)|null; onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
- start:()=>void; stop:()=>void; abort:()=>void;
-};
-type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
-declare global { interface Window { SpeechRecognition?:SpeechRecognitionConstructor; webkitSpeechRecognition?:SpeechRecognitionConstructor; } }
-type MicPermission='granted'|'denied'|'prompt'|'unknown';
-type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
+type RecordingStatus='idle'|'recording'|'transcribing';
+type ProcessingStage=type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
 type TextPlacement='top-left'|'top-right'|'bottom-left'|'bottom-right'|'center';
 function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>,canvasWidth:number){
  const placement:TextPlacement=['top-left','top-right','bottom-left','bottom-right','center'].includes(String(design.textPlacement))?String(design.textPlacement) as TextPlacement:'bottom-left';
@@ -69,28 +61,16 @@ export function AiWizard(){
  const [result,setResult]=useState<ApiResult|null>(null);
  const [error,setError]=useState<{title:string;detail:string;status?:number;diagnostic?:ApiDiagnostic}|null>(null);
  const [copied,setCopied]=useState(false);
- const [listening,setListening]=useState(false);
- const [finishRequested,setFinishRequested]=useState(false);
- const [cooldownRemaining,setCooldownRemaining]=useState(0);
- const finishRequestedRef=useRef(false);
- const cooldownDeadlineRef=useRef(0);
- const cooldownIntervalRef=useRef<number|null>(null);
- const ttsFinishedRef=useRef(false);
- const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
+ const [recordingStatus,setRecordingStatus]=useState<RecordingStatus>('idle');
+ const [recordingSeconds,setRecordingSeconds]=useState(0);
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
- const [micErrorCode,setMicErrorCode]=useState<string|null>(null);
- // TEMPORARY diagnostics: last speech events, shown under the microphone. Remove once dictation is verified on iOS.
- const [micDebug,setMicDebug]=useState('');
- const micDebugRef=useRef<string[]>([]);
- // TEMPORARY experiment switch: tap the grey trace line to cycle the variant. One variable per test.
- // stop = current behaviour | abort = abort() instead of stop() | delay = start >=3 s after the previous end
- // gum = open/release the microphone via getUserMedia before start | single = continuous=false
- // ctx = activate and close a silent AudioContext before start
- const MIC_MODES=['stop','abort','delay','gum','single','ctx'] as const;
- const [micMode,setMicMode]=useState<typeof MIC_MODES[number]>('stop');
- const micModeRef=useRef<typeof MIC_MODES[number]>('stop');
- const lastEndRef=useRef(0);
- const startTokenRef=useRef(0);
+ const [micErrorMessage,setMicErrorMessage]=useState<string|null>(null);
+ const mediaRecorderRef=useRef<MediaRecorder|null>(null);
+ const mediaStreamRef=useRef<MediaStream|null>(null);
+ const recordingChunksRef=useRef<Blob[]>([]);
+ const recordingTargetRef=useRef<'briefing'|'visual'|null>(null);
+ const recordingTimerRef=useRef<number|null>(null);
+ const discardRecordingRef=useRef(false);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const [filePreviewUrls,setFilePreviewUrls]=useState<string[]>([]);
  const [activeFileIndex,setActiveFileIndex]=useState<number|null>(null);
@@ -98,12 +78,14 @@ export function AiWizard(){
  const thumbListRef=useRef<HTMLDivElement|null>(null);
  const thumbDragRef=useRef<{index:number;pointerId:number;startX:number;startY:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null);
  const suppressThumbClick=useRef(false);
- // One reusable recognizer per wizard opening. iOS/WebKit releases it asynchronously after stop().
- const recognitionRef=useRef<SpeechRecognitionLike|null>(null);
- const dictationRef=useRef<{target:'briefing'|'visual';text:string}|null>(null);
- const pendingDictationRef=useRef<{target:'briefing'|'visual';lang:string}|null>(null);
- const recognitionPhaseRef=useRef<'idle'|'starting'|'active'|'stopping'>('idle');
- useEffect(()=>()=>{startTokenRef.current+=1;pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}},[]);
+ useEffect(()=>()=>{
+  if(recordingTimerRef.current!==null)window.clearInterval(recordingTimerRef.current);
+  const recorder=mediaRecorderRef.current;
+  if(recorder){recorder.ondataavailable=null;recorder.onstop=null;recorder.onerror=null;try{if(recorder.state!=='inactive')recorder.stop();}catch{}}
+  mediaStreamRef.current?.getTracks().forEach(track=>track.stop());
+  mediaRecorderRef.current=null;
+  mediaStreamRef.current=null;
+ },[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
   if(!open)return;
@@ -120,234 +102,128 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
- function cycleMicMode(){const next=MIC_MODES[(MIC_MODES.indexOf(micModeRef.current)+1)%MIC_MODES.length];micModeRef.current=next;setMicMode(next);micDebugRef.current=[];setMicDebug('');}
- function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-26);setMicDebug(micDebugRef.current.join(' '));}
- function clearPendingDictation(){pendingDictationRef.current=null;}
- function clearCooldown(){
-  if(cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
-  cooldownDeadlineRef.current=0;
-  setCooldownRemaining(0);
-  setFinishRequested(false);
-  finishRequestedRef.current=false;
-  ttsFinishedRef.current=false;
+ function clearRecordingTimer(){
+  if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}
  }
- function startCaptureTimer(){
-  if(cooldownIntervalRef.current)window.clearInterval(cooldownIntervalRef.current);
-  cooldownDeadlineRef.current=Date.now()+12000;
-  setCooldownRemaining(12);
-  cooldownIntervalRef.current=window.setInterval(()=>{
-   const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-   setCooldownRemaining(remaining);
-   if(remaining===0){
-    if(cooldownIntervalRef.current){window.clearInterval(cooldownIntervalRef.current);cooldownIntervalRef.current=null;}
-    if(recognitionPhaseRef.current!=='idle'&&!finishRequestedRef.current)requestNaturalEnd();
-    else if(finishRequestedRef.current&&ttsFinishedRef.current)clearCooldown();
-   }
-  },100);
+ function releaseRecordingStream(){
+  mediaStreamRef.current?.getTracks().forEach(track=>track.stop());
+  mediaStreamRef.current=null;
  }
  function resetDictation(){
-  startTokenRef.current+=1;
-  clearPendingDictation();
-  clearCooldown();
-  const old=recognitionRef.current;
-  recognitionRef.current=null;
-  dictationRef.current=null;
-  recognitionPhaseRef.current='idle';
-  setListening(false);
-  dbg('reset');
-  if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}
+  discardRecordingRef.current=true;
+  clearRecordingTimer();
+  const recorder=mediaRecorderRef.current;
+  if(recorder&&recorder.state!=='inactive'){recorder.onstop=null;try{recorder.stop();}catch{}}
+  mediaRecorderRef.current=null;
+  releaseRecordingStream();
+  recordingChunksRef.current=[];
+  recordingTargetRef.current=null;
+  setRecordingStatus('idle');
+  setRecordingSeconds(0);
  }
- function finishCooldownIfReady(){
-  if(cooldownRemaining<=0&&ttsFinishedRef.current){
-   clearCooldown();
-   setListening(false);
+ async function transcribeRecording(blob:Blob,target:'briefing'|'visual'){
+  if(discardRecordingRef.current)return;
+  setRecordingStatus('transcribing');
+  setMicError(null);
+  setMicErrorMessage(null);
+  const formData=new FormData();
+  const extension=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm';
+  formData.set('audio',blob,'recording.'+extension);
+  formData.set('language',locale==='en'?'en':'de');
+  const controller=new AbortController();
+  const timeout=window.setTimeout(()=>controller.abort(),60_000);
+  try{
+   const response=await fetch('/api/ai/transcribe',{method:'POST',credentials:'same-origin',body:formData,signal:controller.signal});
+   const data=await response.json().catch(()=>({error:'Die Transkription hat keine gültige Antwort geliefert.'}));
+   if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Die Aufnahme konnte nicht transkribiert werden.');
+   const transcript=typeof data.text==='string'?data.text.trim():'';
+   if(!transcript)throw new Error(locale==='en'?'No speech was recognized. Please try again.':'Es wurde keine Sprache erkannt. Bitte versuche es erneut.');
+   if(target==='briefing')setInput(transcript);else setVisualPrompt(transcript);
+   reset();
+  }catch(error){
+   setMicError('startFailed');
+   setMicErrorMessage(error instanceof Error?(error.name==='AbortError'?(locale==='en'?'Transcription timed out. Please try again.':'Die Transkription hat zu lange gedauert. Bitte versuche es erneut.'):error.message):(locale==='en'?'Transcription failed.':'Die Transkription ist fehlgeschlagen.'));
+  }finally{
+   window.clearTimeout(timeout);
+   if(!discardRecordingRef.current)setRecordingStatus('idle');
+   setRecordingSeconds(0);
   }
  }
- function requestNaturalEnd(){
-  if(finishRequestedRef.current||recognitionPhaseRef.current==='idle')return;
-  clearPendingDictation();
-  finishRequestedRef.current=true;
-  ttsFinishedRef.current=false;
-  setFinishRequested(true);
-  setListening(false);
-  if(!cooldownDeadlineRef.current)startCaptureTimer();
-  dbg('finish-requested');
+ async function startRecording(){
+  if(recordingStatus!=='idle')return;
+  setMicError(null);
+  setMicErrorMessage(null);
+  if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==='undefined'){setMicError('unsupported');return;}
+  discardRecordingRef.current=false;
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   if(!open){stream.getTracks().forEach(track=>track.stop());return;}
+   mediaStreamRef.current=stream;
+   const candidates=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+   const mimeType=candidates.find(type=>MediaRecorder.isTypeSupported(type));
+   const recorder=mimeType?new MediaRecorder(stream,{mimeType}):new MediaRecorder(stream);
+   mediaRecorderRef.current=recorder;
+   recordingTargetRef.current=dictationStage;
+   recordingChunksRef.current=[];
+   recorder.ondataavailable=event=>{if(event.data.size>0)recordingChunksRef.current.push(event.data);};
+   recorder.onerror=()=>{
+    clearRecordingTimer();releaseRecordingStream();mediaRecorderRef.current=null;
+    setRecordingStatus('idle');setMicError('startFailed');
+    setMicErrorMessage(locale==='en'?'The recording could not be completed. Please try again.':'Die Aufnahme konnte nicht abgeschlossen werden. Bitte versuche es erneut.');
+   };
+   recorder.onstop=()=>{
+    clearRecordingTimer();
+    const recordedType=recorder.mimeType||mimeType?.split(';')[0]||'audio/webm';
+    const blob=new Blob(recordingChunksRef.current,{type:recordedType});
+    recordingChunksRef.current=[];
+    mediaRecorderRef.current=null;
+    releaseRecordingStream();
+    const target=recordingTargetRef.current;
+    recordingTargetRef.current=null;
+    if(discardRecordingRef.current)return;
+    if(blob.size<1000){
+     setRecordingStatus('idle');setMicError('startFailed');
+     setMicErrorMessage(locale==='en'?'The recording was too short. Please try again.':'Die Aufnahme war zu kurz. Bitte versuche es erneut.');
+     return;
+    }
+    if(target)void transcribeRecording(blob,target);
+   };
+   recorder.start(250);
+   setRecordingSeconds(0);
+   setRecordingStatus('recording');
+   const startedAt=Date.now();
+   clearRecordingTimer();
+   recordingTimerRef.current=window.setInterval(()=>{
+    const elapsed=Math.floor((Date.now()-startedAt)/1000);
+    setRecordingSeconds(elapsed);
+    if(elapsed>=120)stopRecording();
+   },500);
+  }catch(error){
+   releaseRecordingStream();mediaRecorderRef.current=null;setRecordingStatus('idle');
+   const denied=error instanceof DOMException&&(error.name==='NotAllowedError'||error.name==='SecurityError');
+   setMicError(denied?'permissionDenied':'startFailed');
+   setMicErrorMessage(denied?null:(error instanceof Error?error.message:(locale==='en'?'Microphone access failed.':'Mikrofonzugriff fehlgeschlagen.')));
+  }
+ }
+ function stopRecording(){
+  const recorder=mediaRecorderRef.current;
+  if(!recorder||recorder.state==='inactive')return;
+  clearRecordingTimer();
+  setRecordingStatus('transcribing');
+  try{recorder.stop();}catch{
+   releaseRecordingStream();mediaRecorderRef.current=null;setRecordingStatus('idle');
+   setMicError('startFailed');setMicErrorMessage(locale==='en'?'The recording could not be stopped.':'Die Aufnahme konnte nicht beendet werden.');
+  }
+ }
+ function toggleRecording(){
+  if(recordingStatus==='recording')stopRecording();
+  else if(recordingStatus==='idle')void startRecording();
  }
  function selectDictationStage(stage:'briefing'|'visual'){
-  dbg('stage-select-'+stage);
-  // Keep the active session bound to its original field; wait for onend before another start.
-  clearPendingDictation();
-  if(recognitionPhaseRef.current==='starting'||recognitionPhaseRef.current==='active'){requestNaturalEnd();return;}
-  if(finishRequestedRef.current)return;
+  if(recordingStatus==='recording')stopRecording();
   setDictationStage(stage);
   setMicError(null);
-  setMicErrorCode(null);
- }
- function runRecognition(target:'briefing'|'visual',lang:string){
-  // iOS/WebKit may leave a completed instance unusable. Always create a fresh
-  // SpeechRecognition object for each deliberate recording.
-  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Recognition){setMicError('unsupported');return;}
-  const recognition=new Recognition();
-   recognition.onresult=(event)=>{
-    const session=dictationRef.current;
-    if(!session){dbg('R-orphan');return;}
-    let text='';
-    let finals=0;
-    for(let i=0;i<event.results.length;i++){
-     const transcript=event.results[i][0]?.transcript?.trim()||'';
-     if(event.results[i].isFinal)finals++;
-     if(transcript)text=[text,transcript].filter(Boolean).join(' ');
-    }
-    dbg('R'+event.results.length+'/f'+finals);
-    session.text=text;
-    if(text){if(session.target==='briefing')setInput(text);else setVisualPrompt(text);}
-   };
-   recognition.onerror=(event)=>{
-    dbg('E:'+event.error);
-    recognitionPhaseRef.current='stopping';
-    setListening(false);
-    if(finishRequestedRef.current){
-     ttsFinishedRef.current=true;
-     const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-     setCooldownRemaining(remaining);
-     if(remaining===0)clearCooldown();
-    }else if(event.error!=='aborted'){
-     clearCooldown();
-    }
-    if(event.error==='not-allowed'||event.error==='service-not-allowed'){
-     setMicPermission('denied');
-     setMicError('permissionDenied');
-    }else if(event.error!=='aborted'&&!(event.error==='audio-capture'&&finishRequestedRef.current)){
-     console.warn('[AI Wizard] SpeechRecognition error:',event.error);
-     setMicErrorCode(event.error);
-     setMicError('startFailed');
-    }
-   };
-   recognition.onstart=()=>{recognitionPhaseRef.current='active';dbg('start');};
-   recognition.onaudiostart=()=>dbg('audio');
-   recognition.onaudioend=()=>dbg('audio-end');
-   recognition.onsoundstart=()=>dbg('sound');
-   recognition.onsoundend=()=>dbg('sound-end');
-   recognition.onspeechend=()=>dbg('speech-end');
-   recognition.onspeechstart=()=>dbg('speech');
-   recognition.onend=()=>{
-    dbg('end-natural');
-    lastEndRef.current=Date.now();
-    if(recognitionRef.current!==recognition)return;
-    recognitionRef.current=null;
-    dictationRef.current=null;
-    recognitionPhaseRef.current='idle';
-    if(!finishRequestedRef.current){
-     finishRequestedRef.current=true;
-     setFinishRequested(true);
-    }
-    clearPendingDictation();
-    ttsFinishedRef.current=true;
-    const remaining=Math.max(0,Math.ceil((cooldownDeadlineRef.current-Date.now())/1000));
-    setCooldownRemaining(remaining);
-    if(remaining===0)clearCooldown();
-    setListening(false);
-    return;
-   };
-  recognitionRef.current=recognition;
-  if(recognitionPhaseRef.current!=='idle'||finishRequestedRef.current){
-   dbg('start-blocked-'+recognitionPhaseRef.current);
-   return;
-  }
-  const mode=micModeRef.current;
-  recognition.lang=lang;
-  recognition.continuous=false;
-  recognition.interimResults=true;
-  dictationRef.current={target,text:''};
-  recognitionPhaseRef.current='starting';
-  setMicError(null);
-  setMicErrorCode(null);
-  const token=++startTokenRef.current;
-  const doStart=()=>{
-   if(token!==startTokenRef.current){
-    // stopped or reset while waiting for the experiment step
-    dictationRef.current=null;
-    recognitionPhaseRef.current='idle';
-    setListening(false);
-    return;
-   }
-   try{
-    dbg('go-'+target+(mode==='stop'?'':'-'+mode));
-    startCaptureTimer();
-    recognition.start();
-    setListening(true);
-   }catch(error){
-    dictationRef.current=null;
-    recognitionPhaseRef.current='idle';
-    recognitionRef.current=null;
-    clearCooldown();
-    setListening(false);
-    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
-    setMicErrorCode(error instanceof Error?error.name:'start');
-    setMicError('startFailed');
-   }
-  };
-  if(mode==='delay'){
-   const wait=Math.max(0,3000-(Date.now()-lastEndRef.current));
-   if(wait>0){dbg('wait'+Math.round(wait/100)/10+'s');setListening(true);setTimeout(doStart,wait);return;}
-  }
-  if(mode==='gum'&&navigator.mediaDevices?.getUserMedia){
-   setListening(true);
-   dbg('gum');
-   navigator.mediaDevices.getUserMedia({audio:true})
-    .then(stream=>{stream.getTracks().forEach(track=>track.stop());dbg('gum-ok');doStart();})
-    .catch(error=>{dbg('gum-err:'+(error instanceof Error?error.name:'?'));doStart();});
-   return;
-  }
-  if(mode==='ctx'){
-   const AudioContextClass=window.AudioContext||(window as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
-   if(AudioContextClass){
-    try{
-     setListening(true);
-     const context=new AudioContextClass();
-     dbg('ctx-'+context.state);
-     const oscillator=context.createOscillator();
-     const gain=context.createGain();
-     gain.gain.value=0;
-     oscillator.connect(gain);
-     gain.connect(context.destination);
-     oscillator.start();
-     oscillator.stop(context.currentTime+0.12);
-     context.resume().catch(()=>undefined).finally(()=>{
-      setTimeout(()=>{context.close().catch(()=>undefined).finally(()=>{dbg('ctx-closed');doStart();});},250);
-     });
-     return;
-    }catch{
-     dbg('ctx-err');
-    }
-   }
-  }
-  doStart();
- }
- function startDictation(){
-  dbg('startDictation-'+(listening?'listening':'idle')+'-'+recognitionPhaseRef.current+'-'+(finishRequestedRef.current?'finishing':'open'));
-  if(listening||finishRequestedRef.current)return;
-  if(!window.SpeechRecognition&&!window.webkitSpeechRecognition){setMicError('unsupported');return;}
-  const lang=locale==='en'?'en-US':'de-DE';
-  if(recognitionPhaseRef.current!=='idle'){
-   dbg('start-blocked-'+recognitionPhaseRef.current);
-   return;
-  }
-  // iOS can dispatch a delayed second tap/click after onend. Do not let that
-  // stale gesture immediately open a fresh recognition session.
-  const sinceEnd=Date.now()-lastEndRef.current;
-  if(lastEndRef.current>0&&sinceEnd<1200){
-   dbg('start-blocked-recent-end-'+sinceEnd);
-   return;
-  }
-  runRecognition(dictationStage,lang);
- }
- function toggleDictation(){
-  dbg('toggle-'+(listening?'listening':'idle')+'-'+recognitionPhaseRef.current+'-'+(finishRequestedRef.current?'finishing':'open'));
-  if(finishRequestedRef.current)return;
-  if(listening)requestNaturalEnd();
-  else startDictation();
+  setMicErrorMessage(null);
  }
  function removeSelectedFile(index:number){setSelectedFiles(current=>current.filter((_,i)=>i!==index));setActiveFileIndex(null);}
  function reorderSelectedFiles(from:number,to:number){setSelectedFiles(current=>{if(from===to||from<0||to<0||from>=current.length||to>=current.length)return current;const next=[...current];const [item]=next.splice(from,1);next.splice(to,0,item);return next;});setActiveFileIndex(active=>active===null?null:active===from?to:from<active&&to>=active?active-1:from>active&&to<=active?active+1:active);}
@@ -472,18 +348,19 @@ export function AiWizard(){
         <span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{dictationStage==='briefing'?(locale==='en'?'Post':'Dein Post'):(locale==='en'?'Image description':'Bildbeschreibung')}</span>
        </div>
        <textarea value={dictationStage==='briefing'?input:visualPrompt} onChange={e=>{if(dictationStage==='briefing')setInput(e.target.value);else setVisualPrompt(e.target.value);if(error||result)reset();}} rows={4} maxLength={dictationStage==='briefing'?8000:3000} placeholder={dictationStage==='briefing'?t('briefingPlaceholder'):t('visualPromptPlaceholder')} className="h-36 w-full resize-none rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm leading-relaxed text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93]/60 focus:ring-4 focus:ring-[#ff2e93]/10"/>
-       {finishRequested&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Finishing recording … '+cooldownRemaining+'s':'Aufnahme wird beendet … '+cooldownRemaining+' s'}</p>}
+       {recordingStatus==='recording'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Recording … '+recordingSeconds+'s':'Aufnahme läuft … '+recordingSeconds+' s'}</p>}
+        {recordingStatus==='transcribing'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Transcribing recording …':'Aufnahme wird transkribiert …'}</p>}</p>}
       </div>
         {selectedFiles.length>0&&<div className="w-full min-w-0"><div ref={thumbListRef} onPointerMove={moveThumbPointer} onPointerUp={endThumbPointer} onPointerCancel={endThumbPointer} className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}}>{selectedFiles.map((file,index)=><div key={file.name+file.lastModified+file.size+index} data-thumb-index={index} draggable onDragStart={e=>beginMouseThumbDrag(e,index)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseThumb(e,index)} onPointerDown={e=>beginThumbPointer(e,index)} onContextMenu={e=>e.preventDefault()} className={'relative size-[68px] min-w-[68px] shrink-0 select-none overflow-visible rounded-xl border-2 bg-white transition '+(activeFileIndex===index?'border-[#ff2e93] shadow-[0_0_0_2px_rgba(255,46,147,.12)]':'border-transparent')}><button type="button" onClick={()=>{if(suppressThumbClick.current){suppressThumbClick.current=false;return;}setActiveFileIndex(activeFileIndex===index?null:index);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveFileIndex(activeFileIndex===index?null:index);}}} aria-label={locale==='en'?'Select image '+(index+1):'Bild '+(index+1)+' auswählen'} className="size-full overflow-hidden rounded-[9px] bg-white"><img src={filePreviewUrls[index]} alt={file.name} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">{index+1}</span><span className="absolute left-1 top-1 rounded bg-white/90 p-1 text-black/50"><DotsSixVertical size={12}/></span></button>{activeFileIndex===index&&<button type="button" aria-label={locale==='en'?'Remove image':'Bild entfernen'} onClick={()=>removeSelectedFile(index)} className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full border-2 border-white bg-[#e53935] text-white shadow-md"><Trash size={12} weight="bold"/></button>}</div>)}</div></div>}
       <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/*" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]);setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
          <button type="button" aria-label="Fotos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
-         <button type="button" aria-label={finishRequested?(locale==='en'?'Finishing recording':'Aufnahme wird beendet'):listening?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={listening||finishRequested} aria-disabled={finishRequested} onPointerDown={()=>dbg('mic-pointerdown')} onClick={()=>{dbg('mic-click');toggleDictation();}} disabled={finishRequested} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(listening?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(finishRequested?' cursor-not-allowed':' hover:scale-[1.03]')}>
-          {(listening||finishRequested)&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full">{Array.from({length:12},(_,i)=><circle key={i} cx="56" cy="5" r="2" fill="#ffe500" opacity={12-cooldownRemaining>i?1:.12} transform={`rotate(${i*30} 56 56)`}/>)}</svg>}
-          {listening&&!finishRequested&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}
-          <span className={'relative z-10 transition-opacity duration-500 '+(finishRequested?'opacity-0':'opacity-100')}><Microphone size={listening?30:36} weight="fill"/></span>
-          {!listening&&!finishRequested&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}
+         <button type="button" aria-label={recordingStatus==='transcribing'?(locale==='en'?'Transcribing recording':'Aufnahme wird transkribiert'):recordingStatus==='recording'?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={recordingStatus==='recording'} onClick={toggleRecording} disabled={recordingStatus==='transcribing'} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(recordingStatus==='recording'?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(recordingStatus==='transcribing'?' cursor-wait opacity-80':' hover:scale-[1.03]')}>
+          {recordingStatus==='recording'&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full">{Array.from({length:12},(_,i)=><circle key={i} cx="56" cy="5" r="2" fill="#ffe500" opacity={recordingSeconds%12>i?1:.12} transform={`rotate(${i*30} 56 56)`}/>)}</svg>}
+          {recordingStatus==='recording'&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}
+          <span className="relative z-10">{recordingStatus==='transcribing'?<ArrowClockwise size={30} className="animate-spin"/>:<Microphone size={recordingStatus==='recording'?30:36} weight="fill"/>}</span>
+          {recordingStatus==='idle'&&<span className="absolute bottom-4 right-4 grid size-7 place-items-center rounded-full border-2 border-[#171717] bg-[#ffe500] text-[#171717]">{dictationStage==='briefing'?<PencilSimple size={14} weight="bold"/>:<ImageIcon size={14} weight="bold"/>}</span>}
          </button>
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!(dictationStage==='briefing'?input.trim():visualPrompt.trim())} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
@@ -491,10 +368,9 @@ export function AiWizard(){
          <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
          <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
         </div>
-        <button type="button" onClick={cycleMicMode} className="mx-auto block max-w-full text-center text-[10px] text-black/35">{'['+micMode+'] '+(micDebug||'tap to change test mode')}</button>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
-        {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}{micErrorCode&&' ('+micErrorCode+')'}</p>}
+        {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{micErrorMessage||t('microphoneStartFailed')}</p>}
 
        </div>
       {loading&&<div role="status" aria-live="polite" aria-atomic="true" className="rounded-2xl border border-[#ff2e93]/15 bg-[#fff0f7] p-4"><div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid size-9 place-items-center rounded-xl bg-white text-[#e9167b]"><Sparkle size={19} weight="fill" className="animate-pulse"/></span><div><p className="text-xs font-black">{t('progressTitle')}</p><p className="mt-0.5 text-sm font-semibold text-[#171717]">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}` as 'progressPreparing'|'progressUploading'|'progressWriting'|'progressImage'|'progressSaving'|'progressOpening')}</p><p className="mt-0.5 text-[11px] text-black/50">{t(`progress${processingStage[0].toUpperCase()+processingStage.slice(1)}Time` as 'progressPreparingTime'|'progressUploadingTime'|'progressWritingTime'|'progressImageTime'|'progressSavingTime'|'progressOpeningTime')}</p></div></div><span className="shrink-0 text-xs font-black tabular-nums text-[#df176f]">{{preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage]}%</span></div><div className="mt-4 h-2 overflow-hidden rounded-full bg-white"><div className="h-full rounded-full bg-gradient-to-r from-[#ff2e93] to-[#ff8cbe] transition-[width] duration-700 ease-out" style={{width:({preparing:8,uploading:20,writing:45,image:72,saving:90,opening:98}[processingStage])+'%'}}/></div><div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] text-black/35"><span className={processingStage==='preparing'?'font-bold text-[#df176f]':''}>{t('progressStepPrepare')}</span><span className={processingStage==='writing'?'font-bold text-[#df176f]':''}>{t('progressStepText')}</span>{imageIntent&&<span className={processingStage==='image'?'font-bold text-[#df176f]':''}>{t('progressStepImage')}</span>}<span className={processingStage==='saving'?'font-bold text-[#df176f]':''}>{t('progressStepSave')}</span></div></div>}
