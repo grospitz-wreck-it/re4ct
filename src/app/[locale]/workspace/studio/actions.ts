@@ -35,6 +35,7 @@ export async function saveContentPiece(formData:FormData){
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
  if(!membership)redirect('/workspace');
  if(!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
+ let videoAsset=false;
  if(mediaIds.length){
   const {data:assets,error:assetError}=await supabase.from('content_media_assets').select('id,mime_type').eq('workspace_id',membership.workspace_id).in('id',mediaIds);
   if(assetError||(assets||[]).length!==mediaIds.length)redirect('/workspace/studio?error=invalid_media');
