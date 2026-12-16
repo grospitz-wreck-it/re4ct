@@ -1,3 +1,15 @@
+## 2026-12-16 – Performance-Dashboard: Analytics-Layout mit erweiterbarem Plattformmodell
+
+- Dashboard in Richtung des abgestimmten Mockups neu aufgebaut: kompakte KPI-Zeile, Community-Wachstum als Mehrkanal-Liniendiagramm, Community-Mix als Donut, Veröffentlichungen als gruppierte Balken, aktuelle Beiträge und kompakte Beitragstabelle.
+- Globale Filter für Zeitraum (7/30/90/365 Tage) und Kanal. Die Filter steuern Kennzahlen, Diagramme und Beitragslisten gemeinsam.
+- Plattformdarstellung zentralisiert: bekannte Instagram-/Facebook-/LinkedIn-Icons und Farben; unbekannte Plattformtypen erhalten automatisch generische Icons, lesbare Labels und deterministische Farben. Diagramme, Legenden, Tabellen und Filter iterieren über die Account-Daten statt Plattformen fest zu verdrahten.
+- Datenwahrheit: Followerdiagramm und Donut nutzen ausschließlich erfolgreiche Follower-Snapshots; Veröffentlichungsbalken zählen tatsächliche veröffentlichte Content-Piece-Publikationen. Reichweite, Interaktionen und Top-Post-Ranking werden nicht simuliert, solange keine Post-Insights gespeichert werden. Stattdessen wird die Verfügbarkeit transparent ausgewiesen.
+- Dateien: src/components/workspace/performance-overview.tsx. Keine Datenbankmigration, API-Änderung, neue Dependency oder Environment-Variable.
+- Verifikation: Quelltext auf GitHub aktualisiert; lokaler Checkout/Build/Typecheck in dieser Umgebung nicht verfügbar. GitHub Actions und Vercel-Check für den Commit prüfen. Danach Desktop (≥1280 px), Tablet und Mobile visuell testen.
+- Nächster sinnvoller Schritt: Post-Level-Insights je Plattform separat anbinden, sobald erforderliche Meta-/LinkedIn-/weitere Plattformberechtigungen tatsächlich verfügbar sind; erst dann Engagement-Ranking und Reichweiten-KPIs freischalten.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: kompakte Datenübersicht statt leerer Platzhalter
 
 - Screenshot-Feedback: Follower-Bereich wirkte durch hohe Einzelkarten und leere 64-px-Sparkline-Platzhalter aufgebläht; zu wenig Information im ersten sichtbaren Bereich.
