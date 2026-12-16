@@ -184,3 +184,15 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Production-Deployment: `dpl_7KtL5wit9a37mTaafGggrpRuhwwv`, **READY**, Alias `https://re4ct.app`.
 - Build: Next.js 16.5.1/Turbopack; Compile erfolgreich in 700 ms, TypeScript erfolgreich in 3,4 s, 31/31 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts.
 - iPhone-Laufzeit noch zu testen. Erwartetes Log: Nach `end-natural` darf kein `go-briefing`/zweites `start` mehr erscheinen, bis der Nutzer bewusst erneut auf den Mikrofonbutton tippt.
+
+
+---
+
+## AI Wizard – Schutz vor verspätetem iOS-Tap (16.12.2026)
+
+- Nutzerlog nach vorheriger Queue-Korrektur zeigte weiterhin `end-natural go-briefing start audio finish-requested`. Ein neuer Start wird also nach dem natürlichen Ende ausgelöst, obwohl keine Pending-Queue mehr existiert.
+- Zusätzliche Schutzmaßnahme: `startDictation()` blockiert neue Starts innerhalb von 1.200 ms nach `lastEndRef`. Diagnosemarker: `start-blocked-recent-end-<ms>`.
+- Code-Commit: `b80d8ace1d302234775f3ee261f2baeee9645cbf` (`Debounce stale iOS tap after dictation end`).
+- Production-Deployment: `dpl_FjbnAUb91Fguf6A5vXo6ZipEK4ng`, **READY**, Alias `https://re4ct.app`.
+- Build erfolgreich; Next.js Compile und TypeScript-Prüfung abgeschlossen, statische Seitengenerierung 31/31. Bekannte nicht-blockierende npm-Warnungen bleiben.
+- iPhone-Verifikation offen. Nächster Log muss zeigen, ob `start-blocked-recent-end` den unerwünschten Neustart abfängt. Falls danach weiterhin `go-briefing` erscheint, muss die Quelle des zweiten Aufrufs anhand zusätzlicher Trigger-Logs (UI click/pointer, stage switch, timer) instrumentiert werden, statt weitere pauschale Delays einzubauen.
