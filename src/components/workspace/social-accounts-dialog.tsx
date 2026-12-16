@@ -196,7 +196,11 @@ export function SocialAccountsDialog({
                         <LinkSimple size={14} weight="bold"/>Verbinden<ArrowSquareOut size={12} weight="bold"/>
                       </a>
                       :connected
-                        ?<span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#087a4b]"><CheckCircle size={16} weight="fill"/>Verknüpft</span>
+                        ?key==='meta'&&canManage
+                          ?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
+                            <button type="submit" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#f00078] px-3 text-[9px] font-black text-white transition hover:bg-[#d9006c]"><X size={12} weight="bold"/>Entkoppeln</button>
+                          </form>
+                          :<span className="inline-flex items-center gap-1.5 text-[10px] font-black text-[#087a4b]"><CheckCircle size={16} weight="fill"/>Verknüpft</span>
                         :!available
                           ?<span className="inline-flex h-9 items-center rounded-full bg-black/[.06] px-3 text-[9px] font-bold text-black/35">Demnächst</span>
                           :!canManage
