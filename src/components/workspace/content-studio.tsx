@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,LinkedinLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,SquaresFour} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,LinkedinLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images} from '@phosphor-icons/react';
 import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
@@ -18,18 +18,34 @@ type Recent={id:string;title:string;status:string;updated_at:string;caption:stri
 
 function FormatWheel({value,onChange,disabled}:{value:PostFormat;onChange:(format:PostFormat)=>void;disabled:boolean}){
  const ref=useRef<HTMLDivElement>(null);
+ const settleTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const formats:PostFormat[]=['portrait','square','landscape','story'];
  const current=formats.indexOf(value);
- useEffect(()=>{if(ref.current)ref.current.scrollTop=current*36;},[current]);
- return <div className="relative h-[76px] min-w-0 flex-1 overflow-hidden rounded-xl bg-white/85" aria-label="Format auswählen">
-  <div className="pointer-events-none absolute inset-x-1 top-[20px] z-10 h-9 rounded-lg border border-[#ff2e93]/35 bg-[#ff2e93]/[.07]"/>
-  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-white to-transparent"/>
-  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-white to-transparent"/>
-  <div ref={ref} onScroll={e=>{const index=Math.max(0,Math.min(formats.length-1,Math.round(e.currentTarget.scrollTop/36)));if(formats[index]!==value)onChange(formats[index]);}} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:20,paddingBottom:20,scrollBehavior:'smooth'}}>
-   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*36,behavior:'smooth'});}} className={'flex h-9 w-full snap-center items-center justify-center gap-2 px-2 text-xs transition '+(key===value?'relative z-20 font-black text-[#171717]':'font-semibold text-black/30 hover:text-black/65')} aria-pressed={key===value}>
-    <span className={key===value?'text-[#e9167b]':'text-current'}>{key==='portrait'?<ImageIcon size={16} weight="fill"/>:key==='square'?<CheckCircle size={16} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={16} weight="bold"/>:<DeviceMobile size={16} weight="fill"/>}</span>
-    <span className="whitespace-nowrap">{FORMAT_CONFIG[key].label} <span className="font-medium opacity-60">· {FORMAT_CONFIG[key].sub}</span></span>
-    {key===value&&<Check size={14} weight="bold" className="text-[#e9167b]"/>}
+ useEffect(()=>{
+  const el=ref.current;
+  if(!el)return;
+  const target=current*44;
+  if(Math.abs(el.scrollTop-target)>2)el.scrollTo({top:target,behavior:'smooth'});
+ },[current]);
+ useEffect(()=>()=>{if(settleTimer.current)clearTimeout(settleTimer.current);},[]);
+ function settleSelection(){
+  if(settleTimer.current)clearTimeout(settleTimer.current);
+  settleTimer.current=setTimeout(()=>{
+   const el=ref.current;
+   if(!el)return;
+   const index=Math.max(0,Math.min(formats.length-1,Math.round(el.scrollTop/44)));
+   if(formats[index]!==value)onChange(formats[index]);
+  },150);
+ }
+ return <div className="relative h-[92px] min-w-0 flex-1 overflow-hidden rounded-xl border-[3px] border-[#171717] bg-[#ffe500] shadow-[3px_3px_0_#171717]" aria-label="Format auswählen">
+  <div className="pointer-events-none absolute inset-x-1 top-[22px] z-10 h-11 rounded-lg border-2 border-[#171717] bg-white/75 shadow-[inset_0_1px_2px_rgba(0,0,0,.10)]"/>
+  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-[#ffe500] to-transparent"/>
+  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#ffe500] to-transparent"/>
+  <div ref={ref} onScroll={settleSelection} className="h-full touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:22,paddingBottom:22,WebkitOverflowScrolling:'touch'}}>
+   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*44,behavior:'smooth'});}} className={'flex h-11 w-full snap-center items-center justify-center gap-2.5 px-2 transition-colors '+(key===value?'relative z-20 font-black text-[#171717]':'font-bold text-black/45 hover:text-black/75')} aria-pressed={key===value}>
+    <span className={key===value?'text-[#e9167b]':'text-current'}>{key==='portrait'?<ImageIcon size={20} weight="fill"/>:key==='square'?<CheckCircle size={20} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={20} weight="bold"/>:<DeviceMobile size={20} weight="fill"/>}</span>
+    <span className="whitespace-nowrap text-sm">{FORMAT_CONFIG[key].label} <span className="font-semibold opacity-70">· {FORMAT_CONFIG[key].sub}</span></span>
+    {key===value&&<Check size={17} weight="bold" className="text-[#e9167b]"/>}
    </button>)}
   </div>
  </div>;
@@ -262,7 +278,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
        <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-black">{t('formatType')}</p><p className="mt-1 text-xs text-black/50">{t('formatHint')}</p></div><span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-black/45">{formatConfig.width} × {formatConfig.height}</span></div>
        <div className="mt-3 flex min-w-0 items-center gap-2">
         <button type="button" onClick={()=>setPostMode('single')} disabled={!canEdit} aria-label="Einzelbild" title="Einzelbild" aria-pressed={postMode==='single'} className={'grid size-11 shrink-0 place-items-center rounded-xl border transition '+(postMode==='single'?'border-[#ff2e93] bg-[#ff2e93] text-white shadow-[0_3px_0_#b91462]':'border-black/10 bg-white text-black/45 hover:border-[#ff2e93]/50 hover:text-[#e9167b]')}><ImageIcon size={21} weight="fill"/></button>
-        <button type="button" onClick={()=>setPostMode('carousel')} disabled={!canEdit} aria-label="Carousel mit 2 bis 10 Bildern" title="Carousel · 2–10 Bilder" aria-pressed={postMode==='carousel'} className={'grid size-11 shrink-0 place-items-center rounded-xl border transition '+(postMode==='carousel'?'border-[#ffe500] bg-[#ffe500] text-[#171717] shadow-[0_3px_0_#c4ae00]':'border-black/10 bg-white text-black/45 hover:border-[#ffe500] hover:text-black')}><SquaresFour size={21} weight="fill"/></button>
+        <button type="button" onClick={()=>setPostMode('carousel')} disabled={!canEdit} aria-label="Carousel mit 2 bis 10 Bildern" title="Carousel · 2–10 Bilder" aria-pressed={postMode==='carousel'} className={'grid size-11 shrink-0 place-items-center rounded-xl border transition '+(postMode==='carousel'?'border-[#ffe500] bg-[#ffe500] text-[#171717] shadow-[0_3px_0_#c4ae00]':'border-black/10 bg-white text-black/45 hover:border-[#ffe500] hover:text-black')}><Images size={22} weight="fill"/></button>
         <FormatWheel value={format} disabled={!canEdit} onChange={key=>{setFormat(key);setFormatCustomized(true);}}/>
        </div>
        {media.length>0&&<div className="mt-3 min-w-0 w-full max-w-full"><div className="mb-2 flex items-center justify-between"><span className="text-xs font-bold text-black/50">{t('order')}</span><span className="text-xs text-black/45">{t('holdToMove')}</span></div><div className="flex w-full min-w-0 max-w-full gap-2.5 overflow-x-auto overscroll-x-contain pb-2 pt-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}} ref={slideListRef} onPointerMove={moveSlidePointer} onPointerUp={endSlidePointer} onPointerCancel={endSlidePointer}>{media.map((m,i)=><button type="button" key={m.id} data-slide-index={i} draggable onDragStart={e=>beginMouseSlideDrag(e,i)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseSlide(e,i)} onPointerDown={e=>beginSlidePointer(e,i)} onContextMenu={e=>e.preventDefault()} onClick={()=>{if(suppressSlideClick.current){suppressSlideClick.current=false;return;}setActive(i);}} className={'relative size-[76px] min-w-[76px] shrink-0 select-none overflow-hidden rounded-xl border-2 transition '+(active===i?'border-[#ff2e93]':'border-transparent')}><img src={m.url} alt={'Beitragsbild '+(i+1)} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 right-1 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">{i+1}</span><span className="absolute left-1 top-1 rounded bg-white/95 p-1.5 text-black/60"><DotsSixVertical size={14}/></span></button>)}</div><p className="text-xs leading-4 text-black/40">{t('slideHint')}</p></div>}
