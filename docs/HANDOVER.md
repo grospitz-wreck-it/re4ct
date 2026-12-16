@@ -1651,3 +1651,16 @@
 - Commits: `3e2bc0ea1c49ccca9a4597f61543aac5e5c79d9e` (gebündelte UI-Änderungen), `6fbd5e6a8a67041af9a58afc345f12e3dde9f659` (robuste lokale Datums-/Zeitformatierung).
 - Buildstatus beim letzten Abruf: Vercel-Production-Deployment `dpl_HJdTTAKoLgxMh9uRTMhecjfTWDYP` für Commit `6fbd5e6` war **BUILDING**; bisher nur Dependency-Installation sichtbar, kein Buildresultat. Kein lokaler Checkout/Build in dieser Umgebung ausgeführt.
 - Nächster Schritt: Deploymentstatus prüfen und nachfolgend dieses Handover mit READY/ERROR aktualisieren. Danach auf Desktop und Mobile prüfen: Datums-/Zeitwerte inklusive Zeitzone, Hidden-Field-Übernahme, Modul-Overflow, Icon-Button-Bedienbarkeit und Papierkorb-Hover.
+
+
+## 2026-12-16 – Content Studio: schwarze Arcade-Schatten und kompakte Terminleiste
+
+- Nutzerfeedback: Nicht nur die Konturen, sondern auch die versetzten Kartenschatten sollen schwarz sein. Im Planungsmodul soll links ein Kalender-Icon mit Datum im Format `dd/mm/yy` stehen, daneben unverändert die Uhrzeit und ein Kalender-Icon-Button zum Planner. Die Module „Weitere Einstellungen“ und „Creator Tip“ sind inhaltsarm und sollen entfallen.
+- `src/components/workspace/content-studio.tsx`:
+  - Datumseingabe als kompakte Kalenderfläche: Icon links, Datum als `dd/mm/yy`; der native Date-Picker bleibt als transparente, vollflächige Eingabe bedienbar.
+  - Uhrzeitfeld bleibt als natives Time-Control erhalten.
+  - Den bisherigen Textlink „Im Planner ansehen“ durch einen gelben Kalender-Icon-Button ersetzt; Linkziel bleibt `/workspace/planner`.
+  - „Weitere Einstellungen“ und „Creator Tip“ vollständig aus der Sidebar entfernt.
+- `src/components/workspace/content-studio.css`: Content-Maschine und Modul-Karten erhalten einen vollständig schwarzen, versetzten 5px-Schatten passend zur schwarzen Kontur.
+- Keine neue Dependency, Migration oder Änderung an Server-/Datenbanklogik.
+- Code- und Handover-Änderungen werden in wenigen Commits gebündelt. Buildstatus wird nach Deployment ergänzt.
