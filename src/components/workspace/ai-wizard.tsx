@@ -8,7 +8,7 @@ import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,Magic
 type SpeechRecognitionLike = {
  continuous:boolean; interimResults:boolean; lang:string;
  onresult:((event:{resultIndex:number;results:ArrayLike<{isFinal:boolean;0:{transcript:string}}>} )=>void)|null;
- onstart:(()=>void)|null; onaudiostart?:(()=>void)|null; onspeechstart?:(()=>void)|null; onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
+ onstart:(()=>void)|null; onaudiostart?:(()=>void)|null; onspeechstart?:(()=>void)|null; onaudioend?:(()=>void)|null; onsoundstart?:(()=>void)|null; onsoundend?:(()=>void)|null; onspeechend?:(()=>void)|null; onerror:((event:{error:string})=>void)|null; onend:(()=>void)|null;
  start:()=>void; stop:()=>void; abort:()=>void;
 };
 type SpeechRecognitionConstructor = new()=>SpeechRecognitionLike;
@@ -88,7 +88,7 @@ export function AiWizard(){
  const dictationRef=useRef<{target:'briefing'|'visual';text:string}|null>(null);
  const pendingDictationRef=useRef<{target:'briefing'|'visual';lang:string}|null>(null);
  const recognitionPhaseRef=useRef<'idle'|'starting'|'active'|'stopping'>('idle');
- useEffect(()=>()=>{pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;try{old.abort();}catch{}}},[]);
+ useEffect(()=>()=>{pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
   if(!open)return;
@@ -105,7 +105,7 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
- function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-14);setMicDebug(micDebugRef.current.join(' '));}
+ function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-26);setMicDebug(micDebugRef.current.join(' '));}
  function clearPendingDictation(){pendingDictationRef.current=null;}
  function resetDictation(){
   // Hard reset only when the wizard closes/unmounts. abort() releases asynchronously on iOS.
@@ -116,7 +116,7 @@ export function AiWizard(){
   recognitionPhaseRef.current='idle';
   setListening(false);
   dbg('reset');
-  if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;try{old.abort();}catch{}}
+  if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}
  }
  function stopDictation(){
   clearPendingDictation();
@@ -124,8 +124,11 @@ export function AiWizard(){
   if(!recognition||recognitionPhaseRef.current==='idle'||recognitionPhaseRef.current==='stopping')return;
   recognitionPhaseRef.current='stopping';
   setListening(false);
-  dbg('stop');
-  try{recognition.stop();}
+  // TEMPORARY experiment: open the page with ?micmode=abort to end a recording with abort() instead of stop().
+  // The transcript is already written live, so nothing is lost. Default behaviour (stop) is unchanged.
+  const abortMode=new URLSearchParams(window.location.search).get('micmode')==='abort';
+  dbg(abortMode?'abort':'stop');
+  try{if(abortMode)recognition.abort();else recognition.stop();}
   catch(error){
    console.warn('[AI Wizard] SpeechRecognition stop failed:',error);
    try{recognition.abort();}catch{}
@@ -174,6 +177,10 @@ export function AiWizard(){
    };
    recognition.onstart=()=>{recognitionPhaseRef.current='active';dbg('start');};
    recognition.onaudiostart=()=>dbg('audio');
+   recognition.onaudioend=()=>dbg('audio-end');
+   recognition.onsoundstart=()=>dbg('sound');
+   recognition.onsoundend=()=>dbg('sound-end');
+   recognition.onspeechend=()=>dbg('speech-end');
    recognition.onspeechstart=()=>dbg('speech');
    recognition.onend=()=>{
     dbg('end');
