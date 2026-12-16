@@ -1,3 +1,12 @@
+## 2026-12-16 – Performance-Dashboard: responsives 2-/3-Spalten-Layout
+
+- Unterhalb des KPI-Hero-Bereichs wird das Dashboard auf Desktop nicht mehr erst ab sehr breiten XL-Displays zweispaltig.
+- `src/components/workspace/performance-overview.tsx`: Das Layout wechselt ab `lg` (ab 1024 px) auf zwei Spalten. Ab `2xl` (ab 1536 px) wird daraus ein Drei-Spalten-Raster: „Follower-Wachstum“ belegt zwei Spalten, „Deine Plattformen“ eine; „Deine letzten Beiträge“ läuft darunter über die gesamte Breite. Auf Mobile bleibt alles einspaltig.
+- Keine Datenlogik, API, Datenbank, Abhängigkeiten oder Environment-Variablen geändert.
+- Verifikation: Quelltextänderung geprüft; lokaler Lint/Typecheck/Build in dieser Umgebung nicht verfügbar. GitHub-/Vercel-Checks nach Push prüfen und Darstellung bei 1024 px sowie ≥1536 px gegenprüfen.
+
+---
+
 ## 2026-12-16 – Performance-Design: schräge, zweilagige Brand-Formen
 
 - Logo-Referenz geprüft: `public/re4ct-mark.svg` nutzt die Markenfarben Pink `#FF2E93` und Gelb `#FFE500` sowie eine kantige, diagonale Formsprache.
