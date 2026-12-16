@@ -106,3 +106,34 @@
   background: transparent;
   box-shadow: none;
 }
+
+
+/* Keep native date/time controls inside the planner card on narrow screens. */
+.studio-module-content .studio-schedule-fields,
+.studio-module-content .studio-schedule-fields > label,
+.studio-module-content .studio-time-control {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.studio-module-content .studio-time-input {
+  appearance: none;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding-inline: 12px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 16px !important;
+}
+.studio-module-content .studio-time-input::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
+}
+.studio-module-content .studio-time-input::-webkit-calendar-picker-indicator {
+  margin-left: 4px;
+}
