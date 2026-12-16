@@ -76,6 +76,14 @@ export function AiWizard(){
  // TEMPORARY diagnostics: last speech events, shown under the microphone. Remove once dictation is verified on iOS.
  const [micDebug,setMicDebug]=useState('');
  const micDebugRef=useRef<string[]>([]);
+ // TEMPORARY experiment switch: tap the grey trace line to cycle the variant. One variable per test.
+ // stop = current behaviour | abort = abort() instead of stop() | delay = start >=3 s after the previous end
+ // gum = open/release the microphone via getUserMedia before start | single = continuous=false
+ const MIC_MODES=['stop','abort','delay','gum','single'] as const;
+ const [micMode,setMicMode]=useState<typeof MIC_MODES[number]>('stop');
+ const micModeRef=useRef<typeof MIC_MODES[number]>('stop');
+ const lastEndRef=useRef(0);
+ const startTokenRef=useRef(0);
  const [selectedFiles,setSelectedFiles]=useState<File[]>([]);
  const [filePreviewUrls,setFilePreviewUrls]=useState<string[]>([]);
  const [activeFileIndex,setActiveFileIndex]=useState<number|null>(null);
@@ -88,7 +96,7 @@ export function AiWizard(){
  const dictationRef=useRef<{target:'briefing'|'visual';text:string}|null>(null);
  const pendingDictationRef=useRef<{target:'briefing'|'visual';lang:string}|null>(null);
  const recognitionPhaseRef=useRef<'idle'|'starting'|'active'|'stopping'>('idle');
- useEffect(()=>()=>{pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}},[]);
+ useEffect(()=>()=>{startTokenRef.current+=1;pendingDictationRef.current=null;const old=recognitionRef.current;recognitionRef.current=null;dictationRef.current=null;recognitionPhaseRef.current='idle';if(old){old.onresult=null;old.onerror=null;old.onend=null;old.onstart=null;old.onaudiostart=null;old.onspeechstart=null;old.onaudioend=null;old.onsoundstart=null;old.onsoundend=null;old.onspeechend=null;try{old.abort();}catch{}}},[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
  useEffect(()=>{
   if(!open)return;
@@ -105,10 +113,12 @@ export function AiWizard(){
   return ()=>{cancelled=true;if(permissionStatus)permissionStatus.onchange=null;};
  },[open]);
  function reset(){setResult(null);setError(null);}
+ function cycleMicMode(){const next=MIC_MODES[(MIC_MODES.indexOf(micModeRef.current)+1)%MIC_MODES.length];micModeRef.current=next;setMicMode(next);micDebugRef.current=[];setMicDebug('');}
  function dbg(tag:string){micDebugRef.current=[...micDebugRef.current,tag].slice(-26);setMicDebug(micDebugRef.current.join(' '));}
  function clearPendingDictation(){pendingDictationRef.current=null;}
  function resetDictation(){
   // Hard reset only when the wizard closes/unmounts. abort() releases asynchronously on iOS.
+  startTokenRef.current+=1;
   clearPendingDictation();
   const old=recognitionRef.current;
   recognitionRef.current=null;
@@ -124,9 +134,9 @@ export function AiWizard(){
   if(!recognition||recognitionPhaseRef.current==='idle'||recognitionPhaseRef.current==='stopping')return;
   recognitionPhaseRef.current='stopping';
   setListening(false);
-  // TEMPORARY experiment: open the page with ?micmode=abort to end a recording with abort() instead of stop().
-  // The transcript is already written live, so nothing is lost. Default behaviour (stop) is unchanged.
-  const abortMode=new URLSearchParams(window.location.search).get('micmode')==='abort';
+  // TEMPORARY experiment (see micMode): abort() ends the recording at once; the transcript is already written live.
+  startTokenRef.current+=1;
+  const abortMode=micModeRef.current==='abort';
   dbg(abortMode?'abort':'stop');
   try{if(abortMode)recognition.abort();else recognition.stop();}
   catch(error){
@@ -184,6 +194,7 @@ export function AiWizard(){
    recognition.onspeechstart=()=>dbg('speech');
    recognition.onend=()=>{
     dbg('end');
+    lastEndRef.current=Date.now();
     if(recognitionRef.current!==recognition)return;
     dictationRef.current=null;
     recognitionPhaseRef.current='idle';
@@ -199,26 +210,50 @@ export function AiWizard(){
    setListening(true);
    return;
   }
+  const mode=micModeRef.current;
   recognition.lang=lang;
-  recognition.continuous=true;
+  recognition.continuous=mode!=='single';
   recognition.interimResults=true;
   dictationRef.current={target,text:''};
   recognitionPhaseRef.current='starting';
   setMicError(null);
   setMicErrorCode(null);
-  try{
-   dbg('go-'+target);
-   recognition.start();
-   setListening(true);
-  }catch(error){
-   dictationRef.current=null;
-   recognitionPhaseRef.current='idle';
-   recognitionRef.current=null;
-   setListening(false);
-   console.warn('[AI Wizard] SpeechRecognition could not start:',error);
-   setMicErrorCode(error instanceof Error?error.name:'start');
-   setMicError('startFailed');
+  const token=++startTokenRef.current;
+  const doStart=()=>{
+   if(token!==startTokenRef.current){
+    // stopped or reset while waiting for the experiment step
+    dictationRef.current=null;
+    recognitionPhaseRef.current='idle';
+    setListening(false);
+    return;
+   }
+   try{
+    dbg('go-'+target+(mode==='stop'?'':'-'+mode));
+    recognition.start();
+    setListening(true);
+   }catch(error){
+    dictationRef.current=null;
+    recognitionPhaseRef.current='idle';
+    recognitionRef.current=null;
+    setListening(false);
+    console.warn('[AI Wizard] SpeechRecognition could not start:',error);
+    setMicErrorCode(error instanceof Error?error.name:'start');
+    setMicError('startFailed');
+   }
+  };
+  if(mode==='delay'){
+   const wait=Math.max(0,3000-(Date.now()-lastEndRef.current));
+   if(wait>0){dbg('wait'+Math.round(wait/100)/10+'s');setListening(true);setTimeout(doStart,wait);return;}
   }
+  if(mode==='gum'&&navigator.mediaDevices?.getUserMedia){
+   setListening(true);
+   dbg('gum');
+   navigator.mediaDevices.getUserMedia({audio:true})
+    .then(stream=>{stream.getTracks().forEach(track=>track.stop());dbg('gum-ok');doStart();})
+    .catch(error=>{dbg('gum-err:'+(error instanceof Error?error.name:'?'));doStart();});
+   return;
+  }
+  doStart();
  }
  function startDictation(){
   if(listening)return;
@@ -373,7 +408,7 @@ export function AiWizard(){
          <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
          <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
         </div>
-        {micDebug&&<p className="text-center text-[10px] text-black/35">{micDebug}</p>}
+        <button type="button" onClick={cycleMicMode} className="mx-auto block max-w-full text-center text-[10px] text-black/35">{'['+micMode+'] '+(micDebug||'tap to change test mode')}</button>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
         {micError==='startFailed'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneStartFailed')}{micErrorCode&&' ('+micErrorCode+')'}</p>}
