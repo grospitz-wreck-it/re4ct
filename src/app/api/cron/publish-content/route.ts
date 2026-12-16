@@ -101,7 +101,9 @@ async function publishLinkedIn(memberId:string,token:string,caption:string,title
   lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false,
   ...(image?{content:{media:{title:title||'Beitrag',id:image}}}:{})
  };
- const {response}=await linkedinRequest<JsonRecord>('posts',token,payload);
+ let response:Response;
+ try{({response}=await linkedinRequest<JsonRecord>('posts',token,payload));}
+ catch(error){const e=error as GraphError;if(e.httpStatus!==undefined&&e.httpStatus>=500)throw new Error('LinkedIn hat beim Erstellen des Beitrags einen Serverfehler gemeldet. Bitte das Profil prüfen, bevor erneut veröffentlicht wird.');throw error;}
  const postId=response.headers.get('x-restli-id');
  if(!postId)throw new Error('LinkedIn hat den Beitrag angenommen, aber keine Post-ID zurückgegeben. Bitte Veröffentlichung im Profil prüfen.');
  return postId;
@@ -166,7 +168,7 @@ export async function GET(request:Request){
     if(publicationMedia?.storage_path)slides=[{storage_path:publicationMedia.storage_path,storage_provider:publicationMedia.storage_provider||'supabase',mime_type:'image/jpeg',width:publicationMedia.width||1080,height:publicationMedia.height||1350}];
     else{const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);slides=[original];}
    }
-   const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für Meta bereitgestellt werden.',500);imageUrls.push(imageUrl);}
+   const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für die Veröffentlichung bereitgestellt werden.',500);imageUrls.push(imageUrl);}
    const isStory=publicationMedia?.format==='story';
    const isCarousel=publicationMedia?.mode==='carousel'||piece.content_type==='carousel_post'||imageUrls.length>1;
    if(isStory&&account.account_type!=='instagram_professional')throw graphError('9:16 Story-Format ist derzeit nur für Instagram verfügbar.',422);
