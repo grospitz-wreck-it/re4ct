@@ -108,3 +108,27 @@ export async function restoreDraftContentPiece(formData:FormData){
  if(error||!data)redirect('/workspace/studio?error=restore_failed');
  revalidatePath('/workspace/studio');revalidatePath('/workspace');redirect('/workspace/studio');
 }
+
+export async function deleteDraftContentPieceInline(id:string):Promise<{ok:boolean}>{
+ const pieceId=String(id||'').trim();if(!pieceId)return {ok:false};
+ const supabase=await createClient();if(!supabase)return {ok:false};
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false};
+ const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ if(!membership||!['owner','admin','editor'].includes(membership.role))return {ok:false};
+ const {data,error}=await supabase.from('content_pieces').update({deleted_at:new Date().toISOString(),archived_at:null}).eq('id',pieceId).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).select('id').maybeSingle();
+ if(error||!data)return {ok:false};
+ revalidatePath('/workspace/studio');revalidatePath('/workspace');
+ return {ok:true};
+}
+
+export async function archiveDraftContentPieceInline(id:string):Promise<{ok:boolean}>{
+ const pieceId=String(id||'').trim();if(!pieceId)return {ok:false};
+ const supabase=await createClient();if(!supabase)return {ok:false};
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false};
+ const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ if(!membership||!['owner','admin','editor'].includes(membership.role))return {ok:false};
+ const {data,error}=await supabase.from('content_pieces').update({archived_at:new Date().toISOString()}).eq('id',pieceId).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
+ if(error||!data)return {ok:false};
+ revalidatePath('/workspace/studio');revalidatePath('/workspace');
+ return {ok:true};
+}

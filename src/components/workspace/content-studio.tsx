@@ -3,8 +3,8 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,LinkedinLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X} from '@phosphor-icons/react';
-import {archiveDraftContentPiece,deleteDraftContentPiece,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
+import {ArrowUpRight,CaretDown,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,Image as ImageIcon,InstagramLogo,LinkedinLogo,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,PencilSimple,Sun,Sticker,ShieldCheck,CursorText,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,SquaresFour} from '@phosphor-icons/react';
+import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
 
@@ -20,21 +20,18 @@ function FormatWheel({value,onChange,disabled}:{value:PostFormat;onChange:(forma
  const ref=useRef<HTMLDivElement>(null);
  const formats:PostFormat[]=['portrait','square','landscape','story'];
  const current=formats.indexOf(value);
- useEffect(()=>{if(ref.current)ref.current.scrollTop=current*48;},[current]);
- return <div className="relative overflow-hidden rounded-2xl bg-[#171717] p-3 text-white shadow-[4px_4px_0_#ff2e93]">
-  <div className="mb-2 flex items-center justify-between"><span className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.18em] text-[#ffe500]"><Sparkle size={14} weight="fill"/> Format-Mixer</span><span className="rounded-full bg-white/10 px-2 py-1 text-[9px] font-bold text-white/55">WISCHEN / SCROLLEN</span></div>
-  <div className="relative mx-auto h-[150px] max-w-[330px]">
-   <div className="pointer-events-none absolute inset-x-0 top-[51px] z-10 h-12 rounded-xl border border-[#ffe500]/70 bg-[#ff2e93]/20 shadow-[0_0_22px_rgba(255,46,147,.2)]"/>
-   <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-12 bg-gradient-to-b from-[#171717] to-transparent"/>
-   <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-12 bg-gradient-to-t from-[#171717] to-transparent"/>
-   <div ref={ref} onScroll={e=>{const index=Math.max(0,Math.min(formats.length-1,Math.round(e.currentTarget.scrollTop/48)));if(formats[index]!==value)onChange(formats[index]);}} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:51,paddingBottom:51,scrollBehavior:'smooth'}}>
-    {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);if(ref.current)ref.current.scrollTo({top:index*48,behavior:'smooth'});}} className={'flex h-12 w-full snap-center items-center justify-center gap-3 rounded-xl px-4 transition '+(key===value?'relative z-20 text-white':'text-white/35 hover:text-white/70')} aria-pressed={key===value}>
-      <span className={'grid size-8 place-items-center rounded-lg '+(key===value?'bg-[#ffe500] text-[#171717]':'bg-white/10')}>{key==='portrait'?<ImageIcon size={18} weight="fill"/>:key==='square'?<CheckCircle size={18} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={18} weight="bold"/>:<DeviceMobile size={18} weight="fill"/>}</span>
-      <span className="flex min-w-24 items-center justify-between gap-4 text-left"><span><b className="block text-xs">{FORMAT_CONFIG[key].label}</b><small className="block text-[9px] opacity-65">{FORMAT_CONFIG[key].sub}</small></span>{key===value&&<span className="rounded-full bg-[#ffe500] px-2 py-1 text-[8px] font-black text-[#171717]">AKTIV</span>}</span>
-    </button>)}
-   </div>
+ useEffect(()=>{if(ref.current)ref.current.scrollTop=current*36;},[current]);
+ return <div className="relative h-[76px] min-w-0 flex-1 overflow-hidden rounded-xl bg-white/85" aria-label="Format auswählen">
+  <div className="pointer-events-none absolute inset-x-1 top-[20px] z-10 h-9 rounded-lg border border-[#ff2e93]/35 bg-[#ff2e93]/[.07]"/>
+  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-white to-transparent"/>
+  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-white to-transparent"/>
+  <div ref={ref} onScroll={e=>{const index=Math.max(0,Math.min(formats.length-1,Math.round(e.currentTarget.scrollTop/36)));if(formats[index]!==value)onChange(formats[index]);}} className="h-full snap-y snap-mandatory overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:20,paddingBottom:20,scrollBehavior:'smooth'}}>
+   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*36,behavior:'smooth'});}} className={'flex h-9 w-full snap-center items-center justify-center gap-2 px-2 text-xs transition '+(key===value?'relative z-20 font-black text-[#171717]':'font-semibold text-black/30 hover:text-black/65')} aria-pressed={key===value}>
+    <span className={key===value?'text-[#e9167b]':'text-current'}>{key==='portrait'?<ImageIcon size={16} weight="fill"/>:key==='square'?<CheckCircle size={16} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={16} weight="bold"/>:<DeviceMobile size={16} weight="fill"/>}</span>
+    <span className="whitespace-nowrap">{FORMAT_CONFIG[key].label} <span className="font-medium opacity-60">· {FORMAT_CONFIG[key].sub}</span></span>
+    {key===value&&<Check size={14} weight="bold" className="text-[#e9167b]"/>}
+   </button>)}
   </div>
-  <p className="mt-1 text-center text-[9px] font-semibold text-white/45">Drehe die Trommel und wähle dein Format.</p>
  </div>;
 }
 
@@ -45,22 +42,39 @@ function SaveButton({mobile=false,disabled=false,scheduled=false,preparing=false
 function SwipeDraftCard({item,canEdit}:{item:Recent;canEdit:boolean}) {
  const t=useTranslations('studio');
  const [mode,setMode]=useState<'delete'|'archive'|null>(null);
+ const [visible,setVisible]=useState(true);
+ const [pending,setPending]=useState(false);
+ const [actionError,setActionError]=useState('');
  const start=useRef<{x:number;y:number}|null>(null);
  const suppressClick=useRef(false);
+ async function runAction(action:'delete'|'archive'){
+  if(pending||!canEdit)return;
+  setPending(true);setActionError('');
+  try{
+   const result=action==='delete'?await deleteDraftContentPieceInline(item.id):await archiveDraftContentPieceInline(item.id);
+   if(result.ok){setVisible(false);return;}
+   setActionError(action==='delete'?t('deleteFailed'):t('archiveFailed'));
+  }catch{setActionError(action==='delete'?t('deleteFailed'):t('archiveFailed'));}
+  finally{setPending(false);}
+ }
+ if(!visible)return null;
  return <article className="relative overflow-hidden rounded-2xl border border-black/[.07] bg-white">
-  <div className="absolute inset-y-0 left-0 w-[112px] bg-[#e63232]">
-   <form action={deleteDraftContentPiece} className="h-full"><input type="hidden" name="id" value={item.id}/><button type="submit" disabled={!canEdit}  className="flex h-full w-full flex-col items-center justify-center gap-1 text-white"><Trash size={22} weight="bold"/><span className="text-xs font-black">{t('trash')}</span></button></form>
+  <div className="absolute inset-y-0 left-0 hidden w-[112px] bg-[#e63232] sm:block"/>
+  <div className="absolute inset-y-0 right-0 hidden w-[112px] bg-[#f4d43b] sm:block"/>
+  <div className="absolute inset-y-0 left-0 w-[112px] bg-[#e63232] sm:hidden">
+   <button type="button" onClick={()=>void runAction('delete')} disabled={!canEdit||pending} className="flex h-full w-full flex-col items-center justify-center gap-1 text-white disabled:opacity-50"><Trash size={22} weight="bold"/><span className="text-xs font-black">{t('trash')}</span></button>
   </div>
-  <div className="absolute inset-y-0 right-0 w-[112px] bg-[#f4d43b]">
-   <form action={archiveDraftContentPiece} className="h-full"><input type="hidden" name="id" value={item.id}/><button type="submit" disabled={!canEdit} className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#27220b]"><ArchiveBoxIcon size={22} weight="bold"/><span className="text-xs font-black">{t('archive')}</span></button></form>
+  <div className="absolute inset-y-0 right-0 w-[112px] bg-[#f4d43b] sm:hidden">
+   <button type="button" onClick={()=>void runAction('archive')} disabled={!canEdit||pending} className="flex h-full w-full flex-col items-center justify-center gap-1 text-[#27220b] disabled:opacity-50"><ArchiveBoxIcon size={22} weight="bold"/><span className="text-xs font-black">{t('archive')}</span></button>
   </div>
-  <div className="relative bg-[#fffefa] transition-transform duration-200 ease-out touch-pan-y" style={{transform:mode==='delete'?'translateX(112px)':mode==='archive'?'translateX(-112px)':'translateX(0)'}} onPointerDown={e=>{if(e.pointerType==='mouse')return;start.current={x:e.clientX,y:e.clientY};suppressClick.current=false;}} onPointerUp={e=>{if(e.pointerType==='mouse'||!start.current)return;const dx=e.clientX-start.current.x,dy=e.clientY-start.current.y;start.current=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){suppressClick.current=true;setMode(dx>0?'delete':'archive');}}} onPointerCancel={()=>{start.current=null;}} onClick={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;return;}if(mode){e.preventDefault();e.stopPropagation();setMode(null);}}}>
-   <Link href={'/workspace/studio?id='+item.id} className="block p-4 sm:pr-24"><div className="flex justify-between"><span className="rounded-full bg-[#f3f1ec] px-2.5 py-1 text-xs font-bold text-black/45">{t('draft')}</span><ArrowUpRight size={15}/></div><p className="mt-3 truncate text-xs font-black">{item.title}</p><p className="mt-1 line-clamp-2 min-h-8 text-xs leading-5 text-black/50">{item.caption||'Noch kein Text'}</p><p className="mt-3 text-xs text-black/30">{new Date(item.updated_at).toLocaleDateString('de-DE')}</p></Link>
+  <div className="relative bg-[#fffefa] transition-transform duration-150 ease-out touch-pan-y" style={{transform:mode==='delete'?'translateX(112px)':mode==='archive'?'translateX(-112px)':'translateX(0)',opacity:pending?.65:1}} onPointerDown={e=>{if(e.pointerType==='mouse')return;start.current={x:e.clientX,y:e.clientY};suppressClick.current=false;}} onPointerUp={e=>{if(e.pointerType==='mouse'||!start.current)return;const dx=e.clientX-start.current.x,dy=e.clientY-start.current.y;start.current=null;if(Math.abs(dx)>26&&Math.abs(dx)>Math.abs(dy)*1.15){suppressClick.current=true;setMode(dx>0?'delete':'archive');}}} onPointerCancel={()=>{start.current=null;}}>
+   <Link href={'/workspace/studio?id='+item.id} onClick={e=>{if(suppressClick.current){e.preventDefault();e.stopPropagation();suppressClick.current=false;return;}if(mode){e.preventDefault();e.stopPropagation();setMode(null);}}} className="block p-4 sm:pr-24"><div className="flex justify-between"><span className="rounded-full bg-[#f3f1ec] px-2.5 py-1 text-xs font-bold text-black/45">{t('draft')}</span><ArrowUpRight size={15}/></div><p className="mt-3 truncate text-xs font-black">{item.title}</p><p className="mt-1 line-clamp-2 min-h-8 text-xs leading-5 text-black/50">{item.caption||'Noch kein Text'}</p><p className="mt-3 text-xs text-black/30">{new Date(item.updated_at).toLocaleDateString('de-DE')}</p></Link>
    <div className="absolute right-3 top-3 hidden items-center gap-1.5 sm:flex">
-    <form action={archiveDraftContentPiece}><input type="hidden" name="id" value={item.id}/><button type="submit" disabled={!canEdit} title={t('archive')} aria-label={t('archive')} className="grid size-9 place-items-center rounded-xl bg-[#ffe500] text-[#171717] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40"><ArchiveBoxIcon size={18} weight="bold"/></button></form>
-    <form action={deleteDraftContentPiece}><input type="hidden" name="id" value={item.id}/><button type="submit" disabled={!canEdit} title={t('trash')} aria-label={t('trash')} className="grid size-9 place-items-center rounded-xl bg-[#e63232] text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40"><Trash size={18} weight="bold"/></button></form>
+    <button type="button" onClick={()=>void runAction('archive')} disabled={!canEdit||pending} title={t('archive')} aria-label={t('archive')} className="grid size-9 place-items-center rounded-xl bg-[#ffe500] text-[#171717] shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40"><ArchiveBoxIcon size={18} weight="bold"/></button>
+    <button type="button" onClick={()=>void runAction('delete')} disabled={!canEdit||pending} title={t('trash')} aria-label={t('trash')} className="grid size-9 place-items-center rounded-xl bg-[#e63232] text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md disabled:opacity-40"><Trash size={18} weight="bold"/></button>
    </div>
   </div>
+  {actionError&&<p role="alert" className="border-t border-red-100 bg-red-50 px-4 py-2 text-xs font-semibold text-red-700">{actionError}</p>}
  </article>;
 }
 const accountName=(a:Account)=>a.account_type==='instagram_professional'?'@'+(a.username||a.name):a.name;
@@ -246,20 +260,21 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
       <label className="mt-4 block"><span className={label}>{t('caption')}</span><textarea ref={captionInput} name="caption" value={caption} onChange={e=>setCaption(e.target.value)} maxLength={10000} rows={4} className={field+' min-h-[104px] resize-none leading-6'} placeholder="Schreibe deinen Beitrag. Hashtags kannst du darunter ergänzen." disabled={!canEdit}/></label>
       <div className="mt-1.5 flex justify-between text-xs text-black/35"><span>{t('liveUpdate')}</span><span>{caption.length.toLocaleString('de-DE')} Zeichen</span></div>
      <label className="mt-3 block"><span className={label}>Hashtags <span className="font-normal text-black/35">{t('hashtagsHint')}</span></span><div className="relative"><Hash size={16} className="absolute left-4 top-3.5 text-black/30"/><input name="hashtags" value={hashtags} onChange={e=>setHashtags(e.target.value)} className={field+' pl-10'} placeholder="#deinemarke #socialmedia" disabled={!canEdit}/></div></label>
-      <div className="mt-5 rounded-2xl border border-black/[.07] bg-[#faf9f6] p-4">
+      <div className="mt-5 rounded-2xl border border-black/[.06] bg-[#faf9f6] p-3">
        <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-black">{t('formatType')}</p><p className="mt-1 text-xs text-black/50">{t('formatHint')}</p></div><span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-black/45">{formatConfig.width} × {formatConfig.height}</span></div>
-       <div className="mt-3"><FormatWheel value={format} disabled={!canEdit} onChange={key=>{setFormat(key);setFormatCustomized(true);}}/></div>
-       <div className="mt-3 flex rounded-full bg-white p-1">
-        <button type="button" onClick={()=>setPostMode('single')} disabled={!canEdit} aria-pressed={postMode==='single'} className={'flex-1 rounded-full px-3 py-2 text-xs font-black transition '+(postMode==='single'?'bg-[#171717] text-white':'text-black/45')}>Einzelbild</button>
-        <button type="button" onClick={()=>setPostMode('carousel')} disabled={!canEdit} aria-pressed={postMode==='carousel'} className={'flex-1 rounded-full px-3 py-2 text-xs font-black transition '+(postMode==='carousel'?'bg-[#171717] text-white':'text-black/45')}>Carousel · 2–10 Slides</button>
+       <div className="mt-3 flex min-w-0 items-center gap-2">
+        <button type="button" onClick={()=>setPostMode('single')} disabled={!canEdit} aria-label="Einzelbild" title="Einzelbild" aria-pressed={postMode==='single'} className={'grid size-11 shrink-0 place-items-center rounded-xl border transition '+(postMode==='single'?'border-[#ff2e93] bg-[#ff2e93] text-white shadow-[0_3px_0_#b91462]':'border-black/10 bg-white text-black/45 hover:border-[#ff2e93]/50 hover:text-[#e9167b]')}><ImageIcon size={21} weight="fill"/></button>
+        <button type="button" onClick={()=>setPostMode('carousel')} disabled={!canEdit} aria-label="Carousel mit 2 bis 10 Bildern" title="Carousel · 2–10 Bilder" aria-pressed={postMode==='carousel'} className={'grid size-11 shrink-0 place-items-center rounded-xl border transition '+(postMode==='carousel'?'border-[#ffe500] bg-[#ffe500] text-[#171717] shadow-[0_3px_0_#c4ae00]':'border-black/10 bg-white text-black/45 hover:border-[#ffe500] hover:text-black')}><SquaresFour size={21} weight="fill"/></button>
+        <FormatWheel value={format} disabled={!canEdit} onChange={key=>{setFormat(key);setFormatCustomized(true);}}/>
        </div>
+       {media.length>0&&<div className="mt-3 min-w-0 w-full max-w-full"><div className="mb-2 flex items-center justify-between"><span className="text-xs font-bold text-black/50">{t('order')}</span><span className="text-xs text-black/45">{t('holdToMove')}</span></div><div className="flex w-full min-w-0 max-w-full gap-2.5 overflow-x-auto overscroll-x-contain pb-2 pt-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}} ref={slideListRef} onPointerMove={moveSlidePointer} onPointerUp={endSlidePointer} onPointerCancel={endSlidePointer}>{media.map((m,i)=><button type="button" key={m.id} data-slide-index={i} draggable onDragStart={e=>beginMouseSlideDrag(e,i)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseSlide(e,i)} onPointerDown={e=>beginSlidePointer(e,i)} onContextMenu={e=>e.preventDefault()} onClick={()=>{if(suppressSlideClick.current){suppressSlideClick.current=false;return;}setActive(i);}} className={'relative size-[76px] min-w-[76px] shrink-0 select-none overflow-hidden rounded-xl border-2 transition '+(active===i?'border-[#ff2e93]':'border-transparent')}><img src={m.url} alt={'Beitragsbild '+(i+1)} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 right-1 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">{i+1}</span><span className="absolute left-1 top-1 rounded bg-white/95 p-1.5 text-black/60"><DotsSixVertical size={14}/></span></button>)}</div><p className="text-xs leading-4 text-black/40">{t('slideHint')}</p></div>}
        {format==='story'&&<p className="mt-2 text-xs leading-5 text-black/55">{t('storyNote')}</p>}
        {postMode==='carousel'&&targets.length>0&&format!==recommendedFormat&&<div role="note" className="mt-3 flex items-start gap-3 rounded-2xl border border-[#ff2e93]/25 bg-[#fff4b8] p-3 text-[#171717] shadow-sm"><span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ff2e93] text-white"><ShieldCheck size={18} weight="fill"/></span><div className="min-w-0 flex-1"><p className="text-xs font-black text-[#d81778]">{t('formatWarningTitle')}</p><p className="mt-1 text-xs leading-5 text-black/70">{format==='story'?t('formatWarningStory'):formatWarningText} {t('formatWarningOther')}</p><button type="button" onClick={()=>{setFormat(recommendedFormat);setFormatCustomized(true);}} disabled={!canEdit} className="mt-2 inline-flex min-h-9 items-center rounded-full bg-[#171717] px-3.5 text-xs font-black text-white transition hover:bg-[#ff2e93] disabled:opacity-40">{t('applyRecommendation')} · {FORMAT_CONFIG[recommendedFormat].label}</button></div></div>}
       </div>
       <div className="mt-5 rounded-2xl border border-dashed border-black/15 bg-[#faf9f6] p-4">
        <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-black">{t('media')}</p><p className="mt-1 text-xs text-black/40">{videoAsset?'1 Video':media.length+' von 10 Bildern'}</p></div><button type="button" onClick={()=>assetPicker.current?.click()} disabled={!canEdit||uploading||Boolean(videoAsset)||media.length>=10} className="inline-flex h-10 items-center gap-2 rounded-full bg-[#171717] px-4 text-xs font-black text-white shadow-sm transition hover:bg-[#ff2e93] disabled:opacity-40"><Plus size={16}/> Medien hinzufügen</button></div>
        {uploading&&<p role="status" className="mt-3 text-xs font-bold text-[#e9167b]">{t('uploading')}</p>}{message&&<p role="status" aria-live="polite" className="mt-3 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-black/65">{message}</p>}{videoAsset&&<div className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2"><span className="min-w-0 truncate text-xs font-semibold">{videoAsset.mimeType==='video/quicktime'?'MOV':'MP4'} · {Math.round((videoAsset.durationMs||0)/1000)} Sek. · {Math.round(videoAsset.byteSize/1024/1024)} MB</span><button type="button" onClick={()=>removeMedia(videoAsset.id)} className="shrink-0 rounded-full bg-red-50 px-3 py-2 text-xs font-bold text-red-600">Video entfernen</button></div>}{preparingRender&&<p role="status" className="mt-3 text-xs font-bold text-[#e9167b]">{t('preparing')}</p>}
-       {media.length>0&&<div className="mt-4 min-w-0 w-full max-w-full"><div className="mb-2 flex items-center justify-between"><span className="text-xs font-bold text-black/50">{t('order')}</span><span className="text-xs text-black/45">{t('holdToMove')}</span></div><div className="flex w-full min-w-0 max-w-full gap-2.5 overflow-x-auto overscroll-x-contain pb-2 pt-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}} ref={slideListRef} onPointerMove={moveSlidePointer} onPointerUp={endSlidePointer} onPointerCancel={endSlidePointer}>{media.map((m,i)=><button type="button" key={m.id} data-slide-index={i} draggable onDragStart={e=>beginMouseSlideDrag(e,i)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseSlide(e,i)} onPointerDown={e=>beginSlidePointer(e,i)} onContextMenu={e=>e.preventDefault()} onClick={()=>{if(suppressSlideClick.current){suppressSlideClick.current=false;return;}setActive(i);}} className={'relative size-[76px] min-w-[76px] shrink-0 select-none overflow-hidden rounded-xl border-2 transition '+(active===i?'border-[#ff2e93]':'border-transparent')}><img src={m.url} alt={'Beitragsbild '+(i+1)} draggable={false} className="pointer-events-none size-full object-cover"/><span className="absolute bottom-1 right-1 rounded bg-black/75 px-2 py-1 text-xs font-bold text-white">{i+1}</span><span className="absolute left-1 top-1 rounded bg-white/95 p-1.5 text-black/60"><DotsSixVertical size={14}/></span></button>)}</div><p className="text-xs leading-4 text-black/40">{t('slideHint')}</p></div>}
+
        {current&&<div className="mt-3 flex items-center justify-center gap-2"><button type="button" onClick={()=>{checkpoint();setMedia(old=>old.map((m,i)=>i===active?{...m,scale:1,rotation:0,x:0,y:0}:m));}} className="rounded-full bg-white px-3 py-2 text-xs font-bold text-black/65">Bild zurücksetzen</button><button type="button" onClick={()=>removeMedia(current.id)} className="rounded-full bg-red-50 px-3 py-2 text-xs font-bold text-red-600"><Trash size={14} className="mr-1 inline"/> Bild löschen</button></div>}
       </div>
 
