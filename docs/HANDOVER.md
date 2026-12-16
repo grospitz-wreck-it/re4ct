@@ -1,3 +1,12 @@
+## 2026-12-16 – Performance-Dashboard: Buildfehler durch nicht verfügbares Icon behoben
+
+- Vercel-Produktionsbuild für Commit 137f608 meldete, dass `Layers` nicht aus `@phosphor-icons/react` exportiert wird.
+- In `src/components/workspace/performance-overview.tsx` den nicht vorhandenen Icon-Import und die Verwendung im Kanalfilter durch das bereits verwendete, verfügbare `ShareNetwork`-Icon ersetzt. Keine funktionale oder visuelle Datenlogik geändert.
+- Keine Migration, API-, Dependency- oder Environment-Änderung.
+- Verifikation: Fehler anhand des vom Nutzer bereitgestellten Vercel-Logs eindeutig reproduzierbar eingegrenzt; Korrektur committed. Neuer Vercel-Build muss den Fix bestätigen.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: Analytics-Layout mit erweiterbarem Plattformmodell
 
 - Dashboard in Richtung des abgestimmten Mockups neu aufgebaut: kompakte KPI-Zeile, Community-Wachstum als Mehrkanal-Liniendiagramm, Community-Mix als Donut, Veröffentlichungen als gruppierte Balken, aktuelle Beiträge und kompakte Beitragstabelle.

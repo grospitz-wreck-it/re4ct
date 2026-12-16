@@ -1,6 +1,6 @@
 'use client';
 import {useMemo,useState} from 'react';
-import {CalendarBlank,ChartLineUp,ArrowUpRight,InstagramLogo,FacebookLogo,LinkedinLogo,UsersThree,Info,TrendUp,ShareNetwork,WarningCircle,Lightning,Layers} from '@phosphor-icons/react';
+import {CalendarBlank,ChartLineUp,ArrowUpRight,InstagramLogo,FacebookLogo,LinkedinLogo,UsersThree,Info,TrendUp,ShareNetwork,WarningCircle,Lightning} from '@phosphor-icons/react';
 import {Link} from '@/i18n/navigation';
 
 type Snapshot={social_account_id:string;snapshot_date:string;followers_count:number|null;sync_status:'ok'|'missing_scope'|'error';sync_error:string|null};
@@ -78,7 +78,7 @@ export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account
    <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-2xl bg-[#ffe500] text-[#171717] shadow-[4px_4px_0_#ff2e93]"><ChartLineUp size={23} weight="bold"/></span><h1 className="text-[2rem] font-black leading-none tracking-[-.065em] sm:text-4xl">Performance<span className="text-[#ff2e93]">!</span></h1></div>
    <div className="flex flex-wrap items-center gap-2">
     <label className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-[#fffefa] px-3 text-xs font-bold shadow-sm"><CalendarBlank size={16}/><span className="sr-only">Zeitraum</span><select value={range} onChange={e=>setRange(e.target.value)} className="bg-transparent outline-none"><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option><option value="365">Letzte 12 Monate</option></select></label>
-    <label className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-[#fffefa] px-3 text-xs font-bold shadow-sm"><Layers size={16}/><span className="sr-only">Kanal</span><select value={accountFilter} onChange={e=>setAccountFilter(e.target.value)} className="max-w-40 bg-transparent outline-none"><option value="all">Alle Kanäle</option>{accounts.map(a=><option key={a.id} value={a.id}>{platform(a.account_type,a.provider).label} · {a.name}</option>)}</select></label>
+    <label className="flex h-10 items-center gap-2 rounded-full border border-black/10 bg-[#fffefa] px-3 text-xs font-bold shadow-sm"><ShareNetwork size={16}/><span className="sr-only">Kanal</span><select value={accountFilter} onChange={e=>setAccountFilter(e.target.value)} className="max-w-40 bg-transparent outline-none"><option value="all">Alle Kanäle</option>{accounts.map(a=><option key={a.id} value={a.id}>{platform(a.account_type,a.provider).label} · {a.name}</option>)}</select></label>
    </div>
   </div>
   {loadError&&<div role="status" className="mb-4 rounded-xl border border-[#ff2e93]/35 bg-[#fff0f7] p-3 text-xs font-semibold text-[#9d1558]">Ein Teil der Performance-Daten konnte gerade nicht geladen werden.</div>}
