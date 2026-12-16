@@ -8,9 +8,9 @@
   - Dialogtitel, Status-/Kontenzähler, responsive Karten und klarere CTA-Hierarchie überarbeitet.
 - Wichtig: Dies ist bewusst ein UI-/Preview-Schritt. Nur Meta hat aktuell einen funktionierenden OAuth-Flow. Die anderen Plattform-Karten lösen noch keine Verbindung aus; es wurden keine LinkedIn-/TikTok-/YouTube-OAuth-Routen, API-Berechtigungen oder Publishing-Funktionen vorgetäuscht.
 - Datenbank/Migrationen: keine. Das bestehende Schema erlaubt aktuell ausschließlich `provider='meta'`; vor dem Speichern weiterer Provider muss dieses Schema in einer eigenen Migration erweitert und die jeweiligen OAuth-/Token-Flows umgesetzt werden.
-- Tests/Build: nach dem UI-Patch noch nicht ausgeführt; Vercel Preview-Build steht aus.
+- Build/Preview: Vercel Preview für Commit `7a163a6293198da23f7129f9885ce6bdaad5ec68` ist **READY** (Deployment `dpl_3HJ6npkx1W9mKmX3qXdSC9sSzUjT`). Next.js 16.5.1/Turbopack: Compile erfolgreich (1,3 s), TypeScript erfolgreich (5,4 s), 32/32 statische Seiten generiert; Build abgeschlossen in 16 s. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bleiben bestehen. Keine separate lokale Lint-Ausführung; kein manueller Browser-/Mobile-E2E-Test aus dieser Umgebung.
 - Code-Commit: `24d77e9f63a5b11bf4b2b53b783a1f719f29a1fd`.
-- Nächster Schritt: Preview-Deployment für diesen Branch prüfen und Build-Status dokumentieren. Danach UI auf Desktop und Mobile prüfen. Erst nach Freigabe den UI-Teil in `main` übernehmen und weitere Provider einzeln technisch anbinden.
+- Preview-URL: `https://re4ct-p27m1bd3d-grospitz-wreck-its-projects.vercel.app` (Branch-URL: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`). Nach dieser Handover-Ergänzung wird Vercel erneut deployen; die Preview-URL des Branches bleibt der Einstiegspunkt. Nächster Schritt: UI auf Desktop und Mobile prüfen. Erst nach Freigabe den UI-Teil in `main` übernehmen und weitere Provider einzeln technisch anbinden.
 
 ---
 
