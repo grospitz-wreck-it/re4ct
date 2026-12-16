@@ -99,7 +99,7 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  }catch(e){setMessage(e instanceof Error?e.message:'Video-Upload fehlgeschlagen.');}
  finally{if(objectUrl)URL.revokeObjectURL(objectUrl);setUploading(false);if(videoPicker.current)videoPicker.current.value='';}
 }
-async function removeMedia(id:string){if(videoAsset?.id===id){fetch('/api/media/'+id,{method:'DELETE'}).then(async r=>{const d=await r.json();if(!r.ok){setMessage(d.error||'Video konnte nicht entfernt werden.');return;}setVideoAsset(null);setMessage('Video entfernt.');});return;}
+async async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetch('/api/media/'+id,{method:'DELETE'});const d=await r.json();if(!r.ok){setMessage(d.error||'Video konnte nicht entfernt werden.');return;}setVideoAsset(null);setMessage('Video entfernt.');return;}
   const response=await fetch('/api/media/'+id,{method:'DELETE'});const result=await response.json();if(!response.ok){setMessage(result.error||'Bild konnte nicht entfernt werden.');return;}
   setMedia(old=>old.filter(m=>m.id!==id));setActive(0);setMessage('Bild entfernt.');
  }
