@@ -32,7 +32,7 @@ export async function POST(request:Request){
   const head=await verifyR2Object(key);
   if(Number(head.ContentLength)!==byteSize||head.ContentType!==mimeType)return NextResponse.json({error:'Die hochgeladene Datei stimmt nicht mit den Angaben überein.'},{status:400});
   const bytes=await getR2ObjectBytes(key);
-  const validContent=mimeType==='video/mp4'?isMp4(bytes):matchesImageSignature(bytes,mimeType);\n  if(bytes.byteLength!==byteSize||!validContent){
+  const validContent=mimeType==='video/mp4'?isMp4(bytes):matchesImageSignature(bytes,mimeType); if(bytes.byteLength!==byteSize||!validContent){
    await deleteR2Object(key);
    return NextResponse.json({error:'Dateiformat und tatsächlicher Dateiinhalt stimmen nicht überein.'},{status:400});
   }
