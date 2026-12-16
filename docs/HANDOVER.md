@@ -1,3 +1,16 @@
+## 2026-12-16 – Einheitlicher Medien-Upload in Studio und Wizard
+
+- Nutzerauftrag: ein gemeinsamer Upload-Einstieg für Foto und Video im Content Studio; Foto-/Video-Anhänge auch im AI Wizard.
+- Studio: drei getrennte Foto-/Galerie-/Video-Aktionen durch einen Button „Medien hinzufügen“ ersetzt. Ein gemeinsamer Picker routet Fotos an den bestehenden Mehrbild-Upload und ein einzelnes MP4/MOV an den bestehenden Video-Upload. Misch-Auswahl und mehrere Videos werden verständlich abgewiesen. Bestehende Grenzen bleiben: bis zu 10 Bilder (JPEG/PNG/WebP/AVIF, je 10 MB) oder ein MP4/MOV (max. 200 MB, 15 Minuten).
+- Wizard: Picker akzeptiert Fotoformate und MP4/MOV. Fotos werden wie bisher als Bild-Assets in das Content-Piece übernommen. Ein Video wird über die bestehenden Upload-URL-/Complete-Endpunkte sicher in R2 hochgeladen und dem Wizard-Entwurf zugeordnet; anschließend öffnet der Wizard das Content Studio mit dem Video und generiert wie bisher den Beitragstext. Das Video selbst wird im aktuellen MVP nicht von der KI inhaltlich analysiert.
+- Fotos und Videos bleiben in einem Content-Piece gegenseitig exklusiv. Keine neue Abhängigkeit, keine Migration, keine neuen Environment-Variablen.
+- Änderungen: `src/components/workspace/content-studio.tsx`, `src/components/workspace/ai-wizard.tsx`.
+- Verifikation: Kein lokaler Build/Typecheck verfügbar (GitHub-API-basierte Bearbeitung; keine lokale Repo-Kopie). Änderungen vor Merge/Deployment noch durch CI/Preview prüfen. Vorhandene CI-Lint-Probleme bestehen weiterhin; Typecheck für diesen neuen Stand ist noch nicht bestätigt.
+- Nächster Schritt: CI Typecheck/Build prüfen und in Preview auf Desktop/iPhone testen: Mehrbildauswahl, Einzelvideo MP4, MOV und abgewiesene Misch-Auswahl.
+- Folge-Chat: dieses Handover und `DEVELOPMENT-MANIFEST.md` lesen; danach die beiden Upload-Flows und den neuen Commit prüfen.
+ 
+---
+
 ## 2026-12-16 – Einfacher Video-Upload und Video-Publishing
 
 - Nutzerauftrag: einen einfachen Video-Editor/Upload im Content Studio vorbereiten; Schnitt-/Bearbeitungsfunktionen kommen später. Umsetzung auf `main`, keine neue Feature-Branch und keine neuen Dependencies.
