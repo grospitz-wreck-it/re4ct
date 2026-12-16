@@ -1678,3 +1678,13 @@
 - Codeänderungen liegen auf `main`; letzter Code-/Handover-Commit: `dba3cafc802a6f38fe7ac3127943fc4ae0366c15`.
 - Verifikation: Vercel Production-Deployment `dpl_3Prr24KjJpyd8fwGX9vaVStcdugn` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,0 s), 39/39 statische Seiten generiert. Production-Alias `https://re4ct.app` zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
 - Keine echte Browser-/Geräteabnahme in diesem Schritt. Insbesondere Live-Preview-Rahmen, Hoverzustände und Kartenversatz auf Desktop und Mobile visuell prüfen.
+
+
+## 2026-12-16 – Planner-Feld im Content Studio korrigiert
+
+- Nutzerfeedback anhand Mobile-Screenshot: natives Uhrzeitfeld lief seitlich aus dem Planungsmodul; Löschaktion soll auf gleicher Höhe wie der Planner-Link rechtsbündig sitzen; Hinweistext nur ohne Termin und dann zentriert.
+- Datum/Uhrzeit als zwei gleich breite, min-width:0-gesicherte Felder neu strukturiert. Uhrzeitfeld zusätzlich in einen overflow-hidden-Wrapper gesetzt und native Control-Breite explizit begrenzt.
+- Planner-Link und Papierkorb in eine gemeinsame Aktionszeile verschoben: Planner links, Löschen rechts.
+- Hinweis „Ohne Termin bleibt der Beitrag ein Entwurf.“ erscheint zentriert ausschließlich ohne ausgewählten Termin. Der Status-/Erklärungstext bei ausgewähltem Termin wurde entfernt.
+- Keine Änderung an Scheduling-Datenmodell, Save-Action oder Backend.
+- Buildstatus nach Deployment ergänzen; Mobile-Viewport anhand des Screenshots erneut prüfen.
