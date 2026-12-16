@@ -1,9 +1,10 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {useRouter} from 'next/navigation';
 import {FacebookLogo,InstagramLogo,LinkSimple,X,CheckCircle,XCircle,ArrowSquareOut,PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo} from '@phosphor-icons/react';
-import {disconnectSocialAccount,setSocialAccountEnabled} from '@/app/[locale]/workspace/social-accounts/actions';
+import {disconnectMetaConnection,disconnectSocialAccount,setSocialAccountEnabled} from '@/app/[locale]/workspace/social-accounts/actions';
 
 type SocialAccount = {id:string;account_type:string;name:string;username:string|null;is_enabled:boolean};
 type Props = {accounts:SocialAccount[];initialOpen?:boolean;status?:string;error?:string;canManage:boolean;loadError?:boolean;hideTrigger?:boolean};
@@ -29,6 +30,8 @@ const platforms = [
 
 export function SocialAccountsDialog({accounts,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false}:Props) {
   const [open,setOpen]=useState(initialOpen);
+  const [portalReady,setPortalReady]=useState(false);
+  useEffect(()=>setPortalReady(true),[]);
   const router=useRouter();
   useEffect(()=>{
     if(initialOpen) setOpen(true);
@@ -45,9 +48,10 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
     router.replace('/workspace',{scroll:false});
   }
   const metaConnected=accounts.length>0;
+  
   return <>
     {!hideTrigger&&<button type="button" onClick={()=>setOpen(true)} className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-xs font-semibold text-black/50 transition hover:bg-black/5 hover:text-black" aria-haspopup="dialog" aria-expanded={open}><PlugsConnected size={17}/>Social accounts{accounts.length>0&&<span className="ml-auto rounded-full bg-black/[.06] px-2 py-0.5 text-[9px] font-bold text-black/55">{accounts.length}</span>}</button>}
-    {open&&<div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[3px]" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
+    {open&&portalReady&&createPortal(<div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/35 p-4 backdrop-blur-[3px]" onMouseDown={event=>{if(event.target===event.currentTarget)close();}}>
       <section role="dialog" aria-modal="true" aria-labelledby="social-dialog-title" className="w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[28px] border border-black/10 bg-[#fffefa] shadow-[0_24px_90px_rgba(0,0,0,.22)]">
         <header className="flex items-center justify-between border-b border-black/[.07] px-5 py-4 sm:px-7">
           <div className="flex items-center gap-3">
@@ -79,7 +83,7 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
                 </div>
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[.07] pt-3">
                   <p className="text-[10px] text-black/40">{connected?'Konten sind einsatzbereit':available?'Einmal verbinden, Kanäle auswählen':'Wird als Nächstes ergänzt'}</p>
-                  {available&&canManage?<a href="/api/social/meta/connect" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#171717] px-4 text-[11px] font-bold text-white transition hover:bg-black"><LinkSimple size={13}/>Verbinden <ArrowSquareOut size={11}/></a>:!canManage&&available?<span className="text-[10px] text-black/35">Keine Berechtigung</span>:<button type="button" disabled className="h-9 shrink-0 cursor-not-allowed rounded-full border border-black/[.08] px-4 text-[10px] font-semibold text-black/25">Demnächst</button>}
+                  {available&&canManage&&!connected?<a href="/api/social/meta/connect" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#ffe500] px-4 text-[11px] font-extrabold text-[#171717] transition hover:bg-[#f4d900]"><LinkSimple size={13}/>Verbinden <ArrowSquareOut size={11}/></a>:available&&canManage&&connected?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}><button type="submit" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#f00078] px-4 text-[11px] font-extrabold text-white transition hover:bg-[#d9006c]"><X size={13}/>Entkoppeln</button></form>:!canManage&&available?<span className="text-[10px] text-black/35">Keine Berechtigung</span>:<button type="button" disabled className="h-9 shrink-0 cursor-not-allowed rounded-full border border-black/[.08] bg-[#ecebe7] px-4 text-[10px] font-bold text-[#77756f]">Demnächst</button>}
                 </div>
               </article>;
             })}
@@ -102,6 +106,6 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
           <p className="mt-5 text-[10px] leading-5 text-black/35">Weitere Plattformen folgen. Verfügbare Veröffentlichungsziele hängen von den jeweiligen API-Berechtigungen ab.</p>
         </div>
       </section>
-    </div>}
+    </div>,document.body)}
   </>;
 }
