@@ -27,9 +27,9 @@ export async function saveContentPiece(formData:FormData){
  const format=String((canvasDocument as any)?.format||'portrait'),mode=String((canvasDocument as any)?.mode||'single');
  const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
  if(!dimensions[format]||(publicationMedia&&(publicationMedia.width!==dimensions[format][0]||publicationMedia.height!==dimensions[format][1])))redirect('/workspace/studio?error=render_missing');
- if(scheduledAt&&!videoAsset&&format==='story'&&mode==='carousel')redirect('/workspace/studio?error=invalid_format');
- if(scheduledAt&&mediaIds.length>0&&!videoAsset&&!publicationMedia)redirect('/workspace/studio?error=render_missing');
- if(scheduledAt&&!videoAsset&&publicationMedia&&(publicationMedia.slides.length!==mediaIds.length||(mode==='carousel'&&(mediaIds.length<2||publicationMedia.mode!=='carousel'))||(mode==='single'&&mediaIds.length!==1)))redirect('/workspace/studio?error=invalid_carousel');
+
+
+
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
@@ -43,6 +43,9 @@ export async function saveContentPiece(formData:FormData){
   if(videos.length){if(videos.length!==1||assets!.length!==1)redirect('/workspace/studio?error=invalid_video');videoAsset=true;}
   else if((assets||[]).some(asset=>!String(asset.mime_type).startsWith('image/')))redirect('/workspace/studio?error=invalid_media');
  }
+ if(scheduledAt&&!videoAsset&&format==='story'&&mode==='carousel')redirect('/workspace/studio?error=invalid_format');
+ if(scheduledAt&&mediaIds.length>0&&!videoAsset&&!publicationMedia)redirect('/workspace/studio?error=render_missing');
+ if(scheduledAt&&!videoAsset&&publicationMedia&&(publicationMedia.slides.length!==mediaIds.length||(mode==='carousel'&&(mediaIds.length<2||publicationMedia.mode!=='carousel'))||(mode==='single'&&mediaIds.length!==1)))redirect('/workspace/studio?error=invalid_carousel');
  if(brandId){const {data:brand}=await supabase.from('brands').select('id').eq('id',brandId).eq('workspace_id',membership.workspace_id).maybeSingle();if(!brand)redirect('/workspace/studio?error=invalid_brand');}
  if(targetIds.length){const {data:valid}=await supabase.from('social_accounts').select('id,account_type').eq('workspace_id',membership.workspace_id).eq('is_enabled',true).in('id',targetIds);if((valid||[]).length!==targetIds.length)redirect('/workspace/studio?error=invalid_target');
   if(scheduledAt&&!videoAsset&&(valid||[]).some(a=>a.account_type==='linkedin_member')&&format==='story')redirect('/workspace/studio?error=linkedin_format_unsupported');
