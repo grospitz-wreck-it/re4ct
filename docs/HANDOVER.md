@@ -1,3 +1,23 @@
+## 2026-12-16 – LinkedIn im Content Studio
+
+- Nutzerhinweis: LinkedIn war nach erfolgreichem OAuth noch nicht als Ziel im Content Generator/Content Studio auswählbar.
+- Ursache: `ContentStudio` typisierte `Account.account_type` ausschließlich als `facebook_page | instagram_professional`; Zielauswahl zeigte nur Facebook/Instagram. Der AI Wizard übergab außerdem fest `['instagram','facebook']` als Plattformkontext.
+- Änderungen:
+  - `src/components/workspace/content-studio.tsx`: `linkedin_member` in Account-Typ aufgenommen; LinkedIn-Logo, LinkedIn-Profil-Label und LinkedIn-Farbfläche in Zielkonto-Auswahl; LinkedIn in der Live-Preview-Auswahl ergänzt.
+  - `src/components/workspace/ai-wizard.tsx`: KI-Generierung erhält jetzt Plattformkontext `instagram, facebook, linkedin`.
+  - `src/app/[locale]/workspace/studio/actions.ts`: geplante Veröffentlichung mit LinkedIn-Ziel wird serverseitig mit `linkedin_publishing_unavailable` abgewiesen. Grund: Der aktuelle Cron-Publisher unterstützt ausschließlich Facebook Pages und Instagram Professional; LinkedIn ist im Connector/OAuth vorhanden, aber noch nicht im Publishing-Worker. LinkedIn-Ziele können als Entwurf gespeichert werden.
+- Keine DB-Migration, keine neuen Dependencies, kein neuer Branch. Änderungen auf `preview/social-connector-ui`.
+- Commits:
+  - `1910188887e666685c0fbec702c42b14c8ea2fae` – Content Studio LinkedIn-Ziel und Preview
+  - `9558839016992e926422fcf209e288fa213f0601` – AI Wizard Plattformkontext
+  - `6610bf6b2c2fc0a039f7fc0c310ef36e1e4edbf8` – LinkedIn Scheduling-Schutz
+- Vercel Preview Deployment `dpl_BNN9DZRfDY7wpCUB5CxzrHsHAwci`: **READY**. Next.js 16.5.1/Turbopack compile erfolgreich; TypeScript erfolgreich in 5.1 s; statische Seitengenerierung gestartet und Build READY. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bestehen.
+- Preview: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`
+- Noch offen: LinkedIn-Publishing-Adapter im `src/app/api/cron/publish-content/route.ts` implementieren und testen (LinkedIn Posts API, Token scopes/expiry, Text- und Medienbeiträge, externe Post-ID, Retry-/Fehlerzustände). Bis dahin keine LinkedIn-Termine planen; Entwürfe sind möglich.
+- Nächster Schritt: Nutzer prüft LinkedIn im Content Studio: Zielkonto erscheint, ist auswählbar, Live-Preview LinkedIn umschaltbar, Entwurf speichern. Danach Publishing-Adapter als eigener Arbeitsschritt.
+
+---
+
 ## 2026-12-16 – Social Connector: kompakte Plattformliste
 
 - Nutzerfeedback zum ersten Dialog-Redesign: Plattform-Cards waren zu dominant, bunte Kantenstreifen wirkten wie generische UI-Elemente, die drei Aktionen waren uneinheitlich. Gewünschte Semantik: Gelb = Verknüpfen, Pink = Entkoppeln, Schwarz = Demnächst; alle Aktionsflächen gleich groß.
