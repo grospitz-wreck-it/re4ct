@@ -13,8 +13,8 @@ export async function POST(request:Request){
   const workspaceId=String(body.workspaceId||''),pieceId=String(body.contentPieceId||''),assetId=String(body.assetId||'');
   key=String(body.storagePath||'');
   const mimeType=String(body.mimeType||''),byteSize=Number(body.byteSize),width=Number(body.width),height=Number(body.height),durationMs=Number(body.durationMs||0);\n  const maxBytes=mimeType==='video/mp4'?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;
-  const title=String(body.title||'Neuer Beitrag').slice(0,160);
-  if(!workspaceId||!pieceId||!assetId||!key||!allowed.has(mimeType)||!Number.isInteger(byteSize)||byteSize<1||byteSize>maxBytes||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>12000||height>12000||!key.startsWith(workspaceId+'/'+pieceId+'/'+assetId+'.'))return NextResponse.json({error:'Ungültige Upload-Bestätigung.'},{status:400});
+  const title=String(body.title||'Neuer Beitrag').slice(0,160),maxBytes=mimeType==='video/mp4'?200*1024*1024:10*1024*1024;
+  if(!workspaceId||!pieceId||!assetId||!key||!allowed.has(mimeType)||!Number.isInteger(byteSize)||byteSize<1||byteSize>maxBytes||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>12000||height>12000||(mimeType==='video/mp4'&&(!Number.isInteger(durationMs)||durationMs<1||durationMs>900000))||!key.startsWith(workspaceId+'/'+pieceId+'/'+assetId+'.'))return NextResponse.json({error:'Ungültige Upload-Bestätigung.'},{status:400});
   const supabase=await createClient();if(!supabase)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:membership}=await supabase.from('workspace_memberships').select('role').eq('workspace_id',workspaceId).eq('user_id',user.id).maybeSingle();
