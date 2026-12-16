@@ -5,15 +5,18 @@ import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 import {matchesImageSignature} from '@/lib/media/image-signature';
 
 export const runtime='nodejs';
-const allowed=new Set(['image/jpeg','image/png','image/webp','image/avif','video/mp4']);\nconst MAX_IMAGE_BYTES=10*1024*1024,MAX_VIDEO_BYTES=200*1024*1024;\nfunction isMp4(bytes:Uint8Array){return bytes.length>=12&&String.fromCharCode(...bytes.slice(4,8))==='ftyp';}
+const allowed=new Set(['image/jpeg','image/png','image/webp','image/avif','video/mp4']);
+const MAX_IMAGE_BYTES=10*1024*1024,MAX_VIDEO_BYTES=200*1024*1024;
+function isMp4(bytes:Uint8Array){return bytes.length>=12&&String.fromCharCode(...bytes.slice(4,8))==='ftyp';}
 export async function POST(request:Request){
  let key='';
  try{
   const body=await request.json();
   const workspaceId=String(body.workspaceId||''),pieceId=String(body.contentPieceId||''),assetId=String(body.assetId||'');
   key=String(body.storagePath||'');
-  const mimeType=String(body.mimeType||''),byteSize=Number(body.byteSize),width=Number(body.width),height=Number(body.height),durationMs=Number(body.durationMs||0);\n  const maxBytes=mimeType==='video/mp4'?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;
-  const title=String(body.title||'Neuer Beitrag').slice(0,160),maxBytes=mimeType==='video/mp4'?200*1024*1024:10*1024*1024;
+  const mimeType=String(body.mimeType||''),byteSize=Number(body.byteSize),width=Number(body.width),height=Number(body.height),durationMs=Number(body.durationMs||0);
+  const maxBytes=mimeType==='video/mp4'?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;
+  const title=String(body.title||'Neuer Beitrag').slice(0,160);
   if(!workspaceId||!pieceId||!assetId||!key||!allowed.has(mimeType)||!Number.isInteger(byteSize)||byteSize<1||byteSize>maxBytes||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>12000||height>12000||(mimeType==='video/mp4'&&(!Number.isInteger(durationMs)||durationMs<1||durationMs>900000))||!key.startsWith(workspaceId+'/'+pieceId+'/'+assetId+'.'))return NextResponse.json({error:'Ungültige Upload-Bestätigung.'},{status:400});
   const supabase=await createClient();if(!supabase)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
@@ -29,14 +32,14 @@ export async function POST(request:Request){
   const head=await verifyR2Object(key);
   if(Number(head.ContentLength)!==byteSize||head.ContentType!==mimeType)return NextResponse.json({error:'Die hochgeladene Datei stimmt nicht mit den Angaben überein.'},{status:400});
   const bytes=await getR2ObjectBytes(key);
-  if(bytes.byteLength!==byteSize||!matchesImageSignature(bytes,mimeType)){
+  const validContent=mimeType==='video/mp4'?isMp4(bytes):matchesImageSignature(bytes,mimeType);\n  if(bytes.byteLength!==byteSize||!validContent){
    await deleteR2Object(key);
    return NextResponse.json({error:'Dateiformat und tatsächlicher Dateiinhalt stimmen nicht überein.'},{status:400});
   }
   let createdPiece=false;
   const {data:existingPiece}=await supabase.from('content_pieces').select('id').eq('id',pieceId).eq('workspace_id',workspaceId).maybeSingle();
   if(!existingPiece){
-   const {error}=await supabase.from('content_pieces').insert({id:pieceId,workspace_id:workspaceId,created_by:user.id,title,content_type:'image_post',status:'draft'});
+   const {error}=await supabase.from('content_pieces').insert({id:pieceId,workspace_id:workspaceId,created_by:user.id,title,content_type:mimeType==='video/mp4'?'video_post':'image_post',status:'draft'});
    if(error)throw error;createdPiece=true;
   }
   const {error:assetError}=await supabase.from('content_media_assets').insert({id:assetId,workspace_id:workspaceId,content_piece_id:pieceId,created_by:user.id,storage_path:key,storage_provider:'r2',mime_type:mimeType,byte_size:byteSize,width,height,duration_ms:mimeType==='video/mp4'?durationMs:null});
