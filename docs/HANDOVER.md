@@ -1,3 +1,15 @@
+## 2026-12-16 – LinkedIn-Verbindung vorübergehend auf Basisrechte zurückgestellt
+
+- Nutzerauftrag: LinkedIn zunächst wieder verbinden können, bevor die zusätzlichen API-/Analytics-Produktanträge geklärt sind.
+- `src/app/api/social/linkedin/connect/route.ts`: OAuth fordert vorerst nur noch `openid profile w_member_social` an. Die noch nicht freigegebenen Analytics-Scopes `r_member_profileAnalytics` und `r_member_postAnalytics` wurden aus dem normalen Connect-/Reauthorize-Flow entfernt.
+- `src/app/api/social/linkedin/callback/route.ts` bleibt unverändert: Es speichert die tatsächlich von LinkedIn zurückgegebenen Scopes; die Verbindung bleibt damit kompatibel mit später zusätzlich erteilten Berechtigungen.
+- Keine Datenbankmigration, keine Änderung an bestehenden gespeicherten Tokens, keine neuen Environment-Variablen oder Dependencies. Bestehende LinkedIn-Konten müssen über „Berechtigungen erneuern“ neu autorisiert werden, damit der neue Scope-Satz verwendet wird.
+- Verifikation: Änderung über GitHub API auf `main` vorbereitet; kein lokaler Checkout verfügbar, daher kein lokaler Lint-/Typecheck-/Build-Lauf. CI und automatisches Cloudflare-/Vercel-Build nach Push prüfen; keine manuelle Veröffentlichung ausgelöst.
+- Offener Punkt: Analytics-Endpunkte bleiben solange nicht nutzbar, bis LinkedIn Community Management API und die zugehörigen Berechtigungen freigibt. Die Basisverbindung und das Publishing benötigen nur `w_member_social`.
+- Nächster Schritt: nach erfolgreichem Build LinkedIn über „Berechtigungen erneuern“ verbinden und einen OAuth-Callback/Accountstatus prüfen. Analytics-Scopes später separat wieder ergänzen, sobald LinkedIn-Zugriff bestätigt ist.
+
+---
+
 ## 2026-12-16 – Erneute OAuth-Autorisierung im Social Connector
 
 - Social Accounts zeigten bisher bei bereits verbundenen Konten nur „Entkoppeln“; ein erneuter OAuth-Consent war über die UI nicht erreichbar. Für Meta und LinkedIn ist jetzt „Berechtigungen erneuern“ direkt am verbundenen Plattform-Eintrag verfügbar.

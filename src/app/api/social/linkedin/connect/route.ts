@@ -29,6 +29,8 @@ export async function GET(request:Request) {
   url.searchParams.set('client_id',clientId);
   url.searchParams.set('redirect_uri',redirectUri);
   url.searchParams.set('state',state);
-  url.searchParams.set('scope','openid profile w_member_social r_member_profileAnalytics r_member_postAnalytics');
+  // Keep the core publishing connection independent from optional Community Management API analytics access.
+  // Request analytics scopes only after LinkedIn has approved the required product access.
+  url.searchParams.set('scope','openid profile w_member_social');
   return NextResponse.redirect(url);
 }
