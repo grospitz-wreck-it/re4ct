@@ -1663,4 +1663,6 @@
   - „Weitere Einstellungen“ und „Creator Tip“ vollständig aus der Sidebar entfernt.
 - `src/components/workspace/content-studio.css`: Content-Maschine und Modul-Karten erhalten einen vollständig schwarzen, versetzten 5px-Schatten passend zur schwarzen Kontur.
 - Keine neue Dependency, Migration oder Änderung an Server-/Datenbanklogik.
-- Code- und Handover-Änderungen werden in wenigen Commits gebündelt. Buildstatus wird nach Deployment ergänzt.
+- Code-Änderungen auf `main`: `e318bd0bfda4a702cc10ddca42a92c498ef1ef47` (UI), `8e2dd5c63d2d3f6c7a0b2a0251682ea27d9af0b7` (CSS), `4f6afe756ece6262b6c61e1f01e1da18efafe0d8` (Handover).
+- Verifikation: Production-Deployment `dpl_ELDeW9w7DBUoCGxt9zmWYZTDa2r4` für Handover-Commit `4f6afe7` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (4,1 s), 39/39 statische Seiten generiert; Deployment-Aliases enthalten `https://re4ct.app`. Keine Buildfehler; nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
+- Keine echte Browser-/Geräteabnahme in diesem Schritt. Insbesondere das Öffnen des nativen Date-Pickers auf Desktop und Mobile sowie die neue Icon-Button-Anordnung anschließend visuell prüfen.
