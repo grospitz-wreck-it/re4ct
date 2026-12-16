@@ -84,11 +84,11 @@ async function uploadLinkedInImage(ownerUrn:string,token:string,sourceUrl:string
  if(!bytes.length||bytes.length>20*1024*1024)throw graphError('Das LinkedIn-Bild ist leer oder größer als 20 MB.',422);
  const initialized=await linkedinRequest<{value?:{uploadUrl?:string;image?:string}}>('images?action=initializeUpload',token,{initializeUploadRequest:{owner:ownerUrn}});
  const uploadUrl=initialized.data.value?.uploadUrl,image=initialized.data.value?.image;
- if(!uploadUrl||!image)throw new Error('LinkedIn hat keine gültige Upload-URL für das Bild zurückgegeben.');
+ if(!uploadUrl||!image)throw graphError('LinkedIn hat keine gültige Upload-URL für das Bild zurückgegeben.',502);
  let uploadResponse:Response;
  try{
   uploadResponse=await fetch(uploadUrl,{method:'PUT',headers:{Authorization:`Bearer ${token}`,'Content-Type':mimeType},body:bytes,cache:'no-store'});
- }catch{throw new Error('Die Bildübertragung an LinkedIn wurde unterbrochen; der Veröffentlichungsstatus ist zu prüfen.');}
+ }catch{throw graphError('Die Bildübertragung an LinkedIn wurde unterbrochen. Der Upload wird erneut versucht.',503);}
  if(!uploadResponse.ok)throw graphError('LinkedIn hat den Bild-Upload abgelehnt.',uploadResponse.status);
  return image;
 }
@@ -151,13 +151,13 @@ export async function GET(request:Request){
   processed++;
   try{
    const [{data:piece,error:contentError},{data:account,error:accountError},{data:tokenRow,error:tokenError}]=await Promise.all([
-    db.from('content_pieces').select('id,caption,hashtags,content_type,scheduled_at,workspace_id,publication_media').eq('id',job.content_piece_id).single(),
+    db.from('content_pieces').select('id,title,caption,hashtags,content_type,scheduled_at,workspace_id,publication_media').eq('id',job.content_piece_id).single(),
     db.from('social_accounts').select('id,provider,account_type,provider_account_id,page_id,name,is_enabled').eq('id',job.social_account_id).single(),
     db.from('social_account_tokens').select('access_token_ciphertext,token_expires_at,scopes').eq('social_account_id',job.social_account_id).single()
    ]);
    if(contentError||!piece||accountError||!account||tokenError||!tokenRow)throw graphError('Beitrag, Zielkonto oder Verbindungstoken fehlt.',422);
    if(!account.is_enabled)throw graphError('Das ausgewählte Social-Konto ist deaktiviert.',422);
-   if(tokenRow.token_expires_at&&new Date(tokenRow.token_expires_at).getTime()<=Date.now())throw graphError('Die Meta-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.',401);
+   if(tokenRow.token_expires_at&&new Date(tokenRow.token_expires_at).getTime()<=Date.now())throw graphError(account.provider==='linkedin'?'Die LinkedIn-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.':'Die Meta-Verbindung ist abgelaufen. Bitte das Konto erneut verbinden.',401);
    const token=decryptSocialToken(tokenRow.access_token_ciphertext);
    if(account.provider==='linkedin'&&!(tokenRow.scopes||[]).includes('w_member_social'))throw graphError('Die LinkedIn-Verbindung besitzt nicht die Berechtigung w_member_social. Bitte LinkedIn erneut verbinden.',403);
    const publicationMedia=piece.publication_media as {format?:string;mode?:string;width?:number;height?:number;slides?:{storage_path:string;storage_provider:string;mime_type?:string;width:number;height:number}[];storage_path?:string;storage_provider?:string}|null;
@@ -196,7 +196,7 @@ export async function GET(request:Request){
    const delayMinutes=Math.min(60,5*Math.pow(2,attempts-1));
    await db.from('content_piece_publications').update({status:nextStatus,last_error:message,next_attempt_at:new Date(Date.now()+delayMinutes*60_000).toISOString()}).eq('id',job.id);
    if(nextStatus==='failed')failed++;if(nextStatus==='needs_review')review++;
-   console.error('Meta publication failed',JSON.stringify({jobId:job.id,attempts,status:nextStatus,message}));
+   console.error('Social publication failed',JSON.stringify({jobId:job.id,attempts,status:nextStatus,message}));
   }
  }
  // Derive the parent status from all target results; one successful target never hides another failure.
