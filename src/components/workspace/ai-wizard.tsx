@@ -79,7 +79,8 @@ export function AiWizard(){
  // TEMPORARY experiment switch: tap the grey trace line to cycle the variant. One variable per test.
  // stop = current behaviour | abort = abort() instead of stop() | delay = start >=3 s after the previous end
  // gum = open/release the microphone via getUserMedia before start | single = continuous=false
- const MIC_MODES=['stop','abort','delay','gum','single'] as const;
+ // ctx = activate and close a silent AudioContext before start
+ const MIC_MODES=['stop','abort','delay','gum','single','ctx'] as const;
  const [micMode,setMicMode]=useState<typeof MIC_MODES[number]>('stop');
  const micModeRef=useRef<typeof MIC_MODES[number]>('stop');
  const lastEndRef=useRef(0);
