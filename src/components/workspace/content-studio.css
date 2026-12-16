@@ -1,0 +1,59 @@
+/* Content Studio – tactile Re4ct module controls. Draft cards keep their dedicated archive/delete design. */
+.studio-module-content :where(p,label,summary,button,input,textarea,select) {
+  font-size: max(14px, 1em);
+}
+.studio-module-content :where(p,label) {
+  line-height: 1.5;
+}
+.studio-module-content :where(input,textarea,select) {
+  min-height: 48px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font-size: 16px;
+  border-width: 2px;
+  border-color: rgba(23,23,23,.22);
+  border-radius: 14px;
+}
+.studio-module-content textarea { min-height: 132px; }
+.studio-module-content :where(input,textarea,select):focus {
+  border-color: #ff2e93;
+  box-shadow: 0 0 0 4px rgba(255,46,147,.14);
+}
+.studio-module-content button:not(.studio-drafts button):not(.studio-wheel button):not(.studio-media-strip button):not(.studio-canvas button):not(.studio-canvas *) {
+  border: 2px solid #171717;
+  box-shadow: 3px 3px 0 #171717;
+  font-weight: 800;
+  min-height: 46px;
+}
+.studio-module-content button:not(.studio-drafts button):not(.studio-wheel button):not(.studio-media-strip button):not(.studio-canvas button):hover:not(:disabled) {
+  transform: translate(-1px,-1px);
+  box-shadow: 4px 4px 0 #171717;
+}
+.studio-module-content button:not(.studio-drafts button):not(.studio-wheel button):not(.studio-media-strip button):active:not(:disabled) {
+  transform: translate(2px,2px);
+  box-shadow: 1px 1px 0 #171717;
+}
+.studio-module-content button:not(.studio-drafts button):not(.studio-wheel button):not(.studio-media-strip button):not(.studio-canvas button) svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 0 rgba(23,23,23,.12));
+}
+.studio-module-content .studio-machine-title {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+.studio-module-content .studio-machine-mark svg {
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(1px 1px 0 rgba(23,23,23,.18));
+}
+.studio-module-content .studio-module-card h3,
+.studio-module-content .studio-module-card h2 {
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+}
+@media (max-width: 639px) {
+  .studio-module-content :where(p,label,summary,button) { font-size: max(15px, 1em); }
+  .studio-module-content :where(input,textarea,select) { font-size: 16px; }
+  .studio-module-content .studio-machine-title { font-size: clamp(2.15rem, 9vw, 2.75rem); }
+}
