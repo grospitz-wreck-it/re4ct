@@ -1,3 +1,12 @@
+## 2026-12-16 – Erneute OAuth-Autorisierung im Social Connector
+
+- Social Accounts zeigten bisher bei bereits verbundenen Konten nur „Entkoppeln“; ein erneuter OAuth-Consent war über die UI nicht erreichbar. Für Meta und LinkedIn ist jetzt „Berechtigungen erneuern“ direkt am verbundenen Plattform-Eintrag verfügbar.
+- Reautorisierung verwendet dieselben Connect-/Callback-Routen und upsertet das vorhandene Konto; kein vorheriges Entkoppeln nötig.
+- Fehlermeldungen für Meta-Berechtigungsablehnung und OAuth-State-Speicher ergänzt.
+- Verifikation: GitHub CI für diesen Folgecommit ausstehend; kein Deployment ausgelöst.
+
+---
+
 ## 2026-12-16 – Tägliche Follower-Insights
 
 - Bestehende verschlüsselte Social-Verbindungen werden für eine tägliche Follower-Synchronisierung wiederverwendet; kein zweites Kontomodell.

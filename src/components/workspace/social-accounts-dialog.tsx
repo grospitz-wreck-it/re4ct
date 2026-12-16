@@ -37,6 +37,8 @@ const errorText:Record<string,string> = {
   linkedin_exchange:'LinkedIn konnte die Verbindung nicht abschließen. Prüfe Client-Daten und Redirect-URL.',
   linkedin_profile:'LinkedIn hat kein Profil für die Verbindung zurückgegeben.',
   oauth_state:'Die Sicherheitsprüfung ist fehlgeschlagen. Bitte erneut verbinden.',
+  oauth_state_store:'Die sichere Verbindung konnte nicht gestartet werden. Bitte erneut versuchen.',
+  meta_permissions:'Meta hat nicht alle erforderlichen Veröffentlichungsrechte freigegeben. Bitte Berechtigungen prüfen.',
   no_pages:'Meta hat keine verwaltbaren Facebook-Seiten gefunden.',
   meta_exchange:'Meta konnte die Verbindung nicht abschließen. Prüfe App-Modus und Berechtigungen.',
   save:'Die Änderung konnte nicht gespeichert werden.',
@@ -181,18 +183,28 @@ export function SocialAccountsDialog({
                   </div>
                   {connected
                     ?key==='meta'&&canManage
-                      ?<form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
-                        <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
-                          <LinkBreak size={15} weight="bold"/>Entkoppeln
-                        </button>
-                      </form>
-                      :key==='linkedin'&&canManage&&unlinkAccount
-                        ?<form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
-                          <input type="hidden" name="account_id" value={unlinkAccount.id}/>
-                          <button type="submit" className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
-                            <LinkBreak size={15} weight="bold"/>Entkoppeln
+                      ?<div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+                        <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
+                          <ClockCountdown size={14} weight="bold"/>Berechtigungen erneuern
+                        </a>
+                        <form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
+                          <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                            <LinkBreak size={14} weight="bold"/>Entkoppeln
                           </button>
                         </form>
+                      </div>
+                      :key==='linkedin'&&canManage&&unlinkAccount
+                        ?<div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+                          <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
+                            <ClockCountdown size={14} weight="bold"/>Berechtigungen erneuern
+                          </a>
+                          <form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
+                            <input type="hidden" name="account_id" value={unlinkAccount.id}/>
+                            <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
+                              <LinkBreak size={14} weight="bold"/>Entkoppeln
+                            </button>
+                          </form>
+                        </div>
                         :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078]/10 px-3 text-[10px] font-black text-[#d9006c]">
                           <CheckCircle size={15} weight="fill"/>Verknüpft
                         </span>
