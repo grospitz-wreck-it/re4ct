@@ -1,3 +1,20 @@
+## 2026-12-16 – Vorbereitung LinkedIn-Anbindung
+
+- Ziel des nächsten Features: LinkedIn als weitere Social-Plattform in re4ct anbinden. Nutzer sollen ihr LinkedIn-Konto verbinden und beim jeweiligen Content-Piece einfach auswählen können, auf welchen verbundenen Plattformen bzw. Zielkonten der Beitrag erscheinen soll.
+- Produktkontext: re4ct bleibt content-first. Eine verbundene Identität/ein Account ist nicht automatisch ein Publishing-Ziel. Verbindung und verfügbare LinkedIn-Ziele (persönliches Profil bzw. Unternehmensseite) müssen getrennt modelliert und in der UI verständlich dargestellt werden.
+- Bisher festgehaltene Integrationsrichtung:
+  - OAuth-Verbindung im Bereich Social Accounts.
+  - Nach erfolgreicher Verbindung verfügbare Profile/Seiten laden und auswählbar machen.
+  - Serverseitige Token-Speicherung; Tokens niemals im Browser, in Logs oder im Klartext in Dokumentation.
+  - Workspace-Zugehörigkeit und Rollen serverseitig prüfen; Berechtigungen und tatsächlich verfügbare LinkedIn-Scopes vor jeder unterstützten Aktion berücksichtigen.
+  - Token-Ablauf, Widerruf, Reconnect und fehlende Berechtigungen als eigene Zustände behandeln.
+  - Persönliche Profile und Company Pages nur dann als Publishing-Ziele anbieten, wenn LinkedIn die dafür erforderlichen Produkte/API-Berechtigungen für die re4ct-App tatsächlich freigegeben hat.
+- Wichtige Einschränkung: LinkedIn-API-Zugriff und Publishing-Rechte hängen von der LinkedIn Developer-App, aktivierten Produkten und genehmigten Berechtigungen ab. Noch nicht als gegeben voraussetzen, dass Profil- und Seitenveröffentlichung gleichermaßen möglich sind. Keine API-Fähigkeit oder Freigabe erfinden.
+- Vor Implementierungsbeginn prüfen: bestehende Social-Account-/OAuth-Architektur, Datenbankschema/RLS, vorhandene Meta-Integration und Publishing-Abstraktion; anschließend die aktuellen offiziellen LinkedIn-Produkte, OAuth-Scopes und Freigabeanforderungen gegen den geplanten MVP-Umfang abgleichen.
+- Noch keine LinkedIn-Codeänderung, Migration, OAuth-Konfiguration oder Build ausgeführt. Dieses Update ist eine Planungs-/Handover-Vorbereitung, kein fertiges Feature.
+- Nächster konkreter Schritt: Repository-Audit der vorhandenen Social-Integrationsmodule und der Meta-Implementierung; daraus minimalen LinkedIn-Umfang, erforderliche Scopes, Callback-/Token-Lifecycle und eventuelle Migrationen festlegen, bevor Code geändert wird.
+
+---
 ## 2026-12-16 – AI-Wizard: SpeechRecognition durch MediaRecorder + Cloudflare Whisper ersetzt
 
 - Ziel: Wiederholte Diktate auf iOS ohne den fehleranfälligen WebKit-`SpeechRecognition`-Lifecycle ermöglichen, ohne den visuellen Wizard-Ablauf neu zu gestalten.
@@ -19,8 +36,7 @@
   - Finales Vercel Production Deployment `dpl_4mRXeQMB5bhviesyQgn1zQmGJ9ni` ist **READY**; Next.js 16.5.1/Turbopack meldet Compile erfolgreich (2,6 s) und TypeScript erfolgreich (11,1 s). Aliases enthalten `https://re4ct.app`.
   - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben bestehen.
 - Relevante Code-/Dokumentations-Commits auf `main`: `743585cc85e63790688c34c0c6e843688031e2fb` (Wizard-Umstellung), `255fd381a141080260a4e9d11d1fb1f3d63b1d9b` (Transkriptions-Endpunkt), `17812f6d19d04fe818c5ad2d6f38c3e6177cf50f` (AI-README), `9764e7db7f53603dc350670c4b7f422a6d199d63` (Cleanup/Markup), `2ad966a4694ce0a289920397495de2981a2e8fc0` (finale Typkorrektur).
-- **Noch nicht funktional abgenommen:** echter iPhone-Test von Berechtigung, Audioformat, Upload und Cloudflare-Transkription steht aus. Build READY bestätigt nicht, dass die Audioformate auf dem Zielgerät oder die Cloudflare-Kontokonfiguration praktisch funktionieren.
-- Nächster Schritt: Auf dem iPhone je einen kurzen Post- und Bildtext aufnehmen, stoppen, Transkription abwarten; anschließend beide Bereiche erneut aufnehmen. Bei Fehler nur Statusmeldung/HTTP-Status und MIME-Typ prüfen, keine Audioinhalte protokollieren.
+- **Funktional auf dem iPhone bestätigt:** Der Nutzer hat den vollständigen Ablauf getestet und bestätigt, dass Aufnahme, Transkription, Post-/Bild-Zuordnung und wiederholte Aufnahmen funktionieren. Die frühere offene iPhone-Abnahme ist damit erledigt.
 
 ---
 
