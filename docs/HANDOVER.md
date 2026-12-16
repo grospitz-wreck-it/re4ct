@@ -1580,5 +1580,5 @@
   - Vordergrundebene der Karte mit `min-h-full` abgesichert, damit keine darunterliegenden Reveal-Flächen durchscheinen.
 - Commit: `0151d4bb9f8db84f72c40bd840581455d3b232cd` – `Remove desktop swipe reveal backgrounds`.
 - Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
-- Verifikation: Vercel Production-Deployment `dpl_2TUgFGBEYm5F2AffmDa2KCZJHyny` wurde gestartet. Turbopack-Compile war erfolgreich; TypeScript-Prüfung lief beim letzten Statusabruf noch. Deploymentstatus daher noch **BUILDING**, kein erfolgreicher Gesamtbuild bestätigt.
+- Verifikation: Vercel Production-Deployment `dpl_2TUgFGBEYm5F2AffmDa2KCZJHyny` für den Code-Commit ist **READY**. Turbopack-Compile und TypeScript-Prüfung wurden erfolgreich abgeschlossen; Production-Aliases enthalten `https://re4ct.app`. Keine Buildfehler gemeldet.
 - Nächster Schritt: Deploymentstatus bis READY/ERROR prüfen; danach Handover-Buildstatus ergänzen und Desktop/Mobile visuell abnehmen. Desktop muss weiße Karten ohne farbige Streifen zeigen; farbige Aktionsflächen bleiben ausschließlich Teil der mobilen Swipe-Geste.
