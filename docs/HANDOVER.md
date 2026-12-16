@@ -954,3 +954,24 @@
 - Temporäre Diagnosezeile (`micDebug`) bleibt bis zur Geräteprüfung; sie zeigt jetzt zusätzlich `reset`.
 - Gerätetest steht aus.
 
+## AI Wizard – Diktat: Diagnose-Befunde vom iPhone und isolierter Test (2026-12-16)
+
+### Belegte Befunde (Diagnosezeile)
+- Chrome iOS: `… R1/f1 stop end go-visual start audio stop E:aborted end`
+- Safari iOS (Post → Bild): `… R1/f0 stop R1/f1 end go-visual start audio stop E:aborted end`
+- Safari iOS, zweite Aufnahme im selben Feld (ohne Moduswechsel): `… stop R1/f0 R1/f1 end go-briefing start audio stop E:aborted end`
+- Desktop (Mac): Post/Bild-Aufnahme und Umschalten funktionieren reibungslos.
+
+### Schlussfolgerungen
+- Erste Aufnahme liefert Ergebnisse; `stop` und `end` kommen. Safari liefert das finale Ergebnis (`R1/f1`) erst nach `stop`.
+- Zweite Aufnahme: `start()` wird ausgeführt, `start` und `audio` kommen, danach weder `speech` noch `R…`; Ende mit `E:aborted`, `end`.
+- Damit ist die Hypothese „`onend` bleibt aus, Phase blockiert“ für dieses Fehlerbild widerlegt. Der Lifecycle-Umbau (v1–v6) setzte vermutlich nicht an der eigentlichen Fehlerstelle an.
+- Kein Chrome-spezifisches Problem (Safari identisch), kein Problem des Post/Bild-Wechsels, kein Desktop-Problem.
+- Offen/unbewiesen: ob WebKit selbst, die Freigabe des Audiostreams nach der ersten Aufnahme oder die Art des Neustarts verantwortlich ist.
+
+### Isolierter Test (nur eine Variable)
+- Zusätzliche Diagnose-Events in der Zeile: `audio-end`, `sound`, `sound-end`, `speech-end`. Sie zeigen, ob in der zweiten Aufnahme überhaupt Schall am Mikrofon ankommt (`sound`) und wann iOS das Audio beendet (`audio-end`). Zeile hält jetzt 26 statt 14 Einträge.
+- Opt-in-Experiment per URL: `https://re4ct.app/?micmode=abort` beendet eine Aufnahme mit `abort()` statt `stop()` (Zeile zeigt dann `abort` statt `stop`). Ohne den Parameter bleibt das Verhalten unverändert (`stop`). Das Live-Transkript steht bereits im Feld, der Text geht nicht verloren.
+- Testablauf: (1) normal (ohne Parameter) zwei Aufnahmen im selben Feld, Zeile sichern, dabei in der zweiten Aufnahme 5–10 s sprechen; (2) mit `?micmode=abort` wiederholen, Zeile sichern. Erst danach über eine Lösung entscheiden.
+- `getUserMedia()` bewusst zurückgestellt (zusätzliche Berechtigungs-/Lifecycle-Komplexität, beweist keine Wirkung auf die Web-Speech-Audioverarbeitung).
+- Temporär: Diagnosezeile und `?micmode=abort` nach Abschluss der Untersuchung entfernen.
