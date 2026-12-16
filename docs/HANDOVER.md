@@ -1,3 +1,16 @@
+## 2026-12-16 – Tägliche Follower-Insights
+
+- Bestehende verschlüsselte Social-Verbindungen werden für eine tägliche Follower-Synchronisierung wiederverwendet; kein zweites Kontomodell.
+- Meta OAuth fordert zusätzlich `read_insights` und `instagram_manage_insights`; LinkedIn zusätzlich `r_member_profileAnalytics` und `r_member_postAnalytics`. Bestehende Nutzer müssen erneut verbinden und Berechtigungen bestätigen.
+- Facebook-/Instagram-Follower werden über Meta Graph API Account-Felder gelesen; LinkedIn über `GET /rest/memberFollowersCount?q=me` mit API-Version 202612. LinkedIn benötigt die Freischaltung des Community Management API Produkts. Fehler und fehlende Scopes werden pro Tages-Snapshot gespeichert.
+- Neue Tabelle `social_account_metric_snapshots`, RLS aktiv, Zugriff ausschließlich service_role. Migration wurde auf dem aktiven Supabase-Projekt angelegt.
+- Neuer Cron `/api/cron/sync-social-metrics`, täglich 03:15 UTC, geschützt durch bestehendes `CRON_SECRET`.
+- Performance-Seite liest Snapshots serverseitig über Admin-Client und zeigt Followerstände/Veränderungen je Kanal. Verlauf startet mit der ersten Messung. Reichweite, Interaktionen und Post-Analytics sind noch nicht Teil dieses ersten Sync-Schritts.
+- Keine neuen Env-Variablen oder Dependencies. Kein Deployment und keine Social-Veröffentlichung ausgelöst. CI/Build nach Commit prüfen.
+- Meta/LinkedIn App Review bzw. Produktzugang können erforderlich sein; fehlende Berechtigungen werden als Sync-Fehler angezeigt, nicht durch erfundene Werte ersetzt.
+
+---
+
 ## 2026-12-16 – Erste Performance-Übersicht
 
 - Nutzerauftrag: schlanke Performance-Übersicht in re4ct-CI, zusätzlich Follower-/Abonnenten-Wachstum je Kanal. Batterievisualisierung für spätere Beitrags-Scores: Füllstand von unten nach oben, kontinuierlich 0–100 %, Ampelfarben Rot/Orange/Gelb/Grün. Nutzer bevorzugt einen großen zusammenhängenden Commit statt vieler Einzelcommits.
