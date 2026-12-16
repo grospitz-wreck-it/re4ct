@@ -214,6 +214,16 @@ export async function GET(request:Request){
     else{const {data:original,error:assetError}=await db.from('content_media_assets').select('storage_path,mime_type,width,height,storage_provider').eq('content_piece_id',piece.id).order('created_at',{ascending:true}).limit(1).maybeSingle();if(assetError||!original)throw graphError('Zum Bildbeitrag wurde keine Bilddatei gefunden.',422);slides=[original];}
    }
    const imageUrls:string[]=[];for(const asset of slides){const imageUrl=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await db.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||null;if(!imageUrl)throw graphError('Ein Bild konnte nicht für die Veröffentlichung bereitgestellt werden.',500);imageUrls.push(imageUrl);}
+   let videoUrl:string|null=null,videoBytes=0,videoDurationMs=0;
+   const isVideo=piece.content_type==='video_post';
+   if(isVideo){
+    const {data:video,error:videoError}=await db.from('content_media_assets').select('storage_path,storage_provider,mime_type,byte_size,duration_ms').eq('content_piece_id',piece.id).eq('mime_type','video/mp4').maybeSingle();
+    if(videoError||!video)throw graphError('Zum Videobeitrag wurde keine MP4-Datei gefunden.',422);
+    videoBytes=Number(video.byte_size);videoDurationMs=Number(video.duration_ms||0);
+    if(videoBytes<1||videoBytes>200*1024*1024||videoDurationMs<1||videoDurationMs>900000)throw graphError('Videogröße oder -dauer liegt außerhalb der unterstützten Grenzen.',422);
+    videoUrl=video.storage_provider==='r2'?await createR2ReadUrl(video.storage_path):(await db.storage.from('content-media').createSignedUrl(video.storage_path,3600)).data?.signedUrl||null;
+    if(!videoUrl)throw graphError('Das Video konnte nicht für die Veröffentlichung bereitgestellt werden.',500);
+   }
    const isStory=publicationMedia?.format==='story';
    const isCarousel=publicationMedia?.mode==='carousel'||piece.content_type==='carousel_post'||imageUrls.length>1;
    if(isStory&&account.account_type!=='instagram_professional')throw graphError('9:16 Story-Format ist derzeit nur für Instagram verfügbar.',422);
@@ -221,7 +231,17 @@ export async function GET(request:Request){
    if(account.account_type==='instagram_professional'&&!isStory){for(const slide of slides){const ratio=Number(slide.width)/Number(slide.height);if(ratio<0.8||ratio>1.91)throw graphError('Instagram-Feed-Bilder müssen zwischen 4:5 und 1,91:1 liegen.',422);}}
    const caption=formatCaption(piece);
    let externalId:string;
-   if(account.account_type==='instagram_professional'){
+   if(isVideo){
+    if(imageUrls.length)throw graphError('Ein Videobeitrag kann nicht gleichzeitig Bilder enthalten.',422);
+    if(account.account_type==='instagram_professional'){
+     if(videoDurationMs<3000)throw graphError('Instagram Reels müssen mindestens 3 Sekunden lang sein.',422);
+     externalId=await publishInstagramReel(account.provider_account_id,token,videoUrl!,caption);
+    }else if(account.account_type==='facebook_page'){
+     externalId=await publishFacebookVideo(account.page_id||account.provider_account_id,token,videoUrl!,caption,piece.title||'Video');
+    }else if(account.provider==='linkedin'&&account.account_type==='linkedin_member'){
+     externalId=await publishLinkedInVideo(account.provider_account_id,token,videoUrl!,videoBytes,caption,piece.title||'Video');
+    }else throw graphError('Dieser Kontotyp unterstützt derzeit keine Videobeiträge.',422);
+   }else if(account.account_type==='instagram_professional'){
     if(!imageUrls.length)throw graphError('Instagram benötigt ein Bild oder Carousel.',422);
     externalId=isCarousel?await publishInstagramCarousel(account.provider_account_id,token,imageUrls,caption):await publishInstagram(account.provider_account_id,token,imageUrls[0],caption,isStory);
    }else if(account.account_type==='facebook_page'){
