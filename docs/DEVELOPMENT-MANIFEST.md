@@ -163,3 +163,40 @@
 - Supabase-Umgebungen nicht mit Vercel-Umgebungen gleichsetzen: Vor Migrationen immer das konkrete Supabase-Projekt identifizieren. Eine isolierte Preview-Datenbank darf nur angenommen werden, wenn sie tatsächlich konfiguriert und verifiziert ist. Migrationen zuerst gegen das vorgesehene Ziel prüfen; Production-Migrationen ausdrücklich dokumentieren.
 - Keine manuelle Promotion eines alten Preview-Artefakts und kein Production-Deploy von einem Feature-Branch, sofern nicht ausdrücklich als Ausnahme freigegeben.
 - Ein Feature gilt erst nach erfolgreicher Preview-Abnahme und erfolgreichem Production-Deployment als live. Auth, Publishing, KI-Provider und andere externe Abläufe benötigen zusätzlich echte Laufzeittests; ein grüner Build reicht nicht.
+
+# LinkedIn-Integration – verbindliche Leitplanken (Planung, 16.12.2026)
+
+## Produktverhalten
+- LinkedIn wird als zusätzliche Plattform in die bestehende Social-Account- und Publishing-Architektur integriert. Keine parallele, LinkedIn-spezifische Publishing-Welt aufbauen.
+- Nutzer verbinden LinkedIn im Bereich Social Accounts per OAuth. Nach der Verbindung werden nur die Identitäten und Ziele angezeigt, die LinkedIn für die konkrete App-Verbindung und deren genehmigte Berechtigungen tatsächlich zurückliefert.
+- Eine OAuth-Verbindung, eine persönliche LinkedIn-Identität und eine LinkedIn-Unternehmensseite sind fachlich unterschiedliche Dinge. Verbundene Identität/Verbindung und auswählbare Publishing-Ziele müssen getrennt behandelt werden.
+- Beim jeweiligen Content-Piece muss die Auswahl der Plattform und des konkreten Zielkontos einfach und eindeutig möglich sein. Die Auswahl darf nicht global oder automatisch zwischen Content-Pieces wechseln.
+- Persönliche Profile und Company Pages sind nur dann als Publishing-Ziele anzubieten, wenn die dafür erforderlichen LinkedIn-Produkte, Scopes und Berechtigungen für re4ct tatsächlich freigegeben und technisch nutzbar sind. Keine UI-Versprechen auf Basis vermuteter API-Fähigkeiten.
+- Unterstützte Formate und Aktionen zunächst eng begrenzen. Nicht unterstützte Kombinationen müssen vor dem Planen/Veröffentlichen klar validiert und erklärt werden.
+
+## OAuth, Sicherheit und Mandantentrennung
+- OAuth Authorization Code Flow serverseitig implementieren; state kryptografisch sicher, einmalig verwendbar, kurzlebig und an Nutzer/Workspace/Initiierung gebunden. Callback-Ziele ausschließlich intern erlauben.
+- Client Secret und Access-/Refresh-Tokens ausschließlich serverseitig verwalten. Keine Tokens in Client-Bundles, Browser-Storage, URLs, Logs, Analytics oder Fehlermeldungen.
+- Token-Speicherung an die bestehende Social-Account-Token-Architektur anschließen; keine zweite Token-Tabelle oder parallele Credential-Verwaltung ohne nachgewiesenen Grund.
+- Workspace-Zugehörigkeit und Rollen bei Start, Callback, Account-Auswahl und jeder Publishing-Aktion serverseitig prüfen. RLS und Datenbankrechte müssen unberechtigte Direktzugriffe verhindern.
+- Ablauf, Widerruf, fehlende Scopes, fehlende Page-Admin-Rechte, API-Fehler und Reconnect als explizite Zustände behandeln. Ein abgelaufenes oder widerrufenes Token darf nicht als verbundener, veröffentlichungsfähiger Account erscheinen.
+- OAuth-State, Token und sensible Provider-Antworten nicht in Logs oder Telemetrie schreiben. Nur erforderliche Metadaten speichern.
+
+## LinkedIn-API-Verifikation als Gate
+- Vor Implementierung anhand der aktuellen offiziellen LinkedIn-Dokumentation prüfen: verfügbare Developer-Produkte, App-Review/Freigaben, OAuth-Scopes, Berechtigungen für Profil-/Organisationsdaten und Berechtigungen für Posts/Publishing.
+- Für jedes geplante Ziel (persönliches Profil, Unternehmensseite) dokumentieren, welche API-Berechtigung den Zugriff tatsächlich erlaubt und welche Rollen-/Adminbedingungen LinkedIn voraussetzt.
+- API-Zugriff, der nur nach Antrag/Review verfügbar ist, als externen Blocker kennzeichnen. Keine Umgehung, Scraping- oder Browser-Automation als Ersatz.
+- Vor erfolgreicher Freigabe nur den nachweislich verfügbaren Verbindungs-/Lesenumfang implementieren; Publishing-Funktionen erst nach Verifikation der erforderlichen Berechtigungen freischalten.
+
+## Implementierungsreihenfolge
+1. Bestehende Meta-/Social-OAuth-Architektur, Tabellen, RLS, Token-Service und Publishing-Adapter auditieren.
+2. LinkedIn Developer-App, Produkte und genehmigungsfähige Scopes anhand offizieller aktueller Quellen verifizieren.
+3. Minimalen MVP-Scope festlegen (zunächst OAuth und verfügbare Ziele; Publishing nur soweit freigegeben).
+4. Erforderliche Schema-/RLS-Änderungen als versionierte Migration planen; bestehende Tabellen bevorzugen.
+5. OAuth-Verbindung und Account-/Page-Discovery serverseitig integrieren.
+6. Zielauswahl am Content-Piece und Publishing-Validierung ergänzen.
+7. Fehler-/Reconnect-Zustände, DE/EN-Texte und Mobile-UX ergänzen.
+8. Preview-Build und echte OAuth-/Publishing-Laufzeittests durchführen; erst nach funktionaler Abnahme und ausdrücklicher Freigabe nach main/Production.
+
+- Keine neue Dependency, Datenbank, Queue oder Microservice-Schicht ohne konkreten Bedarf.
+- Diese Ergänzung ist eine dauerhafte Integrationsleitlinie; der aktuelle Implementierungsstand und externe Freigabestatus gehören ins docs/HANDOVER.md.
