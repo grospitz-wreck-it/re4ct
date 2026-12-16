@@ -27,3 +27,15 @@ All provider calls are server-side. Never expose provider credentials to the bro
 - Brand and user context is optional and bounded before entering the prompt.
 - Skill scores are editorial heuristics, not engagement predictions.
 - Provider choice is explicit; usage/cost logging and UI integration are later steps.
+
+
+## Speech-to-text im AI Wizard
+
+Der Wizard nimmt Audio im Browser mit `MediaRecorder` auf und sendet die fertige Aufnahme an `POST /api/ai/transcribe`. Der Endpunkt verlangt eine angemeldete Workspace-Mitgliedschaft mit Editor-Rechten, begrenzt die Dateigröße auf 8 MB und rate-limitiert auf 10 Anfragen pro Minute.
+
+- Transkription: Cloudflare Workers AI `@cf/openai/whisper-large-v3-turbo`.
+- Verwendet dieselben serverseitigen Variablen `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_AI_TOKEN`; keine neue Dependency und keine Datenbank-/Storage-Tabelle.
+- Sprache wird aus der UI-Sprache als Deutsch oder Englisch übergeben.
+- Audio wird nur für die Anfrage im Arbeitsspeicher verarbeitet und nicht in re4ct gespeichert oder geloggt.
+- Cloudflare führt das Modell laut Modelldokumentation mit Zero Data Retention; der ausgewiesene Modellpreis beträgt $0.000513 pro Audiominute. Vor Produktivnutzung sind Cloudflare-Konto, Abrechnung und Datenverarbeitungsbedingungen zu prüfen.
+- Der Wizard zeigt während der Aufnahme die bisherige Mikrofon-Animation. Erst nach dem Stoppen wird transkribiert; ein Live-Text während des Sprechens ist bei diesem Batch-Verfahren nicht verfügbar.
