@@ -332,6 +332,13 @@ export function AiWizard(){
    dbg('start-blocked-'+recognitionPhaseRef.current);
    return;
   }
+  // iOS can dispatch a delayed second tap/click after onend. Do not let that
+  // stale gesture immediately open a fresh recognition session.
+  const sinceEnd=Date.now()-lastEndRef.current;
+  if(lastEndRef.current>0&&sinceEnd<1200){
+   dbg('start-blocked-recent-end-'+sinceEnd);
+   return;
+  }
   runRecognition(dictationStage,lang);
  }
  function toggleDictation(){
