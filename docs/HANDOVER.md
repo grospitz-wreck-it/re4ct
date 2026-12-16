@@ -1,3 +1,16 @@
+## 2026-12-16 – Content Studio: Format-Mixer und Draft-Aktionen
+
+- Nutzerwunsch: Content Creator spielerischer und detailreicher gestalten; die vier statischen Format-Buttons durch eine scrollbare Slot-/Trommel-Auswahl mit Icons ersetzen. Entwürfe auf Desktop direkt löschen/archivieren können; auf Mobilgeräten per horizontalem Swipe.
+- `src/components/workspace/content-studio.tsx`:
+  - Neuer vertikaler Format-Mixer mit Scroll-Snap, mittlerem Auswahlfenster, Format-Icons, aktiver Markierung und re4ct-Farben. Unterstützt Scrollrad, Touch-Scroll und direkte Auswahl; setzt weiterhin denselben `format`-State und dieselbe Canvas-/Preview-Konfiguration.
+  - Draft-Karten: Desktop zeigt sichtbare gelbe Archiv- und rote Papierkorb-Icon-Buttons. Mobile behält Swipe-Gesten (rechts = löschen, links = archivieren) und die farbigen Aktionsflächen. Maus-Drag löst die Mobile-Swipe-Aktion nicht mehr aus.
+  - Draft-Bereich mit Icon, Anzahl und Mobile-Hinweis auf die Wischrichtung ergänzt.
+- Keine Serveraktionen, Datenbanklogik, Migration, Environment-Variable oder Dependency geändert. Vorhandene `archiveDraftContentPiece`-/`deleteDraftContentPiece`-Serveraktionen werden weiterverwendet.
+- Verifikation: Quelltextänderungen vorgenommen; kein lokaler Repo-Checkout, daher kein lokaler Lint/Typecheck/Build. GitHub/Vercel-Build nach Push prüfen und anschließend Desktop/Mobile visuell testen.
+- Nächster Schritt: Buildstatus prüfen; danach Format-Trommel mit Mausrad/Touchpad und Mobile-Swipe sowie Desktop-Archivieren/Löschen testen.
+
+---
+
 ## 2026-12-16 – LinkedIn Community API in den Social Connector integriert
 
 - Nutzerhinweis: Analytics-Verbindung gehört als zweite Berechtigung derselben LinkedIn-Plattform in den zentralen Social Connector, nicht als separater Button im Performance-Dashboard.
