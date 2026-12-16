@@ -37,7 +37,7 @@ export async function saveContentPiece(formData:FormData){
  if(!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  if(brandId){const {data:brand}=await supabase.from('brands').select('id').eq('id',brandId).eq('workspace_id',membership.workspace_id).maybeSingle();if(!brand)redirect('/workspace/studio?error=invalid_brand');}
  if(targetIds.length){const {data:valid}=await supabase.from('social_accounts').select('id,account_type').eq('workspace_id',membership.workspace_id).eq('is_enabled',true).in('id',targetIds);if((valid||[]).length!==targetIds.length)redirect('/workspace/studio?error=invalid_target');
-  if(scheduledAt&&(valid||[]).some(a=>a.account_type==='linkedin_member')&&(format==='story'||mode==='carousel'||mediaIds.length>1))redirect('/workspace/studio?error=linkedin_format_unsupported');
+  if(scheduledAt&&(valid||[]).some(a=>a.account_type==='linkedin_member')&&format==='story')redirect('/workspace/studio?error=linkedin_format_unsupported');
   if(scheduledAt&&format==='story'&&(valid||[]).some(a=>a.account_type!=='instagram_professional'))redirect('/workspace/studio?error=invalid_format');
   if(scheduledAt&&mediaIds.length===0&&(valid||[]).some(a=>a.account_type==='instagram_professional'))redirect('/workspace/studio?error=instagram_image_required');}
  let pieceId=id;
