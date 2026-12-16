@@ -157,3 +157,17 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Production-Deployment für finalen Code-Commit `cc2b783`: `dpl_AUA8cj7vJensfoSuwKV8CiJHmGiH`, Status **READY**, Aliase `https://re4ct.app`.
 - Next.js 16.5.1/Turbopack: Compile erfolgreich in ca. 1,0 s, TypeScript erfolgreich in 5,3 s, 31/31 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (@parcel/watcher, @swc/core).
 - Noch offen: reale iPhone-Prüfung des neuen Button-/Punkt-Timings und des automatischen natürlichen Endes nach zwölf Sekunden. Ein erfolgreicher Build belegt nicht die iOS-Laufzeitfunktion.
+
+
+---
+
+## AI Wizard – iOS-Audio-Capture-Fehler behoben (16.12.2026)
+
+- iPhone-Screenshot des Nutzers zeigte: Diktattext wurde erfasst, danach aber zweimal `SpeechRecognition error: audio-capture`; der UI-Zustand blieb bei „Aufnahme wird beendet … 0 s“ hängen.
+- Wahrscheinliche Ursache im aktuellen Ablauf: `speechSynthesis` wurde während der aktiven SpeechRecognition zum „Unlock“ gestartet und nach dem Recognition-Ende erneut abgespielt. Das kann auf iOS/WebKit die Audioaufnahme stören. Diese Sprachausgabe ist für eine einzelne Wizard-Aufnahme nicht erforderlich (sie war nur Teil des Tests für unmittelbar aufeinanderfolgende Recognition-Runden).
+- Beide `speechSynthesis`-Aufrufe aus dem Produktions-Diktatablauf entfernt. Natürliches `onend` beendet die Session; der 12-Sekunden-Punktezyklus läuft unabhängig davon bis zum Ende.
+- Fehlerbehandlung ergänzt: Bei einem Recognition-Fehler wird die Aufnahme-UI sauber zurückgesetzt bzw. bei bereits angefordertem Ende bis zum Ablauf des 12-Sekunden-Fensters gehalten. Ein nach dem angeforderten Ende auftretendes `audio-capture` wird nicht mehr als Mikrofon-Berechtigungsfehler angezeigt.
+- Code-Commits: `b222e413ae1a09c6073c0e192f47f948f3f90188`, `990b44b2e0781d2fe66b5fe17a13688ded67d46d`.
+- Production-Deployment für `990b44b`: `dpl_4MoXkyzjjWAx6FFymrXnUZ9SDEZG`, **READY**, Alias `https://re4ct.app`.
+- Next.js 16.5.1 Build erfolgreich; TypeScript und statische Seitengenerierung abgeschlossen. Nur bekannte, nicht blockierende npm-Warnungen.
+- Reale iPhone-Verifikation steht aus. Insbesondere prüfen, ob 12-Sekunden-Ende und vorzeitiges Beenden nun ohne `audio-capture` funktionieren. Der Build allein kann iOS/WebKit-Verhalten nicht bestätigen.
