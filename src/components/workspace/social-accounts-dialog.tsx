@@ -66,7 +66,7 @@ export function SocialAccountsDialog({accounts,initialOpen=false,status,error,ca
           <button type="button" onClick={close} aria-label="Schließen" className="grid size-9 place-items-center rounded-full text-black/45 transition hover:bg-black/5"><X size={17}/></button>
         </header>
         <div className="px-5 py-6 sm:px-7 sm:py-7">
-          {(status==='connected'||status==='saved'||status==='disconnected')&&<p role="status" className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">{status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}</p>}
+          {(status==='connected'||status==='linkedin_connected'||status==='saved'||status==='disconnected')&&<p role="status" className="mb-4 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-800">{status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}</p>}
           {error&&<p role="alert" className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</p>}
           {loadError&&<p role="alert" className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">Konten konnten nicht geladen werden.</p>}
 
