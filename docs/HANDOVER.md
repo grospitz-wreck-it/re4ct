@@ -994,3 +994,4 @@
 - Erfolg der zweiten Aufnahme: während des Sprechens erscheinen `speech` und mindestens ein `R…`.
 - Reihenfolge: `abort`, `delay`, `single`, zuletzt `gum`. Zwischen den Modi die Zeile antippen und prüfen, dass der Modus vorne stimmt.
 - Noch nicht auf einem iPhone getestet. Nach Abschluss der Untersuchung Schalter, Modi und temporäre Diagnoseanzeige entfernen.
+- Build/Deployment nach Einbau: Vercel Production `READY` (Deployment `dpl_ALJCBmPyPngzE7qZeABpjPfm3TZ8`, Commit `5958cd1882e4e31b76a6ef04e939c719f7537a8f`). Next.js 16.5.1: Kompilierung erfolgreich, TypeScript erfolgreich (3,5 s), 31 statische Seiten generiert; Build abgeschlossen in 12 s. Keine blockierenden Fehler; vorhandene npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core`.
