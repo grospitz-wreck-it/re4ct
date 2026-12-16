@@ -1612,3 +1612,24 @@
 - Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
 - Verifikation: Vercel Production-Deployment `dpl_4uhXdQQsaHRdcWKzDREDWPsZ4yuj` für den Code-Commit gestartet; Status beim letzten Abruf **BUILDING**. Gesamtbuild noch nicht bestätigt.
 - Nächster Schritt: Deploymentstatus bis READY/ERROR prüfen und Buildstatus ergänzen; anschließend die neue gemeinsame Steuerleiste auf Desktop und iPhone visuell prüfen.
+
+
+## 2026-12-16 – Content Studio: visuelle Überarbeitung der Arbeitsmodule
+
+- Verbindliche Grundlage geprüft: `re4ct-development-manifest.md` und aktuelles Handover. Manifestprinzipien beibehalten: mobile-first, progressive disclosure, keine neue Dependency, wenige zusammenhängende Änderungen; Draft-Aktionen bleiben funktional und visuell separat.
+- Nutzerwunsch: inneren Auswahlrahmen der Format-Slotmachine entfernen; aktiver Haken pink und ohne Layoutspringen; übrige Modulbuttons im kräftigen Arcade-Stil; Overview-Hintergrund übernehmen; Modultexte besonders mobil größer; oberen „Create something …“-Header inklusive „Neuer Entwurf“ entfernen; „Your Content“ entfernen; Titel zu „Content-Maschine“ vergrößern; Icons farbiger/präsenter.
+- `src/components/workspace/content-studio.tsx`:
+  - Oberen Create-Something-/Titel-/Intro-/Neuer-Entwurf-Header entfernt.
+  - „Your Content“-Eyebrow entfernt; Hauptüberschrift wird über i18n „Content-Maschine“ (DE) / „Content Machine“ (EN) und ist deutlich größer.
+  - Inneren Auswahlrahmen der Slotmachine entfernt. Formatzeilen verwenden ein festes 3-Spalten-Layout (Icon, Formattext, Status), damit der aktive Haken keinen Text-/Icon-Sprung auslöst; Haken in Re4ct-Pink.
+  - Content-Studio-Hintergrund auf transparent gesetzt, sodass das im Workspace-Layout bereits vorhandene Overview-SVG-Hintergrundmotiv sichtbar wird.
+  - Arbeitsmodul-Karten und markante Maschinenüberschrift optisch verstärkt; Module, Medienleiste, Canvas und Entwürfe mit eigenen Scope-Klassen versehen.
+- Neue Datei `src/components/workspace/content-studio.css`:
+  - Größere Mindestschriftgrößen, insbesondere auf Mobile; Eingabefelder mindestens 16 px und 48 px hoch.
+  - Taktile Button-Gestaltung mit schwarzer Kontur, versetztem Schatten, größerer Icon-Darstellung und Hover-/Active-Feedback.
+  - Draft-Bereich, Slotmachine und Medien-Thumbnail-Leiste von den generischen Buttonregeln ausgenommen; Draft-Typografie explizit ausgenommen.
+- `src/messages/de.json` und `src/messages/en.json`: Studio-Hauptüberschrift übersetzt als „Content-Maschine“ bzw. „Content Machine“.
+- Code-Commit: `76f91705b9873792fad0f7b85845121f2bdeee3d`; nachfolgender CSS-Scope-Fix: `d942249b287eba954052488520e20b6e91df3212`.
+- Keine Datenbankmigration, API-/Serverlogik-, Dependency- oder Environment-Änderung.
+- Verifikation: Vercel-Production-Deployment für aktuellen Code-Commit `d942249b287eba954052488520e20b6e91df3212`, ID `dpl_8xgjgsg2brfHAQXRVGM5rrmZ1Sdd`, beim letzten Abruf **BUILDING**. Gesamtbuild noch nicht bestätigt; kein lokaler Repo-Checkout/Build ausgeführt.
+- Nächster Schritt: Deploymentstatus prüfen und Handover mit READY/ERROR aktualisieren. Danach Content Studio auf Desktop und schmalem iPhone-Viewport visuell prüfen; besonders Buttonüberlagerungen, Icongrößen, Feldlesbarkeit, SVG-Hintergrund und die weiterhin unveränderten Draft-Karten kontrollieren.
