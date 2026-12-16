@@ -5,16 +5,16 @@ import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 import {matchesImageSignature} from '@/lib/media/image-signature';
 
 export const runtime='nodejs';
-const allowed=new Set(['image/jpeg','image/png','image/webp','image/avif']);
+const allowed=new Set(['image/jpeg','image/png','image/webp','image/avif','video/mp4']);\nconst MAX_IMAGE_BYTES=10*1024*1024,MAX_VIDEO_BYTES=200*1024*1024;\nfunction isMp4(bytes:Uint8Array){return bytes.length>=12&&String.fromCharCode(...bytes.slice(4,8))==='ftyp';}
 export async function POST(request:Request){
  let key='';
  try{
   const body=await request.json();
   const workspaceId=String(body.workspaceId||''),pieceId=String(body.contentPieceId||''),assetId=String(body.assetId||'');
   key=String(body.storagePath||'');
-  const mimeType=String(body.mimeType||''),byteSize=Number(body.byteSize),width=Number(body.width),height=Number(body.height);
+  const mimeType=String(body.mimeType||''),byteSize=Number(body.byteSize),width=Number(body.width),height=Number(body.height),durationMs=Number(body.durationMs||0);\n  const maxBytes=mimeType==='video/mp4'?MAX_VIDEO_BYTES:MAX_IMAGE_BYTES;
   const title=String(body.title||'Neuer Beitrag').slice(0,160);
-  if(!workspaceId||!pieceId||!assetId||!key||!allowed.has(mimeType)||!Number.isInteger(byteSize)||byteSize<1||byteSize>10*1024*1024||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>12000||height>12000||!key.startsWith(workspaceId+'/'+pieceId+'/'+assetId+'.'))return NextResponse.json({error:'Ungültige Upload-Bestätigung.'},{status:400});
+  if(!workspaceId||!pieceId||!assetId||!key||!allowed.has(mimeType)||!Number.isInteger(byteSize)||byteSize<1||byteSize>maxBytes||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>12000||height>12000||!key.startsWith(workspaceId+'/'+pieceId+'/'+assetId+'.'))return NextResponse.json({error:'Ungültige Upload-Bestätigung.'},{status:400});
   const supabase=await createClient();if(!supabase)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:membership}=await supabase.from('workspace_memberships').select('role').eq('workspace_id',workspaceId).eq('user_id',user.id).maybeSingle();
@@ -31,7 +31,7 @@ export async function POST(request:Request){
   const bytes=await getR2ObjectBytes(key);
   if(bytes.byteLength!==byteSize||!matchesImageSignature(bytes,mimeType)){
    await deleteR2Object(key);
-   return NextResponse.json({error:'Dateiformat und tatsächlicher Bildinhalt stimmen nicht überein.'},{status:400});
+   return NextResponse.json({error:'Dateiformat und tatsächlicher Dateiinhalt stimmen nicht überein.'},{status:400});
   }
   let createdPiece=false;
   const {data:existingPiece}=await supabase.from('content_pieces').select('id').eq('id',pieceId).eq('workspace_id',workspaceId).maybeSingle();
@@ -39,13 +39,13 @@ export async function POST(request:Request){
    const {error}=await supabase.from('content_pieces').insert({id:pieceId,workspace_id:workspaceId,created_by:user.id,title,content_type:'image_post',status:'draft'});
    if(error)throw error;createdPiece=true;
   }
-  const {error:assetError}=await supabase.from('content_media_assets').insert({id:assetId,workspace_id:workspaceId,content_piece_id:pieceId,created_by:user.id,storage_path:key,storage_provider:'r2',mime_type:mimeType,byte_size:byteSize,width,height});
+  const {error:assetError}=await supabase.from('content_media_assets').insert({id:assetId,workspace_id:workspaceId,content_piece_id:pieceId,created_by:user.id,storage_path:key,storage_provider:'r2',mime_type:mimeType,byte_size:byteSize,width,height,duration_ms:mimeType==='video/mp4'?durationMs:null});
   if(assetError){
    if(createdPiece)await supabase.from('content_pieces').delete().eq('id',pieceId).eq('workspace_id',workspaceId);
    throw assetError;
   }
   const url=await createR2ReadUrl(key);
-  return NextResponse.json({asset:{id:assetId,contentPieceId:pieceId,url,mimeType,byteSize,width,height,storagePath:key}});
+  return NextResponse.json({asset:{id:assetId,contentPieceId:pieceId,url,mimeType,byteSize,width,height,durationMs:mimeType==='video/mp4'?durationMs:null,storagePath:key}});
  }catch(error){
   if(key){try{await deleteR2Object(key)}catch{}}
   console.error('R2 upload completion error:',error instanceof Error?error.message:'unknown');
