@@ -1,3 +1,16 @@
+## 2026-12-16 – LinkedIn OAuth: Datenbankmigration angewendet
+
+- Nutzer hat bestätigt, dass die LinkedIn-App-Produkte und OAuth-Einstellungen eingerichtet sind (inkl. Share on LinkedIn und OpenID Connect).
+- Vor dem Datenbankwechsel wurden die Live-Schemafelder von `social_accounts`, `social_account_tokens`, `social_oauth_states` und `workspace_memberships`, die Check-Constraints sowie der Upsert-Unique-Index geprüft. Die Implementierung passt zu den bestehenden Meta-Strukturen.
+- Supabase-Projekt `re4ct` (`jdtiwgwnxoslrmzewwwn`) ist **ACTIVE_HEALTHY**. Migration erfolgreich angewendet; Supabase führt sie unter Version `20261216102332`, Name `add_linkedin_social_accounts`.
+- Verifiziert: Provider-Constraint erlaubt jetzt `meta` und `linkedin`; Account-Type-Constraint erlaubt `facebook_page`, `instagram_professional` und `linkedin_member`. Bestehende Meta-Werte bleiben erhalten.
+- Migrationsdatei im Branch auf den tatsächlich angewendeten Versionsstempel `20261216102332_add_linkedin_social_accounts.sql` angeglichen; die vorherige Datei mit dem abweichenden Zeitstempel wurde entfernt.
+- **Noch nicht getestet:** echter LinkedIn-OAuth-Login und Speicherung eines verbundenen Profils. Build READY ist kein OAuth-E2E-Nachweis. Publishing-Endpoint und Unternehmensseiten sind weiterhin nicht enthalten.
+- Preview-Branch bleibt `preview/social-connector-ui`; kein Merge nach `main`, keine Production-Veröffentlichung.
+- Nächster Schritt: Preview mit eingeloggtem re4ct-Nutzer öffnen, LinkedIn verbinden und Callback/Profilanzeige prüfen. Bei Fehler den `social_error`-Wert und die Vercel Function Logs auswerten.
+
+---
+
 ## 2026-12-16 – LinkedIn: persönliches Profil verbinden (Preview)
 
 - LinkedIn Developer Portal: Nutzer bestätigt, dass das Produkt **Share on LinkedIn** aktiviert ist. Vercel-Variablen `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` und `LINKEDIN_REDIRECT_URI` sind für Preview und Production angelegt; geheime Werte wurden nicht ausgelesen. Der tatsächlich hinterlegte Redirect-URI-Wert konnte wegen Secret-Sichtbarkeit nicht verifiziert werden.
