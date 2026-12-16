@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {decryptSocialToken} from '@/lib/social/meta';
-import {createR2ReadUrl} from '@/lib/r2';
+import {createR2ReadUrl,getR2ObjectBytes} from '@/lib/r2';
 
 export const runtime='nodejs';
 export const maxDuration=60;
@@ -119,6 +119,41 @@ async function publishLinkedIn(memberId:string,token:string,caption:string,title
  return postId;
 }
 
+async function publishInstagramReel(accountId:string,token:string,videoUrl:string,caption:string){
+ const container=await graph<{id:string}>(`${accountId}/media`,token,{media_type:'REELS',video_url:videoUrl,caption,share_to_feed:'true'},'POST');
+ await waitForInstagramContainer(container.id,token);
+ const result=await graph<{id:string}>(`${accountId}/media_publish`,token,{creation_id:container.id},'POST');
+ return result.id;
+}
+async function publishFacebookVideo(pageId:string,token:string,videoUrl:string,caption:string,title:string){
+ const result=await graph<{id:string}>(`${pageId}/videos`,token,{file_url:videoUrl,title:title||'Beitrag',description:caption},'POST');
+ return result.id;
+}
+async function publishLinkedInVideo(memberId:string,token:string,videoUrl:string,fileSize:number,caption:string,title:string){
+ if(fileSize<1||fileSize>200*1024*1024)throw graphError('Das LinkedIn-Video muss zwischen 1 Byte und 200 MB groß sein.',422);
+ const author=`urn:li:person:${memberId}`;
+ const source=await fetch(videoUrl,{cache:'no-store'});if(!source.ok)throw graphError('Das Video konnte nicht aus dem Medienspeicher geladen werden.',source.status);
+ const bytes=Buffer.from(await source.arrayBuffer());if(bytes.byteLength!==fileSize)throw graphError('Die Videodatei ist unvollständig.',422);
+ const initialized=await linkedinRequest<{value?:{video?:string;uploadToken?:string;uploadInstructions?:{uploadUrl:string;firstByte:number;lastByte:number}[]}}>('videos?action=initializeUpload',token,{initializeUploadRequest:{owner:author,fileSizeBytes:bytes.byteLength,uploadCaptions:false,uploadThumbnail:false}});
+ const value=initialized.data.value,videoUrn=value?.video,instructions=value?.uploadInstructions||[];
+ if(!videoUrn||!instructions.length)throw graphError('LinkedIn hat keine gültigen Video-Upload-Anweisungen zurückgegeben.',502);
+ for(const instruction of instructions){
+  const uploadUrl=new URL(instruction.uploadUrl);
+  if(uploadUrl.protocol!=='https:'||uploadUrl.hostname!=='www.linkedin.com'||!uploadUrl.pathname.startsWith('/dms-uploads/'))throw graphError('LinkedIn hat eine ungültige Video-Upload-URL zurückgegeben.',502);
+  const first=Number(instruction.firstByte),last=Number(instruction.lastByte);
+  if(!Number.isInteger(first)||!Number.isInteger(last)||first<0||last<first||last>=bytes.byteLength)throw graphError('LinkedIn hat einen ungültigen Video-Upload-Bereich zurückgegeben.',502);
+  const part=bytes.subarray(first,last+1);
+  const uploaded=await fetch(instruction.uploadUrl,{method:'PUT',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/octet-stream','Content-Range':`bytes ${first}-${last}/${bytes.byteLength}`},body:part,cache:'no-store'});
+  if(!uploaded.ok)throw graphError('LinkedIn hat einen Video-Upload-Abschnitt abgelehnt.',uploaded.status);
+ }
+ await linkedinRequest<JsonRecord>('videos?action=finalizeUpload',token,{finalizeUploadRequest:{video:videoUrn,uploadToken:value?.uploadToken||''}});
+ const payload:JsonRecord={author,commentary:caption,visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},lifecycleState:'PUBLISHED',isReshareDisabledByAuthor:false,content:{media:{title:title||'Video',id:videoUrn}}};
+ let response:Response;
+ try{({response}=await linkedinRequest<JsonRecord>('posts',token,payload));}
+ catch(error){const e=error as GraphError;if(e.httpStatus!==undefined&&e.httpStatus>=500)throw new Error('LinkedIn hat beim Erstellen des Videobeitrags einen Serverfehler gemeldet. Bitte das Profil prüfen, bevor erneut veröffentlicht wird.');throw error;}
+ const postId=response.headers.get('x-restli-id');if(!postId)throw new Error('LinkedIn hat den Videobeitrag angenommen, aber keine Post-ID zurückgegeben. Bitte Veröffentlichung im Profil prüfen.');
+ return postId;
+}
 async function publishFacebook(pageId:string,token:string,imageUrl:string|null,caption:string){
  if(imageUrl){
   const result=await graph<{id:string;post_id?:string}>(`${pageId}/photos`,token,{url:imageUrl,caption},'POST');
