@@ -126,3 +126,18 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Build-Logs: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript abgeschlossen in 8,3s; 26/26 statische Seiten generiert; Build Completed in 18s; Deployment completed. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (`@parcel/watcher`, `@swc/core`) waren nicht blockierend.
 - `npm run lint` wurde nicht separat ausgeführt. Kein Live-KI-Aufruf getestet: Provider-Credentials/Model-Konfiguration wurden nicht geprüft oder verändert. API-/Prompt-/Output-E2E und Studio-UI-Integration stehen noch aus.
 - Nächster Schritt: Provider-Credentials in Vercel bewusst auswählen/konfigurieren, dann geschützten API-Endpunkt mit einem echten Provider testen; danach den ersten Skill im Content Studio als Vorschlag integrieren. Kein Merge nach `main`, kein Production-Deploy.
+
+
+---
+
+## AI Wizard – Natürliches Diktatende mit Cooldown (16.12.2026)
+
+- AI Wizard in `src/components/workspace/ai-wizard.tsx` auf den im iOS-Repro erfolgreichen Ansatz umgestellt: `continuous=false`; beim zweiten Tap wird **kein** `stop()` oder `abort()` aufgerufen. Stattdessen wird das Ende angefordert und auf das natürliche `onend` gewartet.
+- Nach natürlichem Ende wird eine kurze `speechSynthesis`-Ausgabe abgespielt. Der Button bleibt währenddessen gesperrt.
+- Visueller 12-Sekunden-Cooldown: schwarzer Button, Mikrofon-Icon ausgeblendet, gelbe SVG-Punktbahn im Uhrzeigersinn und Status „Aufnahme wird beendet … Ns“. Die Animation läuft ab Tap unabhängig davon, wann die Sprechpause eintritt.
+- Die 12 Sekunden sind keine harte Abbruchfrist für die SpeechRecognition: Wenn iOS länger benötigt, bleibt die Bedienung gesperrt, bis natürliches Ende und TTS abgeschlossen sind. Kein erzwungener Abbruch nach 12 Sekunden.
+- Post/Bild-Auswahl und getrennte Textfelder bleiben erhalten. Bei einem Wechsel während einer laufenden Aufnahme wird das natürliche Ende angefordert; das Ziel wird nicht mitten in der Session umgebunden.
+- Code-Commit: `f52e4124904c8810ccd3c730a2a0c01b24ea1e3b`; anschließender TypeScript-Fix für den Intervall-Ref: `5e1d756ce12284f73755f04b8e07b13f23f362e4`.
+- Erster Build von `f52e412` schlug wegen des Timer-Ref-Typs fehl (`number` vs. `Timeout`); korrigiert im Folgecommit.
+- Finaler Production-Build für `5e1d756`: Deployment `dpl_GfbdfzA93x73VpY71Rz1DN9Rmdzb`, **READY**, Alias `https://re4ct.app`. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (3,5 s), 31/31 statische Seiten generiert, Build in 12 s abgeschlossen. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts (@parcel/watcher, @swc/core).
+- Reale iPhone-Interaktion nach Integration noch nicht verifiziert. Insbesondere prüfen: Tap während des Sprechens, natürliche Pause, TTS-Ende, erneute Aufnahme, Wechsel Post/Bild und Schließen des Wizards während des Cooldowns.
