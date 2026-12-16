@@ -1675,4 +1675,6 @@
 - Bereits übertragen auf zentrale Flächen: Live Preview (äußerer Rahmen und Post-Mockup), Dashboard-Wochenübersicht und Workspace-CTA, Performance-KPIs/Diagrammflächen/Tabelle, Planner-Kalender, Brandbook-Karten/Empty State und Team-Verwaltungskarten.
 - Bestehende Innenflächen, Status-Badges, Formularfelder, Dialoge und kleine Controls bleiben bewusst differenziert; der Stil wird auf tragende Karten und Hauptmodule angewendet statt wahllos auf jedes verschachtelte Element.
 - Keine neue Dependency, Migration, Datenbank- oder Serverlogik.
-- Buildstatus nach Deployment ergänzen; anschließend Desktop und Mobile prüfen, insbesondere die Live-Preview-Rahmen und die dunkle Dashboard-Wochenkarte.
+- Codeänderungen liegen auf `main`; letzter Code-/Handover-Commit: `dba3cafc802a6f38fe7ac3127943fc4ae0366c15`.
+- Verifikation: Vercel Production-Deployment `dpl_3Prr24KjJpyd8fwGX9vaVStcdugn` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,0 s), 39/39 statische Seiten generiert. Production-Alias `https://re4ct.app` zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
+- Keine echte Browser-/Geräteabnahme in diesem Schritt. Insbesondere Live-Preview-Rahmen, Hoverzustände und Kartenversatz auf Desktop und Mobile visuell prüfen.
