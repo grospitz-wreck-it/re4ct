@@ -1337,3 +1337,12 @@
 - Fix-Commit auf `main`: `fc9645e304cc44f0a55527321481e04f8b139356`.
 - Der von Vercel gemeldete Parsingfehler ist damit im Quellcode behoben. Ein erneuter Vercel-Produktionsbuild wurde in diesem Schritt noch nicht beobachtet; Build-Ergebnis daher **ausstehend**.
 - Nächster Schritt: Vercel-Deployment für Commit `fc9645e` abwarten und vollständiges Build-Log prüfen. Erst nach erfolgreichem Build den Video-Upload/Preview-Flow testen. Keine Social-Veröffentlichung ohne ausdrückliche Freigabe.
+
+
+### Folgefehler im Vercel-Build: videoAsset nicht deklariert (16.12.2026)
+
+- Vercel-Build für Commit `874c45d`: Turbopack-Compile erfolgreich; TypeScript schlug in `src/app/[locale]/workspace/studio/actions.ts` fehl (TS2304, mehrere Verwendungen von `videoAsset`).
+- Ursache: Die Video-Erkennung setzte `videoAsset=true`, und nachfolgende Validierungen verwendeten die Variable, aber die lokale Variable war nicht deklariert.
+- Korrektur: `let videoAsset=false;` unmittelbar vor dem autorisierten Media-Asset-Lookup innerhalb von `saveContentPiece` ergänzt. Die Variable wird erst nach Authentifizierung, Membership-/Rollenprüfung und erfolgreicher Workspace-Prüfung der Assets auf `true` gesetzt. Die nachfolgenden Scheduling-/Formatvalidierungen behalten ihre bestehende Reihenfolge.
+- Fix-Commit auf `main`: `9c8761e5b35a171fd597406b2cbd9564161a2773`.
+- Build für diesen Commit noch nicht durch Vercel bestätigt. Nächster Schritt: Deployment-Log für `9c8761e` prüfen; erst danach Video-Upload/Preview testen. Keine Social-Veröffentlichung ohne ausdrückliche Freigabe.
