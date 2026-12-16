@@ -36,3 +36,20 @@ export async function disconnectSocialAccount(formData:FormData) {
   revalidatePath('/workspace');
   redirect('/workspace?social_status=disconnected');
 }
+
+export async function disconnectMetaConnection() {
+  const supabase = await createClient();
+  if (!supabase) redirect('/login');
+  const {data:{user}} = await supabase.auth.getUser();
+  if (!user) redirect('/login');
+  const {data:memberships} = await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1);
+  const membership = memberships?.[0];
+  if (!membership || !['owner','admin','editor'].includes(membership.role)) redirect('/workspace?social_error=forbidden');
+  const admin = createAdminClient();
+  const {error} = await admin.from('social_accounts').delete()
+    .eq('workspace_id',membership.workspace_id)
+    .in('account_type',['facebook_page','instagram_professional']);
+  if (error) redirect('/workspace?social_error=disconnect');
+  revalidatePath('/workspace');
+  redirect('/workspace?social_status=disconnected');
+}
