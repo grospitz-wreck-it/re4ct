@@ -1346,3 +1346,18 @@
 - Korrektur: `let videoAsset=false;` unmittelbar vor dem autorisierten Media-Asset-Lookup innerhalb von `saveContentPiece` ergänzt. Die Variable wird erst nach Authentifizierung, Membership-/Rollenprüfung und erfolgreicher Workspace-Prüfung der Assets auf `true` gesetzt. Die nachfolgenden Scheduling-/Formatvalidierungen behalten ihre bestehende Reihenfolge.
 - Fix-Commit auf `main`: `9c8761e5b35a171fd597406b2cbd9564161a2773`.
 - Build für diesen Commit noch nicht durch Vercel bestätigt. Nächster Schritt: Deployment-Log für `9c8761e` prüfen; erst danach Video-Upload/Preview testen. Keine Social-Veröffentlichung ohne ausdrückliche Freigabe.
+
+
+## 2026-12-16 – iPhone-Video-Upload: QuickTime/MOV unterstützen
+
+- Ausgangsbefund: Der Editor akzeptierte ausschließlich Dateien mit `video/mp4` **und** Dateiendung `.mp4`. iPhone-Aufnahmen können trotz H.264-Codec als QuickTime/MOV (`video/quicktime`, `.MOV`) aus der Fotos-Mediathek geliefert werden. H.264 bedeutet nicht automatisch MP4-Container.
+- Änderung:
+  - Video-Dateiauswahl akzeptiert MP4 und QuickTime/MOV; MIME-Type wird anhand des Browsersignals oder – wenn dieses leer ist – anhand der Dateiendung bestimmt.
+  - Der R2-Presigned-PUT verwendet den ermittelten MIME-Type. MOV-Dateien erhalten die Endung `.mov`; sie werden nicht lediglich in MP4 umbenannt.
+  - Upload-Abschluss prüft für beide Formate die ISO-BMFF-`ftyp`-Signatur und speichert `video/quicktime` getrennt von `video/mp4`.
+  - Editor lädt vorhandene MOV-Assets und zeigt Format, Dauer und Uploadfehler sichtbar an. Wenn iOS beim Picker kein `File` übergibt, erscheint jetzt eine konkrete Meldung.
+  - Instagram Reels und Facebook-Video-Publishing verwenden die unveränderte MOV-Datei. LinkedIn bleibt MP4-only; geplante MOV-Beiträge mit LinkedIn-Ziel werden serverseitig abgewiesen. Es findet **keine Transkodierung** statt.
+- Neue Migration: `supabase/migrations/20261216170000_support_quicktime_video_uploads.sql`. Noch nicht auf Supabase angewendet.
+- Grenzen: Die Container-Signatur belegt nicht den Video-/Audiocodec. Browser-Metadaten belegen Dauer und Bildmaße, aber nicht H.264/AAC. iPhone-Gerätetest und Social-API-E2E-Test stehen aus. Die Änderung behebt den strikten MP4-only-Filter als belegte Codeursache; ob iOS den ausgewählten Clip danach korrekt als File bereitstellt, muss am Gerät bestätigt werden.
+- Build/Typecheck: in dieser Umgebung noch nicht ausgeführt; Vercel-Sandbox-Erstellung wurde mit 403 verweigert. Keine Production-Änderung, keine Migration angewendet, kein Deployment.
+- Nächster Schritt: Branch-Build/CI prüfen, Migration nach Freigabe anwenden, danach iPhone-Fotos-Picker testen. Bei erfolgreichem Upload anschließend Instagram/Facebook getrennt testen; LinkedIn nur mit MP4.

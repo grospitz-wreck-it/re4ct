@@ -217,10 +217,11 @@ export async function GET(request:Request){
    let videoUrl:string|null=null,videoBytes=0,videoDurationMs=0;
    const isVideo=piece.content_type==='video_post';
    if(isVideo){
-    const {data:video,error:videoError}=await db.from('content_media_assets').select('storage_path,storage_provider,mime_type,byte_size,duration_ms').eq('content_piece_id',piece.id).eq('mime_type','video/mp4').maybeSingle();
-    if(videoError||!video)throw graphError('Zum Videobeitrag wurde keine MP4-Datei gefunden.',422);
+    const {data:video,error:videoError}=await db.from('content_media_assets').select('storage_path,storage_provider,mime_type,byte_size,duration_ms').eq('content_piece_id',piece.id).in('mime_type',['video/mp4','video/quicktime']).maybeSingle();
+    if(videoError||!video)throw graphError('Zum Videobeitrag wurde keine unterstützte MP4- oder MOV-Datei gefunden.',422);
     videoBytes=Number(video.byte_size);videoDurationMs=Number(video.duration_ms||0);
     if(videoBytes<1||videoBytes>200*1024*1024||videoDurationMs<1||videoDurationMs>900000)throw graphError('Videogröße oder -dauer liegt außerhalb der unterstützten Grenzen.',422);
+    if(video.mime_type==='video/quicktime'&&account.account_type==='linkedin_member')throw graphError('LinkedIn unterstützt in dieser Integration derzeit nur MP4. Bitte exportiere das Video als MP4.',422);
     videoUrl=video.storage_provider==='r2'?await createR2ReadUrl(video.storage_path):(await db.storage.from('content-media').createSignedUrl(video.storage_path,3600)).data?.signedUrl||null;
     if(!videoUrl)throw graphError('Das Video konnte nicht für die Veröffentlichung bereitgestellt werden.',500);
    }

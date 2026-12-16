@@ -35,14 +35,15 @@ export async function saveContentPiece(formData:FormData){
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
  if(!membership)redirect('/workspace');
  if(!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
- let videoAsset=false;
+ let videoAsset=false,videoMimeType:string|null=null;
  if(mediaIds.length){
   const {data:assets,error:assetError}=await supabase.from('content_media_assets').select('id,mime_type').eq('workspace_id',membership.workspace_id).in('id',mediaIds);
   if(assetError||(assets||[]).length!==mediaIds.length)redirect('/workspace/studio?error=invalid_media');
-  const videos=(assets||[]).filter(asset=>asset.mime_type==='video/mp4');
-  if(videos.length){if(videos.length!==1||assets!.length!==1)redirect('/workspace/studio?error=invalid_video');videoAsset=true;}
+  const videos=(assets||[]).filter(asset=>['video/mp4','video/quicktime'].includes(asset.mime_type));
+  if(videos.length){if(videos.length!==1||assets!.length!==1)redirect('/workspace/studio?error=invalid_video');videoAsset=true;videoMimeType=videos[0].mime_type;}
   else if((assets||[]).some(asset=>!String(asset.mime_type).startsWith('image/')))redirect('/workspace/studio?error=invalid_media');
  }
+ if(scheduledAt&&videoMimeType==='video/quicktime'&&targetIds.length){const {data:videoTargets}=await supabase.from('social_accounts').select('id,account_type').eq('workspace_id',membership.workspace_id).in('id',targetIds);if((videoTargets||[]).some(a=>a.account_type==='linkedin_member'))redirect('/workspace/studio?error=linkedin_video_format_unsupported');}
  if(scheduledAt&&!videoAsset&&format==='story'&&mode==='carousel')redirect('/workspace/studio?error=invalid_format');
  if(scheduledAt&&mediaIds.length>0&&!videoAsset&&!publicationMedia)redirect('/workspace/studio?error=render_missing');
  if(scheduledAt&&!videoAsset&&publicationMedia&&(publicationMedia.slides.length!==mediaIds.length||(mode==='carousel'&&(mediaIds.length<2||publicationMedia.mode!=='carousel'))||(mode==='single'&&mediaIds.length!==1)))redirect('/workspace/studio?error=invalid_carousel');
