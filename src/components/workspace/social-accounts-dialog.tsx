@@ -20,6 +20,7 @@ type SocialAccount = {
 };
 type Props = {
   accounts:SocialAccount[];
+  linkedinCommunityConnected?:boolean;
   initialOpen?:boolean;
   status?:string;
   error?:string;
@@ -33,6 +34,10 @@ const errorText:Record<string,string> = {
   forbidden:'Dir fehlen die Rechte für diese Aktion.',
   meta_config:'Die Meta-App ist noch nicht vollständig konfiguriert.',
   linkedin_config:'Die LinkedIn-App ist noch nicht vollständig konfiguriert.',
+  linkedin_community_config:'Die separate LinkedIn-Community-App ist noch nicht vollständig konfiguriert.',
+  linkedin_community_denied:'Die LinkedIn-Analytics-Berechtigung wurde nicht erteilt.',
+  linkedin_community_exchange:'Die LinkedIn-Community-Verbindung konnte nicht abgeschlossen werden. Prüfe App-Zugang und Redirect-URL.',
+  linkedin_community_profile:'LinkedIn hat kein Profil für die Community-Verbindung zurückgegeben.',
   linkedin_denied:'Die LinkedIn-Verbindung wurde abgebrochen.',
   linkedin_exchange:'LinkedIn konnte die Verbindung nicht abschließen. Prüfe Client-Daten und Redirect-URL.',
   linkedin_profile:'LinkedIn hat kein Profil für die Verbindung zurückgegeben.',
@@ -54,7 +59,7 @@ const platforms = [
 ];
 
 export function SocialAccountsDialog({
-  accounts,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false
+  accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false
 }:Props) {
   const [open,setOpen]=useState(initialOpen);
   const [portalReady,setPortalReady]=useState(false);
@@ -138,10 +143,10 @@ export function SocialAccountsDialog({
           </div>
 
           <div className="max-h-[min(68dvh,720px)] overflow-y-auto px-5 py-6 sm:px-8 sm:py-7">
-            {(status==='connected'||status==='linkedin_connected'||status==='saved'||status==='disconnected')&&
+            {(status==='connected'||status==='linkedin_connected'||status==='linkedin_community_connected'||status==='saved'||status==='disconnected')&&
               <div role="status" className="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-[#e9fff5] px-4 py-3 text-[11px] font-bold text-emerald-900">
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-emerald-600"><CheckCircle size={19} weight="fill"/></span>
-                {status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}
+                {status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='linkedin_community_connected'?'LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}
               </div>}
             {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</div>}
             {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
@@ -194,10 +199,15 @@ export function SocialAccountsDialog({
                         </form>
                       </div>
                       :key==='linkedin'&&canManage&&unlinkAccount
-                        ?<div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
-                          <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
-                            <ClockCountdown size={14} weight="bold"/>Berechtigungen erneuern
-                          </a>
+                        ?<div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
+                          <div className="flex flex-wrap justify-end gap-1.5">
+                            <a href="/api/social/linkedin/community/connect" className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
+                              <LinkedinLogo size={14} weight="fill"/>{linkedinCommunityConnected?'Analytics verbunden':'Analytics verbinden'}
+                            </a>
+                            <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
+                              <ClockCountdown size={14} weight="bold"/>Publishing erneuern
+                            </a>
+                          </div>
                           <form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
                             <input type="hidden" name="account_id" value={unlinkAccount.id}/>
                             <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">

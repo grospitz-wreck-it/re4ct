@@ -1,3 +1,15 @@
+## 2026-12-16 – LinkedIn Community API in den Social Connector integriert
+
+- Nutzerhinweis: Analytics-Verbindung gehört als zweite Berechtigung derselben LinkedIn-Plattform in den zentralen Social Connector, nicht als separater Button im Performance-Dashboard.
+- `src/app/[locale]/workspace/page.tsx` lädt den Status des separaten Community-Tokens serverseitig und übergibt ihn an den Connector.
+- `src/components/workspace/social-accounts-dialog.tsx`: LinkedIn-Zeile zeigt nun eigenständigen Status/Aktionsknopf für „Analytics verbinden“ bzw. „Analytics verbunden“ neben „Publishing erneuern“. Beide OAuth-Verbindungen bleiben getrennt, werden aber an einer Plattform verwaltet. Erfolgs-/Fehlermeldungen für Community-OAuth erscheinen direkt im Connector.
+- Community OAuth Connect/Callback leiten nach Abschluss oder Fehler zurück zum Workspace und öffnen automatisch den Social Connector.
+- Den zusätzlichen Analytics-Connect-CTA aus dem Performance-Dashboard entfernt; das Dashboard ist wieder reine Auswertung.
+- Keine neue Migration oder Dependency. Bereits angelegte Tabelle `social_account_community_tokens` wird wiederverwendet.
+- Verifikation: Quelltextänderungen geprüft; kein lokaler Checkout/Build verfügbar. Vercel-Check nach Commit abwarten, anschließend Connector öffnen und Community-App verbinden.
+
+---
+
 - `.env.example` ergänzt um die getrennten Publishing- und Community-App-Variablen; keine Secrets eingetragen.
 ## 2026-12-16 – Separate LinkedIn Community Management API connection
 

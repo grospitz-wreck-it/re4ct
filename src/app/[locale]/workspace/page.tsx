@@ -2,6 +2,7 @@ import {redirect} from 'next/navigation';
 import Image from 'next/image';
 import {Link} from '@/i18n/navigation';
 import {createClient} from '@/lib/supabase/server';
+import {createAdminClient} from '@/lib/supabase/admin';
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
 import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
@@ -30,6 +31,12 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
   const {data: accounts,error: accountsError} = await supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace.id).order('created_at',{ascending:false});
   const accountRows=accounts||[];
+  const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
+  const admin=createAdminClient();
+  const {data:communityTokens,error:communityTokenError}=linkedinAccountIds.length
+    ?await admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',linkedinAccountIds)
+    :{data:[],error:null};
+  const linkedinCommunityConnected=linkedinAccountIds.length>0&&linkedinAccountIds.every(id=>(communityTokens||[]).some(token=>token.social_account_id===id&&(!token.token_expires_at||new Date(token.token_expires_at).getTime()>Date.now())));
   const linkedTypes=new Set(accountRows.map(account=>account.account_type));
   const enabledTypes=new Set(accountRows.filter(account=>account.is_enabled).map(account=>account.account_type));
   const {data: calendarItems} = await supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100);
@@ -77,7 +84,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
         </div>
         {accountsError&&<p className="mt-2 text-xs text-red-600">Verbindungsstatus konnte gerade nicht geladen werden.</p>}
       </section>
-      <SocialAccountsDialog accounts={accountRows} loadError={Boolean(accountsError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
+      <SocialAccountsDialog accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
     </div>
   </div>;
 }
