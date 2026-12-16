@@ -1,3 +1,26 @@
+## 2026-12-16 – Social Connector: kompakte Plattformliste
+
+- Nutzerfeedback zum ersten Dialog-Redesign: Plattform-Cards waren zu dominant, bunte Kantenstreifen wirkten wie generische UI-Elemente, die drei Aktionen waren uneinheitlich. Gewünschte Semantik: Gelb = Verknüpfen, Pink = Entkoppeln, Schwarz = Demnächst; alle Aktionsflächen gleich groß.
+- Umsetzung in `src/components/workspace/social-accounts-dialog.tsx` auf dem bestehenden Branch `preview/social-connector-ui`:
+  - Vier großen Plattform-Cards durch eine kompakte, durchgehende Liste mit schmalen Zeilen ersetzt.
+  - Plattform-Icon und Name links, Beschreibung und Konten-/Aktivstatus darunter, einheitliche Aktion rechts.
+  - Einheitliche Aktionsfläche: 132 × 40 px.
+  - Gelb + LinkSimple-Icon: Verknüpfen.
+  - Pink + LinkBreak-Icon: Entkoppeln.
+  - Schwarz + ClockCountdown-Icon: Demnächst.
+  - Meta-Entkoppeln trennt die Meta-Konten des Workspace; LinkedIn-Entkoppeln entfernt das verknüpfte LinkedIn-Konto. Beide mit Bestätigungsdialog.
+  - Vorhandene Aktivieren/Pausieren/Trennen-Aktionen in der Kontenliste darunter bleiben erhalten.
+  - Keine neuen Dependencies und keine Datenbankänderungen.
+- Build/Preview:
+  - Commit: `0f6c5036b14613d14348567622a0120f2cadb3a9` – `Compact social platforms into uniform action list`.
+  - Vercel Preview Deployment `dpl_7NQJ4EudbV2cw491KyneB4vQHjPL`: **READY**. Next.js 16.5.1/Turbopack Compile erfolgreich (994 ms); TypeScript-Prüfung abgeschlossen; Deployment READY.
+  - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten von `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Offen: visueller Browser-/Mobile-Abnahmetest durch den Nutzer. Insbesondere Zeilenabstände, Buttonbreiten auf schmalen Mobilgeräten, Bestätigungsdialoge und tatsächliches Entkoppeln von Meta/LinkedIn prüfen.
+- Preview-Branch-Alias: `https://re4ct-git-preview-social-con-958df4-grospitz-wreck-its-projects.vercel.app`.
+- Nächster Schritt: Nutzer prüft die kompakte Liste; danach gezielt auf Feedback reagieren. Keine Production-Änderung ohne Freigabe.
+
+---
+
 ## 2026-12-16 – Social Connector Redesign und Overview-Status
 
 - Nutzerfreigabe: Social-Connector-Dialog visuell an die re4ct-Identität anpassen und den Plattformstatus auf der Workspace-Overview nach einer neuen Verbindung korrekt aktualisieren.
