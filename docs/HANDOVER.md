@@ -1008,3 +1008,11 @@
 - Erste Aufnahme funktioniert einschließlich verspätetem finalem Ergebnis nach `stop`; direkte zweite Aufnahme startet, liefert aber weder `speech` noch `R…` und endet nach manuellem Stop mit `E:aborted`.
 - `ctx` löst das Folgeaufnahmeproblem nicht. `ctx-suspended` zeigt den initialen AudioContext-Zustand; `ctx-closed` belegt nur das Schließen des Kontexts, nicht eine Wiederherstellung der nativen SpeechRecognition-Audiosession.
 - Nächste Auswertung: Modi `abort` und `single` sind weiterhin offen. Keine weitere AudioContext-Variante ohne neue Hypothese einbauen. Falls die übrigen Modi ebenfalls scheitern, Entscheidung über MediaRecorder + serverseitige Transkription; dabei Live-Text-Anforderung ausdrücklich berücksichtigen.
+
+### iPhone-Tests abort und single (2026-12-16)
+- `abort` Trace: erste Aufnahme erfolgreich (`start audio speech R1/f0 … abort audio-end speech-end E:aborted end`); direkt folgende zweite Aufnahme: `start audio abort audio-end E:aborted end`, ohne `speech` oder `R…`.
+- `single` Trace: erste Aufnahme erfolgreich (`audio speech R1/f0 … stop audio-end speech-end R1/f1 end`); direkte Folgeaufnahme: `start audio stop audio-end E:aborted end`, ebenfalls ohne `speech` oder `R…`.
+- Damit beheben auch `abort()` statt `stop()` und `continuous=false` den Fehler nicht. Zusammen mit den vorherigen erfolglosen `delay`-, `gum`- und `ctx`-Tests ist keine der bisher getesteten Start-/Stop-Varianten erfolgreich.
+- Wichtige Präzisierung: `E:aborted` folgt in diesen beiden Folgeaufnahmen auf den manuellen Stop/Abort. Es belegt keinen spontanen Abbruch durch iOS. Der belastbare Fehlerbefund ist: Nach `start audio` fehlen `speech` und Recognition-Ergebnisse.
+- Nächste Entscheidung: keine weiteren Varianten desselben `SpeechRecognition`-Lifecycles. Technisch getrennten Weg evaluieren: `MediaRecorder` plus serverseitige Transkription. Vor Umsetzung klären, wie die Anforderung „Text erscheint live während des Sprechens“ erfüllt werden kann; eine reine Transkription nach Aufnahmeende wäre funktional ein Rückschritt. Diagnoseanzeige bis zum Geräte-Abnahmetest beibehalten.
+- Keine Codeänderung und kein Build in diesem Schritt; nur Testergebnis dokumentiert.
