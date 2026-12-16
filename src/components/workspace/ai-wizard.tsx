@@ -74,7 +74,7 @@ export function AiWizard(){
  const [cooldownRemaining,setCooldownRemaining]=useState(0);
  const finishRequestedRef=useRef(false);
  const cooldownDeadlineRef=useRef(0);
- const cooldownIntervalRef=useRef<ReturnType<typeof setInterval>|null>(null);
+ const cooldownIntervalRef=useRef<number|null>(null);
  const ttsFinishedRef=useRef(false);
  const [micPermission,setMicPermission]=useState<MicPermission>('unknown');
  const [micError,setMicError]=useState<'unsupported'|'permissionDenied'|'startFailed'|null>(null);
