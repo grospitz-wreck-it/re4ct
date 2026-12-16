@@ -1037,3 +1037,20 @@
 - Vercel-Build: Next.js 16.5.1/Turbopack; Compile erfolgreich (362 ms), TypeScript erfolgreich (3,5 s), 31/31 statische Seiten generiert. Keine Buildfehler. Vorhandene npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts blieben nicht blockierend.
 - Der Build belegt die erfolgreiche Bereitstellung des statischen Assets, nicht die tatsächliche Funktion der SpeechRecognition-API auf einem bestimmten Endgerät. Die Live-Seite wurde in diesem Schritt noch nicht interaktiv auf Mac/iPhone getestet.
 - Handover-Stand zuletzt aktualisiert mit Commit `ad8921916d67490e86ec7ed8a77147e7093fd8b7`; diese Ergänzung dokumentiert das READY-Ergebnis.
+
+
+## 2026-12-16 – SpeechRecognition-Workaround: natürliches Ende + speechSynthesis (Testmodus)
+
+- Umsetzung in `public/speech-recognition-repro.html`, getrennt vom bisherigen Basistest und ohne Änderung am AI Wizard.
+- Neuer manueller Testmodus „Workaround-Experiment: natürliches Ende + Sprachausgabe“:
+  - startet maximal fünf Runden;
+  - erzeugt für jede Runde eine frische `SpeechRecognition`-Instanz;
+  - setzt `continuous=false` und `interimResults=true`;
+  - ruft während einer Runde weder `stop()` noch `abort()` auf: WebKit soll die Erkennung natürlich beenden;
+  - nach `onend` wird „Nächste Aufnahme“ via `speechSynthesis` gesprochen; erst nach `speechSynthesis.onend` startet die nächste Recognition-Instanz;
+  - „Test abbrechen“ bricht den gesamten Test ab und ruft bei Bedarf `abort()` auf.
+- Ereignisse werden mit `experiment: natural-end-tts` und Rundennummer im vorhandenen NDJSON-Protokoll erfasst. Live-Zwischenergebnisse bleiben sichtbar. Die Seite überträgt oder speichert keine Audiodaten.
+- Test bewusst nur in der isolierten Minimalreproduktion; AI Wizard und bestehender Basistest bleiben unverändert.
+- Code-Commit auf `main`: `71fd9280dff718765fac3d67f078bc7d8ee53cb5`.
+- Noch offen: Vercel-Build/Deployment und echter iPhone-Test. Ein erfolgreicher Build belegt nicht, dass der Workaround auf iOS funktioniert.
+- iPhone-Test: Seite neu laden, Workaround-Test starten, in jeder Runde deutlich sprechen und zwischen den Runden die Sprachausgabe abwarten. Erwartet: fünf Folgen aus `wa.event.start → wa.event.speechstart/result → wa.event.end → wa.tts.start → wa.tts.end`, danach jeweils neuer Start. NDJSON-Log inklusive Geräte-/Browserinformationen sichern. Zusätzlich prüfen, ob die TTS-Ausgabe die nächste Recognition-Session beeinflusst oder Audio/Mikrofon dauerhaft stummschaltet.
