@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@supabase/supabase-js';
 import {decryptSocialToken} from '@/lib/social/meta';
-import {createR2ReadUrl,getR2ObjectBytes} from '@/lib/r2';
+import {createR2ReadUrl} from '@/lib/r2';
 
 export const runtime='nodejs';
 export const maxDuration=60;
