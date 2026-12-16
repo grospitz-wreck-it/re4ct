@@ -1,3 +1,29 @@
+## 2026-12-16 – AI-Wizard: SpeechRecognition durch MediaRecorder + Cloudflare Whisper ersetzt
+
+- Ziel: Wiederholte Diktate auf iOS ohne den fehleranfälligen WebKit-`SpeechRecognition`-Lifecycle ermöglichen, ohne den visuellen Wizard-Ablauf neu zu gestalten.
+- UI in `src/components/workspace/ai-wizard.tsx`:
+  - Post/Bild-Auswahl, Textfeld, Mikrofon-Button, Aufnahmefarbe/-animation und übriger Wizard-Aufbau bleiben erhalten.
+  - Der Mikrofon-Button startet/stoppt jetzt eine `MediaRecorder`-Aufnahme. Die Aufnahme ist auf 120 Sekunden begrenzt.
+  - Nach dem Stop wird die Datei an `POST /api/ai/transcribe` gesendet. Währenddessen zeigt die UI „Aufnahme wird transkribiert …“ und danach landet das Ergebnis im beim Aufnahmestart ausgewählten Feld.
+  - Post/Bild-Wechsel während einer Aufnahme stoppt diese; das Transkript bleibt an das ursprüngliche Ziel gebunden. Jeder neue Durchlauf kann denselben Bereich erneut ersetzen.
+  - Live-Text während des Sprechens entfällt bei dieser Batch-Transkription; die bisherige Aufnahme-Animation und Statusrückmeldung bleiben.
+- Neuer Endpunkt `src/app/api/ai/transcribe/route.ts`:
+  - Serverseitiger Cloudflare Workers AI-Aufruf mit `@cf/openai/whisper-large-v3-turbo`, Sprache aus UI-Locale (de/en).
+  - Authentifizierung, Workspace-Mitgliedschaft und Rollenprüfung (owner/admin/editor), Rate-Limit 10 Anfragen/Minute, Audio-Maximalgröße 8 MB.
+  - Audio wird im Request-Speicher verarbeitet und nicht in re4ct gespeichert oder geloggt. Keine Datenbankmigration und keine neue Dependency.
+  - Nutzt `CLOUDFLARE_ACCOUNT_ID` und `CLOUDFLARE_AI_TOKEN`; die Cloudflare-Konfiguration muss in der Vercel-Umgebung vorhanden sein.
+- `src/lib/ai/README.md` um den Speech-to-Text-Ablauf, Datenfluss und Modellhinweise ergänzt.
+- Build-Verlauf:
+  - Erste Zwischenbuilds scheiterten wegen eines fehlerhaften TypeScript-Typ-Austauschs (doppelte `type ProcessingStage=`) sowie einer dabei noch vorhandenen alten Permission-Abfrage/Status-Markup-Stelle.
+  - Korrekturen in Commit `2ad966a4694ce0a289920397495de2981a2e8fc0`.
+  - Finales Vercel Production Deployment `dpl_4mRXeQMB5bhviesyQgn1zQmGJ9ni` ist **READY**; Next.js 16.5.1/Turbopack meldet Compile erfolgreich (2,6 s) und TypeScript erfolgreich (11,1 s). Aliases enthalten `https://re4ct.app`.
+  - Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben bestehen.
+- Relevante Code-/Dokumentations-Commits auf `main`: `743585cc85e63790688c34c0c6e843688031e2fb` (Wizard-Umstellung), `255fd381a141080260a4e9d11d1fb1f3d63b1d9b` (Transkriptions-Endpunkt), `17812f6d19d04fe818c5ad2d6f38c3e6177cf50f` (AI-README), `9764e7db7f53603dc350670c4b7f422a6d199d63` (Cleanup/Markup), `2ad966a4694ce0a289920397495de2981a2e8fc0` (finale Typkorrektur).
+- **Noch nicht funktional abgenommen:** echter iPhone-Test von Berechtigung, Audioformat, Upload und Cloudflare-Transkription steht aus. Build READY bestätigt nicht, dass die Audioformate auf dem Zielgerät oder die Cloudflare-Kontokonfiguration praktisch funktionieren.
+- Nächster Schritt: Auf dem iPhone je einen kurzen Post- und Bildtext aufnehmen, stoppen, Transkription abwarten; anschließend beide Bereiche erneut aufnehmen. Bei Fehler nur Statusmeldung/HTTP-Status und MIME-Typ prüfen, keine Audioinhalte protokollieren.
+
+---
+
 ## 2026-12-15 – KI-Wizard: Regression durch frische Instanz pro Aufnahme zurückgenommen
 
 - Gerätetest nach Commit `6c06a72`: Die Änderung hat das Verhalten verschlechtert. Jetzt funktioniert nur noch eine Aufnahme insgesamt; auch nach Schließen und erneutem Öffnen des Wizards ist keine weitere Aufnahme möglich.
