@@ -3,7 +3,7 @@
 import {useMemo,useState} from 'react';
 import {
   CalendarBlank,ChartLineUp,ArrowUpRight,InstagramLogo,FacebookLogo,LinkedinLogo,
-  UsersThree,Info,TrendUp,ShareNetwork,WarningCircle,Lightning
+  UsersThree,Info,TrendUp,ShareNetwork,WarningCircle
 } from '@phosphor-icons/react';
 import {Link} from '@/i18n/navigation';
 
@@ -28,12 +28,8 @@ function platform(type:string,provider?:string):PlatformMeta{
 function number(value:number|null|undefined){return new Intl.NumberFormat('de-DE').format(typeof value==='number'&&Number.isFinite(value)?value:0);}
 function date(value:string,options:Intl.DateTimeFormatOptions={day:'2-digit',month:'short'}){return new Intl.DateTimeFormat('de-DE',options).format(new Date(value+'T12:00:00'));}
 function BrandMark(){return <svg aria-hidden="true" viewBox="0 0 58 34" className="h-7 w-12" fill="none"><path d="M17 2h24L25 32H1L17 2Z" fill={brand.pink}/><path d="M37 2h20L41 32H21L37 2Z" fill={brand.yellow}/></svg>;}
-function PanelHeading({eyebrow,title,subtitle,icon:Icon,accent=brand.pink}:{eyebrow:string;title:string;subtitle:string;icon:any;accent?:string}){
+function PanelHeading({eyebrow,title,subtitle,icon:Icon,accent=brand.pink}:{eyebrow:string;title:string;subtitle:string;icon:typeof ChartLineUp;accent?:string}){
   return <div className="mb-4 flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{background:accent+'18',color:accent}}><Icon size={21} weight="bold"/></span><div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:accent}}>{eyebrow}</p><h2 className="mt-0.5 text-lg font-black tracking-[-.045em]">{title}</h2><p className="mt-0.5 text-[11px] text-black/45">{subtitle}</p></div></div><BrandMark/></div>;
-}
-function PlatformBadge({account,compact=false}:{account:{account_type:string;provider?:string};compact?:boolean}){
-  const meta=platform(account.account_type,account.provider),Icon=meta.Icon;
-  return <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-bold" style={{background:meta.accent+'15',color:meta.accent}}><Icon size={compact?14:16} weight="fill"/>{!compact&&meta.label}</span>;
 }
 function FollowerChart({accounts,cutoff}:{accounts:Account[];cutoff:string}){
   const series=accounts.map(a=>({account:a,meta:platform(a.account_type,a.provider),points:a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null&&s.snapshot_date>=cutoff)}));
@@ -58,9 +54,9 @@ function CommunityMix({accounts}:{accounts:Account[]}){
   const rows=accounts.map(a=>({...a,meta:platform(a.account_type,a.provider),count:a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null).slice(-1)[0]?.followers_count||0}));
   const total=rows.reduce((n,a)=>n+a.count,0);
   let offset=0;
-  const stops=rows.map(a=>{const from=offset;offset+=rows.length?100/rows.length:0;return a.meta.accent+' '+from+'% '+offset+'%';}).join(', ');
+  const stops=rows.map(a=>{const from=offset;offset+=total?a.count/total*100:0;return a.meta.accent+' '+from+'% '+offset+'%';}).join(', ');
   return <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-around">
-    <div className="relative size-40 shrink-0 rounded-full shadow-[0_8px_24px_rgba(0,0,0,.07)]" style={{background:rows.length?'conic-gradient('+stops+')':'conic-gradient(#e9e6df 0% 100%)'}}><div className="absolute inset-[17px] flex flex-col items-center justify-center rounded-full border border-black/[.04] bg-[#fffefa]"><b className="text-2xl font-black tracking-tight">{number(total)}</b><span className="text-[10px] font-semibold text-black/45">Follower</span><span className="mt-1 rounded-full bg-[#ffe500] px-2 py-0.5 text-[8px] font-black">COMMUNITY</span></div></div>
+    <div className="relative size-40 shrink-0 rounded-full shadow-[0_8px_24px_rgba(0,0,0,.07)]" style={{background:total?'conic-gradient('+stops+')':'conic-gradient(#e9e6df 0% 100%)'}}><div className="absolute inset-[17px] flex flex-col items-center justify-center rounded-full border border-black/[.04] bg-[#fffefa]"><b className="text-2xl font-black tracking-tight">{number(total)}</b><span className="text-[10px] font-semibold text-black/45">Follower</span><span className="mt-1 rounded-full bg-[#ffe500] px-2 py-0.5 text-[8px] font-black">COMMUNITY</span></div></div>
     <div className="w-full space-y-2.5">{rows.map(a=>{const Icon=a.meta.Icon;return <div key={a.id} className="flex items-center gap-2 border-b border-black/[.06] pb-2"><span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{background:a.meta.accent+'16',color:a.meta.accent}}><Icon size={16} weight="fill"/></span><span className="min-w-0 flex-1 truncate text-xs font-bold">{a.meta.label}</span><span className="text-xs tabular-nums text-black/55">{number(a.count)}</span><b className="w-12 text-right text-xs">{total?(a.count/total*100).toLocaleString('de-DE',{maximumFractionDigits:1}):'0'}%</b></div>;})}</div>
   </div>;
 }

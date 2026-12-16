@@ -1,3 +1,5 @@
+
+- Nach der ersten Implementierung statische Typ-/Darstellungsprüfung nachgeschärft: ungenutzte Hilfskomponente und Icon-Import entfernt, Panel-Icon typisiert; Donut-Segmente werden proportional zu den tatsächlichen Followerzahlen berechnet und zeigen bei Gesamtwert 0 einen neutralen Ring.
 ## 2026-12-16 – Performance-Dashboard visuell und funktional an Referenz angenähert
 
 - Nutzerfeedback: Das bisherige Dashboard entsprach der Vorlage nur in der groben Anordnung. Gewünscht sind deutlich mehr Icons, Plattformkennzeichen, Diagrammdetails, Tabellen, kräftige re4ct-Farben und ein vollständiger Dashboard-Eindruck.
