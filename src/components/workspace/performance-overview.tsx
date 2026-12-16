@@ -28,40 +28,33 @@ export function PerformanceOverview({accounts,posts,loadError}:{accounts:Account
   <label className="flex h-11 items-center gap-2 self-start rounded-full border-2 border-[#171717]/10 bg-[#fffefa] px-4 text-xs font-black shadow-[3px_3px_0_#171717] sm:self-auto"><CalendarBlank size={17}/><span className="sr-only">Zeitraum</span><select value={range} onChange={e=>setRange(e.target.value)} className="bg-transparent outline-none"><option value="7">Letzte 7 Tage</option><option value="30">Letzte 30 Tage</option><option value="90">Letzte 90 Tage</option><option value="365">Letzte 12 Monate</option></select></label>
  </div>
  {loadError&&<div role="status" className="mb-4 rounded-2xl border-2 border-[#ff2e93]/35 bg-[#fff0f7] p-3 text-sm font-semibold text-[#9d1558]">Ein Teil der Performance-Daten konnte gerade nicht geladen werden.</div>}
- <section className="relative mb-7 overflow-hidden rounded-[30px] border-[3px] border-[#171717] bg-[#171717] p-3.5 text-white shadow-[7px_8px_0_#ff2e93] sm:p-5">
-  <BrandLayers className="pointer-events-none absolute -right-8 -top-9 h-40 w-40 rotate-12 opacity-20"/>
-  <BrandLayers pink="#ffe500" yellow="#ff2e93" className="pointer-events-none absolute -bottom-16 -left-8 h-36 w-36 -rotate-12 opacity-15"/>
-  <div className="relative mb-3 flex items-center justify-between gap-2 px-1">
-   <span className="text-[9px] font-black uppercase tracking-[.22em] text-[#ffe500]">Deine Zahlen. Dein Wachstum.</span>
-   <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[9px] font-black text-white/70">{accounts.filter(a=>a.is_enabled).length} KANÄLE</span>
-  </div>
-  <div className="relative grid grid-cols-2 gap-2.5 sm:gap-3">
-   <article className="relative min-h-[132px] overflow-hidden rounded-[23px] border-2 border-[#ff2e93] bg-gradient-to-br from-[#ff2e93] via-[#f31888] to-[#a70e68] p-3.5 text-white shadow-[0_5px_0_#8d0b59] sm:min-h-[154px] sm:p-4">
-    <BrandLayers className="pointer-events-none absolute -right-3 -top-3 h-28 w-28 rotate-6 opacity-25"/>
-    <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Follower</span><UsersThree size={23} weight="fill"/></div>
-    <div className="mt-3 text-[clamp(1.7rem,7vw,2.6rem)] font-black leading-none tracking-[-.06em] tabular-nums">{rows.some(a=>a.latest)?number(followers):'—'}</div>
-    <div className="mt-2 inline-flex rounded-full bg-[#171717] px-2.5 py-1 text-[10px] font-black text-[#ffe500]">{hasGrowth?(growth>0?'+':'')+number(growth)+' im Zeitraum':'Messung läuft an'}</div>
+ <section aria-label="Performance-Kennzahlen" className="relative mb-5 overflow-hidden rounded-[22px] border-2 border-[#171717] bg-[#171717] text-white shadow-[4px_5px_0_#ff2e93]">
+  <BrandLayers className="pointer-events-none absolute -right-5 -top-8 h-24 w-24 rotate-12 opacity-15"/>
+  <div className="relative grid grid-cols-2 divide-x divide-y divide-white/10 sm:grid-cols-4 sm:divide-y-0">
+   <article className="relative min-w-0 px-4 py-3.5 sm:px-5">
+    <span className="absolute inset-x-0 top-0 h-1 bg-[#ff2e93]"/>
+    <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-white/65"><UsersThree size={15} className="text-[#ff2e93]"/> Follower</div>
+    <div className="mt-1.5 text-2xl font-black leading-none tracking-[-.05em] tabular-nums">{rows.some(a=>a.latest)?number(followers):'—'}</div>
+    <p className="mt-1 text-[9px] font-bold text-white/45">{hasGrowth?(growth>0?'+':'')+number(growth)+' im Zeitraum':'Messung läuft an'}</p>
    </article>
-   <article className="relative min-h-[132px] overflow-hidden rounded-[23px] border-2 border-[#ffe500] bg-[#ffe500] p-3.5 text-[#171717] shadow-[0_5px_0_#b8a600] sm:min-h-[154px] sm:p-4">
-    <BrandLayers pink="#171717" yellow="#ffffff" className="pointer-events-none absolute -right-3 -bottom-5 h-28 w-28 -rotate-6 opacity-[.12]"/>
-    <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Wachstum</span><TrendUp size={23} weight="bold"/></div>
-    <div className="mt-3 text-[clamp(1.7rem,7vw,2.6rem)] font-black leading-none tracking-[-.06em] tabular-nums">{hasGrowth?(growth>0?'+':'')+number(growth):'—'}</div>
-    <div className="mt-2 text-[10px] font-extrabold text-black/60">Follower im Zeitraum</div>
+   <article className="relative min-w-0 px-4 py-3.5 sm:px-5">
+    <span className="absolute inset-x-0 top-0 h-1 bg-[#ffe500]"/>
+    <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-white/65"><TrendUp size={15} className="text-[#ffe500]"/> Wachstum</div>
+    <div className="mt-1.5 text-2xl font-black leading-none tracking-[-.05em] tabular-nums">{hasGrowth?(growth>0?'+':'')+number(growth):'—'}</div>
+    <p className="mt-1 text-[9px] font-bold text-white/45">Follower im Zeitraum</p>
    </article>
-   <article className="relative min-h-[116px] overflow-hidden rounded-[23px] border-2 border-[#a855f7] bg-gradient-to-br from-[#a855f7] to-[#6326c7] p-3.5 text-white shadow-[0_5px_0_#42158e] sm:min-h-[136px] sm:p-4">
-    <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Posts</span><ShareNetwork size={22} weight="bold"/></div>
-    <div className="mt-2 text-[clamp(1.7rem,7vw,2.4rem)] font-black leading-none tracking-[-.06em] tabular-nums">{filtered.length}</div>
-    <div className="mt-2 text-[10px] font-bold text-white/75">veröffentlicht</div>
+   <article className="relative min-w-0 px-4 py-3.5 sm:px-5">
+    <span className="absolute inset-x-0 top-0 h-1 bg-[#a855f7]"/>
+    <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-white/65"><ShareNetwork size={15} className="text-[#c084fc]"/> Posts</div>
+    <div className="mt-1.5 text-2xl font-black leading-none tracking-[-.05em] tabular-nums">{filtered.length}</div>
+    <p className="mt-1 text-[9px] font-bold text-white/45">veröffentlicht</p>
    </article>
-   <article className="relative min-h-[116px] overflow-hidden rounded-[23px] border-2 border-[#28d8c8] bg-gradient-to-br from-[#25d9ca] to-[#087f91] p-3.5 text-[#092d32] shadow-[0_5px_0_#075a66] sm:min-h-[136px] sm:p-4">
-    <div className="flex items-center justify-between"><span className="text-[11px] font-black uppercase tracking-wide">Kanäle</span><Lightning size={22} weight="fill"/></div>
-    <div className="mt-2 text-[clamp(1.7rem,7vw,2.4rem)] font-black leading-none tracking-[-.06em] tabular-nums">{accounts.filter(a=>a.is_enabled).length}</div>
-    <div className="mt-2 text-[10px] font-bold text-[#092d32]/70">aktiv verbunden</div>
+   <article className="relative min-w-0 px-4 py-3.5 sm:px-5">
+    <span className="absolute inset-x-0 top-0 h-1 bg-[#28d8c8]"/>
+    <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[.14em] text-white/65"><Lightning size={15} className="text-[#28d8c8]"/> Kanäle</div>
+    <div className="mt-1.5 text-2xl font-black leading-none tracking-[-.05em] tabular-nums">{accounts.filter(a=>a.is_enabled).length}</div>
+    <p className="mt-1 text-[9px] font-bold text-white/45">aktiv verbunden</p>
    </article>
-  </div>
-  <div className="relative mt-4 flex items-center justify-between gap-3 px-1">
-   <span className="text-[9px] font-bold text-white/50">Echte Plattformdaten · keine Schätzwerte</span>
-   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1.5 text-[9px] font-black text-[#ffe500]"><ArrowClockwise size={12}/> TÄGLICHER SYNC</span>
   </div>
  </section>
  <div className="mb-5 grid gap-4 lg:grid-cols-2 2xl:grid-cols-3"><section className="rounded-[26px] border border-black/[.06] bg-[#fffefa] p-5 shadow-[0_8px_24px_rgba(23,23,23,.045)] sm:p-6 2xl:col-span-2"><div className="flex items-start justify-between"><div><p className="text-[10px] font-black uppercase tracking-[.16em] text-[#e9167b]">Community</p><h2 className="mt-1 text-xl font-black tracking-[-.04em]">Follower-Wachstum</h2><p className="mt-1 text-xs text-black/45">Abonnenten und Entwicklung je Kanal</p></div><div className="grid size-10 place-items-center rounded-2xl bg-[#ffe500]"><UsersThree size={21}/></div></div><div className="mt-5 space-y-4">{rows.length?rows.map(a=>{const Icon=a.meta.Icon;return <article key={a.id} className="rounded-2xl bg-[#f7f5f0] p-3"><div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white" style={{color:a.meta.accent}}><Icon size={23} weight="fill"/></span><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-sm font-bold">{a.name||a.meta.label}</p><span className="rounded-full bg-[#171717] px-2 py-1 text-[9px] font-bold text-[#ffe500]">{a.is_enabled?'AKTIV':'PAUSIERT'}</span></div><p className="mt-1 text-[11px] text-black/45">{a.username?'@'+a.username+' · ':''}{a.lastStatus?.sync_status==='missing_scope'?'Freigabe erforderlich':a.lastStatus?.sync_status==='error'?'Synchronisierung fehlgeschlagen':a.latest?'Zuletzt gemessen '+date(a.latest.snapshot_date):'Warte auf erste Messung'}</p></div><div className="text-right"><p className="text-lg font-black tabular-nums">{number(a.latest?.followers_count)}</p><p className="text-[9px] font-bold uppercase tracking-wider text-black/35">Follower</p></div></div><div className="mt-3 flex items-center justify-between"><span className={'text-xs font-black '+(a.delta===null?'text-black/35':a.delta>0?'text-emerald-700':a.delta<0?'text-[#e9167b]':'text-black/50')}>{a.delta===null?'Wachstum folgt':(a.delta>0?'+':'')+number(a.delta)+' im Zeitraum'}</span>{a.lastStatus?.sync_status==='missing_scope'&&<Link href={a.meta.connect} className="rounded-full bg-[#ffe500] px-3 py-1.5 text-[10px] font-black text-[#171717]">Neu verbinden</Link>}</div><div className="mt-3"><Sparkline snapshots={a.valid}/></div>{a.lastStatus?.sync_error&&<p className="mt-2 flex items-start gap-1.5 text-[10px] leading-4 text-[#9d1558]"><WarningCircle size={13} className="mt-0.5 shrink-0"/>{a.lastStatus.sync_error}</p>}</article>}) : <div className="rounded-2xl border border-dashed border-black/15 p-6 text-center text-sm text-black/45">Noch keine Social Accounts verbunden.</div>}</div><div className="mt-4 flex items-center justify-between rounded-2xl border border-dashed border-[#ff2e93]/35 bg-[#fff0f7] px-4 py-3"><div><p className="text-xs font-black text-[#9d1558]">Historie</p><p className="mt-0.5 text-[10px] text-[#9d1558]/70">Der Verlauf beginnt mit der ersten täglichen Messung.</p></div><TrendUp size={22} className="text-[#e9167b]"/></div></section>

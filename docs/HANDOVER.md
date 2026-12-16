@@ -1,3 +1,13 @@
+## 2026-12-16 – Performance-Dashboard: KPI-Bereich deutlich verdichtet
+
+- Rückmeldung: Vier Kennzahlen beanspruchten zu viel Bildschirmfläche im Verhältnis zum Informationswert.
+- Den großen dunklen Hero mit vier farbigen Einzelkarten durch eine kompakte Kennzahlenleiste ersetzt. Desktop zeigt vier Spalten in einer Zeile; auf schmalen Viewports zwei Spalten. Zahlen, Zeitraumlogik und Datenquellen bleiben unverändert.
+- Brand-Farben erscheinen als schmale farbige Oberkanten; dunkler Grundton und dezente zweilagige Diagonalform bleiben erhalten. Die Kennzahlenleiste benötigt deutlich weniger Höhe, damit Follower-Verläufe und Plattforminformationen mehr Raum bekommen.
+- Keine API-, Datenbank-, Abhängigkeits- oder Environment-Änderungen.
+- Verifikation: Quelltextänderung geprüft; lokaler Build/Typecheck hier nicht ausgeführt. Vercel-Check nach Push prüfen.
+
+---
+
 ## 2026-12-16 – Performance-Dashboard: responsives 2-/3-Spalten-Layout
 
 - Unterhalb des KPI-Hero-Bereichs wird das Dashboard auf Desktop nicht mehr erst ab sehr breiten XL-Displays zweispaltig.
