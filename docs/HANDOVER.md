@@ -1,3 +1,19 @@
+## 2026-12-16 – Social Connector: Multi-Plattform-UI (Preview)
+
+- Umsetzung auf Branch `preview/social-connector-ui`; keine Änderungen an `main` und keine Production-Veröffentlichung.
+- `src/components/workspace/social-accounts-dialog.tsx` überarbeitet:
+  - Meta wird als gemeinsame Verbindung für Facebook und Instagram dargestellt.
+  - TikTok, YouTube und LinkedIn sind als eigene Plattform-Karten vorbereitet und eindeutig als „In Vorbereitung“ / „Demnächst“ gekennzeichnet.
+  - Verbundene Konten bleiben separat sichtbar und können wie bisher aktiviert, pausiert oder getrennt werden.
+  - Dialogtitel, Status-/Kontenzähler, responsive Karten und klarere CTA-Hierarchie überarbeitet.
+- Wichtig: Dies ist bewusst ein UI-/Preview-Schritt. Nur Meta hat aktuell einen funktionierenden OAuth-Flow. Die anderen Plattform-Karten lösen noch keine Verbindung aus; es wurden keine LinkedIn-/TikTok-/YouTube-OAuth-Routen, API-Berechtigungen oder Publishing-Funktionen vorgetäuscht.
+- Datenbank/Migrationen: keine. Das bestehende Schema erlaubt aktuell ausschließlich `provider='meta'`; vor dem Speichern weiterer Provider muss dieses Schema in einer eigenen Migration erweitert und die jeweiligen OAuth-/Token-Flows umgesetzt werden.
+- Tests/Build: nach dem UI-Patch noch nicht ausgeführt; Vercel Preview-Build steht aus.
+- Code-Commit: `24d77e9f63a5b11bf4b2b53b783a1f719f29a1fd`.
+- Nächster Schritt: Preview-Deployment für diesen Branch prüfen und Build-Status dokumentieren. Danach UI auf Desktop und Mobile prüfen. Erst nach Freigabe den UI-Teil in `main` übernehmen und weitere Provider einzeln technisch anbinden.
+
+---
+
 ## 2026-12-16 – Vorbereitung LinkedIn-Anbindung
 
 - Ziel des nächsten Features: LinkedIn als weitere Social-Plattform in re4ct anbinden. Nutzer sollen ihr LinkedIn-Konto verbinden und beim jeweiligen Content-Piece einfach auswählen können, auf welchen verbundenen Plattformen bzw. Zielkonten der Beitrag erscheinen soll.
