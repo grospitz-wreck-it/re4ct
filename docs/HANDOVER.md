@@ -1568,3 +1568,17 @@
 - Grenzen: Die Container-Signatur belegt nicht den Video-/Audiocodec. Browser-Metadaten belegen Dauer und Bildmaße, aber nicht H.264/AAC. iPhone-Gerätetest und Social-API-E2E-Test stehen aus. Die Änderung behebt den strikten MP4-only-Filter als belegte Codeursache; ob iOS den ausgewählten Clip danach korrekt als File bereitstellt, muss am Gerät bestätigt werden.
 - Build/Typecheck: in dieser Umgebung noch nicht ausgeführt; Vercel-Sandbox-Erstellung wurde mit 403 verweigert. Keine Production-Änderung, keine Migration angewendet, kein Deployment.
 - Nächster Schritt: Branch-Build/CI prüfen, Migration nach Freigabe anwenden, danach iPhone-Fotos-Picker testen. Bei erfolgreichem Upload anschließend Instagram/Facebook getrennt testen; LinkedIn nur mit MP4.
+
+
+## 2026-12-16 – Draft-Karten: Desktop-Swipe-Flächen entfernt
+
+- Nutzerfeedback zum Screenshot: Auf Desktop dürfen hinter den Entwurfskarten keine farbigen Archiv-/Lösch-Overlayflächen und keine roten/gelben Streifen am Kartenrand sichtbar sein. Die gelben Archiv- und roten Papierkorb-Icon-Buttons sollen unverändert erhalten bleiben.
+- `src/components/workspace/content-studio.tsx`:
+  - Die beiden Desktop-Reveal-Flächen (`sm:block`) aus `SwipeDraftCard` entfernt.
+  - Mobile farbige Swipe-Aktionsflächen (`sm:hidden`) und Swipe-Gesten unverändert beibehalten.
+  - Desktop-Archiv- und Papierkorb-Buttons einschließlich Farben, Icons und Inline-Serveraktionen unverändert beibehalten.
+  - Vordergrundebene der Karte mit `min-h-full` abgesichert, damit keine darunterliegenden Reveal-Flächen durchscheinen.
+- Commit: `0151d4bb9f8db84f72c40bd840581455d3b232cd` – `Remove desktop swipe reveal backgrounds`.
+- Keine Datenbank-, Serverlogik-, Migration-, Dependency- oder Environment-Änderung.
+- Verifikation: Vercel Production-Deployment `dpl_2TUgFGBEYm5F2AffmDa2KCZJHyny` wurde gestartet. Turbopack-Compile war erfolgreich; TypeScript-Prüfung lief beim letzten Statusabruf noch. Deploymentstatus daher noch **BUILDING**, kein erfolgreicher Gesamtbuild bestätigt.
+- Nächster Schritt: Deploymentstatus bis READY/ERROR prüfen; danach Handover-Buildstatus ergänzen und Desktop/Mobile visuell abnehmen. Desktop muss weiße Karten ohne farbige Streifen zeigen; farbige Aktionsflächen bleiben ausschließlich Teil der mobilen Swipe-Geste.
