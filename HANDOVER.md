@@ -196,3 +196,21 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Production-Deployment: `dpl_FjbnAUb91Fguf6A5vXo6ZipEK4ng`, **READY**, Alias `https://re4ct.app`.
 - Build erfolgreich; Next.js Compile und TypeScript-Prüfung abgeschlossen, statische Seitengenerierung 31/31. Bekannte nicht-blockierende npm-Warnungen bleiben.
 - iPhone-Verifikation offen. Nächster Log muss zeigen, ob `start-blocked-recent-end` den unerwünschten Neustart abfängt. Falls danach weiterhin `go-briefing` erscheint, muss die Quelle des zweiten Aufrufs anhand zusätzlicher Trigger-Logs (UI click/pointer, stage switch, timer) instrumentiert werden, statt weitere pauschale Delays einzubauen.
+
+
+---
+
+## AI Wizard – Diagnose des zweiten iOS-Aufnahmestarts (16.12.2026)
+
+- Nutzer bestätigt: erste Aufnahme funktioniert, nachfolgende Aufnahme scheitert. Log zeigt nach `end-natural` erneut `go-briefing start audio finish-requested E:audio-capture audio-end E:aborted end-natural`.
+- Frühere Annahme eines alleinigen Queue-/Tap-Timing-Problems ist nicht belegt; der Neustartpfad aus `onend` ist bereits entfernt, trotzdem tritt ein neuer Start auf.
+- Keine weitere Lifecycle-Änderung auf Verdacht. Diagnoseinstrumentierung ergänzt:
+  - `mic-pointerdown` und `mic-click` direkt am Mikrofonbutton
+  - `toggle-<state>-<phase>-<finish-state>`
+  - `startDictation-<state>-<phase>-<finish-state>`
+  - `runRecognition-briefing|visual`
+  - `stage-select-briefing|visual`
+- Damit lässt sich im nächsten iPhone-Log erkennen, ob der zweite Start von einem echten zweiten Button-Event, einem doppelten Pointer/Click, einem Stage-Wechsel oder einem anderen Aufruf kommt.
+- Code-Commit: `7a23397b8ad66a5a7145d3f764cdacf34cd4d81f` (`Instrument iOS dictation restart trigger`).
+- Production-Deployment: `dpl_7oyx8miQbDHGv67LHNarN3z3QzRx`, **READY**, Alias `https://re4ct.app`.
+- Build erfolgreich (Deployment READY). Diese Änderung ist Diagnoseinstrumentierung, keine behauptete Behebung des iOS-Fehlers.
