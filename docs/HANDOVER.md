@@ -1,3 +1,11 @@
+## 2026-12-17 – Publisher-Canvas: Ebenenpanel und Gruppentransformation
+
+- CanvasEffectsPanel erhält Mehrfachauswahl und Gruppenaktionen nun über die tatsächlichen Props; Auswahl per Shift/Cmd/Ctrl in der Ebenenliste.
+- Gruppenrotation startet um den gemeinsamen Bounding-Box-Mittelpunkt. Gruppenskalierung bleibt proportional, damit Layouts nicht verzerrt werden.
+- Build-/Deployment-Verifikation steht aus.
+
+---
+
 ## 2026-12-17 – Publisher-Templates und Gruppenbearbeitung
 
 - Zweite Vorlagenfamilie `Publisher / News` mit fünf Layouts ergänzt: Titelbild, Text oben, Zitatkarte, News dunkel und Bild pur. Logo wird aus `brand.logo_url` als echte Canvas-Bildebene eingefügt und beim Export mitgerendert.
