@@ -8,6 +8,7 @@ import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraf
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
 import {createLayoutGroup} from '@/lib/templates/layout-groups';
+import {useImageComposerGestures} from './use-image-composer-gestures';
 import './content-studio.css';
 
 type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null;heading_font:string;body_font:string};
@@ -110,11 +111,6 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  const scheduleInputRef=useRef<HTMLInputElement>(null),intentInputRef=useRef<HTMLInputElement>(null),assetPicker=useRef<HTMLInputElement>(null),formRef=useRef<HTMLFormElement>(null),publicationInputRef=useRef<HTMLInputElement>(null),previewCanvasRef=useRef<HTMLDivElement>(null),preparedSubmit=useRef(false),formatRef=useRef<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),layoutFormatRef=useRef<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),adaptationRequestRef=useRef(0),adaptationAbortRef=useRef<AbortController|null>(null);
  const captionInput=useRef<HTMLTextAreaElement>(null),slideListRef=useRef<HTMLDivElement>(null),slideDrag=useRef<{index:number;pointerId:number;startX:number;startY:number;startScrollLeft:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null),suppressSlideClick=useRef(false);
 
- const pointers=useRef<Map<number,{x:number;y:number}>>(new Map());
- const gesture=useRef<{mode:'drag'|'transform';startX:number;startY:number;originX:number;originY:number;distance:number;angle:number;scale:number;rotation:number}|null>(null);
- const layerGesture=useRef<{id:string;pointerId:number;mode:'move'|'resize'|'rotate';groupIds:string[];groupBounds:{x:number;y:number;width:number;height:number};startX:number;startY:number;startAngle:number;rotation:number;x:number;y:number;width:number;height:number;originLayers:CanvasLayer[]}|null>(null);
- const layerMoveFrame=useRef<number|null>(null),pendingLayerPoint=useRef<{x:number;y:number}|null>(null),imageMoveFrame=useRef<number|null>(null),gestureOriginMedia=useRef<Media[]|null>(null);
- const gestureCheckpoint=useRef(false);
  const brand=brands.find(b=>b.id===brandId),tags=useMemo(()=>hashtags.split(/[\s,;]+/).map(t=>t.trim().replace(/^#/,'')).filter(Boolean),[hashtags]),postCaption=[caption.trim(),tags.map(t=>'#'+t).join(' ')].filter(Boolean).join(' ');
  const errorText=error==='invalid_schedule'?'Bitte wähle einen Zeitpunkt in der Zukunft.':error==='empty_caption'?'Schreib einen Beitragstext oder füge ein Bild hinzu.':error==='no_targets'?'Wähle mindestens ein Zielkonto aus, damit der Beitrag eingeplant werden kann.':error==='read_only'?'Du hast nur Leserechte.':error==='invalid_brand'?'Diese Marke gehört nicht zu deinem Workspace.':error==='invalid_target'?'Ein ausgewähltes Konto ist nicht mehr verfügbar.':error==='targets_failed'?'Der Beitrag wurde gespeichert, aber Zielkonten konnten nicht gespeichert werden.':error==='invalid_media'?'Die Medien konnten nicht zugeordnet werden. Bitte erneut laden.':error==='render_missing'?'Der Veröffentlichungsrender fehlt. Bitte erneut speichern.':error==='ai_media_upload'?'Der Textentwurf wurde erstellt, aber nicht alle Bilder konnten hochgeladen werden. Bitte prüfe die Medien im Editor.':error==='invalid_format'?'Dieses Format passt nicht zu den ausgewählten Plattformen. Für 9:16 bitte Instagram als Ziel wählen.':error==='linkedin_format_unsupported'?'Stories sind für LinkedIn nicht verfügbar. Text, Einzelbilder und Carousels können veröffentlicht werden.':error==='linkedin_video_format_unsupported'?'LinkedIn akzeptiert in dieser Integration nur MP4-Videos. Bitte exportiere das Video als MP4.':error==='invalid_carousel'?'Ein Carousel benötigt mindestens zwei Bilder (maximal zehn).':error==='instagram_image_required'?'Für Instagram ist aktuell ein Bild erforderlich.':error==='delete_failed'?'Der Entwurf konnte nicht gelöscht werden. Bitte erneut versuchen.':error==='not_draft'?'Nur Entwürfe können hier gelöscht werden.':error==='archive_failed'?'Der Entwurf konnte nicht archiviert werden.':error?'Speichern fehlgeschlagen. Bitte versuche es erneut.':'';
  const elements=media.map((m,index)=>({id:m.id,assetId:m.id,type:'image',x:m.x,y:m.y,width:m.width,height:m.height,scale:m.scale,rotation:m.rotation,focalPoint:m.focalPoint||{x:.5,y:.5},adjustments:m.adjustments||DEFAULT_ADJUSTMENTS,zIndex:index+1}));
@@ -321,29 +317,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
   sheetPointer.current=null;setSheetDragging(false);setSheetOffset(0);
  }
 
- function pointerDown(event:React.PointerEvent<HTMLDivElement>){
-  if(!current||!canEdit)return;
-  event.preventDefault();
-  if(!gestureCheckpoint.current){checkpoint();gestureCheckpoint.current=true;gestureOriginMedia.current=media.map(item=>({...item}));}
-  event.currentTarget.setPointerCapture(event.pointerId);
-  pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
-  const pts=[...pointers.current.values()];
-  if(pts.length===1){gesture.current={mode:'drag',startX:event.clientX,startY:event.clientY,originX:current.x,originY:current.y,distance:0,angle:0,scale:current.scale,rotation:current.rotation};}
-  else if(pts.length===2){const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y;gesture.current={mode:'transform',startX:0,startY:0,originX:current.x,originY:current.y,distance:Math.hypot(dx,dy),angle:Math.atan2(dy,dx)*180/Math.PI,scale:current.scale,rotation:current.rotation};}
- }
- function pointerMove(event:React.PointerEvent<HTMLDivElement>){
-  if(!pointers.current.has(event.pointerId)||!gesture.current)return;
-  event.preventDefault();pointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});if(imageMoveFrame.current!==null)return;
-  imageMoveFrame.current=requestAnimationFrame(()=>{imageMoveFrame.current=null;const g=gesture.current,base=gestureOriginMedia.current;if(!g||!base)return;const pts=[...pointers.current.values()],origin=base[active];if(!origin)return;
-   if(pts.length===1&&g.mode==='drag'){setMedia(old=>old.map((m,i)=>i===active?{...m,x:g.originX+(pts[0].x-g.startX),y:g.originY+(pts[0].y-g.startY)}:m));}
-   else if(pts.length>=2){const dx=pts[1].x-pts[0].x,dy=pts[1].y-pts[0].y,distance=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;if(g.mode!=='transform'){gesture.current={...g,mode:'transform',distance,angle,scale:origin.scale,rotation:origin.rotation};return;}setMedia(old=>old.map((m,i)=>i===active?{...m,scale:Math.min(3,Math.max(.5,g.scale*(distance/Math.max(1,g.distance)))),rotation:g.rotation+angle-g.angle}:m));}
-  });
- }
- function pointerUp(event:React.PointerEvent<HTMLDivElement>){
-  pointers.current.delete(event.pointerId);
-  if(pointers.current.size===0){if(imageMoveFrame.current!==null){cancelAnimationFrame(imageMoveFrame.current);imageMoveFrame.current=null;}gesture.current=null;gestureCheckpoint.current=false;gestureOriginMedia.current=null;}
-  else if(current){const pt=[...pointers.current.values()][0],latest=media[active]||current;gesture.current={mode:'drag',startX:pt.x,startY:pt.y,originX:latest.x,originY:latest.y,distance:0,angle:0,scale:latest.scale,rotation:latest.rotation};gestureOriginMedia.current=media.map(item=>({...item}));}
- }
+ const {pointerDown,pointerMove,pointerUp}=useImageComposerGestures({active,media,setMedia,checkpoint});
  function layerPointerDown(event:React.PointerEvent<HTMLElement>,id:string,mode:'move'|'resize'|'rotate'='move'){
   if(!canEdit)return;event.preventDefault();event.stopPropagation();
   const layer=layers.find(item=>item.id===id);if(!layer||layer.locked)return;

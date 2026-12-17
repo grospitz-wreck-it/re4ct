@@ -2325,3 +2325,10 @@
 
 - Die mehrzeiligen KI-Instruktionen sind jetzt gültige Template-Strings. Das behebt den Syntaxfehler, der durch rohe Zeilenumbrüche in einfachen String-Literalen entstand.
 - Die API identifiziert den Gruppencontainer anhand von `groupRole: container`, nicht anhand des gerenderten Layer-Typs. Das ist nötig, weil Abyss-Shape-Layer im Content Editor als CTA-Layer dargestellt werden können.
+
+
+## 2026-12-17 – Bild-Composer: Gesten-Engine modularisiert
+
+- Touch-/Pointer-Interaktion für Bildverschieben sowie Zwei-Finger-Zoom und -Drehung aus `content-studio.tsx` in den wiederverwendbaren Hook `use-image-composer-gestures.ts` ausgelagert.
+- Der Hook kapselt Pointer-Zustand, Animation-Frame-Drosselung, Gesturen-Checkpoint und Cleanup. Content Studio verwendet dieselbe Oberfläche und denselben Exportvertrag wie zuvor.
+- Keine DB-Migration und keine neuen Dependencies. Typecheck, Lint, Production-Build und visuelle QA stehen aus.
