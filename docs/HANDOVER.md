@@ -1,3 +1,11 @@
+## 2026-12-17 – AI Wizard: Lasche vergrößert und Rand bündig
+
+- Wizard-Lasche um ca. 25 % vergrößert (Höhe, Grundbreite und Icon-Fläche); ausgeklappte Breite proportional angepasst. Pinker Sparkle deutlich vergrößert.
+- Rechte Außenkante mit kleinem negativen Offset bündig an den Viewport gesetzt, damit kein dunkler Randspalt bleibt. Drag- und Federlogik unverändert.
+- Build-/CI-Status folgt nach Commit.
+
+---
+
 ## 2026-12-17 – AI Wizard: elastischer Griff und animiertes Symbol
 
 - Wizard-Lasche folgt jetzt der Fingerbewegung kontinuierlich und entfaltet ihre Breite progressiv. Beim Loslassen federt sie mit Overshoot in den eingeklappten oder ausgeklappten Zustand; keine harte Aufklappschwelle.

@@ -1039,3 +1039,8 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Beim Loslassen federt sie mit gedämpftem Overshoot in den eingeklappten oder ausgeklappten Zustand. Ein Drag darf nicht versehentlich den Dialog öffnen; ein Tap öffnet ihn unmittelbar.
 - Das Wizard-Symbol darf eine zurückhaltende Eigenanimation (Zauberstab-Tilt plus Sparkle) erhalten. Animationen bleiben kurz und respektieren reduzierte Bewegung.
 - Keine zusätzliche Icon-Bibliothek nur für diese Lasche; bestehende Icon-Familie und CSS-Keyframes verwenden.
+
+
+## AI Wizard – Griffgröße und bündiger Rand (17.12.2026)
+
+- Die rechte Wizard-Lasche ist am Viewport-Rand bündig und erhält eine um ca. 25 % größere Touch-Fläche. Icon und Sparkle wachsen proportional mit; Drag-/Rubberband-Verhalten bleibt erhalten.
