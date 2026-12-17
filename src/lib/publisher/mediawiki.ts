@@ -86,7 +86,7 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
  const revisionId=asText(parse.revid);
  const [latest,oldest]=await Promise.all([
   mediaWikiApi(host,{action:'query',prop:'info|revisions',titles:pageTitle,inprop:'url',rvprop:'timestamp|user|ids',rvlimit:'1',format:'json',formatversion:'2'}),
-  mediaWikiApi(host,{action:'query',prop:'revisions',titles:pageTitle,rvprop:'timestamp',rvlimit:'1',rvdir:'newer',format:'json',formatversion:'2'})
+  mediaWikiApi(host,{action:'query',prop:'revisions',titles:pageTitle,rvprop:'timestamp|user',rvlimit:'1',rvdir:'newer',format:'json',formatversion:'2'})
  ]);
  const latestPage=asRecord((asRecord(latest.query).pages as unknown[]|undefined)?.[0]);
  const latestRevision=asRecord((latestPage.revisions as unknown[]|undefined)?.[0]);
@@ -111,7 +111,7 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
   }catch{images=[];}
  }
  const license=getLicense(parse.templates);
- const author=asText(latestRevision.user);
+ const author=asText(oldestRevision.user);
  const publishedAt=asText(oldestRevision.timestamp);
  const updatedAt=asText(latestRevision.timestamp);
  const article:CanonicalArticle={
