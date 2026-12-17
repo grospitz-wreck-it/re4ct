@@ -104,6 +104,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    let imageNote='';
    if(image){
     try{
+     if(selectedFiles.length>=10)throw new Error('Maximal 10 Anhänge pro Beitrag.');
      const imageResponse=await fetch('/api/publisher/import-wiki/image?url='+encodeURIComponent(image.url),{credentials:'same-origin'});
      if(!imageResponse.ok)throw new Error('Bild konnte nicht geladen werden.');
      const blob=await imageResponse.blob();
@@ -111,7 +112,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
      const extension=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
      const file=new File([blob],(image.alt||'wiki-bild').replace(/[^a-z0-9_-]+/gi,'-').slice(0,70)+'.'+extension,{type:mime});
      if(file.size>10*1024*1024)throw new Error('Bild ist größer als 10 MB.');
-     setSelectedFiles(current=>current.length<10?[...current,file]:current);
+     setSelectedFiles(current=>[...current,file]);
      imageNote='\n\nBILDQUELLE: '+image.url+'\nBildnachweis: '+(image.creditLine||image.photographer||'nicht angegeben')+'\nLizenz: '+(image.rightsUsageTerms||article.license||'nicht ermittelt')+'\nBildbeschreibung: '+(image.caption||image.alt||'nicht angegeben');
     }catch{imageNote='\n\nHINWEIS: Der Artikeltext wurde übernommen; das zugehörige Bild konnte nicht automatisch angehängt werden.';}
    }

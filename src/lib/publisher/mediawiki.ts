@@ -100,13 +100,13 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
  let images:CanonicalImage[]=[];
  if(imageTitles.length){
   try{
-   const info=await mediaWikiApi(host,{action:'query',prop:'imageinfo',titles:imageTitles.join('|'),iiprop:'url|extmetadata|size',format:'json',formatversion:'2'});
+   const info=await mediaWikiApi(host,{action:'query',prop:'imageinfo',titles:imageTitles.join('|'),iiprop:'url|extmetadata|size|mime',iiurlwidth:'1600',format:'json',formatversion:'2'});
    const pages=(asRecord(info.query).pages as unknown[]|undefined)||[];
    images=pages.map((item)=>{
     const page=asRecord(item),ii=asRecord((page.imageinfo as unknown[]|undefined)?.[0]),meta=asRecord(ii.extmetadata);
     const metaText=(key:string)=>{const entry=asRecord(meta[key]);return asText(entry.value);};
-    const imageUrl=asText(ii.url);if(!imageUrl)return null;
-    return {url:imageUrl,mimeType:asText(ii.mime),alt:asText(page.title)?.replace(/^File:/,'' )||null,caption:metaText('ImageDescription'),photographer:metaText('Artist'),creditLine:metaText('Credit'),copyright:metaText('Copyrighted'),rightsUsageTerms:metaText('LicenseShortName')||metaText('LicenseUrl'),width:Number(ii.width)||null,height:Number(ii.height)||null};
+    const imageUrl=asText(ii.thumburl)||asText(ii.url);if(!imageUrl)return null;
+    return {url:imageUrl,mimeType:asText(ii.thumbmime)||asText(ii.mime),alt:asText(page.title)?.replace(/^File:/,'' )||null,caption:metaText('ImageDescription'),photographer:metaText('Artist'),creditLine:metaText('Credit'),copyright:metaText('Copyrighted'),rightsUsageTerms:metaText('LicenseShortName')||metaText('LicenseUrl'),width:Number(ii.thumbwidth)||Number(ii.width)||null,height:Number(ii.thumbheight)||Number(ii.height)||null};
    }).filter((item):item is CanonicalImage=>item!==null);
   }catch{images=[];}
  }
