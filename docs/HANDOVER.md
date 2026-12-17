@@ -9,7 +9,7 @@
 - Build-Feedback: erster Vercel-Lauf scheiterte zunächst an einem versehentlich als Literal eingefügten Zeilenumbruch in der Mapping-Typdeklaration, danach an einem Literal-\\n im Bildpfad-Normalisierer. Beide Syntaxfehler sind korrigiert; erneuter Produktionsbuild für den finalen Commit erforderlich.
 - Nachfolgender Typecheck fand noch ein zweites Literal-\\n im neu ergänzten Bild-URL-Pfad; auch dieses wurde entfernt. Der nächste Vercel-Lauf muss den finalen Stand inklusive dieser Korrektur prüfen.
 - Strikter TypeScript-Build fand anschließend einen Typkonflikt bei optionalen Bildmetadaten; CanonicalImage verwendet jetzt explizite nullable Felder und die URL-Pfadliste wird vor dem Zugriff typgesichert.
-- Letzter TS-Fehler: Literal-\\n zwischen URL-Pfadliste und aufgelöstem Bildpfad. Zeilenumbruch ist jetzt korrekt; CanonicalImage-Felder sind nicht optional, sondern nullable. Finaler Build folgt.
+- Letzter TS-Fehler: Literal-\\n zwischen URL-Pfadliste und aufgelöstem Bildpfad. Zeilenumbruch ist jetzt korrekt; CanonicalImage-Felder sind nicht optional, sondern nullable. Vercel-Produktionsbuild für Code-Commit `a2829f2`/finalen Stand `74d1947` erfolgreich: `READY`; TypeScript und Next.js-Seitengenerierung abgeschlossen.
 - Keine neue Dependency. Kein lokaler Checkout/Build verfügbar; TypeScript-Build und UI-Verifikation laufen über Vercel nach diesem Commit.
 - Standards als fachliche Referenzen: IPTC NewsML-G2 und Photo Metadata, Schema.org NewsArticle, RSS 2.0 und Atom. Das re4ct-Modell bleibt bewusst eigenständig und versioniert.
 
