@@ -1,3 +1,13 @@
+## 2026-12-17 – Editorial Draft 1: Brand-Farben und kompaktere Templates
+
+- Vorlagen-Generator bindet jetzt `primary_color`, `secondary_color`, `accent_color` und `background_color` der ausgewählten Brand in die Komposition ein. Farbrollen sind damit nicht mehr nur eine einzelne Primärfarbe.
+- Template-Auswahl optisch entschärft: kompaktere Kacheln, flachere Preview-Flächen, fünf Spalten ab Desktop und kleinere Labels.
+- Canvas-Textgrößen in den fünf Startlayouts sowie beim generischen Textlayer reduziert, damit Headlines und Zusatzzeilen nicht mehr so wuchtig starten. Weiterhin über Ebenen-Panel editierbar.
+- Grenzen: Brand-Logo und Hausschrift werden noch nicht automatisch eingesetzt, weil das aktuelle Canvas-Layer-Modell keine Bild-/Logo-Ebene kennt und das Brand-Objekt keine Font-Felder liefert. Dafür ist eine saubere Erweiterung des Layer-/Brand-Datenmodells nötig.
+- Build-/Deploymentstatus folgt nach Commit.
+
+---
+
 ## 2026-12-17 – Editorial Draft 1: Production-Deployment erfolgreich
 
 - Korrigierter Commit: `89e4c07c4ba47396f89de6b83c2baa54d3fe24c4` (`Fix escaped newline in editorial template state`).

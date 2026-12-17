@@ -1077,3 +1077,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 
 - Der erste State-Fix wurde durch einen versehentlich als Literal eingefügten `\\n`-Text syntaktisch beschädigt. Korrektur: echte Zeilentrennung zwischen `preparingRender` und `activeTemplate`; keine fachliche Änderung an den fünf Templates.
 - Deployment bleibt bis zu einem erfolgreichen Vercel-Production-Build unveröffentlicht.
+
+
+## Editorial Templates – Brand-Verknüpfung und Proportionen (17.12.2026)
+
+- Editorial-Vorlagen übernehmen die vier verfügbaren Brand-Farben: `primary_color`, `secondary_color`, `accent_color` und `background_color`. Die Akzent-/Kicker-Elemente nutzen Brand-Farben; Papierflächen verwenden die Brand-Hintergrundfarbe. Text bleibt editierbar.
+- Auswahlkarten sind bewusst kompakter und weniger dominant (kleinere Vorschauen, fünf Spalten auf Desktop, reduzierte Typografie/Abstände). Auch die initialen Canvas-Texte wurden verkleinert.
+- Logo- und Hausschrift-Automatik ist noch nicht angebunden: Das aktuelle Canvas-Layer-Modell unterstützt Text-/Sticker-/CTA-/Pixel-Layer, aber keine Bild-/Logo-Layer; im übergebenen Brand-Objekt sind keine Font-Felder enthalten. Nicht durch eine Scheinlösung ersetzen.
