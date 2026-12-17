@@ -272,7 +272,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
     const initialData=await initialized.json().catch(()=>({error:'Entwurf konnte nicht vorbereitet werden.'}));
     if(!initialized.ok||!initialData.id||!initialData.workspaceId)throw new Error(initialData.error||'Der Entwurf konnte nicht vorbereitet werden.');
     draft={id:initialData.id,workspaceId:initialData.workspaceId};
-    if(selectedFiles.length)setProcessingStage('uploading');
+    if(selectedFiles.length){setProcessingStage('uploading');}
     for(const file of selectedFiles){
      if(file.type.startsWith('video/')||/\.(mp4|mov)$/i.test(file.name)){
       if(selectedFiles.length!==1)throw new Error('Ein Video kann nicht mit Fotos kombiniert werden.');

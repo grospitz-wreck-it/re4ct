@@ -100,7 +100,7 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
  // Wikinews may expose lead/template images inconsistently through action=parse.
  // Query the page's linked files independently and merge both result sets.
  try{
-  const linked=await mediaWikiApi(host,{action:'query',prop:'images',titles:pageTitle,imlimit:'max',format:'json',formatversion:'2'});
+  const linked=await mediaWikiApi(host,{action:'query',prop:'images',titles:title,imlimit:'max',format:'json',formatversion:'2'});
   const linkedPage=asRecord((asRecord(linked.query).pages as unknown[]|undefined)?.[0]);
   const linkedTitles=(Array.isArray(linkedPage.images)?linkedPage.images:[]).map(item=>asText(asRecord(item).title)||asText(item)).filter((v):v is string=>Boolean(v)).filter(v=>!v.startsWith('Special:'));
   imageTitles=Array.from(new Set([...imageTitles,...linkedTitles])).slice(0,40);
