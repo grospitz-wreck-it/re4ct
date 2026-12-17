@@ -2338,3 +2338,12 @@
 
 - Der erste Build nach dem Auslagern der Bildgesten ist beim Typecheck fehlgeschlagen: Beim Refactoring wurden versehentlich auch die weiterhin für Text-/Layer-Gesten benötigten Refs entfernt.
 - Die Layer-Gesten-Refs (`layerGesture`, `layerMoveFrame`, `pendingLayerPoint`) bleiben im Content Studio; ausschließlich Bild-Pointer-/Zoom-/Drehgesten liegen im neuen Hook. Korrigierter Build läuft erneut.
+
+
+## 2026-12-17 – Bild-Composer: Fokuspunkt und Desktop-Arbeitsfläche
+
+- Bildtransformationen im Content Studio erweitert: horizontaler und vertikaler Fokuspunkt lassen sich jetzt präzise per Regler setzen; Werte bleiben im vorhandenen `Media.focalPoint`-Modell und fließen in den bestehenden Export ein.
+- Desktop-Arbeitsfläche des Bild-/Effekte-Dialogs deutlich verbreitert (bis 1040 px) und höher nutzbar gemacht. Mobile bleibt ein Bottom-Sheet; Desktop ist ausdrücklich das führende Layout.
+- Zoom, Rotation, Fokuspunkt und Bildlook bleiben auf dem aktiven Bild/Carousel-Slide. Keine neuen Dependencies und keine DB-Migration.
+- Projektvorgabe bekräftigt: Abyss-Editor ist Desktop-first; künftige UI-Arbeit dort wird an großen Arbeitsflächen und Desktop-Workflows ausgerichtet, nicht an mobilen Sheets.
+- Typecheck/Production-Build nach dieser Änderung ausstehend; manuelle Desktop-/Mobile-QA ebenfalls.
