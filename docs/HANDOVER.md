@@ -1698,3 +1698,5 @@
 - Keine Änderung an Navigation, Routing, Draft-Aktionen, Berechtigungen oder Datenbank.
 - Verifikation: Production-Deployment `dpl_EGRXgzFSfHLggST8fe6gZgyXiUwD` für Commit `c5e19af` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 39/39 Seiten generiert; `https://re4ct.app` ist als Production-Alias zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
 - Keine echte Browser-/Geräteabnahme in diesem Schritt. Auf iPhone Menügröße, Scrollbarkeit und Schließen per Außenklick/Escape prüfen; Entwurf-Swipe und Brand-Ausklappmenü visuell kontrollieren.
+
+- Migration SQL versioniert: `supabase/migrations/20261217190000_platform_admin_roles_and_publisher_sources.sql`. Die Migration wurde vor dem Commit bereits erfolgreich auf das verknüpfte Produktionsprojekt angewendet; beim späteren CLI-Sync die bereits vorhandene Remote-Migration berücksichtigen.
