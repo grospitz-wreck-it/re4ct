@@ -1,3 +1,10 @@
+## 2026-12-17 – Logo-Upload-RLS und Format-Wheel korrigiert
+
+- Ursache des Logo-Upload-Fehlers: Die Storage-RLS-Policies verglichen Brand-/Workspace-IDs irrtümlich mit `brands.name` statt mit `storage.objects.name`. Policies auf den tatsächlichen Objektpfad `workspace_id/brand_id/datei` korrigiert; Schreibrechte bleiben auf Workspace-Owner/Admin beschränkt.
+- Format-Wheel im Content Studio entkoppelt: eigener niedriger Stacking-Kontext, neutrale weiße Grundfläche und gelbe Markierung nur auf dem ausgewählten Format. Dadurch liegt das Gelb nicht mehr als vollflächige Ebene über angrenzenden Controls/Optionen.
+- Formatbeschriftungen und Icons um rund 50 % vergrößert; Zeilenhöhe und Scroll-Snap angepasst.
+- Keine neue Dependency. Storage-Upload-Pfad bleibt `workspaceId/brandId/...`.
+
 ## 2026-12-17 – Brand-Kit im re4ct-Design und sichtbares Newline korrigiert
 
 - Brand-Kit-Detailseite an das verbindliche re4ct-Design angepasst: kräftige schwarze Konturen, versetzte Comic-Schatten, Signalgelb/Pink als gezielte Akzente und klarere Flächen-/Typografiehierarchie. Formularfelder erhalten stärkere, konsistente Konturen.

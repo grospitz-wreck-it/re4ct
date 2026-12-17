@@ -22,10 +22,11 @@ function FormatWheel({value,onChange,disabled}:{value:PostFormat;onChange:(forma
  const settleTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const formats:PostFormat[]=['portrait','square','landscape','story'];
  const current=formats.indexOf(value);
+ const rowHeight=48;
  useEffect(()=>{
   const el=ref.current;
   if(!el)return;
-  const target=current*44;
+  const target=current*rowHeight;
   if(Math.abs(el.scrollTop-target)>2)el.scrollTo({top:target,behavior:'smooth'});
  },[current]);
  useEffect(()=>()=>{if(settleTimer.current)clearTimeout(settleTimer.current);},[]);
@@ -34,20 +35,19 @@ function FormatWheel({value,onChange,disabled}:{value:PostFormat;onChange:(forma
   settleTimer.current=setTimeout(()=>{
    const el=ref.current;
    if(!el)return;
-   const index=Math.max(0,Math.min(formats.length-1,Math.round(el.scrollTop/44)));
+   const index=Math.max(0,Math.min(formats.length-1,Math.round(el.scrollTop/rowHeight)));
    if(formats[index]!==value)onChange(formats[index]);
   },150);
  }
- return <div className="studio-wheel relative h-[92px] min-w-0 max-w-[190px] flex-1 overflow-hidden rounded-xl border-[3px] border-[#171717] bg-[#ffe500] shadow-[3px_3px_0_#171717]" aria-label="Format auswählen">
-  
-  <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-[#ffe500] to-transparent"/>
-  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#ffe500] to-transparent"/>
-  <div ref={ref} onScroll={settleSelection} className="h-full touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:22,paddingBottom:22,WebkitOverflowScrolling:'touch'}}>
-   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*44,behavior:'smooth'});}} className={'relative grid h-11 w-full snap-center grid-cols-[24px_1fr_20px] items-center gap-1 px-2 transition-colors '+(key===value?'z-20 font-black text-[#171717]':'font-bold text-black/55 hover:text-black/90')} aria-pressed={key===value}>
-    <span className="flex items-center justify-center text-[#171717]">{key==='portrait'?<ImageIcon size={20} weight="fill"/>:key==='square'?<CheckCircle size={20} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={20} weight="bold"/>:<DeviceMobile size={20} weight="fill"/>}</span>
-    <span className="whitespace-nowrap text-center text-sm">{FORMAT_CONFIG[key].label} <span className="font-semibold opacity-70">· {FORMAT_CONFIG[key].sub}</span></span>
-    {key===value?<Check size={18} weight="bold" className="justify-self-center text-[#ff2e93]"/>:<span aria-hidden="true"/>}
-    {index<formats.length-1&&<span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[23%] right-[23%] border-b border-dotted border-black/30"/>}
+ return <div className="studio-wheel relative isolate z-0 h-[104px] min-w-0 max-w-[220px] flex-1 overflow-hidden rounded-xl border-[3px] border-[#171717] bg-white shadow-[3px_3px_0_#171717]" aria-label="Format auswählen">
+  <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5 bg-gradient-to-b from-white to-transparent"/>
+  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-5 bg-gradient-to-t from-white to-transparent"/>
+  <div ref={ref} onScroll={settleSelection} className="relative z-0 h-full touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:28,paddingBottom:28,WebkitOverflowScrolling:'touch'}}>
+   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*rowHeight,behavior:'smooth'});}} className={'relative grid h-12 w-full snap-center grid-cols-[36px_1fr_28px] items-center gap-1 px-2 transition-colors '+(key===value?'rounded-lg bg-[#ffe500] font-black text-[#171717]':'font-bold text-black/55 hover:bg-[#fff9c9] hover:text-black/90')} aria-pressed={key===value}>
+    <span className="flex items-center justify-center text-[#171717]">{key==='portrait'?<ImageIcon size={30} weight="fill"/>:key==='square'?<CheckCircle size={30} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={30} weight="bold"/>:<DeviceMobile size={30} weight="fill"/>}</span>
+    <span className="whitespace-nowrap text-center text-[21px] leading-none">{FORMAT_CONFIG[key].label} <span className="text-[16px] font-semibold opacity-70">· {FORMAT_CONFIG[key].sub}</span></span>
+    {key===value?<Check size={27} weight="bold" className="justify-self-center text-[#ff2e93]"/>:<span aria-hidden="true"/>}
+    {index<formats.length-1&&<span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[23%] right-[23%] border-b border-dotted border-black/25"/>}
    </button>)}
   </div>
  </div>;
