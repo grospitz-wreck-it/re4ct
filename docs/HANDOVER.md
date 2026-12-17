@@ -2255,3 +2255,10 @@
 - Die KI erhält zusätzlich Ebenennamen, Schriftfamilie/-gewicht und Farb-/Hintergrundinformationen. Der Prompt legt den Koordinatenvertrag ausdrücklich fest: x/y sind Mittelpunkte in Prozent, nicht linke obere Ecken. Er verlangt getrennte Textboxen ohne Überschneidungen und klare Hierarchie nach Hook, Subline, Eyebrow und CTA sowie formatabhängige Komposition.
 - Kein Bildpixel-Input: die KI darf keine Bildinhalte erfinden. Visuelle Bildanalyse bleibt ein eigener späterer Ausbauschritt.
 - Keine DB-Migration und keine neuen Dependencies. Build und manuelle QA stehen aus.
+
+
+### Build-Korrektur – Sofortformat-Update
+
+- Der erste Build für `d991dcc` hat einen TypeScript-Fehler gemeldet: `CanvasLayer` besitzt kein optionales `name`-Feld. Die Layout-Anfrage verwendet deshalb den semantischen Feldschlüssel als Layernamen und fällt auf den Layer-Typ zurück.
+- Der Ladezustand wird relativ zur Social-Preview positioniert, damit der Zauberstab tatsächlich die Vorschau überlagert und nicht an einer äußeren Seitenposition erscheint.
+- Erneuter Production-Build folgt.
