@@ -103,6 +103,7 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  const sheetPointer=useRef<{startY:number;startedAt:number}|null>(null);
  const [pieceId,setPieceId]=useState(initialPiece?.id||''),[title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag'),[caption,setCaption]=useState(initialPiece?.caption||''),[hashtags,setHashtags]=useState((initialPiece?.hashtags||[]).map(t=>'#'+t).join(' '));
  const [editingImage,setEditingImage]=useState(false),[effectsOpen,setEffectsOpen]=useState(false),[panelMode,setPanelMode]=useState<'effects'|'layers'>('effects'),[sheetOffset,setSheetOffset]=useState(0),[sheetDragging,setSheetDragging]=useState(false),[layers,setLayers]=useState<CanvasLayer[]>(initialPiece?.canvas_document?.layers||[]),[selectedLayer,setSelectedLayer]=useState<string|null>(null),[selectedLayerIds,setSelectedLayerIds]=useState<string[]>([]),[studioTab,setStudioTab]=useState<'canvas'|'content'|'publish'>('canvas'),[selectedTarget,setSelectedTarget]=useState<'image'|string>('image'),[history,setHistory]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[future,setFuture]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[format,setFormat]=useState<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),[formatCustomized,setFormatCustomized]=useState(Boolean(initialPiece?.canvas_document?.format)),[postMode,setPostMode]=useState<'single'|'carousel'>(initialPiece?.canvas_document?.mode==='carousel'||initialMedia.length>1?'carousel':'single');
+ const [adaptingFormat,setAdaptingFormat]=useState(false);
  const [brandId,setBrandId]=useState(initialPiece?.brand_id||brands[0]?.id||''),[targets,setTargets]=useState<string[]>(initialTargetIds),[scheduledAt,setScheduledAt]=useState(initialScheduledAt||''),[preview,setPreview]=useState<'instagram'|'facebook'|'linkedin'>('instagram'),[media,setMedia]=useState<Media[]>(initialMedia.filter(item=>!['video/mp4','video/quicktime'].includes(item.mimeType))),[videoAsset,setVideoAsset]=useState<Media|null>(initialMedia.find(item=>['video/mp4','video/quicktime'].includes(item.mimeType))||null),[active,setActive]=useState(0),[uploading,setUploading]=useState(false),[message,setMessage]=useState(''),[preparingRender,setPreparingRender]=useState(false);
  const [activeTemplate,setActiveTemplate]=useState<string|null>(initialPiece?.canvas_document?.templateId||null),[templateSet,setTemplateSet]=useState<'editorial'|'publisher'>(initialPiece?.canvas_document?.templateId?.startsWith('publisher-')?'publisher':'editorial');
  const scheduleInputRef=useRef<HTMLInputElement>(null),intentInputRef=useRef<HTMLInputElement>(null),assetPicker=useRef<HTMLInputElement>(null),formRef=useRef<HTMLFormElement>(null),publicationInputRef=useRef<HTMLInputElement>(null),previewCanvasRef=useRef<HTMLDivElement>(null),preparedSubmit=useRef(false);
@@ -118,6 +119,36 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
  const elements=media.map((m,index)=>({id:m.id,assetId:m.id,type:'image',x:m.x,y:m.y,width:m.width,height:m.height,scale:m.scale,rotation:m.rotation,focalPoint:m.focalPoint||{x:.5,y:.5},adjustments:m.adjustments||DEFAULT_ADJUSTMENTS,zIndex:index+1}));
  const formatConfig=FORMAT_CONFIG[format],recommendedFormat=recommendedCarouselFormat(targets,accounts),hasInstagramTarget=accounts.some(a=>targets.includes(a.id)&&a.account_type==='instagram_professional'),hasFacebookTarget=accounts.some(a=>targets.includes(a.id)&&a.account_type==='facebook_page'),formatWarningText=hasInstagramTarget&&hasFacebookTarget?t('formatWarningBoth'):hasFacebookTarget?t('formatWarningFacebook'):t('formatWarningInstagram'),canvasDocument={version:3,format,mode:postMode,width:formatConfig.width,height:formatConfig.height,elements,layers,templateId:activeTemplate};
  const toggle=(id:string)=>setTargets(old=>{const next=old.includes(id)?old.filter(x=>x!==id):[...old,id];if(!formatCustomized)setFormat(recommendedCarouselFormat(next,accounts));return next;});
+ async function changeFormat(nextFormat:PostFormat){
+  if(nextFormat===format||adaptingFormat)return;
+  const hasEditableText=layers.some(layer=>layer.visible!==false&&!layer.locked&&(layer.type==='text'||layer.type==='cta'||layer.type==='sticker')&&Boolean(layer.text?.trim()));
+  if(!hasEditableText){setFormat(nextFormat);setFormatCustomized(true);return;}
+  if(!pieceId){setMessage('Bitte speichere den Entwurf zuerst. Danach kann die KI das Layout anpassen.');return;}
+  checkpoint();
+  setAdaptingFormat(true);
+  setMessage('Die KI passt dein Layout an das neue Format an …');
+  try{
+   const response=await fetch('/api/ai/adapt-layout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    id:pieceId,sourceFormat:format,targetFormat:nextFormat,
+    layers:layers.map(layer=>({id:layer.id,type:layer.type,text:layer.text,fieldKey:layer.fieldKey,x:layer.x,y:layer.y,width:layer.width,height:layer.height,rotation:layer.rotation,zIndex:layer.zIndex,fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight,color:layer.color,background:layer.background,visible:layer.visible,locked:layer.locked,shape:layer.shape})),
+    media:media.map(item=>({id:item.id,width:item.width,height:item.height,x:item.x,y:item.y,scale:item.scale,rotation:item.rotation,focalPoint:item.focalPoint||{x:.5,y:.5}})),
+    caption,hashtags
+   })});
+   const data=await response.json().catch(()=>({error:'Die KI hat keine gültige Antwort geliefert.'}));
+   if(!response.ok||!Array.isArray(data.layouts))throw new Error(typeof data.error==='string'?data.error:'Das Layout konnte nicht angepasst werden.');
+   const layoutById=new Map<string,Record<string,number>>(data.layouts.map((item:Record<string,unknown>)=>[String(item.id),item as Record<string,number>]));
+   setLayers(current=>current.map(layer=>{
+    const layout=layoutById.get(layer.id);
+    if(!layout)return layer;
+    return {...layer,x:layout.x,y:layout.y,width:layout.width,height:layout.height,fontSize:layout.fontSize,rotation:layout.rotation};
+   }));
+   setFormat(nextFormat);
+   setFormatCustomized(true);
+   setMessage('Das Layout wurde per KI angepasst. Prüfe bitte kurz Textabstände und Bildausschnitt.');
+  }catch(error){
+   setMessage(error instanceof Error?error.message:'Die KI-Formatanpassung ist fehlgeschlagen. Dein bisheriges Layout bleibt erhalten.');
+  }finally{setAdaptingFormat(false);}
+ }
  async function uploadFiles(files:FileList|null){if(videoAsset){setMessage('Bitte zuerst das Video entfernen, bevor du Bilder hinzufügst.');return;}
   if(!files?.length||uploading)return;
   setUploading(true);setMessage('');
@@ -338,7 +369,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
        <div className="mt-3 flex min-w-0 items-stretch gap-2">
         <button type="button" onClick={()=>setPostMode('single')} disabled={!canEdit} aria-label="Einzelbild" title="Einzelbild" aria-pressed={postMode==='single'} className={'flex h-[92px] w-[68px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border-[3px] transition '+(postMode==='single'?'border-[#171717] bg-[#ff2e93] text-white shadow-[3px_3px_0_#171717]':'border-[#171717]/70 bg-white text-black/55 hover:bg-[#fff1f7]')}><ImageIcon size={30} weight="fill"/><span className="text-[10px] font-black uppercase tracking-wide">Bild</span></button>
         <button type="button" onClick={()=>setPostMode('carousel')} disabled={!canEdit} aria-label="Carousel mit 2 bis 10 Bildern" title="Carousel · 2–10 Bilder" aria-pressed={postMode==='carousel'} className={'flex h-[92px] w-[68px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border-[3px] transition '+(postMode==='carousel'?'border-[#171717] bg-[#ffe500] text-[#171717] shadow-[3px_3px_0_#171717]':'border-[#171717]/70 bg-white text-black/55 hover:bg-[#fffbea]')}><Images size={30} weight="fill"/><span className="text-[10px] font-black uppercase tracking-wide">Carousel</span></button>
-        <FormatWheel value={format} disabled={!canEdit} onChange={key=>{setFormat(key);setFormatCustomized(true);}}/>
+        <FormatWheel value={format} disabled={!canEdit||adaptingFormat} onChange={changeFormat}/>
        </div>
        {current&&<div className="mt-2 rounded-xl border border-black/[.07] bg-white p-2">
  <div className="mb-2 flex items-center justify-between gap-2"><label className="text-[10px] font-black uppercase tracking-[.12em] text-black/45" htmlFor="template-set">Vorlagen-Set</label><select id="template-set" value={templateSet} onChange={event=>setTemplateSet(event.target.value as 'editorial'|'publisher')} className="h-8 min-w-0 max-w-[190px] rounded-lg border border-black/10 bg-[#faf9f6] px-2 text-xs font-bold outline-none focus:border-[#ed1685]"><option value="editorial">Editorial · Magazin</option><option value="publisher">Publisher · News</option></select></div>

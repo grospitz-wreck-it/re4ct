@@ -2210,3 +2210,14 @@
 - Vercel Production Deployment dpl_2jQoN78DavbN5EgQWuSZWaDgLrbQ: **READY**. Aliase re4ct.app und re4ct.vercel.app aktualisiert.
 - Next.js 16.5.1 / Turbopack: Compile erfolgreich, TypeScript erfolgreich. Keine Datenbankmigration oder Dependency-Ergänzung.
 - Noch offen: manuelle Browser-QA der vier Zielformate, langer Hook/Subline, Foto-Fokuspunkt in Preview und Export sowie die automatische Überlappungsprüfung. Die Überlappungshinweise werden aktuell im Canvas-Dokument gespeichert; eine eigenständige Warnoberfläche ist noch nicht Teil dieses Pakets. Der Adapter arbeitet mit geometrischen und textlängenbasierten Heuristiken, nicht mit Browser-Textmessung.
+
+
+## 2026-12-17 – Wizard zurück auf den ursprünglichen Ablauf; KI-Formatanpassung im Content Editor
+
+- Klärung der Zuständigkeiten: Der AI Wizard bleibt unverändert wie vor Paket 3. Er enthält weder Template-Auswahl noch Brand- oder Format-Auswahl. Die Wizard-Datei wurde auf den Stand vor Paket 3 zurückgesetzt; der bisherige Eingabe-, Diktier-, Wiki-Import-, Generierungs- und Entwurfsablauf bleibt bestehen.
+- Die Format-Trommel im Content Editor löst bei einem Formatwechsel jetzt eine echte KI-Anfrage aus. Die KI erhält Quell-/Zielformat, Ebenentexte und -hierarchie, Geometrie, aktuelle Medienmaße und Bild-Fokuspunkte sowie das serverseitig geladene Brand Kit.
+- Neue Route `src/app/api/ai/adapt-layout/route.ts`: Authentifizierung, Workspace-Rollenprüfung, Entwurfs-/Medienzugehörigkeit, Rate Limit und strukturierte KI-Ausgabe. Die Antwort darf ausschließlich Position, Größe, Schriftgröße und Rotation der bearbeitbaren Text-/CTA-/Sticker-Ebenen verändern. Farben, Fonts, Texte, Logo- und Bildebenen bleiben erhalten.
+- Der Content Editor übernimmt die neue Geometrie erst nach erfolgreicher KI-Antwort; bei Fehler bleibt das bisherige Layout und Format erhalten. Vor der Anpassung wird ein Undo-Checkpoint angelegt.
+- Bildausschnitt wird anhand der bestehenden Crop-/Fokuspunkt-Metadaten berücksichtigt und nicht automatisch verändert. Die KI erhält keine Bildpixel; sie arbeitet mit den bereits gespeicherten Bildmaßen und Crop-Daten. Eine echte visuelle Bildanalyse ist damit ausdrücklich noch nicht Teil dieses Pakets.
+- Keine DB-Migration und keine neuen Dependencies.
+- Build-/Deployment-Verifikation steht nach diesem Commit noch aus. Manuelle Browser-QA ebenfalls ausstehend.
