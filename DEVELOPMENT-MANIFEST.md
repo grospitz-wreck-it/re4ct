@@ -1044,3 +1044,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 ## AI Wizard – Griffgröße und bündiger Rand (17.12.2026)
 
 - Die rechte Wizard-Lasche ist am Viewport-Rand bündig und erhält eine um ca. 25 % größere Touch-Fläche. Icon und Sparkle wachsen proportional mit; Drag-/Rubberband-Verhalten bleibt erhalten.
+
+
+## AI Wizard – Viewport-Anker und direkte Federbewegung (17.12.2026)
+
+- Die schwebende Wizard-Lasche wird per Portal direkt an `document.body` gerendert. Damit bezieht sich `right: 0` auf den Viewport und nicht auf einen möglicherweise eingerückten oder transformierten Workspace-Container; farbige Seitenflächen dürfen rechts nicht neben der Lasche durchscheinen.
+- Während eines Drags folgt die Breite direkt der Pointer-Bewegung ohne CSS-Transition und ohne React-State-Updates pro Pointer-Move. Die Bewegung erhält eine leichte, begrenzte Widerstandskurve; erst beim Loslassen federt sie mit kurzer, gedämpfter Transition in den Zielzustand.
+- Touch-Fläche, Icon-Größe, Tap-Öffnung und Click-Unterdrückung nach Drag bleiben erhalten. Keine Änderung an Wizard-Inhalt oder Navigation.

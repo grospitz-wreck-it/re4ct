@@ -1,3 +1,12 @@
+## 2026-12-17 – AI Wizard: Randversatz und Drag-Gefühl korrigiert
+
+- Wizard-Lasche per React-Portal direkt in `document.body` gerendert; `right: 0` bezieht sich damit auf den echten Viewport statt auf einen möglicherweise transformierten Workspace-Containing-Block. Der sichtbare gelbe Seitenstreifen rechts soll dadurch verschwinden.
+- Drag folgt während der Pointer-Bewegung direkt per DOM-Update ohne CSS-Transition und ohne React-State-Render pro Move. Begrenzter Widerstand; nur beim Loslassen kurze, gedämpfte Federbewegung. Größe und Symbol bleiben unverändert.
+- Tap öffnet weiterhin direkt; Drag unterdrückt den nachfolgenden Click.
+- Build-/Deployment-Verifikation folgt nach Commit.
+
+---
+
 ## 2026-12-17 – AI Wizard: Lasche vergrößert und Rand bündig
 
 - Wizard-Lasche um ca. 25 % vergrößert (Höhe, Grundbreite und Icon-Fläche); ausgeklappte Breite proportional angepasst. Pinker Sparkle deutlich vergrößert.
