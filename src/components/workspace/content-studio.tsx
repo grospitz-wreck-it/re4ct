@@ -318,6 +318,8 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
  }
 
  const {pointerDown,pointerMove,pointerUp}=useImageComposerGestures({active,media,setMedia,checkpoint});
+ const layerGesture=useRef<{id:string;pointerId:number;mode:'move'|'resize'|'rotate';groupIds:string[];groupBounds:{x:number;y:number;width:number;height:number};startX:number;startY:number;startAngle:number;rotation:number;x:number;y:number;width:number;height:number;originLayers:CanvasLayer[]}|null>(null);
+ const layerMoveFrame=useRef<number|null>(null),pendingLayerPoint=useRef<{x:number;y:number}|null>(null);
  function layerPointerDown(event:React.PointerEvent<HTMLElement>,id:string,mode:'move'|'resize'|'rotate'='move'){
   if(!canEdit)return;event.preventDefault();event.stopPropagation();
   const layer=layers.find(item=>item.id===id);if(!layer||layer.locked)return;

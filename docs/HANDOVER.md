@@ -2332,3 +2332,9 @@
 - Touch-/Pointer-Interaktion für Bildverschieben sowie Zwei-Finger-Zoom und -Drehung aus `content-studio.tsx` in den wiederverwendbaren Hook `use-image-composer-gestures.ts` ausgelagert.
 - Der Hook kapselt Pointer-Zustand, Animation-Frame-Drosselung, Gesturen-Checkpoint und Cleanup. Content Studio verwendet dieselbe Oberfläche und denselben Exportvertrag wie zuvor.
 - Keine DB-Migration und keine neuen Dependencies. Typecheck, Lint, Production-Build und visuelle QA stehen aus.
+
+
+### Build-Korrektur – Bild-Composer-Gesten
+
+- Der erste Build nach dem Auslagern der Bildgesten ist beim Typecheck fehlgeschlagen: Beim Refactoring wurden versehentlich auch die weiterhin für Text-/Layer-Gesten benötigten Refs entfernt.
+- Die Layer-Gesten-Refs (`layerGesture`, `layerMoveFrame`, `pendingLayerPoint`) bleiben im Content Studio; ausschließlich Bild-Pointer-/Zoom-/Drehgesten liegen im neuen Hook. Korrigierter Build läuft erneut.
