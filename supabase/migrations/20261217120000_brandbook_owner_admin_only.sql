@@ -1,16 +1,4 @@
-alter table public.brands
-  add column if not exists logo_url text,
-  add column if not exists accent_color text not null default '#E9167B',
-  add column if not exists background_color text not null default '#F7F5F0',
-  add column if not exists heading_font text not null default 'Geist',
-  add column if not exists body_font text not null default 'Geist';
-
-alter table public.brands
-  add constraint brands_primary_color_hex check (primary_color ~ '^#[0-9A-Fa-f]{6}$'),
-  add constraint brands_secondary_color_hex check (secondary_color ~ '^#[0-9A-Fa-f]{6}$'),
-  add constraint brands_accent_color_hex check (accent_color ~ '^#[0-9A-Fa-f]{6}$'),
-  add constraint brands_background_color_hex check (background_color ~ '^#[0-9A-Fa-f]{6}$');
-
+-- SECURITY DEFINER Brand Kit writes are restricted to workspace owners and admins.
 create or replace function public.save_brand_kit(
   p_brand_id uuid, p_name text, p_website text, p_industry text, p_description text,
   p_logo_url text, p_primary_color text, p_secondary_color text, p_accent_color text,
