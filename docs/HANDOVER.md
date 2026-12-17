@@ -1,3 +1,10 @@
+## 2026-12-17 – Brandbook-Navigation nach Rollen
+
+- Brandbook-Link wird in Desktop- und Mobile-Navigation ausschließlich für Owner/Admin gerendert. Die Route und die Server Actions sind zusätzlich serverseitig geschützt.
+- Editor sieht den Brandbook-Einstieg nicht; Markenauswahl im Content Studio bleibt unabhängig davon verfügbar.
+
+---
+
 ## 2026-12-17 – Brandbook-Rechte und Brand-Kit-Verknüpfung
 
 - Brandbook-Übersicht und einzelne Brand-Kit-Routen sind ausschließlich für Workspace-Owner und Admins zugänglich; Editoren werden serverseitig auf den Workspace zurückgeleitet bzw. erhalten keine Ressource.
