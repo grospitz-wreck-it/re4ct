@@ -1,3 +1,15 @@
+## 2026-12-17 – AI-Wizard: Publisher-Quellenmodus (UI-Grundlage)
+
+- Bestehenden AI-Wizard minimal erweitert; Post-/Bild-Eingabe, Mikrofon, Transkription und bestehender Generierungsablauf bleiben erhalten.
+- Publisher-/Plattform-Admin-Berechtigung wird serverseitig im Workspace-Layout geprüft und als UI-Freigabe an den Wizard übergeben.
+- Nur berechtigte Nutzer sehen den zusätzlichen „Artikel“-Schalter direkt neben „Post“ und „Bild“ sowie das dazugehörige URL-Eingabefeld. Kein separater Suchbutton.
+- Das URL-Feld erscheint nur im Artikelmodus. Die spätere textbasierte Publisher-Suche ist noch nicht angebunden; ebenso ist URL-Abruf/Artikelimport samt Asset-Provenienz nicht Teil dieses UI-Schritts.
+- Keine Datenbankmigration, keine neue Dependency und keine Änderungen an bestehenden Wizard-Modi.
+- Build/Typecheck: über Vercel nach Commit prüfen; in dieser Umgebung kein lokaler Repo-Checkout/Build verfügbar.
+- Nächster Schritt: geschützten Server-Endpunkt für URL-Auflösung innerhalb aktiver, verifizierter Publisher-Quellen implementieren; Artikelmetadaten und Bild-Credits/Rechte pro Asset speichern und alle Artikelbilder in die Content-Media-Liste übernehmen.
+
+---
+
 ## 2026-12-16 – Content Studio: Format-Mixer und Draft-Aktionen
 
 - Nutzerwunsch: Content Creator spielerischer und detailreicher gestalten; die vier statischen Format-Buttons durch eine scrollbare Slot-/Trommel-Auswahl mit Icons ersetzen. Entwürfe auf Desktop direkt löschen/archivieren können; auf Mobilgeräten per horizontalem Swipe.

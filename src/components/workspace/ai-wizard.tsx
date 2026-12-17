@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
-import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Paperclip,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
+import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
 type RecordingStatus='idle'|'recording'|'transcribing';
 type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
@@ -48,7 +48,7 @@ function OutputView({result}:{result:ApiResult}){
  }
  return <pre className="max-h-[42vh] overflow-auto rounded-2xl bg-[#191919] p-4 text-xs leading-relaxed text-[#f7f5f0]">{JSON.stringify(output,null,2)}</pre>;
 }
-export function AiWizard(){
+export function AiWizard({canUsePublisherSources=false}:{canUsePublisherSources?:boolean}){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
  const [open,setOpen]=useState(false);
@@ -56,6 +56,8 @@ export function AiWizard(){
  const [input,setInput]=useState('');
  const [visualPrompt,setVisualPrompt]=useState('');
  const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
+ const [articleMode,setArticleMode]=useState(false);
+ const [sourceInput,setSourceInput]=useState('');
  const [loading,setLoading]=useState(false);
  const [processingStage,setProcessingStage]=useState<ProcessingStage>('preparing');
  const [result,setResult]=useState<ApiResult|null>(null);
@@ -347,6 +349,10 @@ export function AiWizard(){
     <Dialog.Content className="fixed left-1/2 top-1/2 z-[71] flex max-h-[min(88dvh,820px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[28px] border border-white/70 bg-[#f9f8f4] shadow-[0_28px_100px_rgba(0,0,0,.28)] focus:outline-none sm:rounded-[32px]">
      <div className="relative shrink-0 overflow-hidden border-b border-white/10 bg-[#171717] px-5 py-3.5 text-white sm:px-7 sm:py-4"><div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 size-48 rounded-full bg-[#ff2e93]/25 blur-3xl"/><div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-[#ffe500] via-[#ff2e93] to-transparent"/><div className="relative flex items-center justify-between gap-4"><div className="flex min-w-0 items-center gap-3.5"><div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white/15 bg-white/[.07] p-1.5 shadow-[0_6px_22px_rgba(0,0,0,.2)] sm:size-12"><img src="/brand/react-logo-icon.webp" alt="" className="size-full object-contain"/></div><div className="min-w-0"><Dialog.Title className="text-base font-black uppercase tracking-[.12em] sm:text-lg sm:tracking-[.16em]">RE4CT AI WIZARD</Dialog.Title><div aria-hidden="true" className="mt-1.5 flex items-center gap-1.5"><span className="h-1 w-7 rounded-full bg-[#ffe500]"/><span className="h-1 w-3 rounded-full bg-[#ff2e93]"/><span className="h-1 w-1 rounded-full bg-white/30"/></div></div></div><Dialog.Close asChild><button type="button" aria-label="Schließen" className="grid size-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/[.07] text-white/70 transition hover:border-white/30 hover:bg-white/15 hover:text-white sm:size-10"><X size={18}/></button></Dialog.Close></div></div>
      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+      {canUsePublisherSources&&articleMode&&<div className="block">
+       <label htmlFor="ai-wizard-source" className="mb-2 block text-[10px] font-black uppercase tracking-[.15em] text-black/40">Artikelquelle</label>
+       <input id="ai-wizard-source" type="text" inputMode="url" autoComplete="url" value={sourceInput} onChange={event=>{setSourceInput(event.target.value);if(error||result)reset();}} placeholder={locale==='en'?'Paste an article URL':'Artikel-URL hier einfügen'} className="h-12 w-full rounded-2xl border border-black/10 bg-white px-4 text-sm font-medium outline-none transition placeholder:text-black/30 focus:border-[#ff2e93] focus:ring-2 focus:ring-[#ff2e93]/15" />
+      </div>}
       <div className="block">
        <div className="mb-2 flex items-center justify-between gap-3">
         <span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{dictationStage==='briefing'?(locale==='en'?'Post':'Dein Post'):(locale==='en'?'Image description':'Bildbeschreibung')}</span>
@@ -369,8 +375,9 @@ export function AiWizard(){
          <button type="button" aria-label="KI generieren" onClick={run} disabled={loading||!(dictationStage==='briefing'?input.trim():visualPrompt.trim())} className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[#ff2e93] text-white shadow-[0_8px_24px_rgba(255,46,147,.28)] transition hover:scale-105 disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]"><span aria-hidden="true" className="absolute inset-[-5px] rounded-full border-2 border-[#ff2e93]/45 animate-ping [animation-duration:2.2s]"/><Sparkle size={27} weight="fill" className={loading?'animate-spin':'animate-pulse'}/></button>
         </div>
         <div className="inline-flex items-center gap-1 rounded-full border border-[#171717] bg-[#171717] p-1.5 shadow-[0_6px_18px_rgba(20,16,10,.16)]" role="group" aria-label={locale==='en'?'Choose input type':'Eingabeart wählen'}>
-         <button type="button" aria-pressed={dictationStage==='briefing'} onClick={()=>selectDictationStage('briefing')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
-         <button type="button" aria-pressed={dictationStage==='visual'} onClick={()=>selectDictationStage('visual')} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
+         <button type="button" aria-pressed={dictationStage==='briefing'&&!articleMode} onClick={()=>{setArticleMode(false);selectDictationStage('briefing');}} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='briefing'&&!articleMode?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><PencilSimple size={15} weight="bold"/>Post</button>
+         <button type="button" aria-pressed={dictationStage==='visual'&&!articleMode} onClick={()=>{setArticleMode(false);selectDictationStage('visual');}} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(dictationStage==='visual'&&!articleMode?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><ImageIcon size={15} weight="bold"/>Bild</button>
+         {canUsePublisherSources&&<button type="button" aria-pressed={articleMode} onClick={()=>{setArticleMode(true);setDictationStage('briefing');setMicError(null);setMicErrorMessage(null);}} className={'inline-flex h-9 items-center gap-2 rounded-full px-4 text-xs font-black transition '+(articleMode?'bg-[#ffe500] text-[#171717] shadow-sm':'text-white/65 hover:text-white')}><Newspaper size={15} weight="bold"/>Artikel</button>}
         </div>
         {micError==='unsupported'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphoneUnsupported')}</p>}
         {micError==='permissionDenied'&&<p role="alert" className="text-center text-[11px] text-[#b43b35]">{t('microphonePermissionDenied')}</p>}
