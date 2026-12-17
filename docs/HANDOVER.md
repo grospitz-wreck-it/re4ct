@@ -7,6 +7,7 @@
 - Supabase-Migration `20261217093000_publisher_canonical_article_mapping` erfolgreich angewendet: `publisher_field_mappings` speichert versionierte Partnerzuordnungen; `publisher_articles` ist für normalisierte Artikel plus unveränderte Rohdaten vorbereitet. Beide Tabellen haben RLS aktiviert und sind ausschließlich serverseitig über service_role zugänglich.
 - Wichtig: Dies ist die Mapping-/Datenmodell-Grundlage samt Verwaltung. Der bestehende Test-Crawl importiert noch keine vollständigen Artikel in `publisher_articles`; Schema.org-/RSS-/Atom-/NewsML-Parser, echte Artikel-Extraktion, Mapping-Vorschau und anschließende Content-Studio-Medienübergabe sind die nächsten Integrationsschritte.
 - Build-Feedback: erster Vercel-Lauf scheiterte zunächst an einem versehentlich als Literal eingefügten Zeilenumbruch in der Mapping-Typdeklaration, danach an einem Literal-\\n im Bildpfad-Normalisierer. Beide Syntaxfehler sind korrigiert; erneuter Produktionsbuild für den finalen Commit erforderlich.
+- Nachfolgender Typecheck fand noch ein zweites Literal-\\n im neu ergänzten Bild-URL-Pfad; auch dieses wurde entfernt. Der nächste Vercel-Lauf muss den finalen Stand inklusive dieser Korrektur prüfen.
 - Keine neue Dependency. Kein lokaler Checkout/Build verfügbar; TypeScript-Build und UI-Verifikation laufen über Vercel nach diesem Commit.
 - Standards als fachliche Referenzen: IPTC NewsML-G2 und Photo Metadata, Schema.org NewsArticle, RSS 2.0 und Atom. Das re4ct-Modell bleibt bewusst eigenständig und versioniert.
 
