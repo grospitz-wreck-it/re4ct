@@ -1015,3 +1015,12 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Mobile öffnet die Werkzeugebene als Bottom-Sheet, Desktop als kompaktes Panel; die Preview bleibt sichtbar. Beide nutzen dieselbe Produktlogik.
 - Bestehende Canvas-Datenstruktur, Filterwerte, Render-/Exportlogik und Undo/Redo werden weiterverwendet. Keine Datenbankmigration und keine neue Dependency.
 - Text-/CTA- und Sticker-Ausbau sowie Templates/Design-Sets folgen später. Basic-Templates sind für alle Publisher vorgesehen; persönliche Design-Sets sind ein späteres Premium-Add-on. Content-Designs orientieren sich an der jeweiligen Brand; RE4CT-App-Branding wird nicht in Content-Templates erzwungen.
+
+
+## Content Studio – Bottom-Sheet und Werkzeugarchitektur (17.12.2026)
+
+- Mobile Werkzeug-Panels sind echte Bottom-Sheets: sichtbarer Drag-Griff, nach unten ziehen zum Schließen, Schwellwert-/Velocity-Erkennung, Snap-back bei kurzer Bewegung, Escape/Tap außerhalb und X-Schließen bleiben verfügbar.
+- Werkzeugfunktionen werden nicht als wachsende Reihe permanenter Buttons in die Canvas-Leiste gelegt. Die Canvas bleibt fokussiert; globale Aktionen (Undo/Redo) bleiben erreichbar.
+- Die Werkzeugarchitektur wird in klar getrennte Kontexte gegliedert: Effekte, Elemente hinzufügen, Ebenen und kontextuelle Eigenschaften/Inspector. Text, CTA, Sticker und Pixelbereiche öffnen jeweils ihren passenden Inspector; der Nutzer soll nicht durch generische Einstellungslisten navigieren müssen.
+- Der Ebenen-Kontext verwaltet Struktur (Auswahl, Reihenfolge, Sichtbarkeit, Sperren, Löschen). Der Inspector bearbeitet die Eigenschaften des ausgewählten Elements. Änderungen nutzen dieselbe Canvas-Datenstruktur und Undo/Redo-Historie.
+- Desktop und Mobile teilen dieselben Werkzeuge und Zustände; nur die räumliche Darstellung (kompaktes Panel vs. Bottom-Sheet) unterscheidet sich.

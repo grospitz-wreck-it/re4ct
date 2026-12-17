@@ -100,8 +100,9 @@ const accountName=(a:Account)=>a.account_type==='instagram_professional'?'@'+(a.
 function recommendedCarouselFormat(targetIds:string[],accounts:Account[]):PostFormat{const selected=accounts.filter(account=>targetIds.includes(account.id));const hasFacebook=selected.some(account=>account.account_type==='facebook_page');const hasInstagram=selected.some(account=>account.account_type==='instagram_professional');return hasFacebook?'square':hasInstagram?'portrait':'portrait';}
 export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,trash,initialPiece,initialMedia,initialTargetIds,initialScheduledAt,canEdit,saved,deleted,error}:{workspaceId:string;workspaceName:string;brands:Brand[];accounts:Account[];recent:Recent[];trash:Recent[];initialPiece:Piece|null;initialMedia:Media[];initialTargetIds:string[];initialScheduledAt:string|null;canEdit:boolean;saved:boolean;deleted:boolean;error?:string}){
  const t=useTranslations('studio');
+ const sheetPointer=useRef<{startY:number;startedAt:number}|null>(null);
  const [pieceId,setPieceId]=useState(initialPiece?.id||''),[title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag'),[caption,setCaption]=useState(initialPiece?.caption||''),[hashtags,setHashtags]=useState((initialPiece?.hashtags||[]).map(t=>'#'+t).join(' '));
- const [editingImage,setEditingImage]=useState(false),[effectsOpen,setEffectsOpen]=useState(false),[panelMode,setPanelMode]=useState<'effects'|'layers'>('effects'),[layers,setLayers]=useState<CanvasLayer[]>(initialPiece?.canvas_document?.layers||[]),[selectedLayer,setSelectedLayer]=useState<string|null>(null),[studioTab,setStudioTab]=useState<'canvas'|'content'|'publish'>('canvas'),[selectedTarget,setSelectedTarget]=useState<'image'|string>('image'),[history,setHistory]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[future,setFuture]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[format,setFormat]=useState<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),[formatCustomized,setFormatCustomized]=useState(Boolean(initialPiece?.canvas_document?.format)),[postMode,setPostMode]=useState<'single'|'carousel'>(initialPiece?.canvas_document?.mode==='carousel'||initialMedia.length>1?'carousel':'single');
+ const [editingImage,setEditingImage]=useState(false),[effectsOpen,setEffectsOpen]=useState(false),[panelMode,setPanelMode]=useState<'effects'|'layers'>('effects'),[sheetOffset,setSheetOffset]=useState(0),[sheetDragging,setSheetDragging]=useState(false),[layers,setLayers]=useState<CanvasLayer[]>(initialPiece?.canvas_document?.layers||[]),[selectedLayer,setSelectedLayer]=useState<string|null>(null),[studioTab,setStudioTab]=useState<'canvas'|'content'|'publish'>('canvas'),[selectedTarget,setSelectedTarget]=useState<'image'|string>('image'),[history,setHistory]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[future,setFuture]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[format,setFormat]=useState<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),[formatCustomized,setFormatCustomized]=useState(Boolean(initialPiece?.canvas_document?.format)),[postMode,setPostMode]=useState<'single'|'carousel'>(initialPiece?.canvas_document?.mode==='carousel'||initialMedia.length>1?'carousel':'single');
  const [brandId,setBrandId]=useState(initialPiece?.brand_id||brands[0]?.id||''),[targets,setTargets]=useState<string[]>(initialTargetIds),[scheduledAt,setScheduledAt]=useState(initialScheduledAt||''),[preview,setPreview]=useState<'instagram'|'facebook'|'linkedin'>('instagram'),[media,setMedia]=useState<Media[]>(initialMedia.filter(item=>!['video/mp4','video/quicktime'].includes(item.mimeType))),[videoAsset,setVideoAsset]=useState<Media|null>(initialMedia.find(item=>['video/mp4','video/quicktime'].includes(item.mimeType))||null),[active,setActive]=useState(0),[uploading,setUploading]=useState(false),[message,setMessage]=useState(''),[preparingRender,setPreparingRender]=useState(false);
  const scheduleInputRef=useRef<HTMLInputElement>(null),intentInputRef=useRef<HTMLInputElement>(null),assetPicker=useRef<HTMLInputElement>(null),formRef=useRef<HTMLFormElement>(null),publicationInputRef=useRef<HTMLInputElement>(null),previewCanvasRef=useRef<HTMLDivElement>(null),preparedSubmit=useRef(false);
  const captionInput=useRef<HTMLTextAreaElement>(null),slideListRef=useRef<HTMLDivElement>(null),slideDrag=useRef<{index:number;pointerId:number;startX:number;startY:number;startScrollLeft:number;active:boolean;timer:ReturnType<typeof setTimeout>|null}|null>(null),suppressSlideClick=useRef(false);
@@ -221,6 +222,27 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
   finally{setPreparingRender(false);}
  }
 
+ function sheetPointerDown(event:React.PointerEvent<HTMLDivElement>){
+  if(event.button!==0)return;
+  sheetPointer.current={startY:event.clientY,startedAt:performance.now()};
+  setSheetOffset(0);setSheetDragging(true);
+  event.currentTarget.setPointerCapture(event.pointerId);
+ }
+ function sheetPointerMove(event:React.PointerEvent<HTMLDivElement>){
+  if(!sheetPointer.current)return;
+  setSheetOffset(Math.max(0,event.clientY-sheetPointer.current.startY));
+ }
+ function sheetPointerUp(event:React.PointerEvent<HTMLDivElement>){
+  const start=sheetPointer.current;if(!start)return;
+  const distance=Math.max(0,event.clientY-start.startY),elapsed=Math.max(1,performance.now()-start.startedAt);
+  const velocity=distance/elapsed;
+  sheetPointer.current=null;setSheetDragging(false);setSheetOffset(0);
+  if(distance>110||velocity>0.65)setEffectsOpen(false);
+ }
+ function sheetPointerCancel(){
+  sheetPointer.current=null;setSheetDragging(false);setSheetOffset(0);
+ }
+
  function pointerDown(event:React.PointerEvent<HTMLDivElement>){
   if(!current||!canEdit||selectedTarget!=='image')return;
   event.preventDefault();
@@ -314,8 +336,8 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
  <button type="button" aria-label="Ebenen öffnen" title="Ebenen" onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-pressed={effectsOpen&&panelMode==='layers'} className={'grid size-11 shrink-0 place-items-center rounded-xl transition '+(effectsOpen&&panelMode==='layers'?'bg-[#171717] text-white':'hover:bg-black/5')}><SlidersHorizontal size={18}/></button>
 </div>}
 {current&&effectsOpen&&<div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={e=>{if(e.target===e.currentTarget)setEffectsOpen(false);}}>
- <section role="dialog" aria-modal="true" aria-label={panelMode==='effects'?'Effekte':'Ebenen'} className="max-h-[60dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[28px] bg-white p-4 pb-[max(18px,env(safe-area-inset-bottom))] shadow-2xl sm:max-h-[82vh] sm:rounded-[26px] sm:p-5">
-  <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-black/20 sm:hidden"/>
+ <section role="dialog" aria-modal="true" aria-label={panelMode==='effects'?'Effekte':'Ebenen'} className={'max-h-[60dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[28px] bg-white p-4 pb-[max(18px,env(safe-area-inset-bottom))] shadow-2xl sm:max-h-[82vh] sm:rounded-[26px] sm:p-5 '+(sheetDragging?'transition-none':'transition-transform duration-200 ease-out')} style={{transform:sheetOffset>0?'translateY('+sheetOffset+'px)':undefined}} onKeyDown={e=>{if(e.key==='Escape')setEffectsOpen(false);}}>
+  <div role="button" tabIndex={0} aria-label="Panel nach unten ziehen oder mit Enter schließen" className="mx-auto mb-3 flex h-7 w-16 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden" onPointerDown={sheetPointerDown} onPointerMove={sheetPointerMove} onPointerUp={sheetPointerUp} onPointerCancel={sheetPointerCancel} onLostPointerCapture={sheetPointerCancel} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setEffectsOpen(false);}}}><span className="h-1.5 w-10 rounded-full bg-black/25"/></div>
   <div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-black tracking-[.16em] text-[#ed1685]">{t('design')}</p><h3 className="text-lg font-black">{panelMode==='effects'?'Effekte':selectedLayer?layers.find(l=>l.id===selectedLayer)?.type==='cta'?'CTA bearbeiten':layers.find(l=>l.id===selectedLayer)?.type==='pixelate'?'Pixelbereich bearbeiten':layers.find(l=>l.id===selectedLayer)?.type==='sticker'?'Sticker bearbeiten':'Text bearbeiten':'Ebenen'}</h3></div><button type="button" onClick={()=>setEffectsOpen(false)} aria-label="Schließen" className="grid size-10 place-items-center rounded-full bg-[#f3f1ec]"><X size={19}/></button></div>
   <CanvasEffectsPanel mode={panelMode} canUndo={history.length>0} canRedo={future.length>0} onUndo={undoCanvas} onRedo={redoCanvas} adjustments={current.adjustments||DEFAULT_ADJUSTMENTS} onAdjust={updateAdjustments} imageScale={current.scale} imageRotation={current.rotation} onImageTransform={updateActive} layers={layers} selectedLayer={selectedLayer} onSelectLayer={(id)=>{setSelectedLayer(id);setSelectedTarget(id||'image');}} onAddLayer={addLayer} onUpdateLayer={updateLayer} onRemoveLayer={removeLayer} canEdit={canEdit}/>
  </section>

@@ -1,3 +1,14 @@
+## 2026-12-17 – Content Studio: Bottom-Sheet per Drag schließen
+
+- Nutzerfeedback: Der mobile Griff muss nicht nur visuell eine Lasche andeuten, sondern das Panel auch per Swipe nach unten schließen können. Zusätzlich ist eine klare Architektur für weitere Editierfunktionen erforderlich.
+- Umsetzung: Pointer-Drag am Griff, dynamisches Herunterziehen, Schließen bei ausreichender Distanz oder Swipe-Geschwindigkeit, Snap-back bei zu kurzer Bewegung. Pointer-Cancel setzt den Zustand zurück. X und Tap außerhalb bleiben erhalten; Escape schließt ebenfalls.
+- Architekturentscheidung: Canvas-Leiste bleibt schlank (Effekte, Undo/Redo, Ebenen). Weitere Werkzeuge kommen in kontextuelle Bereiche: Effekte / Elemente hinzufügen / Ebenen / Inspector. Auswahl eines Text-/CTA-/Sticker-/Pixel-Elements öffnet direkt dessen Inspector. Keine dauerhafte Leiste mit vielen Werkzeugbuttons.
+- Desktop und Mobile teilen dieselben Zustände und Funktionen; nur das Panel-Verhalten ist responsiv.
+- Nach dem Commit: TypeScript, ESLint und Vercel-Deployment prüfen. Handover nach CI-/Build-Ergebnis ergänzen.
+- Nächster Funktionsschritt nach dem Griff: „Elemente hinzufügen“ als Werkzeugkontext und direkter Text-Inspector. Template-Thema bleibt zurückgestellt.
+
+---
+
 ## 2026-12-17 – Content Studio: Effekte-Layer umgesetzt und Build verifiziert
 
 - Code-Commit: `95e9ca933bbdd126dcc546767288996c873e20b4` – `Refactor content studio effects into contextual layers`.
