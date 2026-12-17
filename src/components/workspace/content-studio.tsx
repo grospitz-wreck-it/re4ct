@@ -7,7 +7,8 @@ import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,Face
 import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
-import {createLayoutGroup,applyLayoutGroupFrame} from '@/lib/templates/layout-groups';\nimport './content-studio.css';
+import {createLayoutGroup} from '@/lib/templates/layout-groups';
+import './content-studio.css';
 
 type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null;heading_font:string;body_font:string};
 type Account={id:string;account_type:'facebook_page'|'instagram_professional'|'linkedin_member';name:string;username:string|null;is_enabled:boolean};
@@ -138,7 +139,7 @@ export function ContentStudio({workspaceName,workspaceId,brands,accounts,recent,
   try{
    const response=await fetch('/api/ai/adapt-layout',{method:'POST',credentials:'same-origin',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({
     id:pieceId,sourceFormat,targetFormat:nextFormat,
-    layers:layers.map(layer=>({id:layer.id,name:layer.fieldKey||layer.type,type:layer.type,text:layer.text,fieldKey:layer.fieldKey,groupId:layer.groupId,groupLayout:layer.groupLayout,x:layer.x,y:layer.y,width:layer.width,height:layer.height,rotation:layer.rotation,zIndex:layer.zIndex,fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight,color:layer.color,background:layer.background,visible:layer.visible,locked:layer.locked,shape:layer.shape})),
+    layers:layers.map(layer=>({id:layer.id,name:layer.fieldKey||layer.type,type:layer.type,text:layer.text,fieldKey:layer.fieldKey,groupId:layer.groupId,groupRole:layer.groupRole,groupLayout:layer.groupLayout,x:layer.x,y:layer.y,width:layer.width,height:layer.height,rotation:layer.rotation,zIndex:layer.zIndex,fontSize:layer.fontSize,fontFamily:layer.fontFamily,fontWeight:layer.fontWeight,color:layer.color,background:layer.background,visible:layer.visible,locked:layer.locked,shape:layer.shape})),
     brandId,media:media.map(item=>({id:item.id,width:item.width,height:item.height,x:item.x,y:item.y,scale:item.scale,rotation:item.rotation,focalPoint:item.focalPoint||{x:.5,y:.5}})),
     caption,hashtags
    })});

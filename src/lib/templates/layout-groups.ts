@@ -1,5 +1,5 @@
 export type LayoutGroupGeometry={x:number;y:number;width:number;height:number;fontScale:number};
-export type LayoutGroupMember={id:string;type:string;x:number;y:number;width:number;height:number;fontSize?:number;groupId?:string;groupLayout?:LayoutGroupGeometry};
+export type LayoutGroupMember={id:string;type:string;x:number;y:number;width:number;height:number;fontSize?:number;groupId?:string;groupRole?:'container'|'content';groupLayout?:LayoutGroupGeometry};
 
 function bounds(layers:LayoutGroupMember[]){const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y)),right=Math.max(...layers.map(l=>l.x+l.width)),bottom=Math.max(...layers.map(l=>l.y+l.height));return {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};}
 
@@ -7,11 +7,11 @@ function bounds(layers:LayoutGroupMember[]){const left=Math.min(...layers.map(l=
 export function createLayoutGroup<T extends LayoutGroupMember>(layers:T[],ids:string[],groupId:string):T[]{
  const selected=layers.filter(layer=>ids.includes(layer.id));
  if(selected.length<2)return layers;
- const container=selected.find(layer=>layer.type==='shape'||layer.type==='rect'||layer.type==='image');
+ const container=selected.find(layer=>layer.groupRole==='container'||layer.type==='shape'||layer.type==='rect'||layer.type==='image'||(layer.type==='cta'&&typeof (layer as any).background==='string'&&(layer as any).background!=='transparent'));
  const frame=container?{x:container.x,y:container.y,width:Math.max(1,container.width),height:Math.max(1,container.height)}:bounds(selected);
  return layers.map(layer=>{
   if(!ids.includes(layer.id))return layer;
-  return {...layer,groupId,groupLayout:{
+  return {...layer,groupId,groupRole:container?(layer.id===container.id?'container':'content'): 'content',groupLayout:{
    x:(layer.x-frame.x)/frame.width,y:(layer.y-frame.y)/frame.height,
    width:layer.width/frame.width,height:layer.height/frame.height,
    fontScale:layer.fontSize?layer.fontSize/Math.sqrt(frame.width*frame.height):1,

@@ -2281,3 +2281,10 @@
 - Content Editor: bestehende Gruppierfunktion verwendet dieselbe Engine. Manuelles Vergrößern/Verkleinern einer Gruppe skaliert jetzt auch Schriftgrößen.
 - KI-Formatanpassung: gruppierte Shape-Container werden gemeinsam mit ihren Textelementen an die KI übergeben. Die API rekonstruiert Textpositionen und -größen anschließend anhand der gespeicherten relativen Containerkoordinaten; so kann die KI die Fläche neu platzieren, ohne die interne Text-Flächen-Beziehung zu zerstören.
 - Keine DB-Migration und keine neuen Dependencies. Build und visuelle QA stehen aus.
+
+
+### Stabilisierung der Layoutgruppen
+
+- Gruppen speichern jetzt explizit eine Containerrolle (`groupRole: container`) und Inhaltsrollen. Das funktioniert auch dann, wenn eine Template-Fläche im Content Editor als CTA-/Shape-Layer dargestellt wird.
+- Relative Kindkoordinaten werden korrekt ausgehend von der linken oberen Ecke des Containerrahmens in die KI-Zielgeometrie zurückgerechnet. Die KI darf die Containerfläche neu platzieren; Textposition, Textboxgröße und Schriftgröße werden anschließend deterministisch proportional daraus abgeleitet.
+- Technische Korrektur: eingefügte Code-Zeilenumbrüche bereinigt; Template- und Studio-Layer-Typen um Gruppenrollen ergänzt.

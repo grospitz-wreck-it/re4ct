@@ -1,7 +1,8 @@
 'use client';
 import {useMemo,useRef,useState,useTransition} from 'react';
 import {saveAbyssTemplate,duplicateAbyssTemplate} from '@/app/[locale]/abyss/template-actions';
-import {createLayoutGroup} from '@/lib/templates/layout-groups';\nimport {TEMPLATE_CONTENT_FIELDS, type TemplateCanvasFieldId} from '@/lib/templates/content-fields';
+import {createLayoutGroup} from '@/lib/templates/layout-groups';
+import {TEMPLATE_CONTENT_FIELDS, type TemplateCanvasFieldId} from '@/lib/templates/content-fields';
 import {
  normalizeTemplateDocument,
  TEMPLATE_FORMAT_DIMENSIONS,
