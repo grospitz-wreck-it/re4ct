@@ -1696,4 +1696,5 @@
 - Brand-Kontext/Markenauswahl im Content Creator erhält denselben schwarzen Versatzschatten. Papierkorb-/Archivbereich wird ebenfalls als Comic-Card gestaltet.
 - Burger-Menü: gelber, schwarz umrandeter Trigger mit Versatzschatten; aufgeklapptes Menü als Comic-Panel mit schwarzer Outline und kräftigem Schatten. Workspace-Kennung und Navigationspunkte deutlich größer, Icons größer und mit eigener Outline.
 - Keine Änderung an Navigation, Routing, Draft-Aktionen, Berechtigungen oder Datenbank.
-- Buildstatus nach Deployment ergänzen; auf iPhone die Menügröße, Scrollbarkeit und Schließen per Außenklick/Escape prüfen.
+- Verifikation: Production-Deployment `dpl_EGRXgzFSfHLggST8fe6gZgyXiUwD` für Commit `c5e19af` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 39/39 Seiten generiert; `https://re4ct.app` ist als Production-Alias zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
+- Keine echte Browser-/Geräteabnahme in diesem Schritt. Auf iPhone Menügröße, Scrollbarkeit und Schließen per Außenklick/Escape prüfen; Entwurf-Swipe und Brand-Ausklappmenü visuell kontrollieren.
