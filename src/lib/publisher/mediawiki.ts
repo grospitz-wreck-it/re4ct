@@ -95,7 +95,7 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
  const pageUrl=asText(latestPage.fullurl)||url;
  const permanentUrl=revisionId?'https://'+host+'/w/index.php?title='+encodeURIComponent(pageTitle.replace(/ /g,'_'))+'&oldid='+encodeURIComponent(revisionId):null;
  const categoryTitles=(Array.isArray(parse.categories)?parse.categories:[]).map(item=>asText(asRecord(item).title)).filter((v):v is string=>Boolean(v)).map(v=>v.replace(/^Category:/,''));
- const externalLinks=(Array.isArray(parse.externallinks)?parse.externallinks:[]).map(item=>asText(item)).filter((v):v is string=>Boolean(v)&&/^https?:\/\//i.test(v));
+ const externalLinks=(Array.isArray(parse.externallinks)?parse.externallinks:[]).map(item=>asText(item)).filter((v):v is string=>typeof v==='string'&&/^https?:\/\//i.test(v));
  const imageTitles=(Array.isArray(parse.images)?parse.images:[]).map(item=>asText(item)).filter((v):v is string=>Boolean(v)).filter(v=>!v.startsWith('Special:')).slice(0,20);
  let images:CanonicalImage[]=[];
  if(imageTitles.length){
