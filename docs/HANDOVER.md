@@ -17,7 +17,7 @@
 - Layer-Drag/Resize/Rotate basiert auf unveränderlichen Pointer-Down-Snapshots; Pointer-Events werden per requestAnimationFrame gebündelt. So werden kumulative Positionsfehler vermieden.
 - Bildgesten werden ebenfalls per requestAnimationFrame zusammengefasst. Transformationswerte beziehen sich auf den Startzustand.
 - Brand-Farben: Primär, Sekundär, Akzent und Hintergrund werden als Rollen verwendet; Kontrasttext wird aus der Helligkeit der jeweiligen Brand-Farbe berechnet. Bereits vorhandene Ebenen behalten ihre gespeicherten Farben.
-- Build-/Deployment-Verifikation steht aus.
+- Vercel Production Build für Commit `50eaae5` ist `READY`; TypeScript-Check erfolgreich. Aliase `re4ct.app` und `re4ct.vercel.app` zugeordnet.
 
 ---
 
