@@ -2081,3 +2081,16 @@
 - Code-Commit: `b939cab0df9f1469100237597e5d307cb3e6bdda`. Vercel-Buildstatus zum Zeitpunkt der Übergabe noch nicht geprüft. Kein lokaler Build und kein authentifizierter End-to-End-Test.
 - Fortschrittsanzeige: Der Schritt „Medien hochladen“ wird nur gesetzt, wenn `selectedFiles.length > 0`. Dass er beim Nutzer fehlt, ist Folge des fehlenden Anhanges, kein eigenständiger Upload-Fehler.
 - Nächster Schritt: Deployment prüfen und den konkreten Artikel erneut importieren. Falls Bild weiter fehlt, Import-Endpunkt um Diagnosewerte (gefundenen Dateititel, Bildinfo-Seitenanzahl, URL/MIME) ergänzen und mit dem Nutzerkonto testen.
+
+
+## 2026-12-17 – Abyss Template Studio (erste Implementierung)
+
+- Neuer geschützter Admin-Bereich unter `/abyss/templates`, erreichbar über „Templates verwalten“ im Abyss-Control-Room.
+- Separate Template-Sets `editorial` und `publisher`; desktoporientiertes 3-Spalten-Layout mit Vorlagenliste, Arbeitsfläche und Eigenschaften-/Ebenen-/Zuweisungspanel.
+- Vorlagen können neu angelegt, als Entwurf gespeichert, veröffentlicht/archiviert und vollständig dupliziert werden. Duplikate übernehmen Dokument und Zuweisungen, starten aber immer als Entwurf.
+- Layer-Modell speichert Position, Größe, Rotation, Schriftgröße, Ebenentyp sowie semantische Farbrollen (`primary`, `secondary`, `accent`, `background`, `ink`) und Font-Rollen (`heading`, `body`). Die konkreten Werte werden beim späteren Rendern aus dem Brandbook des Ziel-Workspaces aufgelöst, nicht in der Vorlage als Hex-/Fontwert eingefroren.
+- Zuweisungen unterstützen global, Plattformrollen (Creator/Publisher/Premium-Partner), Social-Account-Typen (Instagram/Facebook/LinkedIn), einzelne Workspaces/Kunden und einzelne Social Accounts; Mehrfachauswahl ist möglich.
+- Neue Migration `20261217150000_platform_template_management.sql`: zentrale Template- und Assignment-Tabellen, RLS aktiviert, direkter Zugriff für anon/authenticated entzogen; Admin-Server-Actions nutzen Service Role nach expliziter `platform_admin`-Prüfung.
+- Wichtige Grenze dieser ersten Stufe: Editor-Preview nutzt neutrale Beispiel-Fallbackfarben und Systemschrift. Semantische Brand-Rollen sind gespeichert, die dynamische Auflösung gegen das Brand Kit eines konkreten Ziel-Workspaces sowie die Übernahme in die Content-Studio-Vorlagenauswahl sind noch nicht angebunden. Canvas-Layer werden derzeit über Eigenschaftenfelder positioniert/transformiert; direkte Drag-Handles, Logo-/Bildlayer und Undo/Redo sind nächste Ausbaustufen.
+- Build/Test: kein lokaler Checkout/Build in dieser Session verfügbar. Vercel-Production-Build nach Commit muss noch geprüft werden. Supabase-Migration wird separat angewendet und verifiziert.
+- Nächster Schritt: Migration anwenden, Production-Build abwarten, dann Admin-Editor testen; anschließend Template-Resolver im Content Studio anbinden und die dynamischen Brand-Farben/Fonts pro Workspace live auflösen.

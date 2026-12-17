@@ -1121,3 +1121,13 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Preview-Miniaturen zeigen das aktuelle Bildmotiv sowie Brandbook-Farbrollen.
 - Drag/Resize/Rotate verwendet Pointer-Down-Snapshots statt kumulativer Updates aus bereits transformierten React-State-Werten. Pointer-Events werden per requestAnimationFrame gebündelt.
 - Brand-Farbrollen: `primary_color`, `secondary_color`, `accent_color`, `background_color`; Kontrasttext wird aus der relativen Helligkeit abgeleitet.
+
+
+## 2.7 Zentrale Template-Verwaltung in Abyss
+
+- Template-Definitionen sind zentral in `/abyss/templates` verwaltet und strikt von den Workspace-Brandbooks getrennt.
+- Editorial und Publisher bleiben unabhängige Template-Sets.
+- Template-Layer speichern semantische Farb- und Schriftrollen statt konkreter Brand-Hexwerte/Fontnamen. Rollen: `primary`, `secondary`, `accent`, `background`, `ink`; Schriften: `heading`, `body`.
+- Zur Laufzeit werden Rollen aus dem Brand Kit des Ziel-Workspaces aufgelöst. Dadurch synchronisieren spätere Brandbook-Änderungen ohne manuelle Template-Neuanlage.
+- Zuweisungen können global, nach Plattformrolle, Social-Account-Typ, Workspace/Kunde oder einzelnem Social Account erfolgen. Spezifische Zuweisungen müssen bei der späteren Auflösung Vorrang vor allgemeineren Zuweisungen haben.
+- Duplikate übernehmen Ebenen und Zuweisungen als Ausgangspunkt, starten jedoch immer als Entwurf; das Original bleibt unverändert.
