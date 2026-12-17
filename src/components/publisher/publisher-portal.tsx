@@ -4,7 +4,8 @@ import {createPublisherSource,revokePublisherSource,runPublisherPreflight,savePu
 import {Globe,ShieldCheck,FilePdf,Clock,CheckCircle,WarningCircle,Trash} from '@phosphor-icons/react';
 type Source={id:string;website_url:string;normalized_domain:string;status:string;created_at:string;source_mode:string;verification_token:string|null;verified_at:string|null;preflight_checked_at:string|null;preflight_result:any;last_crawl_error:string|null};
 type Page={id:string;source_id:string;page_url:string;title:string|null;content_excerpt:string;fetched_at:string};
-type Event={id:string;source_id:string;event_type:string;terms_version:string;created_at:string;signed_document_path:string|null};\ntype Mapping={id:string;source_id:string;source_format:string;mapping_version:number;field_map:Record<string,string|string[]>;is_active:boolean};
+type Event={id:string;source_id:string;event_type:string;terms_version:string;created_at:string;signed_document_path:string|null};
+type Mapping={id:string;source_id:string;source_format:string;mapping_version:number;field_map:Record<string,string|string[]>;is_active:boolean};
 const date=(value:string)=>new Date(value).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'});
 const card='comic-card rounded-[25px] border-2 border-[#171717] bg-[#fffefa] shadow-[5px_5px_0_#171717]';
 export function PublisherPortal({sources,events,pages,mappings,loadError}:{sources:Source[];events:Event[];pages:Page[];mappings:Mapping[];loadError:boolean}){
