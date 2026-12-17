@@ -1004,3 +1004,14 @@ Die visuelle Welt von re4ct ist bewusst laut, mutig und eigenständig: **grelles
 ## Visuelle Abnahme
 
 Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile. Insbesondere Formulare, Navigation, Menüs, Dialoge, Empty States, Ladezustände und Fehlermeldungen dürfen nicht wie ungestaltete HTML-Demos wirken.
+
+
+## Content Studio – kontextuelle Werkzeug-Layer (17.12.2026)
+
+- Die Canvas-/Live-Preview bleibt die zentrale Arbeitsfläche und jederzeit sichtbar.
+- Werkzeugzugänge öffnen unmittelbar die passende Bearbeitungsebene; keine Zwischenseiten und keine zusätzlichen Werkzeug-Kachelmenüs.
+- Erste Ausbaustufe: ein reduzierter Effekte-Icon-Einstieg und ein separater Ebenen-Einstieg; Undo/Redo bleiben kompakt erreichbar.
+- Effekte und Ebenenverwaltung sind getrennte Kontexte. Effekte enthalten Bildlook-Presets, Helligkeit, Kontrast, Sättigung, Wärme, Vignette sowie Bildskalierung und -drehung. Ebenen enthalten Element hinzufügen, auswählen, bearbeiten, sperren, ausblenden und löschen.
+- Mobile öffnet die Werkzeugebene als Bottom-Sheet, Desktop als kompaktes Panel; die Preview bleibt sichtbar. Beide nutzen dieselbe Produktlogik.
+- Bestehende Canvas-Datenstruktur, Filterwerte, Render-/Exportlogik und Undo/Redo werden weiterverwendet. Keine Datenbankmigration und keine neue Dependency.
+- Text-/CTA- und Sticker-Ausbau sowie Templates/Design-Sets folgen später. Basic-Templates sind für alle Publisher vorgesehen; persönliche Design-Sets sind ein späteres Premium-Add-on. Content-Designs orientieren sich an der jeweiligen Brand; RE4CT-App-Branding wird nicht in Content-Templates erzwungen.

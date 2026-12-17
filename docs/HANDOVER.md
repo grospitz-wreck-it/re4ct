@@ -1,3 +1,14 @@
+## 2026-12-17 – Content Studio: Effekte als eigener Werkzeug-Layer
+
+- Ausgangspunkt: `main` auf Commit `8ffc6153cf4332560e9648367bbbf0fdc764d3b3`.
+- Umsetzung in Arbeit: Effekte und Ebenenverwaltung werden als getrennte, direkt aufrufbare Werkzeug-Layer strukturiert. Die Live-Preview bleibt sichtbar; Text-/Sticker-/CTA-Kacheln werden aus der permanenten Canvas-Leiste entfernt.
+- Effekte umfassen bestehende Presets, Bildlook-Regler und Bildtransformation. Ebenen behalten die vorhandene Verwaltungs- und Elementbearbeitung.
+- Bestehende Datenmodelle, Filterberechnung, Export und Undo/Redo werden weiterverwendet. Keine Datenbankmigration und keine neue Dependency.
+- Vorheriger CI-Stand: TypeScript erfolgreich; ESLint fehlgeschlagen (57 Fehler / 25 Warnungen, u. a. bestehende Fehler in `content-studio.tsx`, `social-accounts-dialog.tsx`, `ai/provider.ts` und `proxy.ts`). Der Build-Schritt wurde deshalb in GitHub CI übersprungen.
+- Nach dem Push: GitHub Actions und Vercel-Build prüfen; anschließend Handover mit echtem Buildstatus, Commit und Folgeaufgabe aktualisieren. Nicht als abgeschlossen melden, bevor der Buildstatus feststeht.
+
+---
+
 ## 2026-12-17 – Publisher: Canonical Article Model und Partner-Feldmapping
 
 - Einheitliches internes Modell in `src/lib/publisher/canonical-article.ts` eingeführt: Headline, Subheadline, Teaser, Body, Autor, Publisher, Quelle, Canonical URL, Veröffentlichungs-/Änderungsdatum, Sprache, Rubrik, Keywords, Bilder und Rechte.
