@@ -1058,3 +1058,11 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Die Wizard-Lasche wird per Portal am `document.body` gerendert. Zusätzlich erhält sie einen kleinen negativen rechten Offset von 8 px, damit bei iOS-Viewport-/Safe-Area-Rundungen und Subpixel-Rendering kein gelber Hintergrundstreifen an der äußersten rechten Kante sichtbar bleibt. Der Überstand liegt außerhalb des sichtbaren Inhalts und verändert die nutzbare Breite nicht.
 - Der Labelzustand hängt ausschließlich von `wizardExpanded` ab; es gibt keinen separaten Drag-Progress-State mehr.
 - Während des Drags direkte Pointer-Folge ohne Transition; die gedämpfte Federtransition läuft erst beim Loslassen.
+
+
+## Content Studio – Editorial-Templates Draft 1 (17.12.2026)
+
+- Erstes öffentliches Basis-Template-Set `Editorial` mit fünf auswählbaren Layouts: Titelstory (Bild mit dunklem Headline-Fuß), Bild & Text (magazinischer Split mit Papierpanel), Impact (große typografische Headline), Event-Flag (schräges Textfeld) und Zitat (Papierkarte mit Attribution).
+- Vorlagen sind unabhängige Content-Designs, nicht im re4ct-App-Look gehalten. Papier-/Tintenfarben bleiben editorial-neutral; Akzentfarbe wird aus der ausgewählten Brand übernommen. Spätere Brand-Presets und Premium-Design-Sets bleiben separate Ausbaustufen.
+- Auswahl erzeugt editierbare Canvas-Layer auf Basis des vorhandenen Canvas-Datenmodells; bestehende Layer werden für die neue Vorlage ersetzt, Bild und Bildanpassungen bleiben erhalten. Undo/Redo bleibt integriert. Die Template-ID wird im Canvas-Dokument gespeichert.
+- Erste Umsetzung ist bewusst auf Einzelbild-Editorial-Layouts ausgelegt. Carousel-spezifische Folgeseiten, dynamische Textvariablen und Brand-Editor folgen separat.

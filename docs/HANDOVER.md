@@ -1,3 +1,13 @@
+## 2026-12-17 – Content Studio: Editorial Templates Draft 1
+
+- Erste Template-Auswahl im Editor ergänzt: fünf Editorial-Layouts `Titelstory`, `Bild & Text`, `Impact`, `Event-Flag`, `Zitat` mit kleinen visuellen Vorschaubildern.
+- Anwendung erzeugt Canvas-Layer im bestehenden Schema; Bild/Filter bleiben erhalten. Text, Formen, Größen und Positionen können anschließend über das bestehende Ebenen-Panel angepasst werden. Undo/Redo wird vor dem Anwenden gesichert. `templateId` wird im Canvas-Dokument persistiert.
+- Brand-Bezug: Akzentfarbe kommt aus der aktiven Brand; Papier-/Tintenflächen bleiben neutral-editorial. Keine neue Dependency und keine Datenbankmigration.
+- Grenzen Draft 1: zunächst Einzelbild-Kompositionen, keine automatisch erzeugten Carousel-Folgeseiten und noch keine konfigurierbaren Brand-Presets.
+- Build-/Deployment-Verifikation folgt nach Commit.
+
+---
+
 ## 2026-12-17 – AI Wizard: rechter Rand endgültig überdeckt und Buildfehler korrigiert
 
 - Der vorherige Portal-Commit `608875c` hatte einen TypeScript-Fehler: Eine verbliebene Label-Bedingung referenzierte den entfernten State `wizardPull`. Vercel-Build schlug deshalb vor der Veröffentlichung fehl; dieser Commit war nicht live.
