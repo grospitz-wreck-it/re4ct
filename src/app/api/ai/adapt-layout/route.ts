@@ -109,7 +109,7 @@ DESIGNDATEN:
    const y=clamp(item.y,safeArea.top+height/2,100-safeArea.bottom-height/2);
    return {id:layer.id,x,y,width,height,fontSize:clamp(item.fontSize,8,120),rotation:clamp(Number.isFinite(item.rotation)?item.rotation:layer.rotation,-45,45)};
   });
-  if(layouts.some((item:any)=>!item)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
+  if(rawLayouts.some((item:any)=>!item)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
   const layouts=[...rawLayouts];
   for(const groupId of new Set(targets.filter((layer:any)=>layer.groupId).map((layer:any)=>layer.groupId))){
    const members=targets.filter((layer:any)=>layer.groupId===groupId),container=members.find((layer:any)=>layer.type==='shape'),containerResult=layouts.find((item:any)=>item.id===container?.id);

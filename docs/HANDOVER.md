@@ -2313,3 +2313,9 @@
 
 - Die beiden ersten Vercel-Builds schlugen wegen eines wörtlich gespeicherten `\n` in `src/app/api/ai/adapt-layout/route.ts` fehl (Parser: Expected unicode escape).
 - Die fehlerhaften Sequenzen wurden in echte Zeilenumbrüche umgewandelt. Weitere Buildprüfung läuft.
+
+
+### TypeScript-Korrektur – Layoutgruppen
+
+- TypeScript hat erkannt, dass die Vollständigkeitsprüfung noch auf `layouts` statt auf `rawLayouts` verwies, bevor die finale Gruppenrekonstruktion angelegt wird.
+- Die Prüfung verwendet nun korrekt die rohe KI-Antwort; anschließend wird daraus die finale, gruppenkorrigierte Layoutliste aufgebaut.
