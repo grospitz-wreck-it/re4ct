@@ -1829,3 +1829,13 @@
 - Code-Commit: `63ad8399820220bbcfe387c5f3c67252111c4abe`.
 - Vercel Production-Deployment `dpl_DpLbV3mQoFsfZNZHZmerFvXnBM74` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,4 s), 45/45 statische Seiten generiert. Production-Deployment ist dem Commit `63ad839` zugeordnet. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
 - Kein lokaler Build und kein authentifizierter End-to-End-Import mit einem konkreten Artikelkonto durchgeführt. Technische Ursache im Code behoben; nächster Praxistest: einen Wikinews-Artikel mit Bild importieren und prüfen, dass das Thumbnail als Anhang erscheint und nach „Erstellen“ im Studio-Canvas liegt.
+
+
+## 2026-12-17 – Wikimedia-Bildimport: MIME-Metadaten nicht mehr als Filter
+
+- Rückmeldung nach dem vorherigen Fix: Bild wurde weiterhin nicht in den Wizard übernommen.
+- Zweite Korrektur in `src/components/workspace/ai-wizard.tsx`: Kandidaten werden nicht mehr vor dem Download anhand von `mimeType` gefiltert. Die Wikimedia-Metadaten sind nicht in jedem Fall zuverlässig/vollständig. Stattdessen wird die tatsächliche Content-Type-Angabe des geladenen Bildes ausgewertet und auf JPEG/PNG/WebP validiert.
+- Der Fehlerhinweis nennt nun den konkreten Fehler aus dem Download-/Dateityp-Schritt statt ihn vollständig zu verschlucken.
+- MediaWiki-Bildmapper behält MIME als optionale Metainformation bei; die Thumbnail-URL und tatsächliche HTTP-Antwort sind maßgeblich.
+- Code-Commit: `640050a202e441c2e6306231691b746a35dae32a`. Vercel Production-Deployment `dpl_HfNCnAcGoQn9jpqresA24N349ERQ` ist **READY**; Next.js Compile und TypeScript erfolgreich, Production-Aliase `re4ct.app` und `re4ct.vercel.app` aktualisiert.
+- Noch kein End-to-End-Test mit dem konkreten Nutzerartikel. Nächster Schritt bei erneutem Fehlschlag: URL des konkreten Artikels anfordern und anhand seiner API-Antwort gezielt feststellen, ob `parse.images` leer ist, keine geeignete Datei aufgelöst wird oder der Proxy/Upload scheitert. Der Wizard zeigt den konkreten Fehler jetzt im Hinweis.
