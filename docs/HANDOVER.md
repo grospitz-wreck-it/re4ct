@@ -2221,3 +2221,11 @@
 - Bildausschnitt wird anhand der bestehenden Crop-/Fokuspunkt-Metadaten berücksichtigt und nicht automatisch verändert. Die KI erhält keine Bildpixel; sie arbeitet mit den bereits gespeicherten Bildmaßen und Crop-Daten. Eine echte visuelle Bildanalyse ist damit ausdrücklich noch nicht Teil dieses Pakets.
 - Keine DB-Migration und keine neuen Dependencies.
 - Build-/Deployment-Verifikation steht nach diesem Commit noch aus. Manuelle Browser-QA ebenfalls ausstehend.
+
+
+### Build-Korrektur – erster Paket-Build
+
+- Der erste Vercel-Build für Commit `0e6f5e6` hat die Next.js-Kompilierung bestanden, ist aber in TypeScript fehlgeschlagen.
+- Ursache: Die Workspace-Layoutseite übergab noch die in Paket 3 ergänzten Template-/Brand-Props an den Wizard, obwohl dieser bewusst auf den Stand vor Paket 3 zurückgesetzt wurde. Zusätzlich fehlten in der neuen API-Route zwei explizite TypeScript-Typen.
+- Korrektur: Workspace-Layout ebenfalls auf den Stand vor Paket 3 zurücksetzen; Formatwerte in der API-Route explizit als `Format` typisieren und den Ergebnis-Callback annotieren.
+- Der erneute Build steht aus.
