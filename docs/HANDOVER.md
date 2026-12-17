@@ -2271,3 +2271,13 @@
 - Produktions-Aliase `re4ct.app` und `re4ct.vercel.app` aktualisiert.
 - Keine DB-Migration, keine neuen Dependencies.
 - Manuelle visuelle Prüfung der KI-Ausgabe bleibt ausdrücklich offen; die geänderten Prompts und Koordinatenregeln sind implementiert, aber das Ergebnis muss mit dem konkreten meinschranke-Beitrag gegengeprüft werden.
+
+
+## 2026-12-17 – Gemeinsame Layoutgruppen für Abyss und Content Editor
+
+- Canonical Template-Layer unterstützt jetzt persistente `groupId`- und `groupLayout`-Metadaten. `groupLayout` speichert die relativen Koordinaten und Abmessungen eines Elements innerhalb der Containerfläche sowie die relative Schriftgröße.
+- Neue gemeinsame Engine `src/lib/templates/layout-groups.ts`: erzeugt Layoutgruppen, bevorzugt eine Shape-Ebene als Container und berechnet lokale Proportionen. Gruppenmitglieder können dadurch nach einer Containertransformation deterministisch rekonstruiert werden.
+- Abyss Template Editor: Mehrfachauswahl per Shift-/Cmd-/Ctrl-Klick in Canvas und Ebenenliste; Gruppieren und Gruppe lösen; Gruppenzuordnung wird im kanonischen Template-Dokument gespeichert.
+- Content Editor: bestehende Gruppierfunktion verwendet dieselbe Engine. Manuelles Vergrößern/Verkleinern einer Gruppe skaliert jetzt auch Schriftgrößen.
+- KI-Formatanpassung: gruppierte Shape-Container werden gemeinsam mit ihren Textelementen an die KI übergeben. Die API rekonstruiert Textpositionen und -größen anschließend anhand der gespeicherten relativen Containerkoordinaten; so kann die KI die Fläche neu platzieren, ohne die interne Text-Flächen-Beziehung zu zerstören.
+- Keine DB-Migration und keine neuen Dependencies. Build und visuelle QA stehen aus.

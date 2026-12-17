@@ -55,7 +55,7 @@ export interface TemplateDocumentLayer {
   imageUrl?: string;
   altText?: string;
   focalPoint?: { x: number; y: number };
-  adaptation?: TemplateLayerAdaptation;
+  adaptation?: TemplateLayerAdaptation;\n  groupId?: string;\n  groupLayout?: { x: number; y: number; width: number; height: number; fontScale: number };
   [extension: string]: unknown;
 }
 
@@ -120,7 +120,7 @@ function normalizeLayer(value: unknown): TemplateDocumentLayer | null {
     y: finiteNumber(value.y, 0),
     width: finiteNumber(value.width, 0),
     height: finiteNumber(value.height, 0),
-    ...(fieldKey && fieldKey !== 'post_caption' && fieldKey !== 'hashtags' ? { fieldKey } : {}),
+    ...(fieldKey && fieldKey !== 'post_caption' && fieldKey !== 'hashtags' ? { fieldKey } : {}),\n    ...(typeof value.groupId === 'string' ? { groupId: value.groupId } : {}),\n    ...(isRecord(value.groupLayout) ? { groupLayout: { x: finiteNumber(value.groupLayout.x, 0), y: finiteNumber(value.groupLayout.y, 0), width: finiteNumber(value.groupLayout.width, 0), height: finiteNumber(value.groupLayout.height, 0), fontScale: finiteNumber(value.groupLayout.fontScale, 1) } } : {}),
   } as TemplateDocumentLayer;
 }
 
