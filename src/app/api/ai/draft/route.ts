@@ -4,12 +4,12 @@ import {createClient} from '@/lib/supabase/server';
 export const runtime='nodejs';
 
 function validCanvas(value:any){
- if(!value||typeof value!=='object'||!Array.isArray(value.elements)||!Array.isArray(value.layers)||value.elements.length>10||value.layers.length>12)return false;
+ if(!value||typeof value!=='object'||!Array.isArray(value.elements)||!Array.isArray(value.layers)||value.elements.length>10||value.layers.length>40)return false;
  const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
  const size=dimensions[value.format];
  if(!size||value.width!==size[0]||value.height!==size[1]||!['single','carousel'].includes(value.mode))return false;
  if(value.elements.some((item:any)=>!item||typeof item.id!=='string'||typeof item.assetId!=='string'||item.type!=='image'||![item.x,item.y,item.width,item.height,item.scale,item.rotation].every(Number.isFinite)))return false;
- if(value.layers.some((item:any)=>!item||typeof item.id!=='string'||!['text','cta','sticker'].includes(item.type)||typeof item.text!=='string'||item.text.length>120||!/^#[0-9a-f]{6}$/i.test(item.color)||(item.type==='text'?item.background!=='transparent'&&!/^#[0-9a-f]{6}$/i.test(item.background):!/^#[0-9a-f]{6}$/i.test(item.background))||![item.x,item.y,item.width,item.height,item.rotation,item.zIndex,item.fontSize].every(Number.isFinite)||(item.colorOpacity!==undefined&&(!Number.isFinite(item.colorOpacity)||item.colorOpacity<0||item.colorOpacity>100))||(item.backgroundOpacity!==undefined&&(!Number.isFinite(item.backgroundOpacity)||item.backgroundOpacity<0||item.backgroundOpacity>100))))return false;
+ if(value.layers.some((item:any)=>!item||typeof item.id!=='string'||!['text','cta','sticker','image','pixelate'].includes(item.type)||typeof item.text!=='string'||item.text.length>120||(item.type==='image'&&(typeof item.imageUrl!=='string'||!/^https:\/\//i.test(item.imageUrl)))||!/^#[0-9a-f]{6}$/i.test(item.color)||(item.type==='text'?item.background!=='transparent'&&!/^#[0-9a-f]{6}$/i.test(item.background):!/^#[0-9a-f]{6}$/i.test(item.background))||![item.x,item.y,item.width,item.height,item.rotation,item.zIndex,item.fontSize].every(Number.isFinite)||(item.colorOpacity!==undefined&&(!Number.isFinite(item.colorOpacity)||item.colorOpacity<0||item.colorOpacity>100))||(item.backgroundOpacity!==undefined&&(!Number.isFinite(item.backgroundOpacity)||item.backgroundOpacity<0||item.backgroundOpacity>100))))return false;
  return true;
 }
 
@@ -55,6 +55,8 @@ export async function PATCH(request:Request){
  const ids=body.canvasDocument.elements.map((item:any)=>item.assetId);
  if(ids.length){const {data:assets}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',body.id).in('id',ids);if((assets||[]).length!==ids.length)return NextResponse.json({error:'Ein Bild konnte dem Entwurf nicht zugeordnet werden.'},{status:400});}
  const updates:any={canvas_document:body.canvasDocument,content_type:ids.length?'image_post':'text_post'};
+ if(typeof body.brandId==='string'&&body.brandId){const {data:brand}=await supabase.from('brands').select('id').eq('id',body.brandId).eq('workspace_id',membership.workspace_id).maybeSingle();if(!brand)return NextResponse.json({error:'Die ausgewählte Marke gehört nicht zu diesem Workspace.'},{status:400});updates.brand_id=brand.id;}
+ else if(body.brandId===null)updates.brand_id=null;
  for(const field of ['title','hook','caption','cta'])if(typeof body[field]==='string')updates[field]=body[field].trim().slice(0,field==='caption'?10000:field==='hook'||field==='cta'?500:160);
  if(Array.isArray(body.hashtags))updates.hashtags=body.hashtags.filter((tag:unknown)=>typeof tag==='string').slice(0,30).map((tag:string)=>tag.replace(/^#/,'').replace(/[^a-zA-Z0-9_äöüÄÖÜß]/g,'').slice(0,60)).filter(Boolean);
  const {error}=await supabase.from('content_pieces').update(updates).eq('id',body.id).eq('workspace_id',membership.workspace_id).eq('status','draft');

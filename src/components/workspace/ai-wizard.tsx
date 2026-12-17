@@ -4,6 +4,8 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLocale,useTranslations} from 'next-intl';
 import {TEMPLATE_FIELD_IDS} from '@/lib/templates/content-fields';
+import {buildTemplateCanvasLayers} from '@/lib/templates/runtime';
+import type {RuntimeBrand} from '@/lib/templates/runtime';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
@@ -34,6 +36,8 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
 
 type SkillId='content-creator'|'platform-adapter'|'creative-critic'|'image-generation';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
+type WizardTemplate={id:string;name:string;set_key:'editorial'|'publisher';format:string;document:unknown};
+type WizardBrand=RuntimeBrand & {id:string;name:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
 type WikiArticle={headline:string|null;teaser:string|null;body:string|null;author:string|null;publisher:string|null;canonicalUrl:string|null;publishedAt:string|null;updatedAt:string|null;keywords:string[];images:Array<{url:string;mimeType:string|null;width:number|null;height:number|null;photographer:string|null;alt:string|null;caption:string|null;creditLine:string|null;rightsUsageTerms:string|null}>;sourceReferences:Array<{title:string;url:string}>;sections:Array<{heading:string;text:string}>;revisionId:string|null;permanentUrl:string|null;license:string|null;rights:{attributionRequired:boolean|null}};
 function OutputView({result}:{result:ApiResult}){
@@ -53,10 +57,14 @@ function OutputView({result}:{result:ApiResult}){
  }
  return <pre className="max-h-[42vh] overflow-auto rounded-2xl bg-[#191919] p-4 text-xs leading-relaxed text-[#f7f5f0]">{JSON.stringify(output,null,2)}</pre>;
 }
-export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
+export function AiWizard({canImportWiki=false,templates=[],brands=[]}:{canImportWiki?:boolean;templates?:WizardTemplate[];brands?:WizardBrand[]}){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
  const [open,setOpen]=useState(false);
+ const [selectedTemplateId,setSelectedTemplateId]=useState(templates[0]?.id||'');
+ const [selectedBrandId,setSelectedBrandId]=useState(brands[0]?.id||'');
+ const selectedTemplate=templates.find(template=>template.id===selectedTemplateId)||null;
+ const selectedBrand=brands.find(brand=>brand.id===selectedBrandId)||null;
  const [wizardExpanded,setWizardExpanded]=useState(false);
  const wizardPointer=useRef<{x:number;y:number;dragged:boolean;startWidth:number}|null>(null);
  const suppressWizardClick=useRef(false);
@@ -335,15 +343,16 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
     const output=generated.output;
     const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
     const formats=['portrait','square','landscape','story'];
-    const format=formats.includes(String(design.format))?String(design.format):'portrait';
+    const format=(selectedTemplate&&['portrait','square','landscape','story'].includes(selectedTemplate.format)?selectedTemplate.format:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
     const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
     const [width,height]=dimensions[format];
     elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||width,height:imageData.asset.height||height,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
-    const layers=createDesignLayers(design,output,width);
-    const canvasDocument={version:3,format,mode:'single',width,height,elements,layers};
+    const mappedOutput={...design,...output,hook:output.hook||design.headline,eyebrow:output.eyebrow||design.eyebrow,subline:output.subline||design.subline};
+    const layers=(selectedTemplate?buildTemplateCanvasLayers(selectedTemplate.document,mappedOutput,selectedBrand):createDesignLayers(design,output,width)) as any[];
+    const canvasDocument={version:3,format,mode:'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1}:{}),brandId:selectedBrandId||null};
     setProcessingStage('saving');
     setProcessingStage('saving');
-   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:String(output.hook||activePrompt).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
+   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,brandId:selectedBrandId||null,title:String(output.hook||activePrompt).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
     const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
     if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
     setProcessingStage('opening');
@@ -354,17 +363,18 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    const output=generated.output;
    const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
    const formats=['portrait','square','landscape','story'];
-   const format=formats.includes(String(design.format))?String(design.format):'portrait';
+   const format=(selectedTemplate&&['portrait','square','landscape','story'].includes(selectedTemplate.format)?selectedTemplate.format:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
    const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
    const [width,height]=dimensions[format];
    const headline=String(design.headline||output.hook||'').trim().slice(0,52);
-   const layers=createDesignLayers(design,output,width);
+   const mappedOutput={...design,...output,hook:output.hook||design.headline,eyebrow:output.eyebrow||design.eyebrow,subline:output.subline||design.subline};
+    const layers=(selectedTemplate?buildTemplateCanvasLayers(selectedTemplate.document,mappedOutput,selectedBrand):createDesignLayers(design,output,width)) as any[];
    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
    for(const element of elements)element.adjustments=adjustments;
-   const canvasDocument={version:3,format,mode:elements.length>1?'carousel':'single',width,height,elements,layers};
-   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
+   const canvasDocument={version:3,format,mode:elements.length>1?'carousel':'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1}:{}),brandId:selectedBrandId||null};
+   const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,brandId:selectedBrandId||null,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
    setProcessingStage('opening');
@@ -440,7 +450,20 @@ async function copyResult(){
        {recordingStatus==='recording'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Recording … '+recordingSeconds+'s':'Aufnahme läuft … '+recordingSeconds+' s'}</p>}
         {recordingStatus==='transcribing'&&<p role="status" aria-live="polite" className="mt-2 text-center text-[11px] font-semibold text-[#8a7100]">{locale==='en'?'Transcribing recording …':'Aufnahme wird transkribiert …'}</p>}
       </div>
-        {selectedFiles.length>0&&<div className="w-full min-w-0"><div ref={thumbListRef} onPointerMove={moveThumbPointer} onPointerUp={endThumbPointer} onPointerCancel={endThumbPointer} className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}}>{selectedFiles.map((file,index)=><div key={file.name+file.lastModified+file.size+index} data-thumb-index={index} draggable onDragStart={e=>beginMouseThumbDrag(e,index)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseThumb(e,index)} onPointerDown={e=>beginThumbPointer(e,index)} onContextMenu={e=>e.preventDefault()} className={'relative size-[68px] min-w-[68px] shrink-0 select-none overflow-visible rounded-xl border-2 bg-white transition '+(activeFileIndex===index?'border-[#ff2e93] shadow-[0_0_0_2px_rgba(255,46,147,.12)]':'border-transparent')}><button type="button" onClick={()=>{if(suppressThumbClick.current){suppressThumbClick.current=false;return;}setActiveFileIndex(activeFileIndex===index?null:index);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveFileIndex(activeFileIndex===index?null:index);}}} aria-label={locale==='en'?'Select media '+(index+1):'Medium '+(index+1)+' auswählen'} className="size-full overflow-hidden rounded-[9px] bg-white">{file.type.startsWith("video/")||/\.(mp4|mov)$/i.test(file.name)?<video src={filePreviewUrls[index]} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover"/>:<img src={filePreviewUrls[index]} alt={file.name} draggable={false} className="pointer-events-none size-full object-cover"/>}<span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">{index+1}</span><span className="absolute left-1 top-1 rounded bg-white/90 p-1 text-black/50"><DotsSixVertical size={12}/></span></button>{activeFileIndex===index&&<button type="button" aria-label={locale==='en'?'Remove image':'Bild entfernen'} onClick={()=>removeSelectedFile(index)} className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full border-2 border-white bg-[#e53935] text-white shadow-md"><Trash size={12} weight="bold"/></button>}</div>)}</div></div>}
+        {(templates.length>0||brands.length>0)&&<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+       {templates.length>0&&<label className="block text-[10px] font-black uppercase tracking-[.12em] text-black/45">Abyss-Layout
+        <select value={selectedTemplateId} onChange={event=>setSelectedTemplateId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">
+         {templates.map(template=><option key={template.id} value={template.id}>{template.set_key==='publisher'?'Publisher':'Editorial'} · {template.name}</option>)}
+        </select>
+        {selectedTemplate&&<span className="mt-1 block text-[10px] font-medium normal-case tracking-normal text-black/40">{selectedTemplate.format} · {Array.isArray((selectedTemplate.document as any)?.layers)?(selectedTemplate.document as any).layers.length:0} Ebenen · wird im Content Studio weiterbearbeitbar geöffnet</span>}
+       </label>}
+       {brands.length>0&&<label className="block text-[10px] font-black uppercase tracking-[.12em] text-black/45">Brand Kit
+        <select value={selectedBrandId} onChange={event=>setSelectedBrandId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">
+         <option value="">Ohne Brand Kit</option>{brands.map(brand=><option key={brand.id} value={brand.id}>{brand.name}</option>)}
+        </select>
+       </label>}
+      </div>}
+      {selectedFiles.length>0&&<div className="w-full min-w-0"><div ref={thumbListRef} onPointerMove={moveThumbPointer} onPointerUp={endThumbPointer} onPointerCancel={endThumbPointer} className="flex w-full min-w-0 gap-2 overflow-x-auto overscroll-x-contain px-1 py-1" style={{touchAction:'pan-y',scrollbarWidth:'thin'}}>{selectedFiles.map((file,index)=><div key={file.name+file.lastModified+file.size+index} data-thumb-index={index} draggable onDragStart={e=>beginMouseThumbDrag(e,index)} onDragOver={e=>e.preventDefault()} onDrop={e=>dropMouseThumb(e,index)} onPointerDown={e=>beginThumbPointer(e,index)} onContextMenu={e=>e.preventDefault()} className={'relative size-[68px] min-w-[68px] shrink-0 select-none overflow-visible rounded-xl border-2 bg-white transition '+(activeFileIndex===index?'border-[#ff2e93] shadow-[0_0_0_2px_rgba(255,46,147,.12)]':'border-transparent')}><button type="button" onClick={()=>{if(suppressThumbClick.current){suppressThumbClick.current=false;return;}setActiveFileIndex(activeFileIndex===index?null:index);}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setActiveFileIndex(activeFileIndex===index?null:index);}}} aria-label={locale==='en'?'Select media '+(index+1):'Medium '+(index+1)+' auswählen'} className="size-full overflow-hidden rounded-[9px] bg-white">{file.type.startsWith("video/")||/\.(mp4|mov)$/i.test(file.name)?<video src={filePreviewUrls[index]} muted playsInline preload="metadata" className="pointer-events-none size-full object-cover"/>:<img src={filePreviewUrls[index]} alt={file.name} draggable={false} className="pointer-events-none size-full object-cover"/>}<span className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white">{index+1}</span><span className="absolute left-1 top-1 rounded bg-white/90 p-1 text-black/50"><DotsSixVertical size={12}/></span></button>{activeFileIndex===index&&<button type="button" aria-label={locale==='en'?'Remove image':'Bild entfernen'} onClick={()=>removeSelectedFile(index)} className="absolute -right-2 -top-2 z-10 grid size-6 place-items-center rounded-full border-2 border-white bg-[#e53935] text-white shadow-md"><Trash size={12} weight="bold"/></button>}</div>)}</div></div>}
       <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mp4,.mov" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]),videos=files.filter(file=>file.type.startsWith("video/")||/\.(mp4|mov)$/i.test(file.name));if(videos.length){if(videos.length!==1||files.length!==1||selectedFiles.length){setMicError("startFailed");setMicErrorMessage(locale==="en"?"Choose either one video or up to ten photos.":"Bitte entweder ein Video oder bis zu zehn Fotos auswählen.");event.target.value="";return;}setSelectedFiles([videos[0]]);}else if(selectedFiles.some(file=>file.type.startsWith("video/"))){setMicError("startFailed");setMicErrorMessage(locale==="en"?"A video cannot be combined with photos.":"Ein Video kann nicht mit Fotos kombiniert werden.");}else setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
