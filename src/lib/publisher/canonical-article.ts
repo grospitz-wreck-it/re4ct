@@ -43,6 +43,9 @@ export type PublisherFieldMap = Partial<Record<keyof Omit<CanonicalArticle,'sche
   imageCreditLine?: string|string[];
   imageCopyright?: string|string[];
   imageRightsUsageTerms?: string|string[];
+  copyright?: string|string[];
+  rightsUsageTerms?: string|string[];
+  attributionRequired?: string|string[];
 };
 const DEFAULT_PATHS: PublisherFieldMap = {
   headline:['headline','title','name','item.title','article.title','newsItem.headline','headLine'],
@@ -65,7 +68,10 @@ const DEFAULT_PATHS: PublisherFieldMap = {
   imagePhotographer:['creator','photographer','byline','artist'],
   imageCreditLine:['creditText','creditLine','credit'],
   imageCopyright:['copyrightNotice','copyright','rights'],
-  imageRightsUsageTerms:['acquireLicensePage','usageTerms','rightsUsageTerms','license']
+  imageRightsUsageTerms:['acquireLicensePage','usageTerms','rightsUsageTerms','license'],
+  copyright:['copyrightNotice','copyright','rights'],
+  rightsUsageTerms:['usageTerms','rightsUsageTerms','license'],
+  attributionRequired:['attributionRequired','creditRequired']
 };
 const text = (value: unknown): string|null => {
   if(typeof value==='string') return value.trim()||null;
@@ -73,7 +79,7 @@ const text = (value: unknown): string|null => {
   if(Array.isArray(value)) return value.map(text).filter(Boolean).join(', ')||null;
   if(value&&typeof value==='object') {
     const v=value as Record<string,unknown>;
-    return text(v.name??v['#text']??v.value??v['@value']);
+    return text(v.name??v['#text']??v.value??v['@value']??v['@id']);
   }
   return null;
 };
@@ -104,7 +110,7 @@ export function normalizePartnerArticle(raw:unknown,mapping:PublisherFieldMap={}
     const candidate=entry&&typeof entry==='object'?entry:{url:entry};
     const url=text((candidate as Record<string,unknown>).url??(candidate as Record<string,unknown>).contentUrl??(candidate as Record<string,unknown>).src??(candidate as Record<string,unknown>).href);
     if(!url)return null;
-    const get=(key:string)=>text(pathValue(candidate,String(mapping[key as keyof PublisherFieldMap]??DEFAULT_PATHS[key as keyof PublisherFieldMap]??key).split('|')[0]));
+    const get=(key:string)=>{const configured=mapping[key as keyof PublisherFieldMap];const paths=configured===undefined?DEFAULT_PATHS[key as keyof PublisherFieldMap]:configured;for(const path of (Array.isArray(paths)?paths:paths?[paths]:[])){const value=pathValue(candidate,path);if(value!==undefined&&value!==null&&value!=='')return text(value);}return null;};
     return {
       url,
       mimeType:text((candidate as Record<string,unknown>).encodingFormat??(candidate as Record<string,unknown>).type),
