@@ -96,7 +96,15 @@ export async function importMediaWikiArticle(input:string):Promise<WikiImportRes
  const permanentUrl=revisionId?'https://'+host+'/w/index.php?title='+encodeURIComponent(pageTitle.replace(/ /g,'_'))+'&oldid='+encodeURIComponent(revisionId):null;
  const categoryTitles=(Array.isArray(parse.categories)?parse.categories:[]).map(item=>asText(asRecord(item).title)).filter((v):v is string=>Boolean(v)).map(v=>v.replace(/^Category:/,''));
  const externalLinks=(Array.isArray(parse.externallinks)?parse.externallinks:[]).map(item=>asText(item)).filter((v):v is string=>typeof v==='string'&&/^https?:\/\//i.test(v));
- const imageTitles=(Array.isArray(parse.images)?parse.images:[]).map(item=>asText(item)).filter((v):v is string=>Boolean(v)).filter(v=>!v.startsWith('Special:')).slice(0,20);
+ let imageTitles=(Array.isArray(parse.images)?parse.images:[]).map(item=>asText(item)).filter((v):v is string=>Boolean(v)).filter(v=>!v.startsWith('Special:')).slice(0,20);
+ // Wikinews may expose lead/template images inconsistently through action=parse.
+ // Query the page's linked files independently and merge both result sets.
+ try{
+  const linked=await mediaWikiApi(host,{action:'query',prop:'images',titles:pageTitle,imlimit:'max',format:'json',formatversion:'2'});
+  const linkedPage=asRecord((asRecord(linked.query).pages as unknown[]|undefined)?.[0]);
+  const linkedTitles=(Array.isArray(linkedPage.images)?linkedPage.images:[]).map(item=>asText(asRecord(item).title)||asText(item)).filter((v):v is string=>Boolean(v)).filter(v=>!v.startsWith('Special:'));
+  imageTitles=Array.from(new Set([...imageTitles,...linkedTitles])).slice(0,40);
+ }catch{/* Keep parse.images results if the secondary lookup is unavailable. */}
  let images:CanonicalImage[]=[];
  if(imageTitles.length){
   try{

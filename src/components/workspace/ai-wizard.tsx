@@ -100,7 +100,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    const data=await response.json().catch(()=>({error:'Ungültige Serverantwort.'}));
    if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Der Wiki-Artikel konnte nicht importiert werden.');
    const article=data.article as WikiArticle;
-   const image=article.images.find(item=>/^https:\/\/upload\.wikimedia\.org\//i.test(item.url)&&(item.width||0)>=300&&(item.height||0)>=160);
+   const image=article.images.find(item=>/^https:\/\/upload\.wikimedia\.org\//i.test(item.url));
    let imageNote='';
    if(image){
     try{
