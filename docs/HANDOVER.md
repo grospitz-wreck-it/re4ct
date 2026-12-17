@@ -1,3 +1,12 @@
+## 2026-12-17 – Produktionsstand Publisher-Templates
+
+- Vercel Production Build für `d67eb2a` ist `READY`; Aliase `re4ct.app` und `re4ct.vercel.app` sind zugeordnet.
+- Supabase-Migration `brandbook_owner_admin_only` wurde angewendet und die `save_brand_kit`-Funktion per `pg_get_functiondef` verifiziert: nur Owner/Admin.
+- Supabase-Migration `brand_assets_storage` wurde angewendet. Bucket `brand-assets` ist öffentlich lesbar, Upload-Limit 5 MB, MIME-Typen PNG/JPEG/WebP. Storage-RLS-Policies für INSERT/UPDATE/DELETE sind vorhanden und auf Owner/Admin der Brand-Workspace-Zuordnung begrenzt.
+- Logo-Upload im Brandbook ist implementiert; nach dem Upload muss das Brand Kit gespeichert werden. Build ist erfolgreich; ein echter Upload mit Owner- und Editor-Konto wurde noch nicht manuell durchgespielt.
+
+---
+
 ## 2026-12-17 – Brandbook-Logo-Upload
 
 - Brandbook unterstützt Logo-Datei-Upload (PNG/JPEG/WebP, max. 5 MB) in den öffentlichen `brand-assets`-Bucket. Schreibrechte sind per Storage-RLS auf Owner/Admin des zugehörigen Workspace begrenzt; öffentliche Leserechte sind für Logo-Verwendung in Content-Exporten erforderlich.
