@@ -2229,3 +2229,9 @@
 - Ursache: Die Workspace-Layoutseite übergab noch die in Paket 3 ergänzten Template-/Brand-Props an den Wizard, obwohl dieser bewusst auf den Stand vor Paket 3 zurückgesetzt wurde. Zusätzlich fehlten in der neuen API-Route zwei explizite TypeScript-Typen.
 - Korrektur: Workspace-Layout ebenfalls auf den Stand vor Paket 3 zurücksetzen; Formatwerte in der API-Route explizit als `Format` typisieren und den Ergebnis-Callback annotieren.
 - Der erneute Build steht aus.
+
+
+### Ergänzung zur Format-Anpassung
+
+- Die aktuelle Brand-Auswahl des Content Editors wird jetzt bei jeder KI-Anpassung mitgesendet und serverseitig gegen den Workspace geprüft. Dadurch wird auch eine noch nicht gespeicherte Markenänderung berücksichtigt.
+- Auch der Button zur empfohlenen Formatwahl löst dieselbe KI-Anpassung aus wie die Format-Trommel; es gibt keinen zweiten, direkten Formatwechselpfad mehr.

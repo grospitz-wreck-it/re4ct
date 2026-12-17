@@ -40,9 +40,11 @@ export async function POST(request:Request){
   const {data:assets,error}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',piece.id).in('id',mediaIds);
   if(error||(assets||[]).length!==mediaIds.length)return NextResponse.json({error:'Ein Bild gehört nicht zu diesem Entwurf.'},{status:400});
  }
+ const requestedBrandId=typeof body.brandId==='string'?body.brandId:piece.brand_id;
  let brand:any=null;
- if(piece.brand_id){
-  const {data}=await supabase.from('brands').select('name,primary_color,secondary_color,accent_color,background_color,heading_font,body_font').eq('id',piece.brand_id).eq('workspace_id',membership.workspace_id).maybeSingle();
+ if(requestedBrandId){
+  const {data,error}=await supabase.from('brands').select('name,primary_color,secondary_color,accent_color,background_color,heading_font,body_font').eq('id',requestedBrandId).eq('workspace_id',membership.workspace_id).maybeSingle();
+  if(error||!data)return NextResponse.json({error:'Die ausgewählte Marke gehört nicht zu diesem Workspace.'},{status:400});
   brand=data;
  }
  const safeLayers=body.layers.map((layer:any)=>({
