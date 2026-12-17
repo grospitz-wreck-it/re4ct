@@ -90,7 +90,19 @@ function normalizeLayer(value: unknown): TemplateDocumentLayer | null {
   if (!isRecord(value) || typeof value.id !== 'string') return null;
   if (!['text', 'shape', 'image', 'sticker', 'cta', 'pixelate'].includes(String(value.type))) return null;
 
-  const fieldKey = resolveTemplateFieldId(value.fieldKey, { scope: 'canvas', layerId: value.id });
+  const legacyLayerField: Record<string, string> = {
+    headline: 'hook',
+    title: 'hook',
+    eyebrow: 'eyebrow',
+    subline: 'subline',
+    quote: 'quote',
+    attribution: 'attribution',
+    cta: 'cta',
+    credit: 'photo_credit',
+    'photo-credit': 'photo_credit',
+  };
+  const rawFieldKey = value.fieldKey ?? (value.type === 'text' ? legacyLayerField[value.id] : undefined);
+  const fieldKey = resolveTemplateFieldId(rawFieldKey, { scope: 'canvas', layerId: value.id });
   const { fieldKey: _legacyFieldKey, ...rest } = value;
   return {
     ...rest,

@@ -1,3 +1,14 @@
+## 2026-12-17 – Abyss auf das gemeinsame Template-Dokumentmodell umgestellt (Paket 2)
+
+- `src/lib/templates/document-schema.ts`: Legacy-Layer ohne fieldKey werden anhand stabiler Layer-IDs semantisch normalisiert: headline/title → hook, eyebrow → eyebrow, subline → subline, quote → quote, attribution → attribution, cta → cta, credit/photo-credit → photo_credit. Vorhandene explizite Feldbindungen haben Vorrang. Dadurch wird der frühere Quote→caption-Fehler vermieden.
+- `src/components/admin/abyss-template-editor.tsx`: Abyss lädt Datenbankdokumente über `normalizeTemplateDocument` in den Editor-Zustand und speichert sie als Schema-Version 1 mit `canvas`, `format`, `content`, `brand` und semantischen Layer-Bindungen. Bestehende Layer-Erweiterungen wie Verläufe, Fade, Deckkraft, Formen, Font-Rollen und Bildrollen bleiben erhalten.
+- Feld-Auswahl zeigt nur Canvas-Felder; Social-Post-Felder (`post_caption`, `hashtags`) können nicht versehentlich als Motivtext-Layer gebunden werden.
+- Workspace- und Social-Account-Zuweisungen sind von langen Checkboxlisten auf Suchfelder mit maximal acht Treffern und ausgewählten, entfernbaren Chips umgestellt. Die Optionen kommen weiterhin dynamisch aus der Datenbank; es gibt keine manuell gepflegten Kundenlisten.
+- `src/app/[locale]/abyss/template-actions.ts`: Serverseitige Normalisierung und Schema-Validierung vor dem Speichern; Dokumentformat und Canvas-Abmessungen werden verbindlich aus der gewählten Formatdefinition gesetzt.
+- Datenbankprüfung vor der Umstellung: zehn veröffentlichte Vorlagen, fünf Editorial und fünf Publisher. Alle hatten Legacy-Wurzelkeys `version,width,height,layers`; Layer-Eigenschaften umfassten insbesondere Farbrollen, Hintergrundrollen, Font-Rollen, Deckkraft, Formen sowie Bildrollen. Keine DB-Migration erforderlich.
+- Build/Deployment: Prüfung nach Commit folgt. Kein lokaler Repository-Checkout, daher keine lokalen Tests oder Browser-Abnahme. Bestehende DB-Zeilen werden beim Laden normalisiert; die persistente Umstellung auf Schema-Version 1 erfolgt erst beim nächsten bewussten Speichern einer Vorlage, nicht durch automatische Massenmigration.
+- Nächster Schritt: Produktionsbuild/TypeScript prüfen, anschließend im Abyss je eine Editorial- und Publisher-Vorlage öffnen, prüfen und speichern; danach Paket 3 (Wizard lädt veröffentlichte, passend zugewiesene Abyss-Vorlagen dynamisch).
+
 ## 2026-12-17 – Template-Dokumentfundament (Paket 1)
 
 - Feldkatalog in src/lib/templates/content-fields.ts als verbindlicher semantischer Vertrag erweitert: Canvas-Felder (hook, eyebrow, subline, visual_body, quote, attribution, cta, photo_credit) sind von Post-Feldern (post_caption, hashtags) getrennt. Labels bleiben reine Darstellung und sind nicht Teil der KI-/Dokument-IDs.
