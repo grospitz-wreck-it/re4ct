@@ -1818,3 +1818,14 @@
 - Kein Datenbank-Schemawechsel, keine neue Dependency.
 - Vercel-Build `dpl_2gB1a8zM7LBAp1zQWFaY2SWvDYw1` für Commit `283d527` scheiterte zunächst an einem überzähligen JSX-Schließzeichen; Folgecommit `a6e4374` korrigierte das. Der Build für `a6e4374` kompilierte erfolgreich, TypeScript meldete danach den fehlenden `Newspaper`-Iconimport. Im Folgecommit `fe55200` ergänzt. Production-Deployment `dpl_FikqCMvbdeAVZMX1AxQad2SpbELD` ist **READY**: Next.js 16.5.1/Turbopack, Compile erfolgreich, TypeScript erfolgreich, Build-Ausgabe nach 19 s erstellt. Neue Route `/api/publisher/import-wiki/image` wird dynamisch gebaut. Aliase `re4ct.app` und `re4ct.vercel.app` aktualisiert. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben. Kein lokaler Checkout/Build verfügbar.
 - Einschränkung: Es wird zunächst ein erstes geeignetes Bild automatisch angehängt. Eine spätere Auswahl mehrerer Bilder ist bewusst nicht Teil dieses schlanken Imports.
+
+
+## 2026-12-17 – Wikimedia-Bildimport: MIME-Erkennung korrigiert
+
+- Ursache des fehlenden Bildanhangs: Die MediaWiki-API-Abfrage forderte `mime` nicht an. Damit blieb `CanonicalImage.mimeType` leer und der Wizard fand kein passendes JPEG/PNG/WebP-Bild, obwohl Bilddateien vorhanden waren.
+- `src/lib/publisher/mediawiki.ts`: `iiprop` fordert jetzt explizit `mime` an und `iiurlwidth=1600` erzeugt eine handhabbare Vorschau. Importiert wird bevorzugt `thumburl` mit `thumbmime` und Thumbnail-Maßen; Original-URL/MIME/Abmessungen sind Fallback. Das ermöglicht auch die Verwendung von Wikimedia-Thumbnails, wenn die Originaldatei z. B. SVG ist.
+- `src/components/workspace/ai-wizard.tsx`: Wenn bereits 10 Anhänge vorhanden sind, wird das Bild nicht mehr stillschweigend verworfen, sondern der Importhinweis erklärt die Grenze.
+- Keine neue Dependency, keine Migration und keine Änderung am Medienupload-Endpunkt. Bilddateien laufen weiter durch den vorhandenen Upload und werden als Canvas-Bildelement gespeichert.
+- Code-Commit: `63ad8399820220bbcfe387c5f3c67252111c4abe`.
+- Vercel Production-Deployment `dpl_DpLbV3mQoFsfZNZHZmerFvXnBM74` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (5,4 s), 45/45 statische Seiten generiert. Production-Deployment ist dem Commit `63ad839` zugeordnet. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
+- Kein lokaler Build und kein authentifizierter End-to-End-Import mit einem konkreten Artikelkonto durchgeführt. Technische Ursache im Code behoben; nächster Praxistest: einen Wikinews-Artikel mit Bild importieren und prüfen, dass das Thumbnail als Anhang erscheint und nach „Erstellen“ im Studio-Canvas liegt.
