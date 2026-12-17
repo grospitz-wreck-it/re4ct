@@ -5,8 +5,8 @@
 - Neues gemeinsames Schema in src/lib/templates/document-schema.ts: kanonischer Dokumentvertrag, Formatdimensionen, Brand-Farb-/Font-/Bildrollen, Layer-Typen, Legacy-Normalisierung, Dokumenterzeugung und Laufzeitvalidierung. Unbekannte Root-Erweiterungen bleiben bei der Normalisierung erhalten.
 - CanvasLayer im Workspace-Canvas kennt jetzt den erweiterten Feldkatalog sowie semantische Farb-, Hintergrund-, Font- und Bildrollen. Bestehende lokale Darstellungswerte bleiben weiterhin verfügbar.
 - Keine Datenbankmigration und keine neue Dependency. Die neuen Normalisierungsfunktionen sind zunächst Infrastruktur; Wizard, Abyss-Persistenz und Content-Studio-Ladepfade werden erst in den folgenden Paketen schrittweise auf den Vertrag umgestellt.
-- Prüfstatus: Kein lokaler Repository-Checkout verfügbar; daher wurden in dieser Session noch kein lokaler Typecheck, Lint oder Build ausgeführt. Vor Merge/Deployment ist ein vollständiger CI-/Vercel-Build erforderlich. Handover-Eintrag dokumentiert den Codeumfang und diese Einschränkung.
-- Nächster Schritt: Typkompatibilität im Repository prüfen und Paket 1 mit Typecheck/Build verifizieren; danach Paket 2 (Abyss-Dokumentmodell und Editor auf die gemeinsame Schema-API umstellen).
+- Build/Typecheck: Vercel Production Deployment dpl_33TnsRFK3sipAmk4CCD9EaKRe1PS für Commit 542e175bf725c62108687ce6075fbe7d7b1ea679 ist READY; Next.js 16.5.1/Turbopack, Compile erfolgreich, TypeScript in 8,0 s erfolgreich, 47/47 statische Seiten generiert. Aliase re4ct.app und re4ct.vercel.app aktualisiert. Nicht blockierende npm-Warnungen zu cache-dir und install-scripts. Kein lokaler Checkout; npm run lint wurde deshalb nicht separat ausgeführt. Keine manuellen UI-/Runtime-Tests.
+- Nächster Schritt: Paket 2 – Abyss-Dokumentmodell und Editor schrittweise auf die gemeinsame Schema-API umstellen; dabei aktuelle DB-Dokumente vor jeder Persistenzänderung mit Fixtures gegen die Legacy-Normalisierung prüfen.
 
 ## 2026-12-17 – Logo-Upload-RLS und Format-Wheel korrigiert
 
