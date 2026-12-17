@@ -2203,3 +2203,10 @@
 
 - Erster Production-Build für Commit 2bc2e80: Next.js-Compile erfolgreich; TypeScript meldete TS2367 in runtime.ts, weil nach dem vorherigen Filter `visible === false` ein erneuter Vergleich `visible !== false` typseitig unmöglich war.
 - Korrektur: sichtbare Layer werden nach dem Filter explizit mit `visible: true` in das Content-Studio-Modell überführt. Neuer Production-Build folgt.
+
+### Paket 4 – erfolgreicher Production-Build
+
+- Implementierungs-Commit: 2bc2e806d3965e34abecf59774c850431613aee6. Erster Build kompilierte erfolgreich, stoppte aber bei TS2367 in runtime.ts; der Sichtbarkeitswert wurde im Fix-Commit 44e27172066d1dd68c7ef1d3c829fde502fff585 korrekt auf true normalisiert.
+- Vercel Production Deployment dpl_2jQoN78DavbN5EgQWuSZWaDgLrbQ: **READY**. Aliase re4ct.app und re4ct.vercel.app aktualisiert.
+- Next.js 16.5.1 / Turbopack: Compile erfolgreich, TypeScript erfolgreich. Keine Datenbankmigration oder Dependency-Ergänzung.
+- Noch offen: manuelle Browser-QA der vier Zielformate, langer Hook/Subline, Foto-Fokuspunkt in Preview und Export sowie die automatische Überlappungsprüfung. Die Überlappungshinweise werden aktuell im Canvas-Dokument gespeichert; eine eigenständige Warnoberfläche ist noch nicht Teil dieses Pakets. Der Adapter arbeitet mit geometrischen und textlängenbasierten Heuristiken, nicht mit Browser-Textmessung.
