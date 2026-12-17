@@ -384,11 +384,11 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
       {canImportWiki&&articleMode&&<div className="block">
        <label htmlFor="ai-wizard-source" className="sr-only">MediaWiki-Quelle</label>
        <div className="flex h-12 overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717] transition focus-within:-translate-y-0.5 focus-within:shadow-[4px_4px_0_#171717]">
-        <input id="ai-wizard-source" type="url" inputMode="url" autoComplete="url" value={sourceInput} onChange={event=>{setSourceInput(event.target.value);setWikiArticle(null);setWikiError(null);if(error||result)reset();}} placeholder="Artikel-URL einfügen …" className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm font-medium outline-none ring-0 placeholder:text-black/35 focus:outline-none focus:ring-0"/>
+        <input id="ai-wizard-source" type="url" inputMode="url" autoComplete="url" value={sourceInput} onChange={event=>{setSourceInput(event.target.value);setWikiError(null);if(error||result)reset();}} placeholder="Artikel-URL einfügen …" className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm font-medium outline-none ring-0 placeholder:text-black/35 focus:outline-none focus:ring-0"/>
         <button type="button" onClick={importWikiSource} disabled={wikiLoading||!sourceInput.trim()} aria-label={wikiLoading?'Artikel wird importiert':'Artikel importieren'} title={wikiLoading?'Artikel wird importiert':'Artikel importieren'} className="flex h-full w-12 shrink-0 items-center justify-center border-l-2 border-[#171717] bg-[#ffe500] text-[#171717] transition hover:bg-[#ffdc00] active:translate-y-0.5 disabled:cursor-wait disabled:opacity-70">{wikiLoading?<ArrowClockwise size={20} className="animate-spin"/>:<GearSix size={20} weight="bold"/>}</button>
        </div>
        {wikiError&&<p role="alert" className="mt-2 text-xs font-semibold text-[#a3332d]">{wikiError}</p>}
-      </div>}}
+      </div>}
       <div className="block">
        <div className="mb-2 flex items-center justify-between gap-3">
         <span className="text-[10px] font-black uppercase tracking-[.15em] text-black/40">{dictationStage==='briefing'?(locale==='en'?'Post':'Dein Post'):(locale==='en'?'Image description':'Bildbeschreibung')}</span>
