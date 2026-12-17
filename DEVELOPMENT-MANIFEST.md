@@ -1131,3 +1131,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Zur Laufzeit werden Rollen aus dem Brand Kit des Ziel-Workspaces aufgelöst. Dadurch synchronisieren spätere Brandbook-Änderungen ohne manuelle Template-Neuanlage.
 - Zuweisungen können global, nach Plattformrolle, Social-Account-Typ, Workspace/Kunde oder einzelnem Social Account erfolgen. Spezifische Zuweisungen müssen bei der späteren Auflösung Vorrang vor allgemeineren Zuweisungen haben.
 - Duplikate übernehmen Ebenen und Zuweisungen als Ausgangspunkt, starten jedoch immer als Entwurf; das Original bleibt unverändert.
+
+
+## 2.8 Bestehende Content-Studio-Vorlagen sind zentraler Ausgangsbestand
+
+- Die zehn bereits im Content Studio definierten Vorlagen sind der kanonische Startbestand für Abyss: fünf Editorial- und fünf Publisher-Vorlagen.
+- Änderungen an zentral verwalteten Vorlagen sollen künftig in Content Studio genutzt werden; keine parallelen, unabhängigen Kopien der Layoutdefinitionen pflegen.
+- Bestehende Ebenen und semantische Rollen sind bei der Übernahme zu erhalten; Publisher-Logo-Platzhalter referenzieren das Brand-Logo des jeweiligen Workspaces.
