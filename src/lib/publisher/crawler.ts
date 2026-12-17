@@ -46,7 +46,7 @@ async function requestPublic(input:string,domain:string,limit=1024*1024):Promise
  throw new Error('Zu viele Weiterleitungen.');
 }
 function robotsAllows(robots:string,path:string){
- const lines=robots.split(/\\r?\\n/);let active=false;const rules:{allow:boolean;path:string}[]=[];
+ const lines=robots.split(/\r?\n/);let active=false;const rules:{allow:boolean;path:string}[]=[];
  for(const raw of lines){const line=raw.split('#')[0].trim();if(!line)continue;const i=line.indexOf(':');if(i<0)continue;const key=line.slice(0,i).trim().toLowerCase();const value=line.slice(i+1).trim();
   if(key==='user-agent'){active=value==='*'||value.toLowerCase().includes('re4ct');continue;}
   if(active&&(key==='disallow'||key==='allow')&&value)rules.push({allow:key==='allow',path:value});
@@ -55,8 +55,8 @@ function robotsAllows(robots:string,path:string){
  return matching.length===0||matching[0].allow;
 }
 function extractText(html:string){
- const title=html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]?.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').trim().slice(0,300)||null;
- const text=html.replace(/<(script|style|noscript|svg)[^>]*>[\\s\\S]*?<\\/\\1>/gi,' ').replace(/<(br|\\/p|\\/div|\\/h[1-6]|\\/li)[^>]*>/gi,'\\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/[\\t ]+/g,' ').replace(/\\n\\s*/g,'\\n').trim();
+ const title=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').trim().slice(0,300)||null;
+ const text=html.replace(/<(script|style|noscript|svg)[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<(br|\/p|\/div|\/h[1-6]|\/li)[^>]*>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/[\t ]+/g,' ').replace(/\n\s*/g,'\n').trim();
  return {title,excerpt:text.slice(0,6000)};
 }
 export async function inspectAndCrawl(websiteUrl:string,domain:string,token:string){
@@ -67,11 +67,11 @@ export async function inspectAndCrawl(websiteUrl:string,domain:string,token:stri
  const robotsOk=robotsResponse.status===404||robotsResponse.status===410||robotsResponse.status===200;
  if(!robotsOk)throw new Error('robots.txt antwortet mit HTTP '+robotsResponse.status+'. Aus Sicherheitsgründen wird nicht gecrawlt.');
  const robots=robotsResponse.status===200?robotsResponse.body:'';
- const sitemapLine=robots.split(/\\r?\\n/).find(line=>/^\\s*sitemap\\s*:/i.test(line));
+ const sitemapLine=robots.split(/\r?\n/).find(line=>/^\s*sitemap\s*:/i.test(line));
  const sitemapUrl=sitemapLine?sitemapLine.split(':').slice(1).join(':').trim():new URL('/sitemap.xml',root).toString();
  const sitemapResponse=await requestPublic(sitemapUrl,domain,512*1024);
- const sitemapOk=sitemapResponse.status===200&&/xml|text\\//i.test(String(sitemapResponse.headers['content-type']||''));
- const locations=sitemapOk?[...sitemapResponse.body.matchAll(/<loc>\\s*([^<]+?)\\s*<\\/loc>/gi)].map(match=>match[1].trim()).slice(0,20):[];
+ const sitemapOk=sitemapResponse.status===200&&/xml|text\//i.test(String(sitemapResponse.headers['content-type']||''));
+ const locations=sitemapOk?[...sitemapResponse.body.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(match=>match[1].trim()).slice(0,20):[];
  const candidateUrls=[...new Set([root.toString(),...locations])].filter(value=>{try{const u=new URL(value);return u.protocol==='https:'&&allowedHost(u.hostname,domain);}catch{return false;}});
  const crawlReady=verified&&robotsOk&&(!robots||robotsAllows(robots,'/'));
  const pages:{url:string;status:number;title:string|null;excerpt:string}[]=[];
