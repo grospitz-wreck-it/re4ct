@@ -1849,3 +1849,13 @@
 - Code-Commit: `5e7c6229a84144d2f1a28e54e26eef21b3103afb` („Fix Wikinews image discovery fallback“).
 - Production-Deployment `dpl_AUtyXxiztwgK8ZbctBpDwKg8VNb9` wurde gestartet; Status beim Schreiben dieses Eintrags noch BUILDING. Kein lokaler Build und kein authentifizierter End-to-End-Test mit dem konkreten Nutzerkonto möglich.
 - Nächster Praxistest nach READY: genau den oben genannten Artikel erneut importieren. Wenn weiterhin keine Miniatur erscheint, den API-Response des authentifizierten Import-Endpunkts mit Bildtitelanzahl und Bildauflösung diagnostizieren; nicht erneut nur MIME-/Frontendfilter ändern.
+
+
+## 2026-12-17 – Wikinews-Bildsuche: Seitentitel für zweite API-Abfrage korrigiert
+
+- Nutzer meldet weiterhin keinen Bildanhang; im Fortschritt wird deshalb auch kein Medienupload angezeigt. Das bestätigt, dass `selectedFiles` leer bleibt und der Fehler vor dem Upload liegt.
+- Das vom Nutzer angegebene Bild ist `File:Sébastien Lecornu, April 2025.jpg` auf Wikimedia Commons; die Commons-Dateiseite ist öffentlich auffindbar. Die MediaWiki-Datei enthält JPEG-Metadaten und eine Vorschau.
+- In `src/lib/publisher/mediawiki.ts` wurde die zweite `prop=images`-Abfrage bislang mit `pageTitle` (aus `parse.displaytitle`) statt mit dem ursprünglichen API-Seitentitel `title` ausgeführt. `displaytitle` ist ein Präsentationsfeld und nicht als API-Schlüssel geeignet. Abfrage korrigiert auf `titles:title`.
+- Code-Commit: `b939cab0df9f1469100237597e5d307cb3e6bdda`. Vercel-Buildstatus zum Zeitpunkt der Übergabe noch nicht geprüft. Kein lokaler Build und kein authentifizierter End-to-End-Test.
+- Fortschrittsanzeige: Der Schritt „Medien hochladen“ wird nur gesetzt, wenn `selectedFiles.length > 0`. Dass er beim Nutzer fehlt, ist Folge des fehlenden Anhanges, kein eigenständiger Upload-Fehler.
+- Nächster Schritt: Deployment prüfen und den konkreten Artikel erneut importieren. Falls Bild weiter fehlt, Import-Endpunkt um Diagnosewerte (gefundenen Dateititel, Bildinfo-Seitenanzahl, URL/MIME) ergänzen und mit dem Nutzerkonto testen.
