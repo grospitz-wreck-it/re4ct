@@ -7,7 +7,7 @@ function bounds(layers:LayoutGroupMember[]){const left=Math.min(...layers.map(l=
 export function createLayoutGroup<T extends LayoutGroupMember>(layers:T[],ids:string[],groupId:string):T[]{
  const selected=layers.filter(layer=>ids.includes(layer.id));
  if(selected.length<2)return layers;
- const container=selected.find(layer=>layer.groupRole==='container'||layer.type==='shape'||layer.type==='rect'||layer.type==='image'||(layer.type==='cta'&&typeof (layer as any).background==='string'&&(layer as any).background!=='transparent'));
+ const container=selected.find(layer=>layer.groupRole==='container'||layer.type==='shape'||layer.type==='rect'||layer.type==='image'||(layer.type==='cta'&&!(layer as any).text?.trim()&&typeof (layer as any).background==='string'&&(layer as any).background!=='transparent'));
  const frame=container?{x:container.x,y:container.y,width:Math.max(1,container.width),height:Math.max(1,container.height)}:bounds(selected);
  return layers.map(layer=>{
   if(!ids.includes(layer.id))return layer;

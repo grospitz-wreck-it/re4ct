@@ -2288,3 +2288,10 @@
 - Gruppen speichern jetzt explizit eine Containerrolle (`groupRole: container`) und Inhaltsrollen. Das funktioniert auch dann, wenn eine Template-Fläche im Content Editor als CTA-/Shape-Layer dargestellt wird.
 - Relative Kindkoordinaten werden korrekt ausgehend von der linken oberen Ecke des Containerrahmens in die KI-Zielgeometrie zurückgerechnet. Die KI darf die Containerfläche neu platzieren; Textposition, Textboxgröße und Schriftgröße werden anschließend deterministisch proportional daraus abgeleitet.
 - Technische Korrektur: eingefügte Code-Zeilenumbrüche bereinigt; Template- und Studio-Layer-Typen um Gruppenrollen ergänzt.
+
+
+### Gruppenbearbeitung im Abyss Editor
+
+- Gruppen lassen sich jetzt auch direkt auf der Template-Fläche gemeinsam verschieben und proportional vergrößern/verkleinern. Beim Skalieren werden die Schriftgrößen mit angepasst. Das Verhalten entspricht damit dem Content Editor.
+- Bei normalen CTA-Texten wird nicht versehentlich die Textebene als Container erkannt; Container werden über die explizite Gruppenrolle oder eine echte Shape-Ebene bestimmt.
+- KI-API verwendet die explizite `groupRole: container`-Markierung statt sich auf einen Layer-Typ zu verlassen.
