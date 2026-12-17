@@ -100,7 +100,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    const data=await response.json().catch(()=>({error:'Ungültige Serverantwort.'}));
    if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Der Wiki-Artikel konnte nicht importiert werden.');
    const article=data.article as WikiArticle;
-   const image=article.images.find(item=>/^https:\/\/upload\.wikimedia\.org\//i.test(item.url)&&/^image\/(jpeg|png|webp)$/i.test(item.mimeType||'')&&(item.width||0)>=300&&(item.height||0)>=160);
+   const image=article.images.find(item=>/^https:\/\/upload\.wikimedia\.org\//i.test(item.url)&&(item.width||0)>=300&&(item.height||0)>=160);
    let imageNote='';
    if(image){
     try{
@@ -114,7 +114,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
      if(file.size>10*1024*1024)throw new Error('Bild ist größer als 10 MB.');
      setSelectedFiles(current=>[...current,file]);
      imageNote='\n\nBILDQUELLE: '+image.url+'\nBildnachweis: '+(image.creditLine||image.photographer||'nicht angegeben')+'\nLizenz: '+(image.rightsUsageTerms||article.license||'nicht ermittelt')+'\nBildbeschreibung: '+(image.caption||image.alt||'nicht angegeben');
-    }catch{imageNote='\n\nHINWEIS: Der Artikeltext wurde übernommen; das zugehörige Bild konnte nicht automatisch angehängt werden.';}
+    }catch(imageError){imageNote='\n\nHINWEIS: Das Bild konnte nicht angehängt werden: '+(imageError instanceof Error?imageError.message:'Unbekannter Bildfehler')+'.';}
    }
    const refs=article.sourceReferences.slice(0,12).map((item,index)=>(index+1)+'. '+item.title+': '+item.url).join('\n');
    const sourceText=['QUELLE: '+(article.headline||'Wiki-Artikel'),'URL: '+(article.permanentUrl||article.canonicalUrl||sourceInput),'Autor: '+(article.author||'nicht angegeben'),'Veröffentlicht: '+(article.publishedAt||'unbekannt'),'Lizenz: '+(article.license||'nicht automatisch ermittelt'),'','ARTIKELTEXT:',(article.body||'').slice(0,6500),refs?'\nVERLINKTE QUELLEN:\n'+refs:'',imageNote].join('\n');
