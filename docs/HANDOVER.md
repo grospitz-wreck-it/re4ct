@@ -1,3 +1,13 @@
+## 2026-12-17 – Template-Dokumentfundament (Paket 1)
+
+- Feldkatalog in src/lib/templates/content-fields.ts als verbindlicher semantischer Vertrag erweitert: Canvas-Felder (hook, eyebrow, subline, visual_body, quote, attribution, cta, photo_credit) sind von Post-Feldern (post_caption, hashtags) getrennt. Labels bleiben reine Darstellung und sind nicht Teil der KI-/Dokument-IDs.
+- Bestehende Wizard-Verwendung von TEMPLATE_FIELD_IDS.caption bleibt vorerst kompatibel und zeigt auf visual_body; unscoped historische caption-Daten werden als post_caption interpretiert. Canvas-Layer werden kontextbezogen normalisiert; bekannte Quote-/Attribution-Layer erhalten eigene Feld-IDs.
+- Neues gemeinsames Schema in src/lib/templates/document-schema.ts: kanonischer Dokumentvertrag, Formatdimensionen, Brand-Farb-/Font-/Bildrollen, Layer-Typen, Legacy-Normalisierung, Dokumenterzeugung und Laufzeitvalidierung. Unbekannte Root-Erweiterungen bleiben bei der Normalisierung erhalten.
+- CanvasLayer im Workspace-Canvas kennt jetzt den erweiterten Feldkatalog sowie semantische Farb-, Hintergrund-, Font- und Bildrollen. Bestehende lokale Darstellungswerte bleiben weiterhin verfügbar.
+- Keine Datenbankmigration und keine neue Dependency. Die neuen Normalisierungsfunktionen sind zunächst Infrastruktur; Wizard, Abyss-Persistenz und Content-Studio-Ladepfade werden erst in den folgenden Paketen schrittweise auf den Vertrag umgestellt.
+- Prüfstatus: Kein lokaler Repository-Checkout verfügbar; daher wurden in dieser Session noch kein lokaler Typecheck, Lint oder Build ausgeführt. Vor Merge/Deployment ist ein vollständiger CI-/Vercel-Build erforderlich. Handover-Eintrag dokumentiert den Codeumfang und diese Einschränkung.
+- Nächster Schritt: Typkompatibilität im Repository prüfen und Paket 1 mit Typecheck/Build verifizieren; danach Paket 2 (Abyss-Dokumentmodell und Editor auf die gemeinsame Schema-API umstellen).
+
 ## 2026-12-17 – Logo-Upload-RLS und Format-Wheel korrigiert
 
 - Ursache des Logo-Upload-Fehlers: Die Storage-RLS-Policies verglichen Brand-/Workspace-IDs irrtümlich mit `brands.name` statt mit `storage.objects.name`. Policies auf den tatsächlichen Objektpfad `workspace_id/brand_id/datei` korrigiert; Schreibrechte bleiben auf Workspace-Owner/Admin beschränkt.

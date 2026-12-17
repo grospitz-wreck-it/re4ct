@@ -1,0 +1,181 @@
+import {
+  resolveTemplateFieldId,
+  type TemplateCanvasFieldId,
+  type TemplateContentFieldId,
+} from '@/lib/templates/content-fields';
+
+export const TEMPLATE_DOCUMENT_SCHEMA_VERSION = 1 as const;
+
+export const TEMPLATE_FORMAT_DIMENSIONS = {
+  portrait: { width: 1080, height: 1350 },
+  square: { width: 1080, height: 1080 },
+  landscape: { width: 1920, height: 1080 },
+  story: { width: 1080, height: 1920 },
+} as const;
+
+export type TemplateFormat = keyof typeof TEMPLATE_FORMAT_DIMENSIONS;
+export type TemplateColorRole = 'primary' | 'secondary' | 'accent' | 'background' | 'ink';
+export type TemplateFontRole = 'heading' | 'body';
+export type TemplateImageRole = 'brand_logo' | 'photo' | 'decorative';
+
+export interface TemplateBrandRoles {
+  colors?: Partial<Record<TemplateColorRole, string>>;
+  fonts?: Partial<Record<TemplateFontRole, string>>;
+  logoUrl?: string | null;
+}
+
+export interface TemplateDocumentLayer {
+  id: string;
+  type: 'text' | 'shape' | 'image' | 'sticker' | 'cta' | 'pixelate';
+  name?: string;
+  fieldKey?: TemplateCanvasFieldId;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation?: number;
+  zIndex?: number;
+  visible?: boolean;
+  locked?: boolean;
+  text?: string;
+  fontSize?: number;
+  fontWeight?: number;
+  fontRole?: TemplateFontRole;
+  fontFamily?: string;
+  color?: string;
+  background?: string;
+  colorRole?: TemplateColorRole;
+  backgroundRole?: TemplateColorRole;
+  imageRole?: TemplateImageRole;
+  imageUrl?: string;
+  altText?: string;
+  focalPoint?: { x: number; y: number };
+  [extension: string]: unknown;
+}
+
+/** Canonical template contract shared by the template and content editors. */
+export interface TemplateDocument {
+  schemaVersion: typeof TEMPLATE_DOCUMENT_SCHEMA_VERSION;
+  version: number;
+  format: TemplateFormat;
+  canvas: { width: number; height: number };
+  content: Partial<Record<TemplateContentFieldId, string | string[]>>;
+  layers: TemplateDocumentLayer[];
+  brand: TemplateBrandRoles;
+  extensions?: Record<string, unknown>;
+}
+
+export interface TemplateDocumentValidation {
+  valid: boolean;
+  errors: string[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function finiteNumber(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function detectFormat(width: number, height: number, requested?: unknown): TemplateFormat {
+  if (requested === 'portrait' || requested === 'square' || requested === 'landscape' || requested === 'story') return requested;
+  if (width === 1920 && height === 1080) return 'landscape';
+  if (width === 1080 && height === 1080) return 'square';
+  if (width === 1080 && height === 1920) return 'story';
+  return 'portrait';
+}
+
+function normalizeLayer(value: unknown): TemplateDocumentLayer | null {
+  if (!isRecord(value) || typeof value.id !== 'string') return null;
+  if (!['text', 'shape', 'image', 'sticker', 'cta', 'pixelate'].includes(String(value.type))) return null;
+
+  const fieldKey = resolveTemplateFieldId(value.fieldKey, { scope: 'canvas', layerId: value.id });
+  const { fieldKey: _legacyFieldKey, ...rest } = value;
+  return {
+    ...rest,
+    id: value.id,
+    type: value.type as TemplateDocumentLayer['type'],
+    x: finiteNumber(value.x, 0),
+    y: finiteNumber(value.y, 0),
+    width: finiteNumber(value.width, 0),
+    height: finiteNumber(value.height, 0),
+    ...(fieldKey && fieldKey !== 'post_caption' && fieldKey !== 'hashtags' ? { fieldKey } : {}),
+  } as TemplateDocumentLayer;
+}
+
+/**
+ * Normalize current Abyss v1 and legacy Content Studio documents for runtime
+ * use. Unknown root properties are retained under extensions.
+ */
+export function normalizeTemplateDocument(
+  input: unknown,
+  fallbackFormat: TemplateFormat = 'portrait',
+): TemplateDocument {
+  const source = isRecord(input) ? input : {};
+  const legacyCanvas = isRecord(source.canvas) ? source.canvas : {};
+  const width = finiteNumber(legacyCanvas.width ?? source.width, TEMPLATE_FORMAT_DIMENSIONS[fallbackFormat].width);
+  const height = finiteNumber(legacyCanvas.height ?? source.height, TEMPLATE_FORMAT_DIMENSIONS[fallbackFormat].height);
+  const format = detectFormat(width, height, source.format);
+  const rawLayers = Array.isArray(source.layers) ? source.layers : [];
+  const contentSource = isRecord(source.content) ? source.content : {};
+  const content: Partial<Record<TemplateContentFieldId, string | string[]>> = {};
+
+  for (const [key, value] of Object.entries(contentSource)) {
+    const fieldId = resolveTemplateFieldId(key, { scope: 'post' });
+    if (fieldId && (typeof value === 'string' || (Array.isArray(value) && value.every(item => typeof item === 'string')))) {
+      content[fieldId] = value as string | string[];
+    }
+  }
+
+  const knownRootKeys = new Set(['schemaVersion', 'version', 'format', 'canvas', 'width', 'height', 'content', 'layers', 'brand', 'extensions']);
+  const extensions = {
+    ...(isRecord(source.extensions) ? source.extensions : {}),
+    ...Object.fromEntries(Object.entries(source).filter(([key]) => !knownRootKeys.has(key))),
+  };
+
+  return {
+    schemaVersion: TEMPLATE_DOCUMENT_SCHEMA_VERSION,
+    version: Math.max(1, Math.floor(finiteNumber(source.version, 1))),
+    format,
+    canvas: { width, height },
+    content,
+    layers: rawLayers.map(normalizeLayer).filter((layer): layer is TemplateDocumentLayer => layer !== null),
+    brand: isRecord(source.brand) ? source.brand as TemplateBrandRoles : {},
+    ...(Object.keys(extensions).length ? { extensions } : {}),
+  };
+}
+
+export function createTemplateDocument(format: TemplateFormat = 'portrait'): TemplateDocument {
+  return {
+    schemaVersion: TEMPLATE_DOCUMENT_SCHEMA_VERSION,
+    version: 1,
+    format,
+    canvas: { ...TEMPLATE_FORMAT_DIMENSIONS[format] },
+    content: {},
+    layers: [],
+    brand: {},
+  };
+}
+
+export function validateTemplateDocument(document: TemplateDocument): TemplateDocumentValidation {
+  const errors: string[] = [];
+  if (document.schemaVersion !== TEMPLATE_DOCUMENT_SCHEMA_VERSION) errors.push('Nicht unterstützte Dokument-Schemaversion.');
+  if (!Number.isFinite(document.canvas.width) || document.canvas.width <= 0) errors.push('Canvas-Breite muss größer als 0 sein.');
+  if (!Number.isFinite(document.canvas.height) || document.canvas.height <= 0) errors.push('Canvas-Höhe muss größer als 0 sein.');
+
+  const ids = new Set<string>();
+  for (const layer of document.layers) {
+    if (!layer.id.trim()) errors.push('Jede Ebene benötigt eine ID.');
+    else if (ids.has(layer.id)) errors.push(`Ebenen-ID „${layer.id}“ ist doppelt vorhanden.`);
+    ids.add(layer.id);
+    for (const key of ['x', 'y', 'width', 'height'] as const) {
+      if (!Number.isFinite(layer[key])) errors.push(`Ebene „${layer.id}“ hat einen ungültigen Wert für ${key}.`);
+    }
+    if (layer.fieldKey && !['hook', 'eyebrow', 'subline', 'visual_body', 'quote', 'attribution', 'cta', 'photo_credit'].includes(layer.fieldKey)) {
+      errors.push(`Ebene „${layer.id}“ verweist auf ein Feld, das nicht zum Canvas gehört.`);
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
