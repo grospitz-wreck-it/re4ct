@@ -30,7 +30,7 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
    let url='';
    try{url=asset.storage_provider==='r2'?await createR2ReadUrl(asset.storage_path):(await supabase.storage.from('content-media').createSignedUrl(asset.storage_path,3600)).data?.signedUrl||'';}catch{}
    const element=(piece.canvas_document?.elements||[]).find((el:any)=>el.assetId===asset.id);
-   return {id:asset.id,url,mimeType:asset.mime_type,byteSize:Number(asset.byte_size),width:asset.width,height:asset.height,durationMs:asset.duration_ms||null,scale:element?.scale||1,rotation:element?.rotation||0,x:element?.x||0,y:element?.y||0,adjustments:element?.adjustments};
+   return {id:asset.id,url,mimeType:asset.mime_type,byteSize:Number(asset.byte_size),width:asset.width,height:asset.height,durationMs:asset.duration_ms||null,scale:element?.scale||1,rotation:element?.rotation||0,x:element?.x||0,y:element?.y||0,adjustments:element?.adjustments,focalPoint:element?.focalPoint};
   }));
   if(order.length)initialMedia.sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});
  }

@@ -24,6 +24,11 @@ export interface TemplateBrandRoles {
   logoUrl?: string | null;
 }
 
+export type TemplateLayerAnchor = 'top-left'|'top'|'top-right'|'left'|'center'|'right'|'bottom-left'|'bottom'|'bottom-right';
+export interface TemplateLayerAdaptation {anchor?:TemplateLayerAnchor;scaleMode?:'uniform'|'stretch'|'none';minFontSize?:number;maxFontSize?:number;maxLines?:number}
+export interface TemplateSafeArea {top?:number;right?:number;bottom?:number;left?:number}
+export interface TemplateFormatOverride {safeArea?:TemplateSafeArea;layers?:Record<string,Partial<TemplateDocumentLayer>>}
+
 export interface TemplateDocumentLayer {
   id: string;
   type: 'text' | 'shape' | 'image' | 'sticker' | 'cta' | 'pixelate';
@@ -50,6 +55,7 @@ export interface TemplateDocumentLayer {
   imageUrl?: string;
   altText?: string;
   focalPoint?: { x: number; y: number };
+  adaptation?: TemplateLayerAdaptation;
   [extension: string]: unknown;
 }
 
@@ -62,6 +68,8 @@ export interface TemplateDocument {
   content: Partial<Record<TemplateContentFieldId, string | string[]>>;
   layers: TemplateDocumentLayer[];
   brand: TemplateBrandRoles;
+  safeArea?: Partial<Record<TemplateFormat, TemplateSafeArea>>;
+  formatOverrides?: Partial<Record<TemplateFormat, TemplateFormatOverride>>;
   extensions?: Record<string, unknown>;
 }
 
@@ -140,7 +148,7 @@ export function normalizeTemplateDocument(
     }
   }
 
-  const knownRootKeys = new Set(['schemaVersion', 'version', 'format', 'canvas', 'width', 'height', 'content', 'layers', 'brand', 'extensions']);
+  const knownRootKeys = new Set(['schemaVersion', 'version', 'format', 'canvas', 'width', 'height', 'content', 'layers', 'brand', 'safeArea', 'formatOverrides', 'extensions']);
   const extensions = {
     ...(isRecord(source.extensions) ? source.extensions : {}),
     ...Object.fromEntries(Object.entries(source).filter(([key]) => !knownRootKeys.has(key))),
@@ -154,6 +162,8 @@ export function normalizeTemplateDocument(
     content,
     layers: rawLayers.map(normalizeLayer).filter((layer): layer is TemplateDocumentLayer => layer !== null),
     brand: isRecord(source.brand) ? source.brand as TemplateBrandRoles : {},
+    ...(isRecord(source.safeArea) ? { safeArea: source.safeArea as TemplateDocument['safeArea'] } : {}),
+    ...(isRecord(source.formatOverrides) ? { formatOverrides: source.formatOverrides as TemplateDocument['formatOverrides'] } : {}),
     ...(Object.keys(extensions).length ? { extensions } : {}),
   };
 }

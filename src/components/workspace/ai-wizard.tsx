@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLocale,useTranslations} from 'next-intl';
 import {TEMPLATE_FIELD_IDS} from '@/lib/templates/content-fields';
-import {buildTemplateCanvasLayers} from '@/lib/templates/runtime';
+import {adaptTemplateForFormat} from '@/lib/templates/runtime';
 import type {RuntimeBrand} from '@/lib/templates/runtime';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
@@ -63,6 +63,7 @@ export function AiWizard({canImportWiki=false,templates=[],brands=[]}:{canImport
  const [open,setOpen]=useState(false);
  const [selectedTemplateId,setSelectedTemplateId]=useState(templates[0]?.id||'');
  const [selectedBrandId,setSelectedBrandId]=useState(brands[0]?.id||'');
+ const [selectedFormat,setSelectedFormat]=useState<'portrait'|'square'|'landscape'|'story'>((templates[0]?.format as any)||'portrait');
  const selectedTemplate=templates.find(template=>template.id===selectedTemplateId)||null;
  const selectedBrand=brands.find(brand=>brand.id===selectedBrandId)||null;
  const [wizardExpanded,setWizardExpanded]=useState(false);
@@ -343,13 +344,15 @@ export function AiWizard({canImportWiki=false,templates=[],brands=[]}:{canImport
     const output=generated.output;
     const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
     const formats=['portrait','square','landscape','story'];
-    const format=(selectedTemplate&&['portrait','square','landscape','story'].includes(selectedTemplate.format)?selectedTemplate.format:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
+    const format=(selectedTemplate?selectedFormat:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
     const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
     const [width,height]=dimensions[format];
     elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||width,height:imageData.asset.height||height,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
     const mappedOutput={...design,...output,hook:output.hook||design.headline,eyebrow:output.eyebrow||design.eyebrow,subline:output.subline||design.subline};
-    const layers=(selectedTemplate?buildTemplateCanvasLayers(selectedTemplate.document,mappedOutput,selectedBrand):createDesignLayers(design,output,width)) as any[];
-    const canvasDocument={version:3,format,mode:'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1}:{}),brandId:selectedBrandId||null};
+    const adaptation=selectedTemplate?adaptTemplateForFormat(selectedTemplate.document,mappedOutput,selectedBrand,format):null;
+    const layers=(adaptation?.layers||createDesignLayers(design,output,width)) as any[];
+    if(adaptation&&elements[0])elements[0].focalPoint=adaptation.photoFocalPoint;
+    const canvasDocument={version:3,format,mode:'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1,adaptationWarnings:adaptation?.warnings||[]}:{}),brandId:selectedBrandId||null};
     setProcessingStage('saving');
     setProcessingStage('saving');
    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,brandId:selectedBrandId||null,title:String(output.hook||activePrompt).slice(0,160)||'KI-Entwurf',hook:String(output.hook||'').slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
@@ -363,17 +366,19 @@ export function AiWizard({canImportWiki=false,templates=[],brands=[]}:{canImport
    const output=generated.output;
    const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
    const formats=['portrait','square','landscape','story'];
-   const format=(selectedTemplate&&['portrait','square','landscape','story'].includes(selectedTemplate.format)?selectedTemplate.format:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
+   const format=(selectedTemplate?selectedFormat:formats.includes(String(design.format))?String(design.format):'portrait') as 'portrait'|'square'|'landscape'|'story';
    const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
    const [width,height]=dimensions[format];
    const headline=String(design.headline||output.hook||'').trim().slice(0,52);
    const mappedOutput={...design,...output,hook:output.hook||design.headline,eyebrow:output.eyebrow||design.eyebrow,subline:output.subline||design.subline};
-    const layers=(selectedTemplate?buildTemplateCanvasLayers(selectedTemplate.document,mappedOutput,selectedBrand):createDesignLayers(design,output,width)) as any[];
+    const adaptation=selectedTemplate?adaptTemplateForFormat(selectedTemplate.document,mappedOutput,selectedBrand,format):null;
+    const layers=(adaptation?.layers||createDesignLayers(design,output,width)) as any[];
    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
    for(const element of elements)element.adjustments=adjustments;
-   const canvasDocument={version:3,format,mode:elements.length>1?'carousel':'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1}:{}),brandId:selectedBrandId||null};
+   if(adaptation&&elements[0])elements[0].focalPoint=adaptation.photoFocalPoint;
+   const canvasDocument={version:3,format,mode:elements.length>1?'carousel':'single',width,height,elements,layers,...(selectedTemplate?{templateId:selectedTemplate.id,templateVersion:Number((selectedTemplate.document as any)?.version)||1,adaptationWarnings:adaptation?.warnings||[]}:{}),brandId:selectedBrandId||null};
    const saved=await fetch('/api/ai/draft',{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({id:draft.id,canvasDocument,brandId:selectedBrandId||null,title:headline||'KI-Entwurf',hook:String(output.hook||headline).slice(0,500),caption:String(output.caption||'').slice(0,10000),cta:String(output.cta||'').slice(0,500),hashtags:Array.isArray(output.hashtags)?output.hashtags:[]})});
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
@@ -452,10 +457,15 @@ async function copyResult(){
       </div>
         {(templates.length>0||brands.length>0)&&<div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
        {templates.length>0&&<label className="block text-[10px] font-black uppercase tracking-[.12em] text-black/45">Abyss-Layout
-        <select value={selectedTemplateId} onChange={event=>setSelectedTemplateId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">
+        <select value={selectedTemplateId} onChange={event=>{const next=templates.find(item=>item.id===event.target.value);setSelectedTemplateId(event.target.value);if(next&&['portrait','square','landscape','story'].includes(next.format))setSelectedFormat(next.format as 'portrait'|'square'|'landscape'|'story');}} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">
          {templates.map(template=><option key={template.id} value={template.id}>{template.set_key==='publisher'?'Publisher':'Editorial'} · {template.name}</option>)}
         </select>
         {selectedTemplate&&<span className="mt-1 block text-[10px] font-medium normal-case tracking-normal text-black/40">{selectedTemplate.format} · {Array.isArray((selectedTemplate.document as any)?.layers)?(selectedTemplate.document as any).layers.length:0} Ebenen · wird im Content Studio weiterbearbeitbar geöffnet</span>}
+       </label>}
+       {selectedTemplate&&<label className="block text-[10px] font-black uppercase tracking-[.12em] text-black/45">Zielformat
+        <select value={selectedFormat} onChange={event=>setSelectedFormat(event.target.value as 'portrait'|'square'|'landscape'|'story')} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">
+         <option value="portrait">Hochformat · 4:5</option><option value="square">Quadrat · 1:1</option><option value="landscape">Querformat · 16:9</option><option value="story">Story · 9:16</option>
+        </select><span className="mt-1 block text-[10px] font-medium normal-case tracking-normal text-black/40">Layout, Abstände und Schrift werden automatisch angepasst.</span>
        </label>}
        {brands.length>0&&<label className="block text-[10px] font-black uppercase tracking-[.12em] text-black/45">Brand Kit
         <select value={selectedBrandId} onChange={event=>setSelectedBrandId(event.target.value)} className="mt-1 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-bold text-[#171717] outline-none focus:border-[#ff2e93]">

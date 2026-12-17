@@ -2188,3 +2188,13 @@
 - Next.js 16.5.1 / Turbopack: Compile erfolgreich, TypeScript erfolgreich, 47/47 statische Seiten generiert, Build completed in 13s.
 - Die zwei TypeScript-Fehler aus dem ersten Paket-3-Versuch sind behoben. Die npm-Warnungen zu `cache-dir` und Install-Scripts sind nicht build-blockierend.
 - Weiterhin offen: manuelle Browser-QA mit echtem Workspace/Brand Kit und Foto. Der Build allein bestätigt nicht die visuelle oder funktionale Qualität im eingeloggten Wizard-/Studio-Flow.
+
+## 2026-12-17 – Paket 4: Intelligente Formatadaption
+
+- Gemeinsames Schema um optionale Layer-Anker, Skalierungsmodus, min./max. Schriftgröße und maximale Zeilen erweitert. Root-Dokumente unterstützen formatspezifische Safe Areas und Layer-Overrides; alte Dokumente bleiben durch optionale Felder kompatibel.
+- Neue Runtime-Adaption berechnet die Layer-Geometrie vom Quellformat zum Ziel-Format, erhält Proportionen statt Text/Bildflächen zu verzerren, verankert Elemente an oberen/unteren/linken/rechten bzw. mittigen Positionen und berücksichtigt formatabhängige Safe Areas (Story mit größerem oberen/unteren Abstand).
+- Textgrößen werden anhand der tatsächlichen KI-Ausgabe, der Zielbreite und einer Zeilenschätzung auf die definierte maximale Zeilenzahl reduziert; Min-/Max-Werte und MaxLines können je Ebene konfiguriert werden. Automatische Überlappungsprüfung liefert Warnungen am Canvas-Dokument.
+- Wizard bietet nach der Vorlagenauswahl ein Zielformat-Menü für 4:5, 1:1, 16:9 und 9:16. Die ausgewählte Vorlage wird in das Zielformat adaptiert; Format und Template-ID/Version bleiben im Dokument gespeichert.
+- Foto-Fokuspunkt aus einer Abyss-Fotoebene wird als Focal Point an das Basisbild weitergereicht. Content Studio übernimmt ihn in Vorschau und Export, damit der Bildausschnitt beim Wechsel der Formate nachvollziehbar bleibt.
+- Keine Datenbankmigration und keine neuen Dependencies. Manuelle QA muss insbesondere längere Hooks, Story-Safe-Areas, Querformat, Focal-Point-Crop und absichtliche Textüberlappungen prüfen.
+- Build-Status: noch ausstehend; nach erfolgreichem Production-Build wird dieser Abschnitt aktualisiert. Der Paket-3-Production-Build auf Commit c55e4ec ist READY (Next.js 16.5.1, TypeScript, 47/47 statische Seiten).

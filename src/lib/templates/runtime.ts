@@ -1,90 +1,32 @@
 import { TEMPLATE_CONTENT_FIELD_BY_ID, type TemplateContentFieldId } from '@/lib/templates/content-fields';
-import { normalizeTemplateDocument } from '@/lib/templates/document-schema';
-
-export interface RuntimeBrand {
-  id?: string;
-  primary_color?: string | null;
-  secondary_color?: string | null;
-  accent_color?: string | null;
-  background_color?: string | null;
-  heading_font?: string | null;
-  body_font?: string | null;
-  logo_url?: string | null;
+import { normalizeTemplateDocument, TEMPLATE_FORMAT_DIMENSIONS, type TemplateDocumentLayer, type TemplateFormat, type TemplateLayerAnchor, type TemplateSafeArea } from '@/lib/templates/document-schema';
+export interface RuntimeBrand {id?:string;primary_color?:string|null;secondary_color?:string|null;accent_color?:string|null;background_color?:string|null;heading_font?:string|null;body_font?:string|null;logo_url?:string|null}
+export interface TemplateAdaptationResult {layers:Record<string,unknown>[];warnings:string[];photoFocalPoint:{x:number;y:number};format:TemplateFormat}
+function isHex(value:unknown):value is string{return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)}
+function clamp(value:number,min:number,max:number){return Math.max(min,Math.min(max,value))}
+function inferAnchor(layer:TemplateDocumentLayer):TemplateLayerAnchor{const h=layer.x<34?'left':layer.x>66?'right':'center',v=layer.y<34?'top':layer.y>66?'bottom':'center';if(v==='center')return h;if(h==='center')return v;return (v+'-'+h) as TemplateLayerAnchor}
+function anchorAxes(anchor:TemplateLayerAnchor):{horizontal:'left'|'center'|'right';vertical:'top'|'center'|'bottom'}{const p=anchor.split('-');if(p.length===1){const v=p[0] as 'top'|'bottom'|'left'|'right'|'center';return {horizontal:v==='left'||v==='right'?v:'center',vertical:v==='top'||v==='bottom'?v:'center'}}return {vertical:p[0] as 'top'|'bottom',horizontal:p[1] as 'left'|'right'}}
+function estimateLines(text:string,widthPx:number,fontSize:number):number{const maxChars=Math.max(1,Math.floor(widthPx/Math.max(1,fontSize*.52)));return text.split(/\s+/).reduce((s,w)=>{if(!w)return s;if(s.current===0)return {lines:s.lines,current:w.length};if(s.current+1+w.length<=maxChars)return {lines:s.lines,current:s.current+1+w.length};return {lines:s.lines+1,current:w.length}},{lines:1,current:0}).lines}
+function defaultMaxLines(layer:TemplateDocumentLayer){return layer.fieldKey==='hook'?3:layer.fieldKey==='subline'?4:layer.fieldKey==='cta'?1:layer.fieldKey==='quote'?5:4}
+function safeInsets(format:TemplateFormat,custom?:TemplateSafeArea):Required<TemplateSafeArea>{const d:Record<TemplateFormat,Required<TemplateSafeArea>>={portrait:{top:6,right:6,bottom:6,left:6},square:{top:6,right:6,bottom:6,left:6},landscape:{top:7,right:6,bottom:7,left:6},story:{top:10,right:7,bottom:13,left:7}};const b=d[format];return {top:custom?.top??b.top,right:custom?.right??b.right,bottom:custom?.bottom??b.bottom,left:custom?.left??b.left}}
+function adaptGeometry(layer:TemplateDocumentLayer,source:{width:number;height:number},target:{width:number;height:number},safe:Required<TemplateSafeArea>,actualText:string):TemplateDocumentLayer{
+ const a=layer.adaptation||{},axes=anchorAxes(a.anchor||inferAnchor(layer)),sx=target.width/source.width,sy=target.height/source.height,u=Math.sqrt(sx*sy),mode=a.scaleMode||'uniform',scaleX=mode==='none'?1:mode==='stretch'?sx:u,scaleY=mode==='none'?1:mode==='stretch'?sy:u;
+ const oldW=layer.width/100*source.width,oldH=layer.height/100*source.height,oldL=layer.x/100*source.width-oldW/2,oldT=layer.y/100*source.height-oldH/2,w=oldW*scaleX,h=oldH*scaleY;
+ const sl=target.width*safe.left/100,sr=target.width*safe.right/100,st=target.height*safe.top/100,sb=target.height*safe.bottom/100;
+ const left=axes.horizontal==='left'?sl+Math.max(0,oldL-source.width*.05)*sx:axes.horizontal==='right'?target.width-sr-Math.max(0,source.width-oldL-oldW-source.width*.05)*sx-w:target.width/2+(layer.x/100*source.width-source.width/2)*sx-w/2;
+ const top=axes.vertical==='top'?st+Math.max(0,oldT-source.height*.05)*sy:axes.vertical==='bottom'?target.height-sb-Math.max(0,source.height-oldT-oldH-source.height*.05)*sy-h:target.height/2+(layer.y/100*source.height-source.height/2)*sy-h/2;
+ const boundedL=clamp(left,sl,Math.max(sl,target.width-sr-w)),boundedT=clamp(top,st,Math.max(st,target.height-sb-h));
+ let font=typeof layer.fontSize==='number'?layer.fontSize*u:32;
+ if(layer.type==='text'||layer.type==='cta'){const min=a.minFontSize??Math.max(12,Math.round(font*.58)),max=a.maxFontSize??Math.max(font,layer.fontSize??32);font=clamp(font,min,max);const maxLines=a.maxLines??defaultMaxLines(layer);while(font>min&&estimateLines(actualText,w*.92,font)>maxLines)font=Math.max(min,font-1)}
+ return {...layer,x:clamp((boundedL+w/2)/target.width*100,0,100),y:clamp((boundedT+h/2)/target.height*100,0,100),width:clamp(w/target.width*100,1,100),height:clamp(h/target.height*100,1,100),fontSize:Math.round(font*10)/10}
 }
-
-function isHex(value: unknown): value is string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
+function findOverlaps(layers:TemplateDocumentLayer[]):string[]{const text=layers.filter(l=>l.visible!==false&&(l.type==='text'||(l.type==='cta'&&Boolean(l.fieldKey)))&&Boolean(l.text?.trim())),warnings:string[]=[];for(let i=0;i<text.length;i++)for(let j=i+1;j<text.length;j++){const a=text[i],b=text[j],ow=Math.max(0,Math.min(a.x+a.width/2,b.x+b.width/2)-Math.max(a.x-a.width/2,b.x-b.width/2)),oh=Math.max(0,Math.min(a.y+a.height/2,b.y+b.height/2)-Math.max(a.y-a.height/2,b.y-b.height/2));if(ow*oh>Math.min(a.width*a.height,b.width*b.height)*.2)warnings.push('Textbereiche „'+(a.name||a.fieldKey||a.id)+'“ und „'+(b.name||b.fieldKey||b.id)+'“ überschneiden sich.')}return warnings}
+export function adaptTemplateForFormat(input:unknown,output:Record<string,unknown>,brand:RuntimeBrand|null,targetFormat?:TemplateFormat):TemplateAdaptationResult{
+ const doc=normalizeTemplateDocument(input),format=targetFormat||doc.format,source=doc.canvas,target=TEMPLATE_FORMAT_DIMENSIONS[format],safe=safeInsets(format,doc.safeArea?.[format]),overrides=doc.formatOverrides?.[format]?.layers||{};
+ const adapted=doc.layers.map(layer=>{const merged={...layer,...(overrides[layer.id]||{})} as TemplateDocumentLayer;const field=merged.fieldKey?TEMPLATE_CONTENT_FIELD_BY_ID[merged.fieldKey]:undefined,raw=field?output[field.aiOutputKey]:undefined,actualText=field?(typeof raw==='string'?raw:Array.isArray(raw)?raw.join(' '):''):(merged.text||'');return adaptGeometry(merged,source,target,safe,actualText)});
+ const photo=adapted.find(l=>l.type==='image'&&l.imageRole==='photo'),point=photo?.focalPoint,focal={x:clamp(typeof point?.x==='number'?point.x:.5,0,1),y:clamp(typeof point?.y==='number'?point.y:.5,0,1)};
+ const colors:Record<string,string>={primary:isHex(brand?.primary_color)?brand!.primary_color!:'#ff2e93',secondary:isHex(brand?.secondary_color)?brand!.secondary_color!:'#ffe500',accent:isHex(brand?.accent_color)?brand!.accent_color!:'#e9167b',background:isHex(brand?.background_color)?brand!.background_color!:'#f7f5f0',ink:'#171717'};
+ const layers=adapted.flatMap(layer=>{if(layer.visible===false||(layer.type==='image'&&layer.imageRole==='photo'))return [];const fieldId=layer.fieldKey as TemplateContentFieldId|undefined,field=fieldId?TEMPLATE_CONTENT_FIELD_BY_ID[fieldId]:undefined,raw=field?output[field.aiOutputKey]:undefined,text=field?(typeof raw==='string'?raw:Array.isArray(raw)?raw.join(' '):''):(typeof layer.text==='string'?layer.text:'');let type:string=layer.type;if(layer.type==='shape')type='cta';const imageUrl=typeof layer.imageUrl==='string'&&layer.imageUrl?layer.imageUrl:layer.imageRole==='brand_logo'?brand?.logo_url||'':'';if(type==='image'&&!imageUrl)return [];const color=layer.colorRole?colors[layer.colorRole]:isHex(layer.color)?layer.color:'#171717',background=layer.backgroundRole?colors[layer.backgroundRole]:layer.type==='shape'&&layer.colorRole?colors[layer.colorRole]:isHex(layer.background)?layer.background:'#171717',fontFamily=layer.fontRole==='heading'?brand?.heading_font||layer.fontFamily||'Arial':layer.fontRole==='body'?brand?.body_font||layer.fontFamily||'Arial':layer.fontFamily||brand?.body_font||'Arial';return [{...layer,id:layer.id,type,fieldKey:fieldId,text,x:layer.x,y:layer.y,width:layer.width,height:layer.height,rotation:layer.rotation??0,zIndex:layer.zIndex??1,visible:layer.visible!==false,locked:layer.locked??false,color,background:type==='text'&&!layer.backgroundRole&&!isHex(layer.background)?'transparent':background,fontSize:layer.fontSize??32,fontFamily,fontWeight:layer.fontWeight??800,colorOpacity:typeof layer.colorOpacity==='number'?layer.colorOpacity:100,backgroundOpacity:typeof layer.backgroundOpacity==='number'?layer.backgroundOpacity:(type==='text'&&!layer.backgroundRole?0:100),emoji:typeof layer.emoji==='string'?layer.emoji:'✦',...(type==='image'?{imageUrl,text:''}:{})}]});
+ return {layers,warnings:findOverlaps(adapted),photoFocalPoint:focal,format}
 }
-
-/** Convert the canonical Abyss document into the editable Content Studio layer model. */
-export function buildTemplateCanvasLayers(
-  input: unknown,
-  output: Record<string, unknown>,
-  brand: RuntimeBrand | null,
-): Record<string, unknown>[] {
-  const document = normalizeTemplateDocument(input);
-  const colors: Record<string, string> = {
-    primary: isHex(brand?.primary_color) ? brand!.primary_color! : '#ff2e93',
-    secondary: isHex(brand?.secondary_color) ? brand!.secondary_color! : '#ffe500',
-    accent: isHex(brand?.accent_color) ? brand!.accent_color! : '#e9167b',
-    background: isHex(brand?.background_color) ? brand!.background_color! : '#f7f5f0',
-    ink: '#171717',
-  };
-
-  return document.layers.flatMap((layer) => {
-    if ((layer as { visible?: boolean }).visible === false) return [];
-    // The uploaded post photo is already the base image element in the studio.
-    if (layer.type === 'image' && layer.imageRole === 'photo') return [];
-
-    const fieldId = layer.fieldKey as TemplateContentFieldId | undefined;
-    const field = fieldId ? TEMPLATE_CONTENT_FIELD_BY_ID[fieldId] : undefined;
-    const rawValue = field ? output[field.aiOutputKey] : undefined;
-    const text = field
-      ? (typeof rawValue === 'string' ? rawValue : Array.isArray(rawValue) ? rawValue.join(' ') : '')
-      : (typeof layer.text === 'string' ? layer.text : '');
-
-    let type: string = layer.type;
-    if (layer.type === 'shape') type = 'cta';
-    const imageUrl = typeof layer.imageUrl === 'string' && layer.imageUrl
-      ? layer.imageUrl
-      : layer.imageRole === 'brand_logo' ? brand?.logo_url || '' : '';
-    if (type === 'image' && !imageUrl) return [];
-
-    const color = layer.colorRole ? colors[layer.colorRole] : isHex(layer.color) ? layer.color : '#171717';
-    const background = layer.backgroundRole
-      ? colors[layer.backgroundRole]
-      : layer.type === 'shape' && layer.colorRole
-        ? colors[layer.colorRole]
-        : isHex(layer.background) ? layer.background : '#171717';
-    const fontFamily = layer.fontRole === 'heading'
-      ? brand?.heading_font || layer.fontFamily || 'Arial'
-      : layer.fontRole === 'body'
-        ? brand?.body_font || layer.fontFamily || 'Arial'
-        : layer.fontFamily || brand?.body_font || 'Arial';
-
-    return [{
-      ...layer,
-      id: layer.id,
-      type,
-      fieldKey: fieldId,
-      text,
-      x: layer.x,
-      y: layer.y,
-      width: layer.width,
-      height: layer.height,
-      rotation: layer.rotation ?? 0,
-      zIndex: layer.zIndex ?? 1,
-      visible: layer.visible !== false,
-      locked: layer.locked ?? false,
-      color,
-      background: type === 'text' && !layer.backgroundRole && !isHex(layer.background) ? 'transparent' : background,
-      fontSize: layer.fontSize ?? 32,
-      fontFamily,
-      fontWeight: layer.fontWeight ?? 800,
-      colorOpacity: typeof layer.colorOpacity === 'number' ? layer.colorOpacity : 100,
-      backgroundOpacity: typeof layer.backgroundOpacity === 'number' ? layer.backgroundOpacity : (type === 'text' && !layer.backgroundRole ? 0 : 100),
-      emoji: typeof layer.emoji === 'string' ? layer.emoji : '✦',
-      ...(type === 'image' ? { imageUrl, text: '' } : {}),
-    }];
-  });
-}
+export function buildTemplateCanvasLayers(input:unknown,output:Record<string,unknown>,brand:RuntimeBrand|null){return adaptTemplateForFormat(input,output,brand).layers}
