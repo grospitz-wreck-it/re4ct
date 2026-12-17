@@ -1066,3 +1066,8 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Vorlagen sind unabhängige Content-Designs, nicht im re4ct-App-Look gehalten. Papier-/Tintenfarben bleiben editorial-neutral; Akzentfarbe wird aus der ausgewählten Brand übernommen. Spätere Brand-Presets und Premium-Design-Sets bleiben separate Ausbaustufen.
 - Auswahl erzeugt editierbare Canvas-Layer auf Basis des vorhandenen Canvas-Datenmodells; bestehende Layer werden für die neue Vorlage ersetzt, Bild und Bildanpassungen bleiben erhalten. Undo/Redo bleibt integriert. Die Template-ID wird im Canvas-Dokument gespeichert.
 - Erste Umsetzung ist bewusst auf Einzelbild-Editorial-Layouts ausgelegt. Carousel-spezifische Folgeseiten, dynamische Textvariablen und Brand-Editor folgen separat.
+
+
+## Editorial Draft 1 – Build-Fix (17.12.2026)
+
+- Der erste Vercel-Build von Draft 1 scheiterte beim TypeScript-Check, weil `activeTemplate` in `canvasDocument` vor seiner `useState`-Deklaration referenziert wurde. Die State-Deklaration muss vor der Ableitung des Canvas-Dokuments stehen. Vorlagenlogik und UI bleiben ansonsten unverändert.

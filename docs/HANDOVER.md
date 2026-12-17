@@ -1,3 +1,11 @@
+## 2026-12-17 – Editorial Draft 1: TypeScript-Buildfehler korrigiert
+
+- Vercel-Build von Commit `df084f6` schlug fehl: `activeTemplate` wurde in `canvasDocument` vor seiner Deklaration verwendet (TS2448/TS2454). Deshalb war das Template-UI nicht live.
+- Fix: `activeTemplate`-State an den Anfang der Component-State-Deklarationen verschoben; Vorlagenfunktion und UI unverändert.
+- Neuer Build muss erneut TypeScript und Production-Build bestehen, bevor Live-Status bestätigt wird.
+
+---
+
 ## 2026-12-17 – Content Studio: Editorial Templates Draft 1
 
 - Erste Template-Auswahl im Editor ergänzt: fünf Editorial-Layouts `Titelstory`, `Bild & Text`, `Impact`, `Event-Flag`, `Zitat` mit kleinen visuellen Vorschaubildern.
