@@ -6,7 +6,7 @@ import {createAdminClient} from '@/lib/supabase/admin';
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
 import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
-import {Check,Pause,FacebookLogo,InstagramLogo,LinkedinLogo,TiktokLogo,YoutubeLogo,PinterestLogo,Sparkle} from '@phosphor-icons/react/dist/ssr';
+import {ArrowRight,Check,Pause,FacebookLogo,InstagramLogo,LinkedinLogo,TiktokLogo,YoutubeLogo,PinterestLogo,Sparkle} from '@phosphor-icons/react/dist/ssr';
 
 type Platform={key:string;label:string;Icon:React.ElementType;accountType:string|null};
 const platforms:Platform[]=[
