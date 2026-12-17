@@ -1,3 +1,10 @@
+## 2026-12-17 – Brand-Kit im re4ct-Design und sichtbares Newline korrigiert
+
+- Brand-Kit-Detailseite an das verbindliche re4ct-Design angepasst: kräftige schwarze Konturen, versetzte Comic-Schatten, Signalgelb/Pink als gezielte Akzente und klarere Flächen-/Typografiehierarchie. Formularfelder erhalten stärkere, konsistente Konturen.
+- Einen versehentlich als Text ausgegebenen `\\n`-String vor dem Hauptinhalt entfernt; dadurch verschwindet das sichtbare `\\n` am Seitenanfang.
+- Logo-Upload war bereits vorhanden und bleibt erreichbar: PNG/JPEG/WebP bis 5 MB in Supabase Storage. Nach dem Upload muss weiterhin „Brand Kit speichern“ gedrückt werden, damit die Logo-URL im Brand Kit übernommen wird.
+- Keine Datenbankmigration und keine neue Dependency.
+
 ## 2026-12-17 – Template-Sets, Preview und Canvas-Gesten (Build-Korrektur)
 
 - Editorial und Publisher sind als getrennte Sets umgesetzt. Auswahl über schlankes Dropdown; darunter erscheinen nur fünf kompakte Karten des gewählten Sets.
