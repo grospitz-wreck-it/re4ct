@@ -26,7 +26,8 @@ const rankedTemplates=(templateRows||[]).flatMap(template=>{
   (target.target_type==='platform_role'&&(roleValues.has(target.target_value)||roleValues.has('platform_admin')))
  );
  if(!matches.length)return [];
- const priority=Math.max(...matches.map(target=>({social_account:5,workspace:4,social_account_type:3,platform_role:2,all:1}[target.target_type]||0)));
+ const priorityByTarget:Record<string,number>={social_account:5,workspace:4,social_account_type:3,platform_role:2,all:1};
+ const priority=Math.max(...matches.map(target=>priorityByTarget[target.target_type]||0));
  return [{...template,_priority:priority}];
 }).sort((a,b)=>b._priority-a._priority);
 const wizardTemplates=rankedTemplates.map(({_priority,...template})=>template);

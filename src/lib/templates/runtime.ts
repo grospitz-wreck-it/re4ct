@@ -32,7 +32,7 @@ export function buildTemplateCanvasLayers(
   };
 
   return document.layers.flatMap((layer) => {
-    if (layer.visible === false) return [];
+    if ((layer as { visible?: boolean }).visible === false) return [];
     // The uploaded post photo is already the base image element in the studio.
     if (layer.type === 'image' && layer.imageRole === 'photo') return [];
 

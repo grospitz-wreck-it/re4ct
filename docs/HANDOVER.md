@@ -2175,3 +2175,8 @@
 - Der Wizard speichert Template-ID, Dokumentversion und Brand-ID im Canvas-Dokument bzw. Content Piece. Der Draft-Endpunkt prüft die ausgewählte Brand-ID serverseitig gegen den Workspace und akzeptiert nun auch Logo-/Pixel-Layer sowie bis zu 40 Template-Layer. Keine Datenbankmigration und keine neue Dependency.
 - Verifikation vor Build: Supabase-Abfrage bestätigt zehn veröffentlichte Vorlagen (fünf Editorial, fünf Publisher), alle ohne Zuweisung. Drei reale Vorlagendokumente wurden geprüft; deren Legacy-Layer-IDs werden durch `normalizeTemplateDocument` semantisch aufgelöst. Die aktuelle Runtime nutzt die vorhandene cookie-authentifizierte Workspace-Session und fragt Vorlagen/Assignments/Brands serverseitig über den bestehenden Admin-Client mit Workspace-Filter ab; kein Service-Role-Zugang im Browser.
 - Build und Laufzeitprüfung stehen noch aus. Nach dem Commit Vercel-Production-Build prüfen; anschließend manuelle Browser-QA: Wizard-Auswahl, Brandfarben/-schriften/-logo, Foto als Basisbild, Layout im Content Studio, Bearbeitung und Speichern. Keine automatische Massenmigration der zehn Vorlagen.
+
+### Paket 3 – Build-Korrektur
+
+- Erster Vercel-Build für Commit `d357194`: Next.js-Compile erfolgreich, TypeScript-Prüfung fehlgeschlagen. Gemeldete Fehler: dynamischer Indexzugriff auf die Prioritätsmap in `workspace/layout.tsx` (TS7053) und ein zu eng typisiertes optionales `visible`-Feld in `templates/runtime.ts` (TS2367).
+- Beide Stellen werden explizit typisiert; erneuter Production-Build läuft nach dem Fix-Commit. Status bleibt bis zur erfolgreichen Vercel-Rückmeldung offen.
