@@ -1713,4 +1713,4 @@
 - Publisher-API ist im Hub als noch nicht verfügbare Integrationsoption gekennzeichnet; es werden keine API-Zugangsdaten abgefragt.
 - Sicherheitsgrenze: Domain-Verifizierung, robots.txt-/Sitemap-Prüfung, Crawl-Engine und rechtliche Prüfung der Erklärung sind noch nicht umgesetzt. Neue Quellen bleiben `pending`; dieser Build startet keinen Crawl.
 - Migration: `20261217071500_publisher_consent_audit.sql`; RLS aktiv, Zugriff auf Audit-Tabelle ausschließlich über Service Role; Storage-Bucket privat und auf PDF/10 MB begrenzt.
-- Buildstatus: nach dem Commit über Vercel Production-Deployment prüfen und ergänzen.
+- Verifikation: Production-Deployment `dpl_3gUuRTboYkZbL8FxfE6ED9tyjYng` für Commit `624d8b7` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (11,3 s), 43/43 statische Seiten generiert; `https://re4ct.app` ist als Production-Alias zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
