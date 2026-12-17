@@ -2373,3 +2373,12 @@
 - Keine Datenbankmigration, keine neuen Umgebungsvariablen, keine neuen Dependencies.
 - Nicht durchgeführt: manuelle visuelle Prüfung in Desktop-Browsern sowie mobile Regression. Diese Prüfung ist vor einer fachlichen Abnahme noch erforderlich.
 - Nächster Schritt: Composer in `re4ct.app` mit einem Einzelbild und einem Carousel testen; besonders Drag/Pinch, Fokusregler, Undo/Redo, Wechsel zwischen Slides und Export-Vorschau auf identischen Ausschnitt prüfen.
+
+
+## Korrektur – Bild-Composer aus dem Content Studio entfernt (17.12.2026)
+
+- Die vorherige Umsetzung des eigenständigen Bild-Composer-Dialogs im Content Studio war nicht Teil des vereinbarten Ziels und wurde vollständig zurückgenommen.
+- Content Studio ist wieder auf dem Stand vor der Composer-Ausweitung: ursprünglicher Effekte-/Ebenen-Dialog und bisherige Bildbearbeitung bleiben erhalten; keine Composer-Arbeitsfläche, keine Fokuspunkt-Regler und keine Carousel-Navigation im Composer.
+- Die vorhandene Pointer-Gesten-Auslagerung bleibt bestehen, da sie die zuvor vorhandene Bildinteraktion (Drag/Pinch/Rotation) lediglich kapselt.
+- Zielbereich für den eigenständigen Desktop-Bild-Composer ist ausschließlich der Abyss Template Editor. Content Studio wird erst später über eine gemeinsame, wiederverwendbare Komponente angebunden.
+- Build/Deployment nach dieser Rücknahme: ausstehend. Manuelle Browser-QA: ausstehend.
