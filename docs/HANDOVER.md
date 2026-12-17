@@ -2391,3 +2391,16 @@
 - Content Studio wurde auf den Stand vor der Composer-Ausweitung zurückgesetzt. Die ursprüngliche Effekte-/Ebenen-Bearbeitung bleibt bestehen; Bildgesten-Hook bleibt als internes Refactoring erhalten.
 - Manuelle Browser-/UI-Abnahme wurde nicht durchgeführt.
 - Nächster Arbeitsschritt: eigenständigen Desktop-Bild-Composer im Abyss Template Editor implementieren. Keine weitere Composer-Arbeit im Content Studio, bis die gemeinsame Komponente im Abyss steht.
+
+## 2026-12-17 – Abyss: Testfoto-Upload für Template-Vorschau verbessert
+
+- Den nativen Datei-Input im Abyss Template Editor durch einen gestalteten Upload-Bereich ersetzt.
+- Testfotos können per Drag & Drop oder Dateiauswahl geladen werden. Nach dem Laden erscheinen Thumbnail und Dateiname; das Bild kann direkt ersetzt oder entfernt werden.
+- Brand-Auswahl und Farbpalette sind räumlich vom Foto-Upload getrennt und in einer übersichtlicheren Vorschau-Leiste angeordnet.
+- Das Testfoto bleibt temporär im Client-State und wird ausschließlich als Hintergrund der Template-Vorschau verwendet. Kein Upload in Object Storage, keine Speicherung im Template-Dokument und keine Datenbankänderung.
+- Geänderte Datei: `src/components/admin/abyss-template-editor.tsx`.
+- Build: Vercel Production Build für Commit `ea0b4fc` erfolgreich. Next.js 16.5.1 / Turbopack meldet `Compiled successfully`, Build-Ausgabe `Build Completed in /vercel/output [12s]`; Deployment `dpl_6c5PdHaBrpAQB8WF5wmbGN8CFyiN` steht auf **READY**.
+- Keine neuen Dependencies, keine Migrationen und keine neuen Umgebungsvariablen.
+- Nicht durchgeführt: manuelle visuelle Browser-QA und Test mit tatsächlichem Drag & Drop.
+- Nächster Schritt: Upload im Abyss Editor im Browser prüfen und danach gezielt die Template-Vorschau/Template-Gestaltung verbessern. Bildbearbeitung bleibt ausdrücklich auf die Testfoto-Vorschau beschränkt; keine separate Bild-Composer-Oberfläche.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen, anschließend `src/components/admin/abyss-template-editor.tsx` prüfen. Weiter ausschließlich am Abyss Template Editor arbeiten; Content Studio nicht verändern.
