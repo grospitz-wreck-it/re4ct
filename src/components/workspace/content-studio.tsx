@@ -266,7 +266,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
  }
 
  function pointerDown(event:React.PointerEvent<HTMLDivElement>){
-  if(!current||!canEdit||selectedTarget!=='image')return;
+  if(!current||!canEdit)return;
   event.preventDefault();
   if(!gestureCheckpoint.current){checkpoint();gestureCheckpoint.current=true;}
   event.currentTarget.setPointerCapture(event.pointerId);

@@ -1,3 +1,12 @@
+## 2026-12-17 – Content Studio: Bildgesten trotz ausgewählter Textebene
+
+- Ursache: `pointerDown` für das Bild brach ab, sobald `selectedTarget` auf eine Textebene zeigte. Das passiert direkt nach dem Anwenden eines Templates, da dabei die erste Textebene ausgewählt wird. Die Pointer-Handler zum Verschieben/Zoomen waren weiterhin vorhanden, wurden aber durch diese Auswahlbedingung blockiert.
+- Fix: Bildgesten sind wieder aktiv, sobald der Nutzer die Bildfläche berührt. Textebenen behalten eigene Pointer-Handler und stoppen das Event-Bubbling; dadurch kann das Bild nicht versehentlich durch Textgriffe bewegt werden.
+- Brandbook-Integration wird im nächsten Schritt anhand der tatsächlichen Brand-Kit-Felder umgesetzt: vier Farbrollen plus `heading_font`, `body_font` und `logo_url`. Der vorige Stand verwendete Farben nur teilweise und band Typografie/Logo noch nicht an.
+- Build-/Deploymentstatus folgt.
+
+---
+
 ## 2026-12-17 – Editorial Draft 1: Brand-Farben und kompaktere Templates
 
 - Vorlagen-Generator bindet jetzt `primary_color`, `secondary_color`, `accent_color` und `background_color` der ausgewählten Brand in die Komposition ein. Farbrollen sind damit nicht mehr nur eine einzelne Primärfarbe.
