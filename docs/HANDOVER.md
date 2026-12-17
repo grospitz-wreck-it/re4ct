@@ -1725,3 +1725,17 @@
 - Keine Datenbankmigration, keine Änderung an Consent-/Crawl-Logik.
 - Deployment `dpl_9LBMQHM5tsUMcjQzn9BPhtWm9DWT` war **READY**, zeigte aber noch den Rollenfehler. Dieser Fix ist separat zu bauen und auf Production zu prüfen.
 - Nach erfolgreichem Build: Publisher Hub als Plattform-Admin öffnen, Website-Freigabe speichern und widerrufen testen; dabei sicherstellen, dass kein Crawl gestartet wird.
+
+
+## 2026-12-17 – Publisher-Domain-Preflight und begrenzter Test-Crawl
+
+- Publisher Hub erweitert: Jede neue Website-Freigabe erhält einen zufälligen Domain-Verifizierungstoken. Bestehende offene Quelle `nw.de` wurde nachträglich mit einem Token versehen.
+- UI zeigt den erforderlichen DNS-TXT-Record unter `_re4ct-verification.<domain>` mit Wert `re4ct-verification=<token>` und bietet „Prüfen & Test-Crawl“.
+- Serverseitiger Preflight prüft öffentliche DNS-Auflösung, `robots.txt`, Sitemap und TXT-Verifizierung. DNS-Auflösung wird auf private/reservierte Adressen geprüft; HTTPS-only, Port 443, Domain-Allowlist (Root/WWW), begrenzte Redirects, Timeout und Antwortgrößenlimit schützen den Abruf vor SSRF und unkontrollierten Downloads.
+- Content-Abruf ist erst nach erfolgreichem DNS-TXT-Nachweis und erlaubtem robots.txt-Pfad möglich. Dann höchstens drei HTML-Seiten, max. 1 MB pro Antwort und kurze Textauszüge (max. 6.000 Zeichen) werden in `publisher_crawl_pages` gespeichert. Kein Volltextarchiv, kein Hintergrund-Crawl und keine Veröffentlichung.
+- Ergebnisse zeigen robots-Status, Sitemap-Fundstellen und Testseiten. Quelle wird erst nach erfolgreichem, nicht-leerem Test-Crawl auf `active` gesetzt. Widerruf bleibt serverseitig verfügbar.
+- Datenbankmigration remote angewendet: Version `20261217074001`, `publisher_preflight_and_test_crawl`. Tabelle `publisher_crawl_pages` hat RLS; nur `service_role` besitzt Zugriff. Spalten für DNS-Token, Verifizierungszeit, Preflight-Ergebnis und letzten Crawlfehler ergänzt.
+- Bestehende Quelle `nw.de` hat jetzt einen Verifizierungstoken; DNS-Verifizierung und tatsächlicher Crawl sind **noch nicht erfolgt**. Dafür muss der TXT-Record durch eine Stelle mit DNS-Verwaltungszugriff auf `nw.de` gesetzt werden. Bis dahin werden nur technische Preflight-Metadaten (DNS/robots/sitemap) abgerufen, keine HTML-Inhalte.
+- Build: Production-Deployment `dpl_EXmYPKq39s6mJcva9veEiG6QGcFr` für Commit `060084f` ist **READY**. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich (3,8 s), 43/43 statische Seiten generiert. Ein vorheriger Zwischenbuild scheiterte an einem fehlenden JSX-Wrapper; im Folgecommit korrigiert und final erfolgreich gebaut.
+- Offene Grenzen: robots.txt-Parser ist bewusst minimal und keine vollständige RFC-Implementierung; Sitemap-Indexdateien werden noch nicht rekursiv aufgelöst. Die Crawl-Daten sind ein technischer Test, keine rechtliche Freigabeprüfung. Vor produktivem großflächigem Crawl braucht es belastbare Rechteklärung, robots-/Crawl-Policy und Lösch-/Aufbewahrungskonzept.
+- Nächster Schritt: DNS-TXT-Eintrag für `nw.de` durch Domain-Administration setzen lassen; anschließend im Publisher Hub „Prüfen & Test-Crawl“ ausführen und die drei Testseiten kontrollieren. Falls kein DNS-Zugriff besteht, alternative Datei-Verifizierung als zweiten Kanal konzipieren.
