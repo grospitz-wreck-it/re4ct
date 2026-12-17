@@ -109,7 +109,8 @@ export function normalizePartnerArticle(raw:unknown,mapping:PublisherFieldMap={}
   const images:CanonicalImage[]=imageValues.map((entry)=>{
     const candidate=entry&&typeof entry==='object'?entry:{url:entry};
     const configuredUrl=mapping.imageUrl===undefined?DEFAULT_PATHS.imageUrl:mapping.imageUrl;
-    const urlPaths=(Array.isArray(configuredUrl)?configuredUrl:configuredUrl?[configuredUrl]:[]).filter((path):path is string=>typeof path==='string');\n    const mappedUrl=urlPaths.map(path=>pathValue(candidate,path)).find(value=>value!==undefined&&value!==null&&value!=='');
+    const urlPaths=(Array.isArray(configuredUrl)?configuredUrl:configuredUrl?[configuredUrl]:[]).filter((path):path is string=>typeof path==='string');
+    const mappedUrl=urlPaths.map(path=>pathValue(candidate,path)).find(value=>value!==undefined&&value!==null&&value!=='');
     const url=text(mappedUrl??(candidate as Record<string,unknown>).url??(candidate as Record<string,unknown>).contentUrl??(candidate as Record<string,unknown>).src??(candidate as Record<string,unknown>).href);
     if(!url)return null;
     const get=(key:string)=>{const configured=mapping[key as keyof PublisherFieldMap];const paths=configured===undefined?DEFAULT_PATHS[key as keyof PublisherFieldMap]:configured;for(const path of (Array.isArray(paths)?paths:paths?[paths]:[])){const value=pathValue(candidate,path);if(value!==undefined&&value!==null&&value!=='')return text(value);}return null;};
