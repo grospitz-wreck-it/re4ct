@@ -5,15 +5,15 @@
  */
 export type CanonicalImage = {
   url: string;
-  mimeType?: string | null;
-  alt?: string | null;
-  caption?: string | null;
-  photographer?: string | null;
-  creditLine?: string | null;
-  copyright?: string | null;
-  rightsUsageTerms?: string | null;
-  width?: number | null;
-  height?: number | null;
+  mimeType: string | null;
+  alt: string | null;
+  caption: string | null;
+  photographer: string | null;
+  creditLine: string | null;
+  copyright: string | null;
+  rightsUsageTerms: string | null;
+  width: number | null;
+  height: number | null;
 };
 export type CanonicalArticle = {
   schemaVersion: '1.0';
