@@ -1688,3 +1688,12 @@
 - Hinweis „Ohne Termin bleibt der Beitrag ein Entwurf.“ erscheint zentriert ausschließlich ohne ausgewählten Termin. Der Status-/Erklärungstext bei ausgewähltem Termin wurde entfernt.
 - Keine Änderung an Scheduling-Datenmodell, Save-Action oder Backend.
 - Buildstatus nach Deployment ergänzen; Mobile-Viewport anhand des Screenshots erneut prüfen.
+
+
+## 2026-12-17 – Drafts, Brand-Menü und Mobile-Navigation im Comic-Stil
+
+- Content-Creator-Entwürfe erhalten die neue Comic-Card mit 2px schwarzer Outline und 5px hartem Versatzschatten. Swipe-Aktionsflächen und vorhandene Desktop-Aktionen bleiben funktional.
+- Brand-Kontext/Markenauswahl im Content Creator erhält denselben schwarzen Versatzschatten. Papierkorb-/Archivbereich wird ebenfalls als Comic-Card gestaltet.
+- Burger-Menü: gelber, schwarz umrandeter Trigger mit Versatzschatten; aufgeklapptes Menü als Comic-Panel mit schwarzer Outline und kräftigem Schatten. Workspace-Kennung und Navigationspunkte deutlich größer, Icons größer und mit eigener Outline.
+- Keine Änderung an Navigation, Routing, Draft-Aktionen, Berechtigungen oder Datenbank.
+- Buildstatus nach Deployment ergänzen; auf iPhone die Menügröße, Scrollbarkeit und Schließen per Außenklick/Escape prüfen.
