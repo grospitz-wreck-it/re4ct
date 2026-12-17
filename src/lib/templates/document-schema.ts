@@ -57,6 +57,7 @@ export interface TemplateDocumentLayer {
   focalPoint?: { x: number; y: number };
   adaptation?: TemplateLayerAdaptation;
   groupId?: string;
+  groupRole?: 'container' | 'content';
   groupLayout?: { x: number; y: number; width: number; height: number; fontScale: number };
   [extension: string]: unknown;
 }
@@ -64,6 +65,8 @@ export interface TemplateDocumentLayer {
 /** Canonical template contract shared by the template and content editors. */
 export interface TemplateDocument {
   schemaVersion: typeof TEMPLATE_DOCUMENT_SCHEMA_VERSION;
+  /** Canonical x/y coordinates are layer centers; legacy Abyss top-left documents are migrated on read. */
+  coordinateSpace: 'center';
   version: number;
   format: TemplateFormat;
   canvas: { width: number; height: number };
@@ -152,19 +155,23 @@ export function normalizeTemplateDocument(
     }
   }
 
-  const knownRootKeys = new Set(['schemaVersion', 'version', 'format', 'canvas', 'width', 'height', 'content', 'layers', 'brand', 'safeArea', 'formatOverrides', 'extensions']);
+  const knownRootKeys = new Set(['schemaVersion', 'coordinateSpace', 'version', 'format', 'canvas', 'width', 'height', 'content', 'layers', 'brand', 'safeArea', 'formatOverrides', 'extensions']);
   const extensions = {
     ...(isRecord(source.extensions) ? source.extensions : {}),
     ...Object.fromEntries(Object.entries(source).filter(([key]) => !knownRootKeys.has(key))),
   };
 
+  const sourceCoordinateSpace = source.coordinateSpace === 'center' ? 'center' : 'top-left';
+  const normalizedLayers = rawLayers.map(normalizeLayer).filter((layer): layer is TemplateDocumentLayer => layer !== null).map(layer => sourceCoordinateSpace === 'center' ? layer : { ...layer, x: layer.x + layer.width / 2, y: layer.y + layer.height / 2 });
+
   return {
     schemaVersion: TEMPLATE_DOCUMENT_SCHEMA_VERSION,
+    coordinateSpace: 'center',
     version: Math.max(1, Math.floor(finiteNumber(source.version, 1))),
     format,
     canvas: { width, height },
     content,
-    layers: rawLayers.map(normalizeLayer).filter((layer): layer is TemplateDocumentLayer => layer !== null),
+    layers: normalizedLayers,
     brand: isRecord(source.brand) ? source.brand as TemplateBrandRoles : {},
     ...(isRecord(source.safeArea) ? { safeArea: source.safeArea as TemplateDocument['safeArea'] } : {}),
     ...(isRecord(source.formatOverrides) ? { formatOverrides: source.formatOverrides as TemplateDocument['formatOverrides'] } : {}),
@@ -175,6 +182,7 @@ export function normalizeTemplateDocument(
 export function createTemplateDocument(format: TemplateFormat = 'portrait'): TemplateDocument {
   return {
     schemaVersion: TEMPLATE_DOCUMENT_SCHEMA_VERSION,
+    coordinateSpace: 'center',
     version: 1,
     format,
     canvas: { ...TEMPLATE_FORMAT_DIMENSIONS[format] },
