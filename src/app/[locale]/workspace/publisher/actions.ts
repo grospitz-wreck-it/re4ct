@@ -96,6 +96,41 @@ export async function runPublisherPreflight(formData:FormData){
  }
 }
 
+
+const MAPPING_FORMATS=['auto','schema_org','rss','atom','newsml_g2','nitf','custom_json','html'] as const;
+const MAPPING_FIELDS=new Set(['headline','subheadline','teaser','body','author','publisher','source','canonicalUrl','publishedAt','updatedAt','language','section','keywords','images','imageUrl','imageAlt','imageCaption','imagePhotographer','imageCreditLine','imageCopyright','imageRightsUsageTerms','copyright','rightsUsageTerms','attributionRequired']);
+function validateFieldMap(value:unknown):Record<string,string|string[]>{
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('Das Mapping muss ein JSON-Objekt sein.');
+ const result:Record<string,string|string[]>={};
+ for(const [key,raw] of Object.entries(value as Record<string,unknown>)){
+  if(!MAPPING_FIELDS.has(key))throw new Error('Unbekanntes Zielfeld im Mapping: '+key);
+  const paths=Array.isArray(raw)?raw:[raw];
+  if(!paths.length||paths.length>12||paths.some(path=>typeof path!=='string'||!path.trim()||path.length>240||! /^[A-Za-z0-9_:@$.-]+(?:\\[\\d+\\])?(?:\\.[A-Za-z0-9_:@$.-]+(?:\\[\\d+\\])?)*$/.test(path)||/(^|\\.)(?:__proto__|prototype|constructor)(?:\\.|$)/.test(path)))throw new Error('Ungültiger Feldpfad für '+key+'. Erlaubt sind einfache Objektpfade und Array-Indizes.');
+  result[key]=Array.isArray(raw)?paths as string[]:String(raw);
+ }
+ return result;
+}
+export async function savePublisherFieldMapping(formData:FormData){
+ const {user,admin}=await requirePublisher();
+ const sourceId=String(formData.get('sourceId')||'');
+ const sourceFormat=String(formData.get('sourceFormat')||'auto');
+ if(!sourceId)throw new Error('Quelle nicht gefunden.');
+ if(!MAPPING_FORMATS.includes(sourceFormat as typeof MAPPING_FORMATS[number]))throw new Error('Unbekanntes Quellformat.');
+ let fieldMap:Record<string,string|string[]>;
+ try{fieldMap=validateFieldMap(JSON.parse(String(formData.get('fieldMap')||'{}')));}catch(error){throw new Error(error instanceof Error?error.message:'Das Mapping ist kein gültiges JSON.');}
+ const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,user_id,workspace_id,status').eq('id',sourceId).eq('user_id',user.id).maybeSingle();
+ if(sourceError||!source)throw new Error('Diese Quelle gehört nicht zu deinem Account.');
+ if(source.status==='revoked')throw new Error('Für eine widerrufene Quelle kann kein Mapping gespeichert werden.');
+ const {data:existing}=await admin.from('publisher_field_mappings').select('id,mapping_version').eq('source_id',sourceId).maybeSingle();
+ const {error}=await admin.from('publisher_field_mappings').upsert({
+  source_id:sourceId,user_id:user.id,workspace_id:source.workspace_id,source_format:sourceFormat,
+  mapping_version:(existing?.mapping_version||0)+1,field_map:fieldMap,is_active:true,updated_at:new Date().toISOString()
+ },{onConflict:'source_id'});
+ if(error)throw new Error('Das Feld-Mapping konnte nicht gespeichert werden.');
+ revalidatePath('/workspace/publisher');
+ return {ok:true,message:'Feld-Mapping gespeichert. Neue Importe verwenden ab jetzt Version '+((existing?.mapping_version||0)+1)+'.'};
+}
+
 export async function revokePublisherSource(formData:FormData){
  const {user,admin}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
