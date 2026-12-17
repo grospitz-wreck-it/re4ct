@@ -33,6 +33,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const accountRows=accounts||[];
   const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
   const admin=createAdminClient();
+  const {data:publisherRole}=await admin.from('platform_user_roles').select('id').eq('user_id',user.id).eq('role','publisher').maybeSingle();
   const {data:communityTokens,error:communityTokenError}=linkedinAccountIds.length
     ?await admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',linkedinAccountIds)
     :{data:[],error:null};
@@ -43,6 +44,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const params = await searchParams;
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
     <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
+      {publisherRole&&<Link href="/workspace/publisher" className="comic-card mb-4 flex items-center justify-between gap-3 rounded-2xl border-2 border-[#171717] bg-[#cffafe] p-4 shadow-[4px_4px_0_#171717]"><span><span className="block text-sm font-black">Publisher Hub</span><span className="mt-1 block text-xs text-black/55">Websites freigeben und Zustimmungen verwalten</span></span><ArrowRight size={22} weight="bold"/></Link>}
       <DashboardWeek items={(calendarItems||[]) as any}/>
       <section aria-label="Beitrag erstellen und Plattformen" className="comic-card relative isolate mt-4 overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:rounded-[34px] sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-[#ffe500]/90 blur-[1px]"/>

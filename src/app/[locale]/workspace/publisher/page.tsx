@@ -1,0 +1,19 @@
+import {redirect} from 'next/navigation';
+import {createClient} from '@/lib/supabase/server';
+import {createAdminClient} from '@/lib/supabase/admin';
+import {PublisherPortal} from '@/components/publisher/publisher-portal';
+export const dynamic='force-dynamic';
+export default async function PublisherPage(){
+ const supabase=await createClient();
+ if(!supabase) redirect('/login');
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user) redirect('/login?next=/workspace/publisher');
+ const admin=createAdminClient();
+ const {data:role,error:roleError}=await admin.from('platform_user_roles').select('id').eq('user_id',user.id).eq('role','publisher').maybeSingle();
+ if(roleError||!role) redirect('/workspace');
+ const [{data:sources,error:sourcesError},{data:events,error:eventsError}]=await Promise.all([
+  admin.from('publisher_sources').select('id,website_url,normalized_domain,status,created_at,source_mode').eq('user_id',user.id).order('created_at',{ascending:false}),
+  admin.from('publisher_source_consent_events').select('id,source_id,event_type,terms_version,created_at,signed_document_path').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100)
+ ]);
+ return <PublisherPortal sources={sources||[]} events={events||[]} loadError={Boolean(sourcesError||eventsError)}/>;
+}

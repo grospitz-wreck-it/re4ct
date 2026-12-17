@@ -1700,3 +1700,17 @@
 - Keine echte Browser-/Geräteabnahme in diesem Schritt. Auf iPhone Menügröße, Scrollbarkeit und Schließen per Außenklick/Escape prüfen; Entwurf-Swipe und Brand-Ausklappmenü visuell kontrollieren.
 
 - Migration SQL versioniert: `supabase/migrations/20261217070928_platform_admin_roles_and_publisher_sources.sql`. Die Migration wurde mit Version `20261217070928` bereits auf das verknüpfte Produktionsprojekt angewendet; Dateiname und Remote-History stimmen überein.
+
+
+## 2026-12-17 – Publisher-Freigabe und Zustimmungsprotokoll
+
+- Publisher-Self-Service unter `/workspace/publisher`, nur für eingeloggte Nutzer mit Plattformrolle `publisher`; Einstiegskarte erscheint im Workspace-Dashboard.
+- Website-Freigabe mit nicht vorausgewählter Pflicht-Checkbox, versioniertem Erklärungstext, Zeitstempel, Domain-/URL-Snapshot und festgehaltenem Crawl-Umfang. Die Freigabe wird explizit als noch nicht crawl-aktiv gekennzeichnet.
+- Optionaler Upload einer unterschriebenen PDF-Vereinbarung (max. 10 MB, PDF-Signatur geprüft) in privaten Storage-Bucket `publisher-consents`; keine öffentliche URL.
+- Audit-Tabelle `publisher_source_consent_events` dokumentiert Erteilung und Widerruf mit Text-/Versionssnapshot. Änderungen an Quellenstatus werden serverseitig geprüft; nur Service Role erhält Tabellenzugriff.
+- Publisher können eigene Freigaben widerrufen. Der Widerruf setzt die Quelle auf `revoked` und erzeugt einen eigenen Audit-Eintrag.
+- Abyss zeigt die letzten 100 Zustimmungsereignisse inklusive Publisher, Domain, Zeitpunkt, Erklärungsversion und zeitlich begrenztem Link zum privaten PDF.
+- Publisher-API ist im Hub als noch nicht verfügbare Integrationsoption gekennzeichnet; es werden keine API-Zugangsdaten abgefragt.
+- Sicherheitsgrenze: Domain-Verifizierung, robots.txt-/Sitemap-Prüfung, Crawl-Engine und rechtliche Prüfung der Erklärung sind noch nicht umgesetzt. Neue Quellen bleiben `pending`; dieser Build startet keinen Crawl.
+- Migration: `20261217071500_publisher_consent_audit.sql`; RLS aktiv, Zugriff auf Audit-Tabelle ausschließlich über Service Role; Storage-Bucket privat und auf PDF/10 MB begrenzt.
+- Buildstatus: nach dem Commit über Vercel Production-Deployment prüfen und ergänzen.

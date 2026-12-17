@@ -16,14 +16,15 @@ export default async function AbyssPage({params}:{params:Promise<{locale:string}
     .select('id').eq('user_id',user.id).eq('role','platform_admin').maybeSingle();
   if(roleError||!adminRole) redirect('/workspace');
 
-  const [{data:{users},error:usersError},{data:roles,error:rolesError},{data:memberships,error:membersError},{data:sources,error:sourcesError}] = await Promise.all([
+  const [{data:{users},error:usersError},{data:roles,error:rolesError},{data:memberships,error:membersError},{data:sources,error:sourcesError},{data:consents,error:consentsError}] = await Promise.all([
     admin.auth.admin.listUsers({page:1,perPage:1000}),
     admin.from('platform_user_roles').select('user_id,role,created_at'),
     admin.from('workspace_memberships').select('user_id,role,workspace:workspaces(name,slug)'),
-    admin.from('publisher_sources').select('id,user_id,source_mode,website_url,normalized_domain,status,created_at,last_crawled_at').order('created_at',{ascending:false}).limit(100)
+    admin.from('publisher_sources').select('id,user_id,source_mode,website_url,normalized_domain,status,created_at,last_crawled_at').order('created_at',{ascending:false}).limit(100),
+    admin.from('publisher_source_consent_events').select('id,user_id,source_id,event_type,terms_version,created_at,signed_document_path,normalized_domain').order('created_at',{ascending:false}).limit(100)
   ]);
-  if(usersError||rolesError||membersError||sourcesError) {
-    console.error('[abyss] dashboard query failed',{users:usersError?.message,roles:rolesError?.message,members:membersError?.message,sources:sourcesError?.message});
+  if(usersError||rolesError||membersError||sourcesError||consentsError) {
+    console.error('[abyss] dashboard query failed',{users:usersError?.message,roles:rolesError?.message,members:membersError?.message,sources:sourcesError?.message,consents:consentsError?.message});
   }
   const roleMap=new Map<string,string[]>();
   for(const item of roles||[]) roleMap.set(item.user_id,[...(roleMap.get(item.user_id)||[]),item.role]);
@@ -38,5 +39,10 @@ export default async function AbyssPage({params}:{params:Promise<{locale:string}
     roles:roleMap.get(item.id)||[],workspaces:membershipMap.get(item.id)||[]
   })).sort((a,b)=>new Date(b.createdAt).getTime()-new Date(a.createdAt).getTime());
   const sourceRows=(sources||[]).map(item=>({...item,email:rows.find(userRow=>userRow.id===item.user_id)?.email||''}));
-  return <AbyssAdmin language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError)}/>;
+  const consentRows=await Promise.all((consents||[]).map(async item=>{
+    let signedDocumentUrl:string|null=null;
+    if(item.signed_document_path){const {data}=await admin.storage.from('publisher-consents').createSignedUrl(item.signed_document_path,600);signedDocumentUrl=data?.signedUrl||null;}
+    return {...item,email:rows.find(userRow=>userRow.id===item.user_id)?.email||'',signedDocumentUrl};
+  }));
+  return <AbyssAdmin language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} consents={consentRows} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError||consentsError)}/>;
 }
