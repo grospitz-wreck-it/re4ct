@@ -1807,3 +1807,14 @@
 - Erstbuild nach dem initialen Commit `7caddb1` gestartet; beim letzten Statusabruf noch BUILDING. Beim Review fiel auf, dass die URL-Eingabe im Wizard noch keinen Import-Button enthielt; dieser wurde vor dem finalen Build ergänzt. Kein lokaler Checkout/Build verfügbar.
 - Offene Grenzen: Der Importer ist auf Wikimedia-Hosts begrenzt, nicht auf beliebige selbst gehostete MediaWiki-Instanzen. Wiki-Lizenz-/Autorenmetadaten können je nach Wiki-Seite unvollständig sein. Derzeit werden Bild-URLs und Rechteinformationen angezeigt/mitgeführt, aber Bilddateien nicht in den R2-Medienbestand kopiert.
 - Nächster Schritt: In re4ct als Workspace-Editor den AI Wizard öffnen, „Artikel“ wählen und den Wikinews-Beispielartikel importieren. Ausgabe auf vollständigen Artikeltext, Abschnittsstruktur, Erstautor/-datum, Permalink, externe Quellen und Bildlizenzen prüfen. Der Live-Import dieses konkreten Artikels wurde in diesem Implementierungsschritt noch nicht ausgeführt.
+
+
+## 2026-12-17 – AI Wizard: schlanker Wiki-Import und Bildübernahme
+
+- Wiki-Import-UI vereinfacht: URL-Feld und angedockter Gear-Button bilden eine gemeinsame Fläche mit 2px schwarzer Outline und versetztem Schatten. Keine Import-Karte, keine Vorschau, keine zusätzliche Übernehmen-Schaltfläche.
+- Nach dem Import wird der Artikelprompt unmittelbar befüllt. Der erste geeignete Wikimedia-Bildtreffer (JPEG/PNG/WebP auf `upload.wikimedia.org`) wird über einen authentifizierten, hostbeschränkten Proxy geladen und als normales Wizard-Anhangsbild hinzugefügt. Dadurch läuft er durch den vorhandenen Medienupload und wird dem Entwurf als Bildelement zugeordnet.
+- Bildquelle, Credit, Lizenz und Beschreibung werden zusätzlich in den Prompt aufgenommen. Wenn das Bild nicht abrufbar ist, bleibt der Textimport nutzbar.
+- Neuer Endpunkt `GET /api/publisher/import-wiki/image`: nur Owner/Admin/Editor, nur HTTPS Wikimedia Upload/Commons Hosts, keine Redirects, 10-Sekunden-Timeout, JPEG/PNG/WebP, max. 10 MB.
+- Kein Datenbank-Schemawechsel, keine neue Dependency.
+- Build: nach Commit noch zu prüfen. Kein lokaler Checkout verfügbar.
+- Einschränkung: Es wird zunächst ein erstes geeignetes Bild automatisch angehängt. Eine spätere Auswahl mehrerer Bilder ist bewusst nicht Teil dieses schlanken Imports.
