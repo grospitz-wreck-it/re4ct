@@ -2347,3 +2347,12 @@
 - Zoom, Rotation, Fokuspunkt und Bildlook bleiben auf dem aktiven Bild/Carousel-Slide. Keine neuen Dependencies und keine DB-Migration.
 - Projektvorgabe bekräftigt: Abyss-Editor ist Desktop-first; künftige UI-Arbeit dort wird an großen Arbeitsflächen und Desktop-Workflows ausgerichtet, nicht an mobilen Sheets.
 - Typecheck/Production-Build nach dieser Änderung ausstehend; manuelle Desktop-/Mobile-QA ebenfalls.
+
+
+## 2026-12-17 – Bild-Composer: eigenständige Desktop-Arbeitsfläche
+
+- Aus dem bisherigen schmalen Effekte-Dialog wurde ein eigenständiger Bild-Composer mit zweigeteilter Desktop-Arbeitsfläche: große Vorschau links, Werkzeuge rechts.
+- Bild direkt im Composer ziehen; bestehende Pointer-Gesten unterstützen weiterhin Zwei-Finger-Zoom und Rotation. Fokuspunkt, Zoom, Drehung und Bildlook werden live in der vorhandenen Media-Struktur gespeichert und bleiben mit dem bestehenden Export synchron.
+- Carousel-Navigation im Composer ergänzt; Änderungen beziehen sich auf den jeweils aktiven Slide. Keine zusätzliche Datenbankstruktur und keine neuen Dependencies.
+- Desktop-first für Abyss bleibt verbindlich. Diese Änderung betrifft den Bild-Composer im Content Studio; Abyss wird dadurch nicht auf Mobile optimiert oder in seiner Arbeitsfläche verkleinert.
+- Build für Commit noch ausstehend; nach Build Status und Ergebnis ergänzen. Manuelle Desktop-QA und Mobile-QA stehen weiterhin aus.
