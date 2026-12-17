@@ -1,3 +1,12 @@
+## 2026-12-17 – AI Wizard: rechter Rand endgültig überdeckt und Buildfehler korrigiert
+
+- Der vorherige Portal-Commit `608875c` hatte einen TypeScript-Fehler: Eine verbliebene Label-Bedingung referenzierte den entfernten State `wizardPull`. Vercel-Build schlug deshalb vor der Veröffentlichung fehl; dieser Commit war nicht live.
+- Korrektur: Labelanzeige ausschließlich über `wizardExpanded`; Portal-Rendering bleibt bestehen. Zusätzlich 8 px negativer rechter Offset, damit die schwarze Fläche die äußerste Viewport-Kante sicher überdeckt und kein gelber Hintergrundstreifen durch Safe-Area-/Subpixel-Rundungen sichtbar bleibt.
+- Drag-Folge bleibt direkt und transitionfrei während der Fingerbewegung; die kurze Federtransition greift erst nach dem Loslassen.
+- Neuer Build-/Deploymentstatus folgt nach diesem Commit.
+
+---
+
 ## 2026-12-17 – AI Wizard: Randversatz und Drag-Gefühl korrigiert
 
 - Wizard-Lasche per React-Portal direkt in `document.body` gerendert; `right: 0` bezieht sich damit auf den echten Viewport statt auf einen möglicherweise transformierten Workspace-Containing-Block. Der sichtbare gelbe Seitenstreifen rechts soll dadurch verschwinden.

@@ -1051,3 +1051,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Die schwebende Wizard-Lasche wird per Portal direkt an `document.body` gerendert. Damit bezieht sich `right: 0` auf den Viewport und nicht auf einen möglicherweise eingerückten oder transformierten Workspace-Container; farbige Seitenflächen dürfen rechts nicht neben der Lasche durchscheinen.
 - Während eines Drags folgt die Breite direkt der Pointer-Bewegung ohne CSS-Transition und ohne React-State-Updates pro Pointer-Move. Die Bewegung erhält eine leichte, begrenzte Widerstandskurve; erst beim Loslassen federt sie mit kurzer, gedämpfter Transition in den Zielzustand.
 - Touch-Fläche, Icon-Größe, Tap-Öffnung und Click-Unterdrückung nach Drag bleiben erhalten. Keine Änderung an Wizard-Inhalt oder Navigation.
+
+
+## AI Wizard – rechter Kantenüberstand (17.12.2026)
+
+- Die Wizard-Lasche wird per Portal am `document.body` gerendert. Zusätzlich erhält sie einen kleinen negativen rechten Offset von 8 px, damit bei iOS-Viewport-/Safe-Area-Rundungen und Subpixel-Rendering kein gelber Hintergrundstreifen an der äußersten rechten Kante sichtbar bleibt. Der Überstand liegt außerhalb des sichtbaren Inhalts und verändert die nutzbare Breite nicht.
+- Der Labelzustand hängt ausschließlich von `wizardExpanded` ab; es gibt keinen separaten Drag-Progress-State mehr.
+- Während des Drags direkte Pointer-Folge ohne Transition; die gedämpfte Federtransition läuft erst beim Loslassen.
