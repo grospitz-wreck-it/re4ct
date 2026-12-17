@@ -1788,3 +1788,22 @@
 - Build: Production-Deployment `dpl_EXmYPKq39s6mJcva9veEiG6QGcFr` für Commit `060084f` ist **READY**. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich (3,8 s), 43/43 statische Seiten generiert. Ein vorheriger Zwischenbuild scheiterte an einem fehlenden JSX-Wrapper; im Folgecommit korrigiert und final erfolgreich gebaut.
 - Offene Grenzen: robots.txt-Parser ist bewusst minimal und keine vollständige RFC-Implementierung; Sitemap-Indexdateien werden noch nicht rekursiv aufgelöst. Die Crawl-Daten sind ein technischer Test, keine rechtliche Freigabeprüfung. Vor produktivem großflächigem Crawl braucht es belastbare Rechteklärung, robots-/Crawl-Policy und Lösch-/Aufbewahrungskonzept.
 - Nächster Schritt: DNS-TXT-Eintrag für `nw.de` durch Domain-Administration setzen lassen; anschließend im Publisher Hub „Prüfen & Test-Crawl“ ausführen und die drei Testseiten kontrollieren. Falls kein DNS-Zugriff besteht, alternative Datei-Verifizierung als zweiten Kanal konzipieren.
+
+
+
+## 2026-12-17 – MediaWiki/Wikinews-Import im AI Wizard (Implementierung)
+
+- Ziel: Artikel wie Wikinews-Beiträge für redaktionelle Präsentations-/Content-Arbeit strukturiert abrufen und in den AI Wizard übernehmen.
+- Neuer Adapter `src/lib/publisher/mediawiki.ts`:
+  - Unterstützt zunächst Wikimedia-gehostete MediaWiki-Seiten auf `wikinews.org` und `wikipedia.org`, nur HTTPS.
+  - Nutzt die MediaWiki-API statt HTML-Scraping; liest Artikeltext, Abschnittsstruktur, Kategorien, externe Quellenlinks, aktuelle und erste Revision, Permalink sowie Bildmetadaten aus.
+  - Bildmetadaten enthalten – soweit von der Wiki-API geliefert – Beschreibung, Fotograf/Artist, Credit, Lizenz, URL und Maße.
+  - Lizenz wird nur übernommen, wenn sie über API-Template-Metadaten erkennbar ist; andernfalls bleibt sie ausdrücklich unbekannt.
+  - Host-Allowlist, HTTPS-only, Redirects werden nicht verfolgt, 12-Sekunden-Timeout und 3-MB-Antwortlimit.
+- Neuer authentifizierter Endpunkt `POST /api/publisher/import-wiki`: Workspace-Mitgliedschaft mit Owner/Admin/Editor, Rate-Limit, begrenzte URL-Länge und strukturierte Fehlerantworten.
+- AI Wizard: URL importieren, Artikelvorschau mit Autor/Datum/Kategorien/Lizenz/Bildanzahl anzeigen und den Text samt Quellen-/Versionshinweisen in die Briefing-Eingabe übernehmen.
+- Canonical Article Model ergänzt um Abschnitte, Quellenreferenzen, Revision, Permanent-Link und Lizenz; bestehende Normalisierung setzt für Partnerquellen neutrale leere Defaults.
+- Keine neue Dependency und keine Datenbankmigration. Der Wiki-Import wird in diesem ersten Schritt als Vorschau im Wizard gehalten; persistente Ablage in `publisher_articles` ist noch nicht angebunden, da diese Tabelle derzeit eine freigegebene `publisher_sources`-Quelle voraussetzt.
+- Build/Tests: Noch nicht ausgeführt. Änderungen wurden über GitHub-Repositorydateien vorbereitet; kein lokaler Checkout verfügbar. Nach dem Commit muss Vercel-Production-Build geprüft werden; bei Fehlern Handover fortschreiben.
+- Offene Grenzen: Der Importer ist auf Wikimedia-Hosts begrenzt, nicht auf beliebige selbst gehostete MediaWiki-Instanzen. Wiki-Lizenz-/Autorenmetadaten können je nach Wiki-Seite unvollständig sein. Derzeit werden Bild-URLs und Rechteinformationen angezeigt/mitgeführt, aber Bilddateien nicht in den R2-Medienbestand kopiert.
+- Nächster Schritt: Buildstatus prüfen; danach den Beispielartikel von de.wikinews.org importieren und tatsächliche Ausgabe (insbesondere Revision, Veröffentlichungsdatum, Quellen und Bildlizenzen) kontrollieren.

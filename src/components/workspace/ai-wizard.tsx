@@ -31,6 +31,7 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
 type SkillId='content-creator'|'platform-adapter'|'creative-critic'|'image-generation';
 type ApiResult={skill:SkillId;output:Record<string,unknown>;provider:string;model:string};
 type ApiDiagnostic={provider?:string;model?:string;upstreamStatus?:number|null;providerCode?:string|number|null};
+type WikiArticle={headline:string|null;teaser:string|null;body:string|null;author:string|null;publisher:string|null;canonicalUrl:string|null;publishedAt:string|null;updatedAt:string|null;keywords:string[];images:Array<{url:string;alt:string|null;caption:string|null;creditLine:string|null;rightsUsageTerms:string|null}>;sourceReferences:Array<{title:string;url:string}>;sections:Array<{heading:string;text:string}>;revisionId:string|null;permanentUrl:string|null;license:string|null;rights:{attributionRequired:boolean|null}};
 function OutputView({result}:{result:ApiResult}){
  const output=result.output||{};
  if(result.skill==='content-creator'){
@@ -58,6 +59,9 @@ export function AiWizard({canUsePublisherSources=false}:{canUsePublisherSources?
  const [dictationStage,setDictationStage]=useState<'briefing'|'visual'>('briefing');
  const [articleMode,setArticleMode]=useState(false);
  const [sourceInput,setSourceInput]=useState('');
+ const [wikiArticle,setWikiArticle]=useState<WikiArticle|null>(null);
+ const [wikiLoading,setWikiLoading]=useState(false);
+ const [wikiError,setWikiError]=useState<string|null>(null);
  const [loading,setLoading]=useState(false);
  const [processingStage,setProcessingStage]=useState<ProcessingStage>('preparing');
  const [result,setResult]=useState<ApiResult|null>(null);
@@ -89,6 +93,24 @@ export function AiWizard({canUsePublisherSources=false}:{canUsePublisherSources?
   mediaStreamRef.current=null;
  },[]);
  useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
+ async function importWikiSource(){
+  if(!sourceInput.trim()||wikiLoading)return;
+  setWikiLoading(true);setWikiError(null);setWikiArticle(null);reset();
+  try{
+   const response=await fetch('/api/publisher/import-wiki',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({url:sourceInput.trim()})});
+   const data=await response.json().catch(()=>({error:'Ungültige Serverantwort.'}));
+   if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Der Wiki-Artikel konnte nicht importiert werden.');
+   setWikiArticle(data.article as WikiArticle);
+  }catch(error){setWikiError(error instanceof Error?error.message:'Der Wiki-Import ist fehlgeschlagen.');}
+  finally{setWikiLoading(false);}
+ }
+ function useWikiArticle(){
+  if(!wikiArticle)return;
+  const refs=wikiArticle.sourceReferences.slice(0,12).map((item,index)=>(index+1)+'. '+item.title+': '+item.url).join('\\n');
+  const text=['QUELLE: '+(wikiArticle.headline||'Wiki-Artikel'),'URL: '+(wikiArticle.permanentUrl||wikiArticle.canonicalUrl||sourceInput),'Autor: '+(wikiArticle.author||'nicht angegeben'),'Veröffentlicht: '+(wikiArticle.publishedAt||'unbekannt'),'Lizenz: '+(wikiArticle.license||'nicht automatisch ermittelt'),'','ARTIKELTEXT:',(wikiArticle.body||'').slice(0,6500),refs?'\\nVERLINKTE QUELLEN:\\n'+refs:''].join('\\n');
+  setInput('Erstelle aus dem folgenden recherchierten Artikel einen fundierten Social-Media-Beitrag. Trenne gesicherte Fakten von Einordnung und übernimm keine unbelegten Behauptungen. Füge keine Informationen hinzu, die nicht im Material stehen.\\n\\n'+text);
+  setDictationStage('briefing');setArticleMode(false);setWikiError(null);
+ }
  function reset(){setResult(null);setError(null);}
  function clearRecordingTimer(){
   if(recordingTimerRef.current!==null){window.clearInterval(recordingTimerRef.current);recordingTimerRef.current=null;}

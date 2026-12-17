@@ -30,6 +30,11 @@ export type CanonicalArticle = {
   language: string | null;
   section: string | null;
   keywords: string[];
+  sections: Array<{ heading: string; text: string }>;
+  sourceReferences: Array<{ title: string; url: string }>;
+  revisionId: string | null;
+  permanentUrl: string | null;
+  license: string | null;
   images: CanonicalImage[];
   rights: { copyright: string | null; usageTerms: string | null; attributionRequired: boolean | null };
 };
@@ -146,11 +151,16 @@ export function normalizePartnerArticle(raw:unknown,mapping:PublisherFieldMap={}
     language:text(pick(raw,'language',mapping)),
     section:text(pick(raw,'section',mapping)),
     keywords,
+    sections: [],
+    sourceReferences: [],
+    revisionId: null,
+    permanentUrl: null,
+    license: null,
     images,
     rights:{copyright:rightsCopyright,usageTerms:rightsTerms,attributionRequired:attribution===null?null:/^(true|yes|1|required)$/i.test(attribution)}
   };
 }
 export const CANONICAL_ARTICLE_FIELDS = [
   'headline','subheadline','teaser','body','author','publisher','source','canonicalUrl',
-  'publishedAt','updatedAt','language','section','keywords','images','rights'
+  'publishedAt','updatedAt','language','section','keywords','sections','sourceReferences','revisionId','permanentUrl','license','images','rights'
 ] as const;
