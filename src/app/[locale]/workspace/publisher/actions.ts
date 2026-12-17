@@ -14,8 +14,8 @@ async function requirePublisher(){
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) throw new Error('Bitte melde dich erneut an.');
  const admin=createAdminClient();
- const {data:role,error}=await admin.from('platform_user_roles').select('id').eq('user_id',user.id).eq('role','publisher').maybeSingle();
- if(error||!role) throw new Error('Für den Publisher-Bereich ist die Publisher-Rolle erforderlich.');
+ const {data:roles,error}=await admin.from('platform_user_roles').select('role').eq('user_id',user.id).in('role',['publisher','platform_admin']).limit(1);
+ if(error||!roles?.length) throw new Error('Für den Publisher-Bereich ist eine Publisher- oder Plattform-Admin-Rolle erforderlich.');
  return {user,admin};
 }
 function normalizeWebsite(input:string){

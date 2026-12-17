@@ -1716,3 +1716,12 @@
 - Verifikation: Production-Deployment `dpl_3gUuRTboYkZbL8FxfE6ED9tyjYng` für Commit `624d8b7` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (11,3 s), 43/43 statische Seiten generiert; `https://re4ct.app` ist als Production-Alias zugewiesen. Nicht blockierende npm-Warnungen zu `cache-dir` und Install-Scripts.
 
 - Follow-up access fix: Plattform-Admins dürfen `/workspace/publisher` ebenfalls öffnen; der Publisher-Hub-Einstieg wird im Workspace für `publisher` und `platform_admin` angezeigt. Dadurch ist der Bereich für das bestehende Admin-Konto direkt erreichbar, ohne eine zusätzliche Publisher-Rolle zu vergeben.
+
+
+## 2026-12-17 – Publisher-Aktionen: Plattform-Admin-Berechtigung ergänzt
+
+- Ursache des Produktionsfehlers: Die Seite und der Dashboard-Einstieg erlaubten `platform_admin`, die Serveraktionen `createPublisherSource` und `revokePublisherSource` prüften weiterhin ausschließlich `publisher`. Beim Absenden entstand dadurch die Runtime-Exception „Für den Publisher-Bereich ist die Publisher-Rolle erforderlich.“
+- `src/app/[locale]/workspace/publisher/actions.ts`: gemeinsame serverseitige Berechtigungsprüfung akzeptiert jetzt `publisher` oder `platform_admin`. Die Prüfung bleibt serverseitig; es wird keine zusätzliche Rolle vergeben.
+- Keine Datenbankmigration, keine Änderung an Consent-/Crawl-Logik.
+- Deployment `dpl_9LBMQHM5tsUMcjQzn9BPhtWm9DWT` war **READY**, zeigte aber noch den Rollenfehler. Dieser Fix ist separat zu bauen und auf Production zu prüfen.
+- Nach erfolgreichem Build: Publisher Hub als Plattform-Admin öffnen, Website-Freigabe speichern und widerrufen testen; dabei sicherstellen, dass kein Crawl gestartet wird.
