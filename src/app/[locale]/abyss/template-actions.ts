@@ -5,7 +5,7 @@ import {createAdminClient} from '@/lib/supabase/admin';
 import {normalizeTemplateDocument, validateTemplateDocument, TEMPLATE_FORMAT_DIMENSIONS, type TemplateFormat} from '@/lib/templates/document-schema';
 async function requireAdmin(){const supabase=await createClient();if(!supabase)throw new Error('Supabase nicht konfiguriert.');const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error('Bitte anmelden.');const admin=createAdminClient();const {data:role}=await admin.from('platform_user_roles').select('id').eq('user_id',user.id).eq('role','platform_admin').maybeSingle();if(!role)throw new Error('Kein Zugriff auf Abyss.');return {admin,user};}
 export async function saveAbyssTemplate(input:{id?:string;name:string;set_key:'editorial'|'publisher';format:string;document:unknown;status:'draft'|'published'|'archived';targets:string[]}){try{const {admin,user}=await requireAdmin();if(!input.name.trim()||input.name.length>100)throw new Error('Bitte einen gültigen Namen eingeben.');if(!['portrait','square','landscape','story'].includes(input.format)||!['editorial','publisher'].includes(input.set_key)||!['draft','published','archived'].includes(input.status))throw new Error('Ungültige Vorlagendaten.');const format=input.format as TemplateFormat;
-const normalized=normalizeTemplateDocument({...input.document,format},format);
+const normalized=normalizeTemplateDocument(input.document,format);
 const document={...normalized,format,canvas:{...TEMPLATE_FORMAT_DIMENSIONS[format]}};
 const validation=validateTemplateDocument(document);
 if(!validation.valid)throw new Error(validation.errors.join(' '));

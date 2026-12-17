@@ -10,6 +10,7 @@ import {
  type TemplateDocumentLayer,
  type TemplateFormat,
  type TemplateColorRole,
+ type TemplateImageRole,
 } from '@/lib/templates/document-schema';
 type Layer=TemplateDocumentLayer & {type:'text'|'shape'|'image';fieldKey?:TemplateCanvasFieldId;name:string;text?:string;x:number;y:number;width:number;height:number;rotation:number;fontSize:number;fontRole:'heading'|'body';colorRole:TemplateColorRole;backgroundRole?:TemplateColorRole;backgroundOpacity?:number;imageRole?:TemplateImageRole;shape?:'rect'|'rounded'|'pill'|'flag';gradient?:boolean;gradientAngle?:number;gradientSpread?:number;fadeEdges?:('top'|'right'|'bottom'|'left')[];fadeStrength?:number;fadeWidth?:number;};
 type Doc={schemaVersion?:1;version:number;format?:TemplateFormat;width:number;height:number;layers:Layer[];content?:TemplateDocument['content'];brand?:TemplateBrandRoles;extensions?:Record<string,unknown>};
