@@ -1,3 +1,12 @@
+## 2026-12-17 – Publisher-Templates und Gruppenbearbeitung
+
+- Zweite Vorlagenfamilie `Publisher / News` mit fünf Layouts ergänzt: Titelbild, Text oben, Zitatkarte, News dunkel und Bild pur. Logo wird aus `brand.logo_url` als echte Canvas-Bildebene eingefügt und beim Export mitgerendert.
+- Canvas-Layer unterstützen Bild-/Logo-Ebenen sowie `groupId`. Mehrfachauswahl per Shift/Cmd/Ctrl-Klick, Gruppieren und Gruppierung lösen im Ebenenpanel. Gruppen lassen sich gemeinsam verschieben, proportional skalieren und drehen; Elemente bleiben einzeln editierbar.
+- Brandbook-RPC `save_brand_kit` wird per Migration zusätzlich auf Owner/Admin beschränkt. Der Schutz liegt damit auch in der Datenbankfunktion.
+- Build-/Deployment-Verifikation steht aus. Logo-URL muss für Canvas-Export CORS erlauben; für verlässliche Verwendung empfiehlt sich ein Brand-Asset-Storage-Upload als nächster Schritt.
+
+---
+
 ## 2026-12-17 – Brandbook-Navigation nach Rollen
 
 - Brandbook-Link wird in Desktop- und Mobile-Navigation ausschließlich für Owner/Admin gerendert. Die Route und die Server Actions sind zusätzlich serverseitig geschützt.

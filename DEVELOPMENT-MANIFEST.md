@@ -1092,3 +1092,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Schreibende Server Actions für Markenanlage und Brand-Kit-Speicherung prüfen die Workspace-Rolle unabhängig von der UI explizit auf `owner` oder `admin`.
 - Editoren verwenden Marken ausschließlich im Content Studio. Bei mehreren Marken ist die Auswahl im Editor möglich; die Brandbook-Verwaltung bleibt ihnen verborgen.
 - Editorial-Templates verwenden die vier Brand-Kit-Farbwerte als Designgrundlage und die konfigurierten Überschriften-/Fließtext-Schriften. Die langfristige Layer-basierte Farbrollenbindung (dynamische Aktualisierung bereits angewendeter Vorlagen bei Brand-Wechsel) bleibt ein eigener nächster Umsetzungsschritt.
+
+
+## Publisher-Templates und gruppierbare Canvas-Elemente (17.12.2026)
+
+- Publisher-News-Templates sind eine eigenständige zweite Designfamilie neben Editorial. Die Vorlagen bleiben aus einzelnen Canvas-Layern aufgebaut, einschließlich Brand-Logo-Bildebene.
+- Canvas unterstützt Mehrfachauswahl und persistente Gruppen-IDs. Gruppen-Transformationen wirken auf Position, proportionale Skalierung und Rotation der Mitglieder; Gruppen können wieder gelöst werden. Einzelschichten bleiben unabhängig editierbar.
+- Brandbook-Speicherfunktion wird zusätzlich in PostgreSQL auf Owner/Admin eingeschränkt; UI- und Server-Action-Schutz allein genügen nicht für SECURITY DEFINER RPCs.
