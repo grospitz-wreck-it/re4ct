@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLocale,useTranslations} from 'next-intl';
+import {TEMPLATE_FIELD_IDS} from '@/lib/templates/content-fields';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
@@ -21,11 +22,11 @@ function createDesignLayers(design:Record<string,unknown>,output:Record<string,u
  const anchorY=placement.startsWith('top')?19:placement.startsWith('bottom')?70:43;
  const headline=String(design.headline||output.hook||'').trim().replace(/\\s+/g,' ').slice(0,52);
  const subline=String(design.subline||'').trim().replace(/\\s+/g,' ').slice(0,72);
- const cta=String(output.cta||'').trim().replace(/\\s+/g,' ').slice(0,48);
+ const cta=String(output.cta||'').trim().replace(/\\s+/g,' ').slice(0,48);\n const captionOnImage=String(design.caption||'').trim().replace(/\\s+/g,' ').slice(0,120);
  const layers:Array<Record<string,unknown>>=[];
- if(headline)layers.push({id:crypto.randomUUID(),type:'text',fieldKey:'hook',x:anchorX,y:anchorY,width:76,height:18,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background,fontSize:composition==='campaign'?29:31,fontFamily,fontWeight:900,emoji:'✦'});
- if(subline&&composition!=='minimal')layers.push({id:crypto.randomUUID(),type:'text',fieldKey:'subline',x:anchorX,y:Math.min(placement.startsWith('bottom')?84:placement==='center'?57:32,anchorY+14),width:68,height:10,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background,fontSize:16,fontFamily,fontWeight:600,emoji:'✦'});
- if(cta&&composition==='campaign')layers.push({id:crypto.randomUUID(),type:'cta',fieldKey:'cta',x:anchorX,y:Math.min(placement.startsWith('bottom')?94:placement==='center'?70:45,anchorY+27),width:Math.min(46,Math.max(26,cta.length*1.35)),height:7,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:light?'#ffffff':'#171717',background:light?'#171717':'#ffe500',fontSize:14,fontFamily,fontWeight:800,emoji:'✦',shape:'pill'});
+ if(headline)layers.push({id:crypto.randomUUID(),type:'text',fieldKey:TEMPLATE_FIELD_IDS.hook,x:anchorX,y:anchorY,width:76,height:18,rotation:0,zIndex:2,visible:true,locked:false,text:headline,color:textColor,background,fontSize:composition==='campaign'?29:31,fontFamily,fontWeight:900,emoji:'✦'});
+ if(subline&&composition!=='minimal')layers.push({id:crypto.randomUUID(),type:'text',fieldKey:TEMPLATE_FIELD_IDS.subline,x:anchorX,y:Math.min(placement.startsWith('bottom')?84:placement==='center'?57:32,anchorY+14),width:68,height:10,rotation:0,zIndex:3,visible:true,locked:false,text:subline,color:textColor,background,fontSize:16,fontFamily,fontWeight:600,emoji:'✦'});
+ if(captionOnImage)layers.push({id:crypto.randomUUID(),type:'text',fieldKey:TEMPLATE_FIELD_IDS.caption,x:anchorX,y:Math.min(placement.startsWith('bottom')?91:placement==='center'?68:44,anchorY+26),width:74,height:16,rotation:0,zIndex:4,visible:true,locked:false,text:captionOnImage,color:textColor,background,fontSize:13,fontFamily,fontWeight:500,emoji:'✦'});\n if(cta&&composition==='campaign')layers.push({id:crypto.randomUUID(),type:'cta',fieldKey:TEMPLATE_FIELD_IDS.cta,x:anchorX,y:Math.min(placement.startsWith('bottom')?94:placement==='center'?70:45,anchorY+27),width:Math.min(46,Math.max(26,cta.length*1.35)),height:7,rotation:0,zIndex:4,visible:true,locked:false,text:cta,color:light?'#ffffff':'#171717',background:light?'#171717':'#ffe500',fontSize:14,fontFamily,fontWeight:800,emoji:'✦',shape:'pill'});
  return layers;
 }
 
