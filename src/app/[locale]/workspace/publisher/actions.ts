@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {revalidatePath} from 'next/cache';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
+import {inspectAndCrawl} from '@/lib/publisher/crawler';
 
 const TERMS_VERSION='publisher-crawl-v1-2026-12-17';
 const CONSENT_TEXT='Ich bestätige, dass ich die Website kontrolliere oder vom Rechteinhaber ausdrücklich dazu berechtigt bin, sie für diesen Zweck freizugeben. Ich ermächtige re4ct, die öffentlich erreichbaren Inhalte der angegebenen Domain im freigegebenen Umfang automatisiert abzurufen, technisch zu analysieren und als Quellenmaterial in meinem re4ct-Workspace für die Erstellung und Bearbeitung von Social-Media-Inhalten im Creation Studio bereitzustellen. Diese Freigabe überträgt keine Urheber- oder sonstigen Rechte an den Inhalten. Ich kann die Freigabe jederzeit mit Wirkung für die Zukunft widerrufen. Ein Abruf beginnt erst nach gesonderter Domain-Verifizierung und technischen Prüfungen durch re4ct.';
@@ -44,7 +45,7 @@ export async function createPublisherSource(formData:FormData){
  const authorizedAt=new Date().toISOString();
  const {error:sourceError}=await admin.from('publisher_sources').insert({
   id:sourceId,user_id:user.id,source_mode:'crawl',website_url:website.url,normalized_domain:website.host,
-  status:'pending',crawl_authorized_at:authorizedAt,crawl_authorized_by:user.id,crawl_scope:['/']
+  status:'pending',crawl_authorized_at:authorizedAt,crawl_authorized_by:user.id,crawl_scope:['/'],verification_token:randomUUID()
  });
  if(sourceError){
   if(documentPath) await admin.storage.from('publisher-consents').remove([documentPath]);
@@ -63,6 +64,38 @@ export async function createPublisherSource(formData:FormData){
  revalidatePath('/abyss');
  return {ok:true,message:'Freigabe dokumentiert. Die Domain steht jetzt auf „Ausstehend“; es wird noch nichts gecrawlt.'};
 }
+
+export async function runPublisherPreflight(formData:FormData){
+ const {user,admin}=await requirePublisher();
+ const sourceId=String(formData.get('sourceId')||'');
+ if(!sourceId) throw new Error('Quelle nicht gefunden.');
+ const {data:source,error}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,status,verification_token,verified_at').eq('id',sourceId).eq('user_id',user.id).eq('source_mode','crawl').maybeSingle();
+ if(error||!source) throw new Error('Diese Quelle gehört nicht zu deinem Account.');
+ if(source.status==='revoked') throw new Error('Eine widerrufene Quelle kann nicht geprüft werden.');
+ if(!source.verification_token) throw new Error('Für diese Quelle fehlt der Verifizierungscode. Bitte lege sie erneut an.');
+ try{
+  const result=await inspectAndCrawl(source.website_url,source.normalized_domain,source.verification_token);
+  const pages=result.pages;
+  if(result.verified&&result.crawlReady&&pages.length){
+   const {error:insertError}=await admin.from('publisher_crawl_pages').upsert(pages.map(page=>({source_id:source.id,user_id:user.id,page_url:page.url,title:page.title,content_excerpt:page.excerpt,http_status:page.status,fetched_at:result.checkedAt})),{onConflict:'source_id,page_url'});
+   if(insertError) throw new Error('Die Testseiten konnten nicht sicher gespeichert werden.');
+  }
+  const update:Record<string,unknown>={preflight_checked_at:result.checkedAt,preflight_result:{dnsAddresses:result.dnsAddresses,robots:result.robots,sitemap:result.sitemap,verified:result.verified,crawlReady:result.crawlReady,pagesFetched:pages.length},last_crawl_error:null};
+  if(result.verified) update.verified_at=source.verified_at||result.checkedAt;
+  if(result.verified&&result.crawlReady&&pages.length){update.status='active';update.last_crawled_at=result.checkedAt;}
+  const {error:updateError}=await admin.from('publisher_sources').update(update).eq('id',source.id).eq('user_id',user.id);
+  if(updateError) throw new Error('Das Prüfergebnis konnte nicht gespeichert werden.');
+  revalidatePath('/workspace/publisher');revalidatePath('/abyss');
+  if(!result.verified) return {ok:true,message:'Technischer Preflight abgeschlossen. Für den Test-Crawl fehlt noch der DNS-Nachweis.',result:{...result,pages:[]}};
+  if(!result.crawlReady) return {ok:true,message:'Domain verifiziert, aber robots.txt erlaubt den Abruf der Startseite nicht. Es wurde nichts gecrawlt.',result:{...result,pages:[]}};
+  return {ok:true,message:pages.length?'Domain verifiziert: begrenzter Test-Crawl erfolgreich.':'Domain verifiziert, aber es wurden keine geeigneten HTML-Seiten gefunden.',result};
+ }catch(e){
+  const message=e instanceof Error?e.message:'Preflight fehlgeschlagen.';
+  await admin.from('publisher_sources').update({preflight_checked_at:new Date().toISOString(),last_crawl_error:message}).eq('id',source.id).eq('user_id',user.id);
+  throw new Error(message);
+ }
+}
+
 export async function revokePublisherSource(formData:FormData){
  const {user,admin}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
