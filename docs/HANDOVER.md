@@ -2480,7 +2480,7 @@
   - Vorlagenliste auf eine schmale linke Spalte reduziert.
   - Brand-Vorschau und Testbild-Upload zu einer flachen, kompakten Leiste oberhalb der Arbeitsfläche gemacht.
   - Bildausschnitt-/Filter-Anpassungen in einen standardmäßig geschlossenen Bereich verschoben.
-  - Abstände und Innenabstände der drei Hauptspalten reduziert; Arbeitsflächenhöhe an den Viewport angepasst.
+  - Abstände und Innenabstände der drei Hauptspalten reduziert; Arbeitsfläche auf 56 vh (min. 360 px, max. 560 px) begrenzt, damit die Werkzeugleisten im Desktop-Viewport sichtbar bleiben.
 - Format, Safe-Zone, Raster und Einrasten liegen gemeinsam in der oberen Werkzeugzeile. Rastergröße ist dort ebenfalls auswählbar.
 - Safe-Zone ist nur noch eine allgemeine Orientierung auf Basis des Instagram-Presets, ohne Plattformauswahl und ohne editierbare Einzelränder. Vorhandene Safe-Zone-Werte im Dokument werden nicht aktiv umgeschrieben; die Anzeige nutzt den allgemeinen Preset-Aufruf.
 - Element-Inspector nach Aufgaben gruppiert:
