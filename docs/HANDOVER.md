@@ -1839,3 +1839,13 @@
 - MediaWiki-Bildmapper behält MIME als optionale Metainformation bei; die Thumbnail-URL und tatsächliche HTTP-Antwort sind maßgeblich.
 - Code-Commit: `640050a202e441c2e6306231691b746a35dae32a`. Vercel Production-Deployment `dpl_HfNCnAcGoQn9jpqresA24N349ERQ` ist **READY**; Next.js Compile und TypeScript erfolgreich, Production-Aliase `re4ct.app` und `re4ct.vercel.app` aktualisiert.
 - Noch kein End-to-End-Test mit dem konkreten Nutzerartikel. Nächster Schritt bei erneutem Fehlschlag: URL des konkreten Artikels anfordern und anhand seiner API-Antwort gezielt feststellen, ob `parse.images` leer ist, keine geeignete Datei aufgelöst wird oder der Proxy/Upload scheitert. Der Wizard zeigt den konkreten Fehler jetzt im Hinweis.
+
+
+## 2026-12-17 – Wikinews-Bildsuche: zweite Quelle und kein Dimensionsfilter
+
+- Konkreter Praxistest mit dem Artikel „Sébastien Lecornu ist neuer französischer Premierminister“: Der Artikeltext kam an, im Wizard erschien aber keine Bild-Miniatur. Damit lag der Fehler vor dem späteren Canvas-/Medienupload.
+- `src/lib/publisher/mediawiki.ts`: Bildtitel werden jetzt nicht mehr ausschließlich aus `action=parse&prop=images` bezogen. Zusätzlich fragt der Importer `action=query&prop=images` für den aufgelösten Seitentitel ab und vereinigt beide Trefferlisten, bevor `imageinfo` die Datei-URLs und Metadaten auflöst. So werden auch Wikinews-Bilder erfasst, die im Parse-Ergebnis nicht auftauchen.
+- `src/components/workspace/ai-wizard.tsx`: Der Kandidatenfilter verwirft Bilder nicht mehr wegen fehlender/kleiner Dimensionsmetadaten. Die eigentliche Datei wird weiterhin über den geschützten Wikimedia-Proxy geladen und dort auf unterstützte Bildformate und 10 MB begrenzt.
+- Code-Commit: `5e7c6229a84144d2f1a28e54e26eef21b3103afb` („Fix Wikinews image discovery fallback“).
+- Production-Deployment `dpl_AUtyXxiztwgK8ZbctBpDwKg8VNb9` wurde gestartet; Status beim Schreiben dieses Eintrags noch BUILDING. Kein lokaler Build und kein authentifizierter End-to-End-Test mit dem konkreten Nutzerkonto möglich.
+- Nächster Praxistest nach READY: genau den oben genannten Artikel erneut importieren. Wenn weiterhin keine Miniatur erscheint, den API-Response des authentifizierten Import-Endpunkts mit Bildtitelanzahl und Bildauflösung diagnostizieren; nicht erneut nur MIME-/Frontendfilter ändern.
