@@ -1,3 +1,11 @@
+## 2026-12-17 – Editorial Draft 1: Syntaxfehler im State-Fix korrigiert
+
+- Der zweite Vercel-Build scheiterte nicht mehr am ursprünglichen State-Reihenfolgefehler, sondern an einem literal eingefügten `\\n` in der State-Deklaration (`content-studio.tsx:106`, Turbopack: `Expected unicode escape`).
+- Korrektur: Literal `\\n` durch einen echten Zeilenumbruch ersetzt. Keine Änderung an Template-Logik oder Layouts.
+- Neuer Production-Build muss `READY` erreichen; erst dann sind die fünf Editorial-Templates live.
+
+---
+
 ## 2026-12-17 – Editorial Draft 1: TypeScript-Buildfehler korrigiert
 
 - Vercel-Build von Commit `df084f6` schlug fehl: `activeTemplate` wurde in `canvasDocument` vor seiner Deklaration verwendet (TS2448/TS2454). Deshalb war das Template-UI nicht live.

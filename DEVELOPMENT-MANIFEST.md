@@ -1071,3 +1071,9 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 ## Editorial Draft 1 – Build-Fix (17.12.2026)
 
 - Der erste Vercel-Build von Draft 1 scheiterte beim TypeScript-Check, weil `activeTemplate` in `canvasDocument` vor seiner `useState`-Deklaration referenziert wurde. Die State-Deklaration muss vor der Ableitung des Canvas-Dokuments stehen. Vorlagenlogik und UI bleiben ansonsten unverändert.
+
+
+## Editorial Templates – Draft 1 Build-Fix (17.12.2026)
+
+- Der erste State-Fix wurde durch einen versehentlich als Literal eingefügten `\\n`-Text syntaktisch beschädigt. Korrektur: echte Zeilentrennung zwischen `preparingRender` und `activeTemplate`; keine fachliche Änderung an den fünf Templates.
+- Deployment bleibt bis zu einem erfolgreichen Vercel-Production-Build unveröffentlicht.
