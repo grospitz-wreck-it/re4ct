@@ -2116,3 +2116,16 @@
 - Noch nicht vollständig: Preview-Drag ist implementiert; Resize-/Rotate-Griffe mit Maus fehlen in dieser Iteration noch. Alpha-Fade ist aktuell ein einfacher Kantenmasken-Effekt und noch kein unabhängiger Vier-Kanten-Editor. Die Preview nutzt noch keine vollständige gemeinsame Renderer-/Exportpipeline und Brand-Logo-Bildlayer sind im Editor noch nicht als echtes Bild gerendert.
 - Kein manueller Browser-Interaktionstest wurde durchgeführt. Der Deploymentstatus bestätigt den Build, nicht die komplette UX-Abnahme.
 - Nächster sinnvoller Schritt: Transform-Handles für Resize/Rotate ergänzen, dann Preview-Rendering und gespeichertes Canvas-Dokument mit Content-Studio-Renderer vereinheitlichen; anschließend Browser-Abnahme für Drag, Reihenfolge, Speichern/Laden und Effektpersistenz.
+
+
+---
+
+## 2026-12-17 – Abyss Template Studio: direkte Transformationen und Flächen-Fades
+
+- Die Canvas-Preview unterstützt nun direkte Maus-/Pointer-Bedienung: ausgewählte Ebene verschieben, über pinken Griff skalieren und über gelben Griff rotieren. Transformationen verwenden einen Pointer-Down-Snapshot statt kumulativer Positionsänderungen.
+- Ebenenliste zeigt die oberste/vorderste Ebene oben und unterstützt echtes Drag-and-drop zur Änderung der Z-Reihenfolge. Das Array wird neu sortiert; die Position auf der Fläche wird nicht verändert.
+- Flächen: Farbverlauf mit Winkel und Verlaufsweite, Deckkraft, Form/Rundung und Alpha-Fade je einzeln aktivierbarer Kante (oben/rechts/unten/links), jeweils mit Stärke und Breite. Effekte werden im Dokument-JSON gespeichert.
+- Format: beim Laden wird das tatsächliche gespeicherte Dokumentmaß erkannt (1080×1350, 1080×1080, 1920×1080, 1080×1920); die Preview verwendet die Dokumentabmessungen statt nur des Dropdown-Defaults. Beim Speichern bleiben diese Maße erhalten.
+- Letzter App-Commit: `5dfa349699edeb46b7ad01f05855ff01534b48ed`. Vercel Production Deployment `dpl_6dX9nDGx4dhmVeFtQZzwA93ufK2Y` ist **READY**; Aliase `re4ct.app` und `re4ct.vercel.app` zugeordnet. Next.js Build und TypeScript erfolgreich.
+- Frühere Zwischenbuilds schlugen wegen einer versehentlich als Literal eingefügten Newline-Sequenz fehl; Syntax korrigiert, finaler Build erfolgreich.
+- Nicht manuell im Browser mit Maus getestet. Bekannte Grenzen: Resize ist derzeit proportional frei in X/Y (kein Shift-Lock), Rotation erfolgt um die Ebenenmitte; es gibt noch keine Snap-/Guideline-/Multi-select-Transformation. Preview bleibt ein vereinfachter Template-Renderer; echte Brand-Logo-Bildauflösung und vollständige Renderer-Parität mit dem Content Studio sind offen.

@@ -1138,3 +1138,12 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Die zehn bereits im Content Studio definierten Vorlagen sind der kanonische Startbestand für Abyss: fünf Editorial- und fünf Publisher-Vorlagen.
 - Änderungen an zentral verwalteten Vorlagen sollen künftig in Content Studio genutzt werden; keine parallelen, unabhängigen Kopien der Layoutdefinitionen pflegen.
 - Bestehende Ebenen und semantische Rollen sind bei der Übernahme zu erhalten; Publisher-Logo-Platzhalter referenzieren das Brand-Logo des jeweiligen Workspaces.
+
+
+## Abyss Template Studio – Editor-Verhalten
+
+- Admin-Template-Editor liegt ausschließlich in Abyss. Vorlagenfamilien Editorial und Publisher bleiben getrennt.
+- Canvas-Dokumente bewahren Format und Pixelabmessungen; die Preview muss aus den gespeicherten Dokumentmaßen rendern, nicht aus einem pauschalen Formatdefault.
+- Direkte Canvas-Bedienung: Move, Resize und Rotate mit Pointer-Down-Snapshot; Ebenenreihenfolge ist echte Z-Order und wird in einer Drag-and-drop-Liste geändert.
+- Flächen unterstützen Brand-Farbrollen, Verlauf, Deckkraft, Form/Rundung und per-edge Alpha-Fade. Effektparameter gehören in das versionierte Dokument-JSON, damit Speichern/Laden stabil bleibt.
+- Preview und späterer Export sollen denselben Renderer bzw. dieselbe Dokumentinterpretation verwenden; vereinfachte Preview-Implementierungen sind Übergangslösungen und dürfen nicht als vollständige Renderer-Parität ausgegeben werden.
