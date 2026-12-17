@@ -2404,3 +2404,29 @@
 - Nicht durchgeführt: manuelle visuelle Browser-QA und Test mit tatsächlichem Drag & Drop.
 - Nächster Schritt: Upload im Abyss Editor im Browser prüfen und danach gezielt die Template-Vorschau/Template-Gestaltung verbessern. Bildbearbeitung bleibt ausdrücklich auf die Testfoto-Vorschau beschränkt; keine separate Bild-Composer-Oberfläche.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen, anschließend `src/components/admin/abyss-template-editor.tsx` prüfen. Weiter ausschließlich am Abyss Template Editor arbeiten; Content Studio nicht verändern.
+
+
+## 2026-12-17 – Abyss/Content Studio: gemeinsamer Template-Vertrag und Gruppen-Transformation
+
+- Abyss ist die maßgebliche Quelle für das Template-Design. Das Content Studio lädt veröffentlichte und dem Workspace, dessen Social Accounts, Accounttypen oder Plattformrollen zugewiesene Abyss-Templates über die bestehenden Tabellen `platform_templates` und `platform_template_assignments`.
+- Die Vorlagen erscheinen im Content Studio als zusätzliches Set „Abyss“. Das gemeinsame Runtime-Modul übernimmt Schriftgröße, Schriftrolle, Schriftschnitt, Brand-Fonts, Farben und Layer-Geometrie.
+- Canonical Template Documents verwenden jetzt eindeutig zentrierte Layer-Koordinaten. Bestehende Abyss-Dokumente ohne `coordinateSpace` werden beim Lesen als Legacy-Top-left-Koordinaten erkannt und verlustfrei in das Canonical-Modell überführt. Der Abyss-Editor konvertiert für seine bisherige Bedienlogik zurück.
+- Schriftgrößen werden beim Transfer im selben Format nicht umgerechnet. Ein Wert von 30 bleibt 30. Beim Formatwechsel skaliert die Runtime Text kontrolliert anhand der engeren Canvas-Dimension; z. B. Hochkant zu 16:9 kann die Schrift kleiner werden. Die Ausgangsvorlage bleibt unverändert und wird für weitere Zielformate erneut als Basis verwendet.
+- Schriftgewicht wird in Abyss editierbar und sowohl in der Abyss-Vorschau als auch im Content Studio aus dem Template übernommen. Heading-/Body-Fonts kommen weiterhin aus dem ausgewählten Brand Kit.
+- Gruppenlogik vereinheitlicht: Koordinatenmodus ist explizit (Abyss top-left, Content Studio center). Gruppen bewegen, skalieren und drehen ihre Mitglieder gemeinsam. Die Skalierung nimmt Positionen, Breite, Höhe und Schriftgröße mit. Nach Transformationen werden die relativen Gruppenkoordinaten neu berechnet.
+- Im Abyss-Editor zeigt eine Mehrfachauswahl bzw. Gruppe einen gemeinsamen Auswahlrahmen mit Resize- und Rotate-Griff. Die Griffe einzelner Ebenen werden bei einer Mehrfachauswahl ausgeblendet.
+- Gruppen mit Container-Fläche und reine Textgruppen bleiben beim Formatwechsel zusammen; ihre relativen Abstände werden aus `groupLayout` rekonstruiert.
+- Geänderte Dateien:
+  - `src/lib/templates/document-schema.ts`
+  - `src/lib/templates/layout-groups.ts`
+  - `src/lib/templates/runtime.ts`
+  - `src/components/admin/abyss-template-editor.tsx`
+  - `src/components/workspace/content-studio.tsx`
+  - `src/app/[locale]/workspace/studio/page.tsx`
+- Keine Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies. Die vorhandenen Abyss-Tabellen werden weiterverwendet.
+- Preview-Branch: `feat/abyss-template-contract-groups`. Konsolidierter Code-Commit: `9f229365ca032cabcfcb1d25160cfb69cbe29e55`.
+- Vercel Preview Deployment: `dpl_HSKukJpanGkJxd92qyK4QPQWk2EC`, URL: https://re4ct-iuzkgsqu1-grospitz-wreck-its-projects.vercel.app. Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript abgeschlossen, Build `/vercel/output [14s]`. Die npm-Warnungen zu `cache-dir` und Install-Scripts bestehen weiterhin, haben den Build nicht verhindert.
+- Nicht durchgeführt: manuelle visuelle Browser-QA und Interaktionstests. Insbesondere Gruppen-Drag/Resize/Rotate sowie Laden einer zugewiesenen Abyss-Vorlage im Content Studio und der Wechsel Hochkant → 16:9 müssen im Preview geprüft werden.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Gemäß Preview-Workflow erst nach fachlicher Abnahme und ausdrücklicher Freigabe mergen.
+- Nächster Schritt: Preview öffnen, eine Gruppe mit Text und Fläche verschieben/skalierten/drehen; danach eine veröffentlichte Abyss-Vorlage im Content Studio laden und Schriftgröße im Quellformat sowie kontrollierte Skalierung im Zielformat prüfen.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Änderungen bis zur Abnahme ausschließlich auf `feat/abyss-template-contract-groups`; Content Studio nicht außerhalb der beschriebenen Template-Anbindung ausweiten.
