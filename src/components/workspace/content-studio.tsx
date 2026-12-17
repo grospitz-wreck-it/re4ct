@@ -9,7 +9,7 @@ import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
 import './content-studio.css';
 
-type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null};
+type Brand={id:string;name:string;primary_color:string;secondary_color:string;accent_color:string;background_color:string;logo_url:string|null;heading_font:string;body_font:string};
 type Account={id:string;account_type:'facebook_page'|'instagram_professional'|'linkedin_member';name:string;username:string|null;is_enabled:boolean};
 type Media={id:string;url:string;mimeType:string;byteSize:number;width:number;height:number;durationMs?:number|null;scale:number;rotation:number;x:number;y:number;adjustments?:ImageAdjustments};
 type Piece={id:string;title:string;brand_id:string|null;hook:string;caption:string;cta:string;hashtags:string[];status:string;scheduled_at?:string|null;canvas_document?:any};
@@ -191,14 +191,15 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
  function applyEditorialTemplate(id:string){
   if(!canEdit||!current){setMessage('Bitte zuerst ein Bild hinzufügen.');return;}
   checkpoint();
-  const accent=brand?.primary_color||'#b94d3b',secondary=brand?.secondary_color||'#334b43',highlight=brand?.accent_color||accent,paper=brand?.background_color||'#f5f0e7',ink='#171717';
-  const make=(key:string,x:number,y:number,width:number,height:number,text:string,style:Partial<CanvasLayer>={}):CanvasLayer=>({id:crypto.randomUUID(),type:'text',x,y,width,height,rotation:0,zIndex:layers.length+key.length+1,visible:true,locked:false,text,color:ink,background:paper,colorOpacity:100,backgroundOpacity:0,fontSize:26,fontFamily:'Georgia',fontWeight:800,emoji:'✦',shape:'rect',...style});
+  const primary=brand?.primary_color||'#b94d3b',secondary=brand?.secondary_color||'#334b43',highlight=brand?.accent_color||primary,paper=brand?.background_color||'#f5f0e7',ink='#171717',headingFont=brand?.heading_font||'Playfair Display',bodyFont=brand?.body_font||'Geist';
+  const accent=highlight;
+  const make=(key:string,x:number,y:number,width:number,height:number,text:string,style:Partial<CanvasLayer>={}):CanvasLayer=>({id:crypto.randomUUID(),type:'text',x,y,width,height,rotation:0,zIndex:layers.length+key.length+1,visible:true,locked:false,text,color:ink,background:paper,colorOpacity:100,backgroundOpacity:0,fontSize:26,fontFamily:headingFont,fontWeight:800,emoji:'✦',shape:'rect',...style});
   let next:CanvasLayer[]=[];
   if(id==='editorial-cover')next=[make('eyebrow',29,57,58,8,'AUS DER REGION',{color:'#ffffff',background:accent,backgroundOpacity:100,fontFamily:'Arial',fontSize:11,fontWeight:900}),make('headline',49,78,88,25,'Neue Pläne für die Innenstadt',{color:'#ffffff',background:ink,backgroundOpacity:72,fontSize:31,fontWeight:900})];
-  if(id==='editorial-split')next=[make('panel',77,50,45,100,'',{color:ink,background:paper,backgroundOpacity:97,fontSize:10}),make('eyebrow',77,21,34,8,'HINTERGRUND',{color:highlight,fontFamily:'Arial',fontSize:10,fontWeight:900}),make('headline',77,48,36,37,'Was die Region jetzt bewegt',{fontSize:25}),make('subline',77,80,34,20,'Die wichtigsten Entwicklungen im Überblick.',{fontFamily:'Arial',fontSize:13,fontWeight:500})];
+  if(id==='editorial-split')next=[make('panel',77,50,45,100,'',{color:ink,background:paper,backgroundOpacity:97,fontSize:10}),make('eyebrow',77,21,34,8,'HINTERGRUND',{color:highlight,fontFamily:bodyFont,fontSize:10,fontWeight:900}),make('headline',77,48,36,37,'Was die Region jetzt bewegt',{fontSize:25}),make('subline',77,80,34,20,'Die wichtigsten Entwicklungen im Überblick.',{fontFamily:bodyFont,fontSize:13,fontWeight:500})];
   if(id==='editorial-impact')next=[make('eyebrow',35,13,70,7,'DIE ENTSCHEIDUNG',{color:'#ffffff',background:accent,backgroundOpacity:100,fontFamily:'Arial',fontSize:11,fontWeight:900}),make('headline',43,35,86,42,'Mehr Wind für die Region',{color:'#ffffff',backgroundOpacity:0,fontSize:39,fontWeight:900,fontFamily:'Arial'})];
   if(id==='editorial-event')next=[make('panel',42,73,82,42,'',{background:paper,backgroundOpacity:97,fontSize:10,shape:'flag',rotation:-2}),make('eyebrow',31,59,48,7,'WOCHENEND-TIPP',{color:accent,fontFamily:'Arial',fontSize:14,fontWeight:900}),make('headline',40,76,76,24,'Kultur, Musik und gute Laune',{fontSize:27,rotation:-2}),make('subline',36,91,67,12,'Das erwartet Besucher am Wochenende.',{fontFamily:'Arial',fontSize:12,fontWeight:500,rotation:-2})];
-  if(id==='editorial-quote')next=[make('panel',38,48,68,70,'',{background:paper,backgroundOpacity:96,fontSize:10,shape:'rounded',rotation:-2}),make('quote',38,34,58,39,'„Wir wollen unsere Region gemeinsam bewegen.“',{fontSize:26,rotation:-2}),make('attribution',35,70,48,10,'— NAME · FUNKTION',{color:highlight,fontFamily:'Arial',fontSize:11,fontWeight:900,rotation:-2})];
+  if(id==='editorial-quote')next=[make('panel',38,48,68,70,'',{background:paper,backgroundOpacity:96,fontSize:10,shape:'rounded',rotation:-2}),make('quote',38,34,58,39,'„Wir wollen unsere Region gemeinsam bewegen.“',{fontSize:26,rotation:-2}),make('attribution',35,70,48,10,'— NAME · FUNKTION',{color:highlight,fontFamily:bodyFont,fontSize:11,fontWeight:900,rotation:-2})];
   setLayers(next);setSelectedLayer(next.find(layer=>layer.text!=='')?.id||null);setActiveTemplate(id);setPanelMode('layers');setEffectsOpen(true);
  }
  function removeLayer(id:string){checkpoint();setLayers(old=>old.filter(layer=>layer.id!==id));if(selectedLayer===id)setSelectedLayer(null);}

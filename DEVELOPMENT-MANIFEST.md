@@ -1084,3 +1084,11 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Editorial-Vorlagen übernehmen die vier verfügbaren Brand-Farben: `primary_color`, `secondary_color`, `accent_color` und `background_color`. Die Akzent-/Kicker-Elemente nutzen Brand-Farben; Papierflächen verwenden die Brand-Hintergrundfarbe. Text bleibt editierbar.
 - Auswahlkarten sind bewusst kompakter und weniger dominant (kleinere Vorschauen, fünf Spalten auf Desktop, reduzierte Typografie/Abstände). Auch die initialen Canvas-Texte wurden verkleinert.
 - Logo- und Hausschrift-Automatik ist noch nicht angebunden: Das aktuelle Canvas-Layer-Modell unterstützt Text-/Sticker-/CTA-/Pixel-Layer, aber keine Bild-/Logo-Layer; im übergebenen Brand-Objekt sind keine Font-Felder enthalten. Nicht durch eine Scheinlösung ersetzen.
+
+
+## Brandbook-Zugriffsmodell und Editorial-Branding (17.12.2026)
+
+- Das Brandbook ist ein Owner-/Admin-Bereich. Workspace-Editoren dürfen Brandbook-Übersicht und Brand-Kit-Detailseiten weder über Navigation noch durch direkte URL-Aufrufe erreichen.
+- Schreibende Server Actions für Markenanlage und Brand-Kit-Speicherung prüfen die Workspace-Rolle unabhängig von der UI explizit auf `owner` oder `admin`.
+- Editoren verwenden Marken ausschließlich im Content Studio. Bei mehreren Marken ist die Auswahl im Editor möglich; die Brandbook-Verwaltung bleibt ihnen verborgen.
+- Editorial-Templates verwenden die vier Brand-Kit-Farbwerte als Designgrundlage und die konfigurierten Überschriften-/Fließtext-Schriften. Die langfristige Layer-basierte Farbrollenbindung (dynamische Aktualisierung bereits angewendeter Vorlagen bei Brand-Wechsel) bleibt ein eigener nächster Umsetzungsschritt.

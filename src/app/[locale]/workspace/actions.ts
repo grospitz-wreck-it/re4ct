@@ -25,8 +25,8 @@ export async function createBrand(formData: FormData) {
   if (!supabase) redirect('/login?error=supabase_config');
   const {data: {user}} = await supabase.auth.getUser();
   if (!user) redirect('/login');
-  const {data: membership} = await supabase.from('workspace_memberships').select('workspace_id').eq('user_id', user.id).limit(1).maybeSingle();
-  if (!membership) redirect('/workspace');
+  const {data: membership} = await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id', user.id).limit(1).maybeSingle();
+  if (!membership || !['owner','admin'].includes(membership.role)) redirect('/workspace');
   const {data: brand, error} = await supabase.from('brands').insert({workspace_id: membership.workspace_id, name, website, industry, created_by: user.id}).select('id').single();
   if (error || !brand) redirect('/workspace?error=brand_create');
   const {error: voiceError} = await supabase.from('brand_voice_profiles').insert({brand_id: brand.id, locale: 'de-DE'});
@@ -60,6 +60,10 @@ export async function saveBrandKit(formData: FormData) {
   if (!supabase) redirect('/login?error=supabase_config');
   const {data: {user}} = await supabase.auth.getUser();
   if (!user) redirect('/login');
+  const {data: brandAccess} = await supabase.from('brands').select('workspace_id').eq('id', brandId).maybeSingle();
+  if (!brandAccess) redirect('/workspace');
+  const {data: membership} = await supabase.from('workspace_memberships').select('role').eq('workspace_id', brandAccess.workspace_id).eq('user_id', user.id).maybeSingle();
+  if (!membership || !['owner','admin'].includes(membership.role)) redirect('/workspace');
   const {error} = await supabase.rpc('save_brand_kit', {
     p_brand_id: brandId, p_name: name, p_website: website || null,
     p_industry: String(formData.get('industry') ?? '').trim() || null,

@@ -11,7 +11,7 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
  if(!membership)redirect('/workspace');
  const workspaceId=membership.workspace_id,canEdit=['owner','admin','editor'].includes(membership.role);
  const [{data:brands},{data:accounts},{data:recent},{data:trash}]=await Promise.all([
-  supabase.from('brands').select('id,name,primary_color,secondary_color,accent_color,background_color,logo_url').eq('workspace_id',workspaceId).order('created_at',{ascending:false}),
+  supabase.from('brands').select('id,name,primary_color,secondary_color,accent_color,background_color,logo_url,heading_font,body_font').eq('workspace_id',workspaceId).order('created_at',{ascending:false}),
   supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',workspaceId).eq('is_enabled',true).order('created_at',{ascending:false}),
   supabase.from('content_pieces').select('id,title,status,updated_at,caption').eq('workspace_id',workspaceId).eq('status','draft').is('deleted_at',null).is('archived_at',null).order('updated_at',{ascending:false}).limit(8),
   supabase.from('content_pieces').select('id,title,status,updated_at,caption,deleted_at').eq('workspace_id',workspaceId).eq('status','draft').not('deleted_at','is',null).order('deleted_at',{ascending:false}).limit(50)

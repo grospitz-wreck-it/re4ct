@@ -9,7 +9,7 @@ export default async function BrandbookPage(){
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('role,workspace:workspaces(id)').eq('user_id',user.id).limit(1).maybeSingle();
  const workspace=(membership?.workspace as unknown as {id:string}|null);
- if(!membership||!workspace)redirect('/workspace');
+ if(!membership||!workspace||!['owner','admin'].includes(membership.role))redirect('/workspace');
  const {data:brands}=await supabase.from('brands').select('id,name,industry,primary_color,created_at').eq('workspace_id',workspace.id).order('created_at',{ascending:false});
  return <main id="brandbook" className="mx-auto max-w-6xl px-5 pb-12 pt-7 sm:px-7 sm:pt-10">
   <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[10px] font-black tracking-[.2em] text-[#e9167b]">YOUR BRAND UNIVERSE</p><h1 className="mt-2 text-3xl font-black tracking-[-.06em] sm:text-4xl">Brandbook</h1><p className="mt-2 max-w-xl text-sm leading-6 text-black/45">Marken, Brand Kits und Tonalität – alles an einem Ort.</p></div><BrandCreateForm/></div>

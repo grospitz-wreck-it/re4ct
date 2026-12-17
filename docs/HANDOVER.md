@@ -1,3 +1,12 @@
+## 2026-12-17 – Brandbook-Rechte und Brand-Kit-Verknüpfung
+
+- Brandbook-Übersicht und einzelne Brand-Kit-Routen sind ausschließlich für Workspace-Owner und Admins zugänglich; Editoren werden serverseitig auf den Workspace zurückgeleitet bzw. erhalten keine Ressource.
+- `createBrand` und `saveBrandKit` prüfen die Membership-Rolle serverseitig auf `owner` oder `admin`; UI-Sperren allein gelten nicht als Zugriffsschutz.
+- Content-Studio lädt zusätzlich `heading_font` und `body_font`; Editorial-Templates verwenden die Marken-Schriften statt fest verdrahteter Schriftfamilien. Die vier Brand-Farben werden über die Brand-Auswahl in die Layouts übernommen.
+- Offener nächster Schritt: semantische Farbrollen dauerhaft an Template-Layern speichern, damit bereits angewendete Templates bei einem Markenwechsel automatisch neu eingefärbt werden. Aktuell wirken die Farben beim Anwenden der Vorlage.
+
+---
+
 ## 2026-12-17 – Content Studio: Bildgesten trotz ausgewählter Textebene
 
 - Ursache: `pointerDown` für das Bild brach ab, sobald `selectedTarget` auf eine Textebene zeigte. Das passiert direkt nach dem Anwenden eines Templates, da dabei die erste Textebene ausgewählt wird. Die Pointer-Handler zum Verschieben/Zoomen waren weiterhin vorhanden, wurden aber durch diese Auswahlbedingung blockiert.

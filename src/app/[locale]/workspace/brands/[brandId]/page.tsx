@@ -15,7 +15,7 @@ export default async function BrandKitPage({params,searchParams}: {params:Promis
     supabase.from('brand_voice_profiles').select('*').eq('brand_id',brandId).maybeSingle(),
     supabase.from('workspace_memberships').select('role').eq('workspace_id',brand.workspace_id).eq('user_id',user.id).maybeSingle()
   ]);
-  if (!membership) notFound();
-  const canEdit = ['owner','admin','editor'].includes(membership.role);
+  if (!membership || !['owner','admin'].includes(membership.role)) notFound();
+  const canEdit = true;
   return <BrandKitEditor brand={brand} voice={voice} canEdit={canEdit} saved={query.saved==='1'} error={query.error}/>;
 }
