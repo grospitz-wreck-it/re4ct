@@ -2499,3 +2499,26 @@
 - Keine manuelle visuelle Browser-QA durchgeführt. Bitte Preview bei Desktop-Auflösung prüfen: passen Vorlagenleiste, Brand-/Fotozeile, Format-/Guides-Zeile und rechte Inspector-Spalte ohne unnötiges Scrollen in den sichtbaren Bereich? Zusätzlich Bildanpassung und Inspector-Details auf-/zuklappen testen.
 - Kein Merge nach `main`, keine Production-Deployment-Aktion. Weiterhin Preview-Abnahme abwarten.
 - Nächster Schritt: Preview visuell prüfen und bei konkretem Platz-/Scroll-Verhalten gezielt nachjustieren. Content Studio bleibt außerhalb der angeforderten Änderungen unangetastet.
+
+## 2026-12-17 – Abyss: Vorschau fixieren, Brand-/Bildleiste und Ebenengruppen vereinfachen
+
+- Die obere Werkzeugzeile enthält jetzt Set-Auswahl, Vorlagenname/-status, Duplizieren, Brand-Auswahl und Testbild-Upload. Brand und Testbild sind damit aus der Preview-Spalte herausgezogen.
+- Testbild-Upload auf das gewünschte Minimum reduziert: Bildsymbol und Upload-Button. Erneutes Hochladen ersetzt das temporäre Vorschau-Bild. Keine Dateinamen-/Thumbnail-Karte, kein Entfernen-Button und keine Bildanpassungs-UI. Die Vorschau nutzt das temporäre Bild als `object-cover`; Template-Dokument und Datenbank bleiben unberührt.
+- Die mittlere Spalte enthält nur noch Format, Safe-Zone, Raster, Einrasten/Rastergröße und die Canvas-Vorschau.
+- Preview-Spalte ist im Desktop-Layout sticky und auf die Viewport-Höhe begrenzt. Linke Vorlagenliste und rechter Inspector scrollen bei Bedarf eigenständig; das Öffnen längerer Inspector-Bereiche soll die Canvas nicht aus dem Viewport schieben.
+- Ebenenliste hat Checkboxen zur Mehrfachauswahl. „🔗 Verbinden“ gruppiert die ausgewählten Ebenen; gruppierte Ebenen zeigen ein kleines Kettensymbol, über das die Gruppe gelöst werden kann. „⛓ Lösen“ löst die ausgewählten Gruppen ebenfalls.
+- Verschachtelte Gruppen sind bewusst nicht implementiert. Werden Mitglieder bestehender Gruppen zusammen mit weiteren Ebenen verbunden, werden die betroffenen Gruppen zu einer gemeinsamen flachen Gruppe zusammengeführt. Das verhindert verschachtelte Transformationszustände und hält Move/Scale/Rotate nachvollziehbar.
+- Gruppen bleiben im bestehenden Template-Dokument über `groupId`, `groupRole` und `groupLayout` gespeichert. Keine neue Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies.
+- Geänderte Datei: `src/components/admin/abyss-template-editor.tsx`.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Code-Commits:
+  - `9703d8bd5587c5950c915bd01a8b9d92ffa24241` – Brand/Bild nach oben verlagert, Preview und Ebenenbereich umgebaut.
+  - `18f8705827bde12305bb3465edcdb44cb7d3c01d` – Preview-Toolbar-JSX-Struktur korrigiert.
+- Vercel Preview Deployment für Commit `18f8705827bde12305bb3465edcdb44cb7d3c01d`: `dpl_49RZmzCz71G8ZcjLYErWYJkSLxaZ`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in 13s. Bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
+- Nicht durchgeführt: manuelle visuelle Browser-QA und echte Drag-/Group-Interaktion im Browser. Vor Abnahme prüfen:
+  1. Brand- und Testbild-Upload sitzen neben Duplizieren; ein erneuter Upload ersetzt das Bild.
+  2. Beim Scrollen bleibt die Preview sichtbar; geöffnete Inspector-Details scrollen innerhalb der rechten Spalte.
+  3. Zwei oder mehr Ebenen per Checkbox wählen, verbinden, auf der Canvas gemeinsam bewegen/skalieren/rotieren und wieder lösen.
+  4. Bereits gruppierte Ebenen mit einer weiteren Ebene verbinden; es entsteht eine flache Gruppe ohne Verschachtelung.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Preview-Abnahme bleibt erforderlich.
+- Nächster Schritt: Preview auf Desktop-Auflösung funktional prüfen und nur konkrete UX-/Transformationsfehler nachjustieren.
