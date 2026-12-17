@@ -2235,3 +2235,13 @@
 
 - Die aktuelle Brand-Auswahl des Content Editors wird jetzt bei jeder KI-Anpassung mitgesendet und serverseitig gegen den Workspace geprüft. Dadurch wird auch eine noch nicht gespeicherte Markenänderung berücksichtigt.
 - Auch der Button zur empfohlenen Formatwahl löst dieselbe KI-Anpassung aus wie die Format-Trommel; es gibt keinen zweiten, direkten Formatwechselpfad mehr.
+
+
+### Abschließende Build-Verifikation – KI-Formatanpassung im Content Editor
+
+- Erster Implementierungsstand `0e6f5e6`: Next.js-Kompilierung erfolgreich, TypeScript zunächst fehlgeschlagen. Die gemeldeten Typfehler und die noch übergebenen Wizard-Props wurden korrigiert.
+- Korrekturstand `0790ccd`: Vercel Production Deployment `dpl_CxJWNAXr2QRs2z2k2jaVorc8SPQ2` **READY**. TypeScript erfolgreich, 48/48 statische Seiten generiert.
+- Finaler Stand `5f9dbe4`: Vercel Production Deployment `dpl_7fN6gCZXhzuNSZdioW7eGG9cUHoF` **READY**. Enthält zusätzlich die Berücksichtigung der aktuellen Editor-Brand und führt auch die Formatempfehlung über dieselbe KI-Anpassung.
+- Production-Aliase `re4ct.app` und `re4ct.vercel.app` wurden dem finalen READY-Deployment zugeordnet.
+- Keine DB-Migration, keine neuen Dependencies.
+- Manuelle Browser-QA (Formatwechsel mit realem Entwurf, Brand-Wechsel, Undo, Speichern und erneutes Öffnen) bleibt offen. Der Build bestätigt Kompilierung und TypeScript, nicht das visuelle Ergebnis oder den Live-Aufruf des KI-Providers.
