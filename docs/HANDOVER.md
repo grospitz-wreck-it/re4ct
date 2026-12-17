@@ -1,3 +1,16 @@
+## 2026-12-17 – Publisher: Canonical Article Model und Partner-Feldmapping
+
+- Einheitliches internes Modell in `src/lib/publisher/canonical-article.ts` eingeführt: Headline, Subheadline, Teaser, Body, Autor, Publisher, Quelle, Canonical URL, Veröffentlichungs-/Änderungsdatum, Sprache, Rubrik, Keywords, Bilder und Rechte.
+- Bildmetadaten werden je Bild getrennt geführt: URL, MIME-Typ, Alt-Text, Caption, Fotograf, Creditline, Copyright, Nutzungsbedingungen und Abmessungen. Fehlende Rechteangaben bleiben unbekannt und werden nicht ergänzt.
+- Normalisierer `normalizePartnerArticle(raw, mapping)` unterstützt konfigurierbare Partnerpfade, Fallback-Aliase und Array-Indizes. Vordefinierte Aliase orientieren sich an Schema.org, RSS/Atom, IPTC-NewsML-G2/NITF und gängigen HTML-/JSON-Feldern.
+- Publisher Hub: pro Publisher-Quelle kann jetzt das Quellformat sowie ein JSON-Feldmapping gepflegt werden. Serveraktion prüft Rollen, Quellenbesitz, Quellformat, Zielfeldnamen und Feldpfade; Mapping-Version wird bei jeder Änderung erhöht.
+- Supabase-Migration `20261217093000_publisher_canonical_article_mapping` erfolgreich angewendet: `publisher_field_mappings` speichert versionierte Partnerzuordnungen; `publisher_articles` ist für normalisierte Artikel plus unveränderte Rohdaten vorbereitet. Beide Tabellen haben RLS aktiviert und sind ausschließlich serverseitig über service_role zugänglich.
+- Wichtig: Dies ist die Mapping-/Datenmodell-Grundlage samt Verwaltung. Der bestehende Test-Crawl importiert noch keine vollständigen Artikel in `publisher_articles`; Schema.org-/RSS-/Atom-/NewsML-Parser, echte Artikel-Extraktion, Mapping-Vorschau und anschließende Content-Studio-Medienübergabe sind die nächsten Integrationsschritte.
+- Keine neue Dependency. Kein lokaler Checkout/Build verfügbar; TypeScript-Build und UI-Verifikation laufen über Vercel nach diesem Commit.
+- Standards als fachliche Referenzen: IPTC NewsML-G2 und Photo Metadata, Schema.org NewsArticle, RSS 2.0 und Atom. Das re4ct-Modell bleibt bewusst eigenständig und versioniert.
+
+---
+
 ## 2026-12-17 – Build-Fix: ArrowRight-Import in Workspace-Overview
 
 - Vercel-Build für Commit `d22e669` schlug in der TypeScript-Prüfung fehl: `src/app/[locale]/workspace/page.tsx(56,14): Cannot find name 'ArrowRight'`.
