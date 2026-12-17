@@ -1,3 +1,12 @@
+## 2026-12-17 – Build-Fix: ArrowRight-Import in Workspace-Overview
+
+- Vercel-Build für Commit `d22e669` schlug in der TypeScript-Prüfung fehl: `src/app/[locale]/workspace/page.tsx(56,14): Cannot find name 'ArrowRight'`.
+- Ursache: Beim Entfernen der Publisher-Hub-Kachel wurde der Import entfernt, obwohl der Button „Beitrag erstellen“ das Icon weiterhin verwendet.
+- Import `ArrowRight` wieder ergänzt; keine Laufzeitlogik oder UI geändert.
+- Buildstatus nach dem Fix über Vercel prüfen.
+
+---
+
 ## 2026-12-17 – Publisher Hub als eigener Navigationseintrag
 
 - Publisher-Hub-Kachel aus der Workspace-Overview entfernt; die Overview bleibt dadurch auf Dashboard und Beitragserstellung fokussiert.
