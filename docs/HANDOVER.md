@@ -2319,3 +2319,9 @@
 
 - TypeScript hat erkannt, dass die Vollständigkeitsprüfung noch auf `layouts` statt auf `rawLayouts` verwies, bevor die finale Gruppenrekonstruktion angelegt wird.
 - Die Prüfung verwendet nun korrekt die rohe KI-Antwort; anschließend wird daraus die finale, gruppenkorrigierte Layoutliste aufgebaut.
+
+
+### KI-Prompt und Container-Erkennung
+
+- Die mehrzeiligen KI-Instruktionen sind jetzt gültige Template-Strings. Das behebt den Syntaxfehler, der durch rohe Zeilenumbrüche in einfachen String-Literalen entstand.
+- Die API identifiziert den Gruppencontainer anhand von `groupRole: container`, nicht anhand des gerenderten Layer-Typs. Das ist nötig, weil Abyss-Shape-Layer im Content Editor als CTA-Layer dargestellt werden können.
