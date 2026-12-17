@@ -1,3 +1,14 @@
+## 2026-12-17 – Template-Sets, Preview und Canvas-Gesten
+
+- Editorial und Publisher sind als getrennte Sets umgesetzt. Auswahl über schlankes Dropdown; darunter erscheinen nur fünf kompakte Karten des gewählten Sets.
+- Preview-Karten verwenden das aktuelle Motiv und Brandbook-Farbwerte statt generischer, gleichförmiger Miniaturen.
+- Layer-Drag/Resize/Rotate basiert auf unveränderlichen Pointer-Down-Snapshots; Pointer-Events werden per requestAnimationFrame gebündelt. So werden kumulative Positionsfehler vermieden.
+- Bildgesten werden ebenfalls per requestAnimationFrame zusammengefasst. Transformationswerte beziehen sich auf den Startzustand.
+- Brand-Farben: Primär, Sekundär, Akzent und Hintergrund werden als Rollen verwendet; Kontrasttext wird aus der Helligkeit der jeweiligen Brand-Farbe berechnet. Bereits vorhandene Ebenen behalten ihre gespeicherten Farben.
+- Build-/Deployment-Verifikation steht aus.
+
+---
+
 ## 2026-12-17 – Produktionsstand Publisher-Templates
 
 - Vercel Production Build für `d67eb2a` ist `READY`; Aliase `re4ct.app` und `re4ct.vercel.app` sind zugeordnet.

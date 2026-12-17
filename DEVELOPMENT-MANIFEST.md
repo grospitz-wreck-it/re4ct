@@ -1105,3 +1105,11 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 
 - Brandbook-Logos werden als Dateien in Supabase Storage (`brand-assets`) abgelegt, nicht als Base64 in der Datenbank. Erlaubt sind PNG, JPEG und WebP bis 5 MB.
 - Öffentliche Lesbarkeit ist erforderlich, damit Logo-Bildebenen in Canvas-Preview und serverunabhängigem Export geladen werden können. Upload/Änderung/Löschung ist über Storage-RLS auf Workspace-Owner/Admin beschränkt.
+
+
+## Content Studio: getrennte Template-Sets und flüssige Gesten (17.12.2026)
+
+- Editorial- und Publisher-Vorlagen werden nicht mehr gemeinsam dargestellt. Die Auswahl erfolgt über ein kompaktes Set-Dropdown; Karten zeigen nur die fünf Vorlagen des aktiven Sets.
+- Preview-Miniaturen zeigen das aktuelle Bildmotiv sowie Brandbook-Farbrollen.
+- Drag/Resize/Rotate verwendet unveränderliche Pointer-Down-Snapshots statt kumulativer Updates aus bereits transformierten React-State-Werten. Pointer-Ereignisse werden per requestAnimationFrame gebündelt.
+- Brand-Farbrollen: `primary_color`, `secondary_color`, `accent_color`, `background_color`; Kontrasttext wird aus der relativen Helligkeit abgeleitet. Bereits bestehende Ebenen behalten gespeicherte Farbwerte.
