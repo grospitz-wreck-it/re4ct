@@ -2103,3 +2103,16 @@
 - Importiert wurden Layer-IDs, Positionen, Abmessungen, Rotation, Typografiegrößen, Beispieltexte, Brand-Farbrollen, Hintergrundrollen, Flächenformen und Publisher-Logo-Platzhalter als semantische `brand_logo`-Layer.
 - Abyss-Editor kann Bildlayer als Brand-Logo-Platzhalter anzeigen und speichert sie als eigene Ebene. Das echte Logo wird erst zur Laufzeit aus dem Brand Kit des Workspace aufgelöst; diese Resolver-Anbindung ist noch offen.
 - Supabase-Migration wurde angewendet. Nächster Schritt: Build prüfen und im Abyss sicherstellen, dass alle zehn importierten Vorlagen in den beiden Sets erscheinen; danach Content-Studio-Resolver anschließen.
+
+
+---
+
+## 2026-12-17 – Abyss Template Studio: Preview-Bedienung und Flächeneffekte
+
+- Nutzerfeedback: Elemente müssen direkt auf der Arbeitsfläche mit der Maus bearbeitbar sein; Ebenenreihenfolge muss echtes Drag-and-drop unterstützen; Flächen benötigen Alpha-Fade und Verlaufseinstellungen.
+- Umsetzung in `src/components/admin/abyss-template-editor.tsx`: Canvas-Elemente können direkt in der Preview verschoben werden. Die Ebenenliste unterstützt Drag-and-drop und ändert die tatsächliche Array-/Z-Reihenfolge. Inspector ergänzt Flächenoptionen für Farbverlauf (Winkel/Verlaufsweite), Alpha-Fade (Stärke/Kantenbreite) und Deckkraft.
+- Build-Fixes: Nach dem ersten Build wurden fehlende JSX-/TypeScript-Referenzen korrigiert; im letzten Build fehlten noch `useRef`-Import und Drag-State. Diese wurden ergänzt.
+- Letzter Commit: `6d691029a8cb0f6322a034da6f919ef5c6e23aad` (`Fix missing template editor drag state imports`). Vercel Production Deployment `dpl_3WCMSVEnfZGd2pqmBcKQuzPz2tJU` ist **READY**; Aliase `re4ct.app` und `re4ct.vercel.app` zugeordnet. Build: Next.js 16.5.1, „Compiled successfully“, TypeScript bestanden, „Build Completed“.
+- Noch nicht vollständig: Preview-Drag ist implementiert; Resize-/Rotate-Griffe mit Maus fehlen in dieser Iteration noch. Alpha-Fade ist aktuell ein einfacher Kantenmasken-Effekt und noch kein unabhängiger Vier-Kanten-Editor. Die Preview nutzt noch keine vollständige gemeinsame Renderer-/Exportpipeline und Brand-Logo-Bildlayer sind im Editor noch nicht als echtes Bild gerendert.
+- Kein manueller Browser-Interaktionstest wurde durchgeführt. Der Deploymentstatus bestätigt den Build, nicht die komplette UX-Abnahme.
+- Nächster sinnvoller Schritt: Transform-Handles für Resize/Rotate ergänzen, dann Preview-Rendering und gespeichertes Canvas-Dokument mit Content-Studio-Renderer vereinheitlichen; anschließend Browser-Abnahme für Drag, Reihenfolge, Speichern/Laden und Effektpersistenz.
