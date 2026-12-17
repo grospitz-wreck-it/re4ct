@@ -2245,3 +2245,13 @@
 - Production-Aliase `re4ct.app` und `re4ct.vercel.app` wurden dem finalen READY-Deployment zugeordnet.
 - Keine DB-Migration, keine neuen Dependencies.
 - Manuelle Browser-QA (Formatwechsel mit realem Entwurf, Brand-Wechsel, Undo, Speichern und erneutes Öffnen) bleibt offen. Der Build bestätigt Kompilierung und TypeScript, nicht das visuelle Ergebnis oder den Live-Aufruf des KI-Providers.
+
+
+## 2026-12-17 – Sofortige Format-Rückmeldung und präzisere KI-Komposition
+
+- Die Format-Trommel aktualisiert Formatlabel und Preview-Seitenverhältnis sofort beim Auswählen. Die KI-Anpassung läuft parallel im Hintergrund; sie blockiert die Trommel nicht mehr.
+- Während die KI arbeitet, erscheint direkt über der Preview ein dezenter Ladezustand mit animiertem Zauberstab.
+- Schnelle aufeinanderfolgende Formatwechsel brechen die vorherige Client-Anfrage ab und verhindern, dass eine ältere KI-Antwort ein neueres Format überschreibt. Als Quellformat wird weiterhin das Format des zuletzt erfolgreich angepassten Layouts verwendet.
+- Die KI erhält zusätzlich Ebenennamen, Schriftfamilie/-gewicht und Farb-/Hintergrundinformationen. Der Prompt legt den Koordinatenvertrag ausdrücklich fest: x/y sind Mittelpunkte in Prozent, nicht linke obere Ecken. Er verlangt getrennte Textboxen ohne Überschneidungen und klare Hierarchie nach Hook, Subline, Eyebrow und CTA sowie formatabhängige Komposition.
+- Kein Bildpixel-Input: die KI darf keine Bildinhalte erfinden. Visuelle Bildanalyse bleibt ein eigener späterer Ausbauschritt.
+- Keine DB-Migration und keine neuen Dependencies. Build und manuelle QA stehen aus.
