@@ -1,3 +1,11 @@
+## 2026-12-17 – Editorial Draft 1: Production-Deployment erfolgreich
+
+- Korrigierter Commit: `89e4c07c4ba47396f89de6b83c2baa54d3fe24c4` (`Fix escaped newline in editorial template state`).
+- Vercel Production Deployment `dpl_9bh7zWgc4xGBbLH7wia526iVfQQJ` meldet `READY`; Aliase `re4ct.app` und `re4ct.vercel.app` sind zugeordnet.
+- Damit ist Draft 1 mit fünf Editorial-Vorlagen ausgerollt: Titelstory, Bild & Text, Impact, Event-Flag und Zitat.
+
+---
+
 ## 2026-12-17 – Editorial Draft 1: Syntaxfehler im State-Fix korrigiert
 
 - Der zweite Vercel-Build scheiterte nicht mehr am ursprünglichen State-Reihenfolgefehler, sondern an einem literal eingefügten `\\n` in der State-Deklaration (`content-studio.tsx:106`, Turbopack: `Expected unicode escape`).
