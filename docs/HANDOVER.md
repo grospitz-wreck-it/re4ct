@@ -2180,3 +2180,11 @@
 
 - Erster Vercel-Build für Commit `d357194`: Next.js-Compile erfolgreich, TypeScript-Prüfung fehlgeschlagen. Gemeldete Fehler: dynamischer Indexzugriff auf die Prioritätsmap in `workspace/layout.tsx` (TS7053) und ein zu eng typisiertes optionales `visible`-Feld in `templates/runtime.ts` (TS2367).
 - Beide Stellen werden explizit typisiert; erneuter Production-Build läuft nach dem Fix-Commit. Status bleibt bis zur erfolgreichen Vercel-Rückmeldung offen.
+
+### Paket 3 – erfolgreicher Production-Build
+
+- Korrektur-Commit: `c55e4ec3bb47052e35620a8c94f97e034a862220`.
+- Vercel Production Deployment `dpl_2sXbme6HbUL9BBMHco7tiXQePMb4`: **READY**. Aliases `re4ct.app` und `re4ct.vercel.app` wurden aktualisiert.
+- Next.js 16.5.1 / Turbopack: Compile erfolgreich, TypeScript erfolgreich, 47/47 statische Seiten generiert, Build completed in 13s.
+- Die zwei TypeScript-Fehler aus dem ersten Paket-3-Versuch sind behoben. Die npm-Warnungen zu `cache-dir` und Install-Scripts sind nicht build-blockierend.
+- Weiterhin offen: manuelle Browser-QA mit echtem Workspace/Brand Kit und Foto. Der Build allein bestätigt nicht die visuelle oder funktionale Qualität im eingeloggten Wizard-/Studio-Flow.
