@@ -2295,3 +2295,9 @@
 - Gruppen lassen sich jetzt auch direkt auf der Template-Fläche gemeinsam verschieben und proportional vergrößern/verkleinern. Beim Skalieren werden die Schriftgrößen mit angepasst. Das Verhalten entspricht damit dem Content Editor.
 - Bei normalen CTA-Texten wird nicht versehentlich die Textebene als Container erkannt; Container werden über die explizite Gruppenrolle oder eine echte Shape-Ebene bestimmt.
 - KI-API verwendet die explizite `groupRole: container`-Markierung statt sich auf einen Layer-Typ zu verlassen.
+
+
+### Build-Korrektur – Layoutgruppen
+
+- Der erste Vercel-Build des Layoutgruppen-Commits ist beim Parsen der neuen API-Route fehlgeschlagen: zwei versehentlich als Text eingefügte `\\n`-Sequenzen standen außerhalb von Strings.
+- Diese Zeilenumbrüche sind korrigiert. Der erneute Build läuft mit dem korrigierten Stand.

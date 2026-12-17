@@ -63,7 +63,8 @@ export async function POST(request:Request){
  const groupedIds=new Set(safeLayers.filter((layer:any)=>layer.groupId&&layer.visible&&!layer.locked&&['text','cta','sticker'].includes(layer.type)&&layer.text.trim()).map((layer:any)=>layer.groupId));
  const targets=safeLayers.filter((layer:any)=>layer.visible&&!layer.locked&&((['text','cta','sticker'].includes(layer.type)&&layer.text.trim())||(layer.groupId&&groupedIds.has(layer.groupId))));
  if(!targets.length)return NextResponse.json({layouts:[]});
- const groupedLayers=targets.filter((layer:any)=>layer.groupId);\n for(const groupId of new Set(groupedLayers.map((layer:any)=>layer.groupId))){const group=groupedLayers.filter((layer:any)=>layer.groupId===groupId);const container=group.find((layer:any)=>layer.groupRole==='container');if(container&&group.some((layer:any)=>layer.type==='text'||layer.type==='cta'||layer.type==='sticker')){for(const member of group){if(!member.groupLayout||![member.groupLayout.x,member.groupLayout.y,member.groupLayout.width,member.groupLayout.height].every(Number.isFinite))return NextResponse.json({error:'Eine Layoutgruppe enthält keine gültigen relativen Positionen. Bitte gruppiere die Elemente erneut.'},{status:400});}}}
+ const groupedLayers=targets.filter((layer:any)=>layer.groupId);
+ for(const groupId of new Set(groupedLayers.map((layer:any)=>layer.groupId))){const group=groupedLayers.filter((layer:any)=>layer.groupId===groupId);const container=group.find((layer:any)=>layer.groupRole==='container');if(container&&group.some((layer:any)=>layer.type==='text'||layer.type==='cta'||layer.type==='sticker')){for(const member of group){if(!member.groupLayout||![member.groupLayout.x,member.groupLayout.y,member.groupLayout.width,member.groupLayout.height].every(Number.isFinite))return NextResponse.json({error:'Eine Layoutgruppe enthält keine gültigen relativen Positionen. Bitte gruppiere die Elemente erneut.'},{status:400});}}}
  const safeMedia=body.media.map((item:any)=>({
   id:String(item.id),width:clamp(Number(item.width)||1,1,12000),height:clamp(Number(item.height)||1,1,12000),
   x:clamp(Number(item.x)||0,-2000,2000),y:clamp(Number(item.y)||0,-2000,2000),
@@ -101,7 +102,8 @@ export async function POST(request:Request){
   });
   if(layouts.some((item:any)=>!item)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
   const layouts=[...rawLayouts];\n  for(const groupId of new Set(targets.filter((layer:any)=>layer.groupId).map((layer:any)=>layer.groupId))){
-   const members=targets.filter((layer:any)=>layer.groupId===groupId),container=members.find((layer:any)=>layer.type==='shape'),containerResult=layouts.find((item:any)=>item.id===container?.id);\n   if(!container||!containerResult)continue;
+   const members=targets.filter((layer:any)=>layer.groupId===groupId),container=members.find((layer:any)=>layer.type==='shape'),containerResult=layouts.find((item:any)=>item.id===container?.id);
+   if(!container||!containerResult)continue;
    const sx=containerResult.width/Math.max(1,container.width),sy=containerResult.height/Math.max(1,container.height),scale=Math.sqrt(sx*sy);
    for(const member of members){if(member.id===container.id||!member.groupLayout)continue;const local=member.groupLayout;const existing=layouts.find((item:any)=>item.id===member.id);if(!existing)continue;const width=clamp(local.width*containerResult.width,2,100),height=clamp(local.height*containerResult.height,2,100),left=containerResult.x-containerResult.width/2,top=containerResult.y-containerResult.height/2;existing.x=clamp(left+local.x*containerResult.width+width/2,width/2,100-width/2);existing.y=clamp(top+local.y*containerResult.height+height/2,height/2,100-height/2);existing.width=width;existing.height=height;existing.fontSize=clamp(member.fontSize*scale,8,120);existing.rotation=containerResult.rotation+member.rotation-container.rotation;}
   }
