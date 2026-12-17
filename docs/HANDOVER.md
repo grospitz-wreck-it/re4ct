@@ -1,3 +1,12 @@
+## 2026-12-17 – AI Wizard: elastischer Griff und animiertes Symbol
+
+- Wizard-Lasche folgt jetzt der Fingerbewegung kontinuierlich und entfaltet ihre Breite progressiv. Beim Loslassen federt sie mit Overshoot in den eingeklappten oder ausgeklappten Zustand; keine harte Aufklappschwelle.
+- Symbol auf animierten Zauberstab mit dezentem Sparkle umgestellt. Keine neue Icon-Dependency.
+- Drag-Ende und Tap sind getrennt: Drag unterdrückt den nachfolgenden Click, damit der Dialog nicht versehentlich öffnet. Tap öffnet direkt.
+- Build-/CI-Status nach Commit ergänzen.
+
+---
+
 ## 2026-12-17 – Wizard-Griff, Entwürfe-Touch und Performance-Optimierung
 
 - Wizard im Workspace: Der breite Floating-Button ist auf einen schmalen Stift-Tab am rechten Rand reduziert. Nach links ziehen klappt ihn mit federnder Breiten-/Transform-Transition auf; Antippen öffnet den Wizard unmittelbar. Drag nach rechts klappt ihn wieder ein.

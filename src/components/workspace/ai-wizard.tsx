@@ -54,7 +54,9 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
  const locale=useLocale();
  const [open,setOpen]=useState(false);
  const [wizardExpanded,setWizardExpanded]=useState(false);
+ const [wizardPull,setWizardPull]=useState(0);
  const wizardPointer=useRef<{x:number;y:number;dragged:boolean}|null>(null);
+ const suppressWizardClick=useRef(false);
  const [skill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
  const [visualPrompt,setVisualPrompt]=useState('');
@@ -372,29 +374,36 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
  function handleWizardPointerDown(event:React.PointerEvent<HTMLButtonElement>){
   if(event.button!==0&&event.pointerType==='mouse')return;
   wizardPointer.current={x:event.clientX,y:event.clientY,dragged:false};
+  suppressWizardClick.current=false;
   event.currentTarget.setPointerCapture(event.pointerId);
  }
  function handleWizardPointerMove(event:React.PointerEvent<HTMLButtonElement>){
   const start=wizardPointer.current;if(!start)return;
   const dx=event.clientX-start.x,dy=event.clientY-start.y;
-  if(Math.abs(dx)>10||Math.abs(dy)>10)start.dragged=true;
-  if(dx<-28)setWizardExpanded(true);
-  if(dx>45)setWizardExpanded(false);
+  if(Math.abs(dx)>7||Math.abs(dy)>12)start.dragged=true;
+  setWizardPull(Math.max(0,Math.min(112,-dx)));
+  if(dx>18)setWizardExpanded(false);
  }
- function handleWizardPointerUp(event:React.PointerEvent<HTMLButtonElement>){
+ function finishWizardPointer(event?:React.PointerEvent<HTMLButtonElement>){
   const start=wizardPointer.current;wizardPointer.current=null;
-  if(start?.dragged){event.preventDefault();event.stopPropagation();}
+  if(start?.dragged){
+   suppressWizardClick.current=true;
+   if(event){event.preventDefault();event.stopPropagation();}
+   setWizardExpanded(start.x-(event?.clientX??start.x)>42);
+  }
+  setWizardPull(0);
  }
+ function handleWizardPointerUp(event:React.PointerEvent<HTMLButtonElement>){finishWizardPointer(event);}
  async function copyResult(){
   if(!result)return;
   await navigator.clipboard.writeText(JSON.stringify(result.output,null,2));
   setCopied(true);window.setTimeout(()=>setCopied(false),1800);
  }
  return <>
-  <button type="button" onClick={()=>{if(!wizardPointer.current?.dragged)setOpen(true);}} onPointerDown={handleWizardPointerDown} onPointerMove={handleWizardPointerMove} onPointerUp={handleWizardPointerUp} onPointerCancel={()=>{wizardPointer.current=null;}} aria-label="re4ct Wizard öffnen; nach links ziehen zum Ausklappen" title="Nach links ziehen oder antippen" className={'fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-0 z-[60] inline-flex h-14 items-center justify-start gap-2 overflow-hidden rounded-l-2xl rounded-r-none border border-r-0 border-white/60 bg-[#171717] py-2 pl-2.5 pr-3 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition-[width,transform,background-color] duration-500 [transition-timing-function:cubic-bezier(.22,1.35,.36,1)] hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(wizardExpanded?'w-[132px] -translate-x-1':'w-[54px] translate-x-0')}>
-   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ffe500] text-[#171717] transition-transform duration-500 [transition-timing-function:cubic-bezier(.22,1.35,.36,1)]" style={{transform:wizardExpanded?'rotate(-12deg) scale(1.06)':'rotate(0deg)'}}><PencilSimple size={21} weight="fill"/></span>
-   <span className={'whitespace-nowrap transition-all duration-300 '+(wizardExpanded?'translate-x-0 opacity-100':'-translate-x-2 opacity-0')}>Wizard</span>
-   {wizardExpanded&&<Sparkle size={14} weight="fill" className="shrink-0 text-[#ff7db8]"/>}
+  <button type="button" onClick={()=>{if(suppressWizardClick.current){suppressWizardClick.current=false;return;}setOpen(true);}} onPointerDown={handleWizardPointerDown} onPointerMove={handleWizardPointerMove} onPointerUp={handleWizardPointerUp} onPointerCancel={()=>finishWizardPointer()} aria-label="re4ct Wizard öffnen; nach links ziehen zum Ausklappen" title="Ziehen oder antippen" style={{width:(wizardExpanded?132:54)+wizardPull*.86,transform:`translateX(${-wizardPull*.08}px) scaleY(${1+wizardPull*.0007})`}} className="fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-0 z-[60] inline-flex h-14 items-center justify-start gap-2 overflow-hidden rounded-l-2xl rounded-r-none border border-r-0 border-white/60 bg-[#171717] py-2 pl-2.5 pr-3 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition-[width,transform,background-color] duration-500 [transition-timing-function:cubic-bezier(.18,1.55,.38,1)] hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]">
+   <span className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-[#ffe500] text-[#171717] transition-transform duration-500 [transition-timing-function:cubic-bezier(.18,1.55,.38,1)]" style={{transform:wizardExpanded||wizardPull>24?'rotate(-15deg) scale(1.08)':'rotate(0deg)'}}><MagicWand size={21} weight="fill" className="animate-[wizard-wand_2.8s_ease-in-out_infinite]"/><Sparkle size={11} weight="fill" className="absolute -right-1 -top-1 text-[#ff2e93] animate-[wizard-spark_1.8s_ease-in-out_infinite]"/></span>
+   <span className={'whitespace-nowrap transition-all duration-200 '+(wizardExpanded||wizardPull>24?'translate-x-0 opacity-100':'-translate-x-2 opacity-0')}>Wizard</span>
+   <style jsx>{`@keyframes wizard-wand{0%,82%,100%{transform:rotate(0) scale(1)}88%{transform:rotate(-13deg) scale(1.08)}94%{transform:rotate(7deg) scale(1.02)}}@keyframes wizard-spark{0%,100%{opacity:.35;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(35deg)}}`}</style>
   </button>
   <Dialog.Root open={open} onOpenChange={next=>{if(!next)resetDictation();setOpen(next);}}>
    <Dialog.Portal>

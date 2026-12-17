@@ -1031,3 +1031,11 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - The floating AI Wizard entry in the creator workspace stays visually reduced to a pen tab at the right edge. Dragging it left reveals the label with a spring-like transition; tapping opens the Wizard directly. Dragging right collapses it again.
 - Draft cards use a short pressed/touch state only. Do not add loading indicators or extra status messages for opening a draft; navigation feedback should be tactile and immediate.
 - On the workspace overview, social-account and calendar data are fetched concurrently after membership is known. Queries with independent data dependencies should be parallelized; retain sequential fetching only where a later query truly depends on earlier results.
+
+
+## AI Wizard – elastischer Griff (17.12.2026)
+
+- Die Wizard-Lasche folgt horizontaler Pointer-/Touch-Bewegung kontinuierlich; ihre Breite entfaltet sich progressiv statt erst an einer starren Distanzschwelle.
+- Beim Loslassen federt sie mit gedämpftem Overshoot in den eingeklappten oder ausgeklappten Zustand. Ein Drag darf nicht versehentlich den Dialog öffnen; ein Tap öffnet ihn unmittelbar.
+- Das Wizard-Symbol darf eine zurückhaltende Eigenanimation (Zauberstab-Tilt plus Sparkle) erhalten. Animationen bleiben kurz und respektieren reduzierte Bewegung.
+- Keine zusätzliche Icon-Bibliothek nur für diese Lasche; bestehende Icon-Familie und CSS-Keyframes verwenden.
