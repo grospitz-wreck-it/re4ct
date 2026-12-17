@@ -2198,3 +2198,8 @@
 - Foto-Fokuspunkt aus einer Abyss-Fotoebene wird als Focal Point an das Basisbild weitergereicht. Content Studio übernimmt ihn in Vorschau und Export, damit der Bildausschnitt beim Wechsel der Formate nachvollziehbar bleibt.
 - Keine Datenbankmigration und keine neuen Dependencies. Manuelle QA muss insbesondere längere Hooks, Story-Safe-Areas, Querformat, Focal-Point-Crop und absichtliche Textüberlappungen prüfen.
 - Build-Status: noch ausstehend; nach erfolgreichem Production-Build wird dieser Abschnitt aktualisiert. Der Paket-3-Production-Build auf Commit c55e4ec ist READY (Next.js 16.5.1, TypeScript, 47/47 statische Seiten).
+
+### Paket 4 – Build-Korrektur
+
+- Erster Production-Build für Commit 2bc2e80: Next.js-Compile erfolgreich; TypeScript meldete TS2367 in runtime.ts, weil nach dem vorherigen Filter `visible === false` ein erneuter Vergleich `visible !== false` typseitig unmöglich war.
+- Korrektur: sichtbare Layer werden nach dem Filter explizit mit `visible: true` in das Content-Studio-Modell überführt. Neuer Production-Build folgt.
