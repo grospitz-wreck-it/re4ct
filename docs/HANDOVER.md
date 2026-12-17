@@ -2382,3 +2382,12 @@
 - Die vorhandene Pointer-Gesten-Auslagerung bleibt bestehen, da sie die zuvor vorhandene Bildinteraktion (Drag/Pinch/Rotation) lediglich kapselt.
 - Zielbereich für den eigenständigen Desktop-Bild-Composer ist ausschließlich der Abyss Template Editor. Content Studio wird erst später über eine gemeinsame, wiederverwendbare Komponente angebunden.
 - Build/Deployment nach dieser Rücknahme: ausstehend. Manuelle Browser-QA: ausstehend.
+
+
+### Build-Ergebnis – Rücknahme des Content-Studio-Composers (17.12.2026)
+
+- Production-Build für Commit `5fbcdf7` erfolgreich; Vercel-Deployment `dpl_9rFP1oyLUp9AMUbk8PVYKePXFhFE` meldet **READY**. Aliase `re4ct.app` und `re4ct.vercel.app` wurden zugeordnet.
+- Next.js-Production-Build abgeschlossen (`Build Completed in /vercel/output [14s]`); TypeScript-/Compile-Fehler wurden im Build-Log nicht gemeldet.
+- Content Studio wurde auf den Stand vor der Composer-Ausweitung zurückgesetzt. Die ursprüngliche Effekte-/Ebenen-Bearbeitung bleibt bestehen; Bildgesten-Hook bleibt als internes Refactoring erhalten.
+- Manuelle Browser-/UI-Abnahme wurde nicht durchgeführt.
+- Nächster Arbeitsschritt: eigenständigen Desktop-Bild-Composer im Abyss Template Editor implementieren. Keine weitere Composer-Arbeit im Content Studio, bis die gemeinsame Komponente im Abyss steht.
