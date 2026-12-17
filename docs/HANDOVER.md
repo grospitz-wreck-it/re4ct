@@ -2362,3 +2362,14 @@
 
 - Production-Build des ersten Desktop-Composer-Commits `40d692d` ist fehlgeschlagen: JSX-Parserfehler `Expected corresponding JSX closing tag for <div>` in `content-studio.tsx` (Zeile 407). Ursache: äußeres Grid des zweispaltigen Composer-Layouts hatte einen fehlenden schließenden `</div>`-Tag.
 - Korrektur ergänzt; die Desktop-Arbeitsfläche selbst bleibt unverändert. Nächster Build muss Parser, TypeScript und Next.js-Produktionserstellung bestätigen.
+
+
+## Build-Ergebnis – Desktop-Bild-Composer (17.12.2026)
+
+- Nach der JSX-Korrektur ist der Production-Build für Commit `1b77212` erfolgreich abgeschlossen und Vercel meldet `READY`.
+- Next.js 16.5.1 / Turbopack: optimierter Produktionsbuild erfolgreich; TypeScript-Prüfung gestartet und ohne gemeldeten Fehler durchlaufen; Next.js hat die Routenliste erstellt; Build-Ausgabe erfolgreich bereitgestellt (`Build Completed in /vercel/output [12s]`).
+- Produktionsdeployment: `dpl_31xqfUwgoiNNypopPkF5S5Q1CJUG`, Alias `https://re4ct.app`.
+- Der vorherige Commit `40d692d` hatte einen JSX-Syntaxfehler (fehlender schließender Grid-Container); dokumentiert und in `1b77212` korrigiert.
+- Keine Datenbankmigration, keine neuen Umgebungsvariablen, keine neuen Dependencies.
+- Nicht durchgeführt: manuelle visuelle Prüfung in Desktop-Browsern sowie mobile Regression. Diese Prüfung ist vor einer fachlichen Abnahme noch erforderlich.
+- Nächster Schritt: Composer in `re4ct.app` mit einem Einzelbild und einem Carousel testen; besonders Drag/Pinch, Fokusregler, Undo/Redo, Wechsel zwischen Slides und Export-Vorschau auf identischen Ausschnitt prüfen.
