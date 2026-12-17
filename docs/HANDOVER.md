@@ -2356,3 +2356,9 @@
 - Carousel-Navigation im Composer ergänzt; Änderungen beziehen sich auf den jeweils aktiven Slide. Keine zusätzliche Datenbankstruktur und keine neuen Dependencies.
 - Desktop-first für Abyss bleibt verbindlich. Diese Änderung betrifft den Bild-Composer im Content Studio; Abyss wird dadurch nicht auf Mobile optimiert oder in seiner Arbeitsfläche verkleinert.
 - Build für Commit noch ausstehend; nach Build Status und Ergebnis ergänzen. Manuelle Desktop-QA und Mobile-QA stehen weiterhin aus.
+
+
+## Build-Korrektur – Desktop-Bild-Composer
+
+- Production-Build des ersten Desktop-Composer-Commits `40d692d` ist fehlgeschlagen: JSX-Parserfehler `Expected corresponding JSX closing tag for <div>` in `content-studio.tsx` (Zeile 407). Ursache: äußeres Grid des zweispaltigen Composer-Layouts hatte einen fehlenden schließenden `</div>`-Tag.
+- Korrektur ergänzt; die Desktop-Arbeitsfläche selbst bleibt unverändert. Nächster Build muss Parser, TypeScript und Next.js-Produktionserstellung bestätigen.
