@@ -1,3 +1,17 @@
+## 2026-12-17 – Content Studio: Effekte-Layer umgesetzt und Build verifiziert
+
+- Code-Commit: `95e9ca933bbdd126dcc546767288996c873e20b4` – `Refactor content studio effects into contextual layers`.
+- `content-studio.tsx`: permanente Text-/Sticker-/CTA-/Pixel-Schnellleiste entfernt. Kompakter Effekt-Icon-Einstieg, separater Ebenen-Einstieg sowie Undo/Redo bleiben unter der Live-Preview erreichbar.
+- `canvas-effects-panel.tsx`: Panel in zwei Kontexte getrennt. „Effekte“ zeigt Bildtransformation, Presets und die Regler für Helligkeit, Kontrast, Sättigung, Wärme und Vignette direkt. „Ebenen“ enthält Element hinzufügen und die vorhandene Ebenenverwaltung samt Auswahl, Bearbeitung, Sichtbarkeit, Sperre und Löschen.
+- Mobile: Bottom-Sheet auf maximal 60dvh begrenzt, damit die Preview stärker sichtbar bleibt; Desktop behält das zentrierte Panel. Schließen per X und Tap auf den Hintergrund bleibt möglich.
+- Bestehende Canvas-Datenstruktur, Filterberechnung, Render-/Exportlogik und Undo/Redo bleiben erhalten. Keine Datenbankmigration und keine neue Dependency.
+- Vercel Production Deployment für Commit `95e9ca9` ist **READY**: `https://re4ct.app`; Next.js Build-Ausgabe „Build Completed“ in 14 Sekunden, Deployment erfolgreich.
+- GitHub CI: `npm install` erfolgreich, `npm run typecheck` erfolgreich. `npm run lint` fehlgeschlagen mit 57 Fehlern und 26 Warnungen aus dem bestehenden Repository; der CI-Schritt `npm run build` wurde deshalb übersprungen. Die gemeldeten Fehler betreffen bestehende Regeln/Dateien (u. a. impure render values, Ref-Zugriff in der Preview, `social-accounts-dialog.tsx`, `ai/provider.ts`, `proxy.ts`); in den beiden geänderten Editor-Dateien wurden keine neuen Lint-Fehler gemeldet. Unbenutzte Imports/Variablen aus dem geänderten UI werden im anschließenden Cleanup entfernt.
+- Nächster Schritt: tatsächliche Bedienung in `/workspace/studio` auf Desktop und Smartphone prüfen: Effekt-Icon öffnet den Filter-Layer, Ebenen-Icon öffnet die Ebenenverwaltung, Live-Preview bleibt während der Bedienung sichtbar. Danach Text-/CTA-Werkzeuge kontextuell ergänzen. Templates bleiben ausdrücklich später.
+- Folge-Chat zuerst dieses Handover, danach `DEVELOPMENT-MANIFEST.md`, `content-studio.tsx` und `canvas-effects-panel.tsx` lesen.
+
+---
+
 ## 2026-12-17 – Content Studio: Effekte als eigener Werkzeug-Layer
 
 - Ausgangspunkt: `main` auf Commit `8ffc6153cf4332560e9648367bbbf0fdc764d3b3`.
