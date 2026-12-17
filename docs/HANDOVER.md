@@ -1,3 +1,14 @@
+## 2026-12-17 – Publisher Hub als eigener Navigationseintrag
+
+- Publisher-Hub-Kachel aus der Workspace-Overview entfernt; die Overview bleibt dadurch auf Dashboard und Beitragserstellung fokussiert.
+- Publisher Hub ist jetzt ein eigenständiger Menüpunkt in der Desktop-Sidebar und im mobilen Burger-Menü.
+- Sichtbarkeit bleibt auf Nutzer mit Plattformrolle `publisher` oder `platform_admin` beschränkt; dieselbe serverseitige Rollenprüfung aus dem Workspace-Layout steuert beide Menüs.
+- Publisher-Link und zugehörige Rollenabfrage aus der Overview entfernt. Keine Änderung an Route, Hub-Inhalten oder Berechtigungsprüfung des Hub selbst.
+- Keine Migration oder Dependency.
+- Buildstatus nach Vercel-Deployment prüfen.
+
+---
+
 ## 2026-12-17 – AI-Wizard: Publisher-Quellenmodus (UI-Grundlage)
 
 - Bestehenden AI-Wizard minimal erweitert; Post-/Bild-Eingabe, Mikrofon, Transkription und bestehender Generierungsablauf bleiben erhalten.
