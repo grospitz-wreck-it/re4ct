@@ -1113,3 +1113,11 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Preview-Miniaturen zeigen das aktuelle Bildmotiv sowie Brandbook-Farbrollen.
 - Drag/Resize/Rotate verwendet unveränderliche Pointer-Down-Snapshots statt kumulativer Updates aus bereits transformierten React-State-Werten. Pointer-Ereignisse werden per requestAnimationFrame gebündelt.
 - Brand-Farbrollen: `primary_color`, `secondary_color`, `accent_color`, `background_color`; Kontrasttext wird aus der relativen Helligkeit abgeleitet. Bereits bestehende Ebenen behalten gespeicherte Farbwerte.
+
+
+## Content Studio: getrennte Template-Sets und flüssige Gesten (17.12.2026)
+
+- Editorial- und Publisher-Vorlagen werden getrennt dargestellt; Set-Auswahl per Dropdown, nur fünf kompakte Karten sichtbar.
+- Preview-Miniaturen zeigen das aktuelle Bildmotiv sowie Brandbook-Farbrollen.
+- Drag/Resize/Rotate verwendet Pointer-Down-Snapshots statt kumulativer Updates aus bereits transformierten React-State-Werten. Pointer-Events werden per requestAnimationFrame gebündelt.
+- Brand-Farbrollen: `primary_color`, `secondary_color`, `accent_color`, `background_color`; Kontrasttext wird aus der relativen Helligkeit abgeleitet.
