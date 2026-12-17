@@ -2473,3 +2473,29 @@
   5. Safe-Zone-Overlay im Content Studio und sicherstellen, dass es nicht im Export landet.
 - Kein Merge nach `main`, keine Production-Deployment-Aktion. Der bestehende Branch-Alias bleibt: https://re4ct-git-feat-abyss-templat-697b63-grospitz-wreck-its-projects.vercel.app
 - Nächster Schritt: Preview visuell und funktional testen, Rückmeldungen gezielt korrigieren. Erst nach fachlicher Abnahme und ausdrücklicher Freigabe nach `main` mergen.
+
+## 2026-12-17 – Abyss: Editor-Arbeitsfläche kompakt aufgeräumt
+
+- Editor-Layout verdichtet, damit die Arbeitsfläche im Desktop-Viewport mehr Raum erhält:
+  - Vorlagenliste auf eine schmale linke Spalte reduziert.
+  - Brand-Vorschau und Testbild-Upload zu einer flachen, kompakten Leiste oberhalb der Arbeitsfläche gemacht.
+  - Bildausschnitt-/Filter-Anpassungen in einen standardmäßig geschlossenen Bereich verschoben.
+  - Abstände und Innenabstände der drei Hauptspalten reduziert; Arbeitsflächenhöhe an den Viewport angepasst.
+- Format, Safe-Zone, Raster und Einrasten liegen gemeinsam in der oberen Werkzeugzeile. Rastergröße ist dort ebenfalls auswählbar.
+- Safe-Zone ist nur noch eine allgemeine Orientierung auf Basis des Instagram-Presets, ohne Plattformauswahl und ohne editierbare Einzelränder. Vorhandene Safe-Zone-Werte im Dokument werden nicht aktiv umgeschrieben; die Anzeige nutzt den allgemeinen Preset-Aufruf.
+- Element-Inspector nach Aufgaben gruppiert:
+  - Textinhalt, Wizard-Feld, Schriftfamilie, Schriftrolle, Schriftschnitt und Typografie in „Text & Typografie“.
+  - Brand-/Palette-Farben, Flächen, Farbverläufe und Alpha-Fade in „Farben, Flächen & Effekte“.
+  - Manuelle Positions-/Größenwerte (x/y, Breite/Höhe, Rotation, Schriftgröße) in einem standardmäßig geschlossenen Bereich. Transformationen direkt auf der Arbeitsfläche bleiben der primäre Weg.
+  - Template-Farbpalette und Zuweisung ebenfalls einklappbar.
+- Geänderte Datei: `src/components/admin/abyss-template-editor.tsx`. Keine Datenbankmigration, keine neuen Umgebungsvariablen, keine neuen Dependencies.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Commits in diesem Durchgang:
+  - `4698541d0aa46cf0c110b24906088131d6410c25` – erste Verdichtung; nachfolgende Builds deckten JSX-Verschlussfehler in der Preview-Leiste auf.
+  - `1489c18e04ac11d95f7baa1af4736959e85eeaea` – Inspector-Felder nach Text und Farbe/Form gruppiert; erster Build hatte einen JSX-Fehler im Brand-/Foto-Strip.
+  - `f3917c2e86e01a2c9f303ce523ce32f2b2bb7e6f` – erster JSX-Fix; Build zeigte noch einen fehlenden Abschluss des Brand-Preview-Containers.
+  - `af31fa96fcb7dbbb965bd75bacf1b2a55ed4b9bb` – Brand-Preview-Verschluss korrigiert; finaler Build **READY**.
+- Finales Vercel Preview Deployment: `dpl_ARbzjCJcQwE9pNptCLWnn6LJYRAF`, Commit `af31fa96fcb7dbbb965bd75bacf1b2a55ed4b9bb`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in 14s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bestehen.
+- Keine manuelle visuelle Browser-QA durchgeführt. Bitte Preview bei Desktop-Auflösung prüfen: passen Vorlagenleiste, Brand-/Fotozeile, Format-/Guides-Zeile und rechte Inspector-Spalte ohne unnötiges Scrollen in den sichtbaren Bereich? Zusätzlich Bildanpassung und Inspector-Details auf-/zuklappen testen.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Weiterhin Preview-Abnahme abwarten.
+- Nächster Schritt: Preview visuell prüfen und bei konkretem Platz-/Scroll-Verhalten gezielt nachjustieren. Content Studio bleibt außerhalb der angeforderten Änderungen unangetastet.
