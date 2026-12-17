@@ -29,7 +29,10 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
     return <WorkspaceOnboarding error={params.error}/>;
   }
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
-  const {data: accounts,error: accountsError} = await supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace.id).order('created_at',{ascending:false});
+  const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
+    supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace.id).order('created_at',{ascending:false}),
+    supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100)
+  ]);
   const accountRows=accounts||[];
   const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
   const admin=createAdminClient();
@@ -39,7 +42,6 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const linkedinCommunityConnected=linkedinAccountIds.length>0&&linkedinAccountIds.every(id=>(communityTokens||[]).some(token=>token.social_account_id===id&&(!token.token_expires_at||new Date(token.token_expires_at).getTime()>Date.now())));
   const linkedTypes=new Set(accountRows.map(account=>account.account_type));
   const enabledTypes=new Set(accountRows.filter(account=>account.is_enabled).map(account=>account.account_type));
-  const {data: calendarItems} = await supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',membership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100);
   const params = await searchParams;
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
     <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">

@@ -1024,3 +1024,10 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Die Werkzeugarchitektur wird in klar getrennte Kontexte gegliedert: Effekte, Elemente hinzufügen, Ebenen und kontextuelle Eigenschaften/Inspector. Text, CTA, Sticker und Pixelbereiche öffnen jeweils ihren passenden Inspector; der Nutzer soll nicht durch generische Einstellungslisten navigieren müssen.
 - Der Ebenen-Kontext verwaltet Struktur (Auswahl, Reihenfolge, Sichtbarkeit, Sperren, Löschen). Der Inspector bearbeitet die Eigenschaften des ausgewählten Elements. Änderungen nutzen dieselbe Canvas-Datenstruktur und Undo/Redo-Historie.
 - Desktop und Mobile teilen dieselben Werkzeuge und Zustände; nur die räumliche Darstellung (kompaktes Panel vs. Bottom-Sheet) unterscheidet sich.
+
+
+## Workspace interactions and performance (17.12.2026)
+
+- The floating AI Wizard entry in the creator workspace stays visually reduced to a pen tab at the right edge. Dragging it left reveals the label with a spring-like transition; tapping opens the Wizard directly. Dragging right collapses it again.
+- Draft cards use a short pressed/touch state only. Do not add loading indicators or extra status messages for opening a draft; navigation feedback should be tactile and immediate.
+- On the workspace overview, social-account and calendar data are fetched concurrently after membership is known. Queries with independent data dependencies should be parallelized; retain sequential fetching only where a later query truly depends on earlier results.

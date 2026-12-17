@@ -53,6 +53,8 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
  const [open,setOpen]=useState(false);
+ const [wizardExpanded,setWizardExpanded]=useState(false);
+ const wizardPointer=useRef<{x:number;y:number;dragged:boolean}|null>(null);
  const [skill]=useState<SkillId>('content-creator');
  const [input,setInput]=useState('');
  const [visualPrompt,setVisualPrompt]=useState('');
@@ -367,14 +369,32 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    setError({title:aborted?'Die Anfrage dauert zu lange.':'Der Entwurf konnte nicht erstellt werden.',detail:aborted?'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
   }finally{window.clearTimeout(timeout);setLoading(false);}
  }
+ function handleWizardPointerDown(event:React.PointerEvent<HTMLButtonElement>){
+  if(event.button!==0&&event.pointerType==='mouse')return;
+  wizardPointer.current={x:event.clientX,y:event.clientY,dragged:false};
+  event.currentTarget.setPointerCapture(event.pointerId);
+ }
+ function handleWizardPointerMove(event:React.PointerEvent<HTMLButtonElement>){
+  const start=wizardPointer.current;if(!start)return;
+  const dx=event.clientX-start.x,dy=event.clientY-start.y;
+  if(Math.abs(dx)>10||Math.abs(dy)>10)start.dragged=true;
+  if(dx<-28)setWizardExpanded(true);
+  if(dx>45)setWizardExpanded(false);
+ }
+ function handleWizardPointerUp(event:React.PointerEvent<HTMLButtonElement>){
+  const start=wizardPointer.current;wizardPointer.current=null;
+  if(start?.dragged){event.preventDefault();event.stopPropagation();}
+ }
  async function copyResult(){
   if(!result)return;
   await navigator.clipboard.writeText(JSON.stringify(result.output,null,2));
   setCopied(true);window.setTimeout(()=>setCopied(false),1800);
  }
  return <>
-  <button type="button" onClick={()=>setOpen(true)} aria-label="re4ct Wizard öffnen" className="fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-5 z-[60] inline-flex h-14 items-center gap-2.5 rounded-full border border-white/60 bg-[#171717] px-5 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition hover:-translate-y-0.5 hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93]">
-   <span className="grid size-8 place-items-center rounded-full bg-[#ffe500] text-[#171717]"><MagicWand size={18} weight="fill"/></span><span>Wizard</span><Sparkle size={15} weight="fill" className="text-[#ff7db8]"/>
+  <button type="button" onClick={()=>{if(!wizardPointer.current?.dragged)setOpen(true);}} onPointerDown={handleWizardPointerDown} onPointerMove={handleWizardPointerMove} onPointerUp={handleWizardPointerUp} onPointerCancel={()=>{wizardPointer.current=null;}} aria-label="re4ct Wizard öffnen; nach links ziehen zum Ausklappen" title="Nach links ziehen oder antippen" className={'fixed bottom-[calc(22px+env(safe-area-inset-bottom))] right-0 z-[60] inline-flex h-14 items-center justify-start gap-2 overflow-hidden rounded-l-2xl rounded-r-none border border-r-0 border-white/60 bg-[#171717] py-2 pl-2.5 pr-3 text-sm font-black text-white shadow-[0_12px_35px_rgba(20,16,10,.24)] transition-[width,transform,background-color] duration-500 [transition-timing-function:cubic-bezier(.22,1.35,.36,1)] hover:bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(wizardExpanded?'w-[132px] -translate-x-1':'w-[54px] translate-x-0')}>
+   <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#ffe500] text-[#171717] transition-transform duration-500 [transition-timing-function:cubic-bezier(.22,1.35,.36,1)]" style={{transform:wizardExpanded?'rotate(-12deg) scale(1.06)':'rotate(0deg)'}}><PencilSimple size={21} weight="fill"/></span>
+   <span className={'whitespace-nowrap transition-all duration-300 '+(wizardExpanded?'translate-x-0 opacity-100':'-translate-x-2 opacity-0')}>Wizard</span>
+   {wizardExpanded&&<Sparkle size={14} weight="fill" className="shrink-0 text-[#ff7db8]"/>}
   </button>
   <Dialog.Root open={open} onOpenChange={next=>{if(!next)resetDictation();setOpen(next);}}>
    <Dialog.Portal>

@@ -1,3 +1,14 @@
+## 2026-12-17 – Wizard-Griff, Entwürfe-Touch und Performance-Optimierung
+
+- Wizard im Workspace: Der breite Floating-Button ist auf einen schmalen Stift-Tab am rechten Rand reduziert. Nach links ziehen klappt ihn mit federnder Breiten-/Transform-Transition auf; Antippen öffnet den Wizard unmittelbar. Drag nach rechts klappt ihn wieder ein.
+- Entwürfe: Draft-Karten erhalten eine unmittelbare Active-/Touch-Reaktion (leichtes Eindrücken und dezente Flächenänderung). Bewusst keine Ladeindikatoren und keine zusätzlichen Meldungen beim Öffnen.
+- Performance-Fund: Die Workspace-Übersicht lud Social Accounts und Kalenderdaten nacheinander, obwohl beide nur von der Workspace-ID abhängen. Die beiden Supabase-Abfragen laufen jetzt parallel. Die LinkedIn-Community-Token-Abfrage bleibt abhängig von den geladenen Account-IDs und daher danach.
+- Weitere Performance-Befunde: Studio-Start lädt Brands, Accounts, letzte Entwürfe und Papierkorb bereits parallel; bei einem geöffneten Beitrag werden Targets und Assets parallel geladen, Signed URLs parallel erstellt. Größere nächste Hebel sind Messung realer Server-TTFB/Client-Interaktionen, Prüfung von Supabase-Indizes/Query-Plänen sowie das Aufteilen des umfangreichen AI-Wizard-Client-Bundles und dynamisches Laden nicht sofort benötigter Wizard-Funktionen. Diese Umbauten werden erst nach Messung priorisiert.
+- Vorheriger CI-Stand: Run `50045744389` für Commit `916c453` ist abgeschlossen mit **failure**; der fehlgeschlagene Step muss anhand der Job-Logs eingeordnet werden. Vercel-Status dieses Commits separat prüfen.
+- Nach diesem Commit CI und Vercel kontrollieren; Handover mit echtem Buildstatus ergänzen.
+
+---
+
 ## 2026-12-17 – Content Studio: Bottom-Sheet per Drag schließen
 
 - Nutzerfeedback: Der mobile Griff muss nicht nur visuell eine Lasche andeuten, sondern das Panel auch per Swipe nach unten schließen können. Zusätzlich ist eine klare Architektur für weitere Editierfunktionen erforderlich.
