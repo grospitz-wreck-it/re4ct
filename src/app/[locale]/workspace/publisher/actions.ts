@@ -105,7 +105,7 @@ function validateFieldMap(value:unknown):Record<string,string|string[]>{
  for(const [key,raw] of Object.entries(value as Record<string,unknown>)){
   if(!MAPPING_FIELDS.has(key))throw new Error('Unbekanntes Zielfeld im Mapping: '+key);
   const paths=Array.isArray(raw)?raw:[raw];
-  if(!paths.length||paths.length>12||paths.some(path=>typeof path!=='string'||!path.trim()||path.length>240||! /^[A-Za-z0-9_:@$.-]+(?:\\[\\d+\\])?(?:\\.[A-Za-z0-9_:@$.-]+(?:\\[\\d+\\])?)*$/.test(path)||/(^|\\.)(?:__proto__|prototype|constructor)(?:\\.|$)/.test(path)))throw new Error('Ungültiger Feldpfad für '+key+'. Erlaubt sind einfache Objektpfade und Array-Indizes.');
+  if(!paths.length||paths.length>12||paths.some(path=>typeof path!=='string'||!path.trim()||path.length>240||! /^[A-Za-z0-9_:@$.-]+(?:\[\d+\])?(?:\.[A-Za-z0-9_:@$.-]+(?:\[\d+\])?)*$/.test(path)||/(^|\.)(?:__proto__|prototype|constructor)(?:\.|$)/.test(path)))throw new Error('Ungültiger Feldpfad für '+key+'. Erlaubt sind einfache Objektpfade und Array-Indizes.');
   result[key]=Array.isArray(raw)?paths as string[]:String(raw);
  }
  return result;
