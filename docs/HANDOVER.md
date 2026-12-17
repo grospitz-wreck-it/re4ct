@@ -2430,3 +2430,46 @@
 - Kein Merge nach `main`, keine Production-Deployment-Aktion. Gemäß Preview-Workflow erst nach fachlicher Abnahme und ausdrücklicher Freigabe mergen.
 - Nächster Schritt: Preview öffnen, eine Gruppe mit Text und Fläche verschieben/skalierten/drehen; danach eine veröffentlichte Abyss-Vorlage im Content Studio laden und Schriftgröße im Quellformat sowie kontrollierte Skalierung im Zielformat prüfen.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Änderungen bis zur Abnahme ausschließlich auf `feat/abyss-template-contract-groups`; Content Studio nicht außerhalb der beschriebenen Template-Anbindung ausweiten.
+
+
+## 2026-12-17 – Abyss: Typografie, Template-Palette, Raster und Plattform-Safe-Zones
+
+- Das gemeinsame Template-Dokument wurde erweitert:
+  - Textstil: horizontale und vertikale Ausrichtung, Zeilenhöhe, Zeichenabstand und Texttransformation.
+  - Schriftfamilie bleibt pro Layer speicherbar; Brand-Heading-/Body-Fonts bleiben als dynamische Rollen erhalten.
+  - Template-eigene Farbpalette mit ID, Name und Hex-Wert. Farb- und Flächen-Overrides referenzieren Palettenfarben, ohne das Brand Kit zu verändern.
+  - Plattform-Safe-Zones werden je Zielformat und Plattform im Dokument gespeichert.
+- Abyss Template Editor:
+  - Textoptionen im Layer-Inspector ergänzt.
+  - Font-Auswahl mit Live-Schriftprobe. Auswahl umfasst Brand-Schriftrollen und lokal verfügbare System-/Websafe-Familien; kein externer Font-Katalog und kein zusätzlicher Font-Loader.
+  - Eigene Palette kann ergänzt, benannt, eingefärbt und entfernt werden. Layer können Text- und Flächenfarben aus dieser Palette referenzieren.
+  - Einblendbares Raster mit 10/20/40/80 px und Snap beim Positionieren. Der Snap richtet den Gruppen-/Elementrahmen beim Transformieren am Raster aus.
+  - Plattform- und formatabhängige Safe-Zones können angezeigt und mit prozentualen Innenabständen angepasst werden.
+- Content Studio:
+  - Übernimmt Textausrichtung, Zeilenhöhe, Zeichenabstand, Texttransformation, Font-Familie und Palette aus der Abyss-Vorlage.
+  - Palettenfarben erscheinen im Ebenen-Inspector als auswählbare Farbfelder.
+  - Safe-Zone-Overlay wird für die gewählte Vorschauplattform angezeigt und kann ein-/ausgeschaltet werden.
+  - Raster und Snap bleiben bewusst Editor-Hilfen aus Abyss; sie werden nicht in den exportierten Inhalt eingebrannt.
+- Safe-Zone-Standardwerte sind ausdrücklich editierbare Orientierungswerte, keine offiziellen Plattformgarantien. Besonders Story-Werte sind konservative Startwerte und müssen im realen Plattform-Preview geprüft werden.
+- Geänderte Dateien:
+  - `src/lib/templates/document-schema.ts`
+  - `src/lib/templates/runtime.ts`
+  - `src/lib/templates/platform-guides.ts` (neu)
+  - `src/components/admin/abyss-template-editor.tsx`
+  - `src/components/workspace/canvas-effects-panel.tsx`
+  - `src/components/workspace/content-studio.tsx`
+- Keine Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Code-Commits:
+  - `d2450b0dd9cd53d3b1c462278af6c7418eb8d1f0` – erste Implementierung; Build wegen eines JSX-Fehlers in `canvas-effects-panel.tsx` fehlgeschlagen.
+  - `f7d84497a255ad6cf31969496bca27c4374803f8` – JSX korrigiert; Next.js Compile und TypeScript erfolgreich.
+  - `87f899d01ed9890854addc502dfd709331d6685e` – Textausrichtung durch explizite Spalten-Flexrichtung korrigiert.
+- Finaler Vercel Preview Build für Commit `87f899d01ed9890854addc502dfd709331d6685e`: Deployment `dpl_2TqdumWyQufmGUJ1RGMbdhtaTkya`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in `/vercel/output [13s]`. Die npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
+- Nicht durchgeführt: manuelle visuelle Browser-QA. Vor Abnahme sind mindestens zu prüfen:
+  1. Brand-Font-Rollen und benutzerdefinierte Fontfamilien in Abyss sowie im Content Studio.
+  2. Text-/Flächenfarben aus der eigenen Palette, inklusive Wechsel zwischen Brand-Rolle und Palette.
+  3. Raster-Snap beim Verschieben einzelner Layer und Gruppen.
+  4. Safe-Zone-Wechsel Instagram/Facebook/LinkedIn sowie Formatwechsel 4:5, 1:1, 16:9 und 9:16.
+  5. Safe-Zone-Overlay im Content Studio und sicherstellen, dass es nicht im Export landet.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Der bestehende Branch-Alias bleibt: https://re4ct-git-feat-abyss-templat-697b63-grospitz-wreck-its-projects.vercel.app
+- Nächster Schritt: Preview visuell und funktional testen, Rückmeldungen gezielt korrigieren. Erst nach fachlicher Abnahme und ausdrücklicher Freigabe nach `main` mergen.
