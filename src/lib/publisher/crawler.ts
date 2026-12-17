@@ -7,7 +7,7 @@ type FetchResult={status:number;headers:Record<string,string|string[]|undefined>
 function isPrivateIp(ip:string){
  if(ip.includes(':')){
   const value=ip.toLowerCase();
-  return value==='::'||value==='::1'||value.startsWith('fc')||value.startsWith('fd')||value.startsWith('fe8')||value.startsWith('fe9')||value.startsWith('fea')||value.startsWith('feb')||value.startsWith('ff')||value.startsWith('::ffff:');
+  return !(value.startsWith('2')||value.startsWith('3'))||value.startsWith('2001:db8:')||value.startsWith('::ffff:');
  }
  const p=ip.split('.').map(Number);if(p.length!==4)return true;
  return p[0]===0||p[0]===10||p[0]===127||p[0]>=224||
@@ -27,7 +27,7 @@ function allowedHost(host:string,domain:string){return host===domain||host==='ww
 async function requestPublic(input:string,domain:string,limit=1024*1024):Promise<FetchResult>{
  let url=new URL(input);
  for(let redirects=0;redirects<=3;redirects++){
-  if(url.protocol!=='https:'||!allowedHost(url.hostname.toLowerCase(),domain))throw new Error('Weiterleitung auf eine andere Domain oder ein unsicheres Protokoll wurde blockiert.');
+  if(url.protocol!=='https:'||(url.port!==''&&url.port!=='443')||url.username||url.password||!allowedHost(url.hostname.toLowerCase(),domain))throw new Error('Weiterleitung auf eine andere Domain oder ein unsicheres Protokoll wurde blockiert.');
   const records=await publicAddresses(url.hostname);
   const selected=records[0];
   const result=await new Promise<FetchResult>((resolve,reject)=>{
@@ -78,6 +78,7 @@ export async function inspectAndCrawl(websiteUrl:string,domain:string,token:stri
  if(crawlReady){
   for(const pageUrl of candidateUrls){
    if(pages.length>=3)break;
+   if(pages.length)await new Promise(resolve=>setTimeout(resolve,750));
    const path=new URL(pageUrl).pathname;
    if(robots&&!robotsAllows(robots,path))continue;
    try{const response=await requestPublic(pageUrl,domain,1024*1024);const type=String(response.headers['content-type']||'');
