@@ -1147,3 +1147,13 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Direkte Canvas-Bedienung: Move, Resize und Rotate mit Pointer-Down-Snapshot; Ebenenreihenfolge ist echte Z-Order und wird in einer Drag-and-drop-Liste geändert.
 - Flächen unterstützen Brand-Farbrollen, Verlauf, Deckkraft, Form/Rundung und per-edge Alpha-Fade. Effektparameter gehören in das versionierte Dokument-JSON, damit Speichern/Laden stabil bleibt.
 - Preview und späterer Export sollen denselben Renderer bzw. dieselbe Dokumentinterpretation verwenden; vereinfachte Preview-Implementierungen sind Übergangslösungen und dürfen nicht als vollständige Renderer-Parität ausgegeben werden.
+
+
+## Template-Datenmodell: gemeinsame KI-Feldbindungen und Brand-Preview
+
+- Template-Text-Layer müssen eine stabile semantische Feld-ID (fieldKey) aus einem zentralen Feldkatalog verwenden. Sichtbare Namen/Beispieltexte dürfen redaktionell angepasst werden, sind aber nicht die KI-Schnittstelle.
+- Aktueller gemeinsamer Katalog: hook, subline, caption, cta, hashtags. Neue Felder werden zentral ergänzt und dann in Wizard, Content Studio und Template Editor verwendet.
+- Geometrie wird formatunabhängig in relativen Canvas-Koordinaten gespeichert; Formatwechsel kann daraus die Zielformat-Abmessungen ableiten. Format und Content-Feldbindung bleiben getrennte Verantwortlichkeiten.
+- Templates bleiben markenneutral: Farb- und Schriftrollen referenzieren das aktuell ausgewählte Brand Kit zur Laufzeit. Kein Duplizieren von Template-Einzelversionen pro Kunde.
+- Abyss-Preview kann einen temporären Foto-Test und eine dynamische Brand-Auswahl nutzen; diese Preview-Daten gehören nicht automatisch in die produktiven Kundendaten.
+- Zielarchitektur: veröffentlichte und zugewiesene DB-Templates werden vom Wizard/Studio geladen und anhand derselben Feld-IDs mit KI-Ausgaben befüllt. Der aktuelle Stand hat die Feld-ID-Grundlage geschaffen; dynamische DB-Template-Auswahl im Wizard ist noch offen.

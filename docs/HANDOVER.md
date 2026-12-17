@@ -2129,3 +2129,18 @@
 - Letzter App-Commit: `5dfa349699edeb46b7ad01f05855ff01534b48ed`. Vercel Production Deployment `dpl_6dX9nDGx4dhmVeFtQZzwA93ufK2Y` ist **READY**; Aliase `re4ct.app` und `re4ct.vercel.app` zugeordnet. Next.js Build und TypeScript erfolgreich.
 - Frühere Zwischenbuilds schlugen wegen einer versehentlich als Literal eingefügten Newline-Sequenz fehl; Syntax korrigiert, finaler Build erfolgreich.
 - Nicht manuell im Browser mit Maus getestet. Bekannte Grenzen: Resize ist derzeit proportional frei in X/Y (kein Shift-Lock), Rotation erfolgt um die Ebenenmitte; es gibt noch keine Snap-/Guideline-/Multi-select-Transformation. Preview bleibt ein vereinfachter Template-Renderer; echte Brand-Logo-Bildauflösung und vollständige Renderer-Parität mit dem Content Studio sind offen.
+
+
+---
+
+## 2026-12-17 – Gemeinsame Template-Feld-IDs, Brand- und Foto-Preview
+
+- Gemeinsamer Feldkatalog unter src/lib/templates/content-fields.ts: stabile IDs hook, subline, caption, cta, hashtags mit zentralen UI-Bezeichnungen. Keine kundenindividuellen Feldnamen als KI-Schnittstelle.
+- Abyss Template Studio bietet für Text-Layer die Zuordnung zu einem kanonischen Wizard-/KI-Feld. Beispieltext bleibt editierbar, ist aber nicht die Schnittstellen-ID. Bestehende Layer werden beim Laden anhand ihrer bekannten Layer-IDs auf die Feld-IDs normalisiert.
+- Wizard-generierte Hook-, Unterzeilen- und CTA-Layer tragen dieselben Feld-IDs; optionaler Design-Caption-Text wird ebenfalls als caption markiert. Content-Studio-Editorial/Publisher-Layer erhalten entsprechende semantische IDs.
+- CanvasLayer-Typ erweitert um die optionale semantische fieldKey-Eigenschaft.
+- Abyss Preview lädt Brands dynamisch aus public.brands, zeigt eine suchbare Auswahl mit Workspace-Kontext und rendert die vier Brand-Farben sowie Brand-Schriften und – sofern vorhanden – das Logo. Die Auswahl ist nur ein Preview-Kontext; Templates bleiben markenneutral und speichern Farbrollen statt Kundenfarben.
+- Testfoto-Upload in der Preview akzeptiert JPEG/PNG/WebP/AVIF bis 10 MB und bleibt lokal im Browser (keine zusätzliche Asset- oder Kundendatenbank-Zeile).
+- Produktionsbuild für Commit d55a292f972e5cb27de066749a61067c2b4e282c, Deployment dpl_4w81Rr5uqC15xHCSjXtjR5RcCXax: READY, TypeScript erfolgreich, Aliase re4ct.app und re4ct.vercel.app.
+- Bewusste Abgrenzung: Die stabilen Feldbindungen sind nun vorhanden. Der nächste Integrationsschritt ist, veröffentlichte Abyss-Template-Dokumente anhand der Zuweisungen im Wizard/Content Studio tatsächlich zu laden und ihre Layout-Geometrie für das gewählte Zielformat zu verwenden. Aktuell erzeugt der Wizard seine Grundkomposition weiterhin aus seinem bestehenden Design-Output; Feld-IDs sind vereinheitlicht, aber die dynamische Auswahl der DB-Templates ist noch nicht angeschlossen.
+- Manuelle Browserprüfung von Brand-Auswahl, Foto-Upload und Wizard-Output steht noch aus.
