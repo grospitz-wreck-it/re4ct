@@ -2262,3 +2262,12 @@
 - Der erste Build für `d991dcc` hat einen TypeScript-Fehler gemeldet: `CanvasLayer` besitzt kein optionales `name`-Feld. Die Layout-Anfrage verwendet deshalb den semantischen Feldschlüssel als Layernamen und fällt auf den Layer-Typ zurück.
 - Der Ladezustand wird relativ zur Social-Preview positioniert, damit der Zauberstab tatsächlich die Vorschau überlagert und nicht an einer äußeren Seitenposition erscheint.
 - Erneuter Production-Build folgt.
+
+
+### Build-Verifikation – Sofortformat-Update und KI-Komposition
+
+- Erster Build von `d991dcc`: TypeScript-Fehler, weil `CanvasLayer` kein `name`-Feld besitzt. Die Anfrage verwendet jetzt `fieldKey` bzw. den Layer-Typ als semantischen Namen.
+- Finaler App-Commit `16180ee`: Vercel Production Deployment `dpl_FsYW3U91qQPvN9UY3BEp4zsue2zc` **READY**. Next.js-Compile und TypeScript erfolgreich, 48/48 Seiten generiert.
+- Produktions-Aliase `re4ct.app` und `re4ct.vercel.app` aktualisiert.
+- Keine DB-Migration, keine neuen Dependencies.
+- Manuelle visuelle Prüfung der KI-Ausgabe bleibt ausdrücklich offen; die geänderten Prompts und Koordinatenregeln sind implementiert, aber das Ergebnis muss mit dem konkreten meinschranke-Beitrag gegengeprüft werden.
