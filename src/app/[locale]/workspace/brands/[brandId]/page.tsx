@@ -17,5 +17,5 @@ export default async function BrandKitPage({params,searchParams}: {params:Promis
   ]);
   if (!membership || !['owner','admin'].includes(membership.role)) notFound();
   const canEdit = true;
-  return <BrandKitEditor brand={brand} voice={voice} canEdit={canEdit} saved={query.saved==='1'} error={query.error}/>;
+  return <BrandKitEditor workspaceId={brand.workspace_id} brand={brand} voice={voice} canEdit={canEdit} saved={query.saved==='1'} error={query.error}/>;
 }

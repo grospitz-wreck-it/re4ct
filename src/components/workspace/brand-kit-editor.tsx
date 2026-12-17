@@ -4,6 +4,7 @@ import {useState} from 'react';
 import {Check, FloppyDisk, ImageSquare, Palette, TextAa, Waveform} from '@phosphor-icons/react';
 import Link from 'next/link';
 import {saveBrandKit} from '@/app/[locale]/workspace/actions';
+import {createClient} from '@/lib/supabase/client';
 import {Button} from '@/components/ui/button';
 
 type Brand = {
@@ -33,12 +34,15 @@ function TextArea({label,name,defaultValue,placeholder,disabled=false}:{label:st
   return <label className={labelClass}>{label}<textarea className={textareaClass} name={name} defaultValue={defaultValue ?? ''} placeholder={placeholder} disabled={disabled}/></label>;
 }
 
-export function BrandKitEditor({brand,voice,canEdit,saved,error}:{brand:Brand;voice:Voice|null;canEdit:boolean;saved:boolean;error?:string}) {
+export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error}:{workspaceId:string;brand:Brand;voice:Voice|null;canEdit:boolean;saved:boolean;error?:string}) {
   const [colors,setColors] = useState({
     primary_color:brand.primary_color || '#FF2E93', secondary_color:brand.secondary_color || '#FFE500',
     accent_color:brand.accent_color || '#E9167B', background_color:brand.background_color || '#F7F5F0'
   });
   const [logoUrl,setLogoUrl] = useState(brand.logo_url || '');
+  const [logoUploading,setLogoUploading] = useState(false);
+  const [logoMessage,setLogoMessage] = useState('');
+  async function uploadBrandLogo(file:File|null){if(!file||logoUploading)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setLogoMessage('Bitte PNG, JPEG oder WebP verwenden.');return;}if(file.size>5*1024*1024){setLogoMessage('Das Logo darf maximal 5 MB groß sein.');return;}setLogoUploading(true);setLogoMessage('');try{const supabase=createClient();if(!supabase)throw new Error('Supabase ist nicht konfiguriert.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=workspaceId+'/'+brand.id+'/logo-'+Date.now()+'.'+ext;const {error}=await supabase.storage.from('brand-assets').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});if(error)throw error;const {data}=supabase.storage.from('brand-assets').getPublicUrl(path);setLogoUrl(data.publicUrl);setLogoMessage('Logo hochgeladen. Bitte Brand Kit speichern.');}catch(error){setLogoMessage(error instanceof Error?error.message:'Logo-Upload fehlgeschlagen.');}finally{setLogoUploading(false);}}
   const [headingFont,setHeadingFont] = useState(brand.heading_font || 'Geist');
   const [bodyFont,setBodyFont] = useState(brand.body_font || 'Geist');
   const [locale,setLocale] = useState(voice?.locale || brand.default_locale || 'de-DE');
@@ -61,7 +65,7 @@ export function BrandKitEditor({brand,voice,canEdit,saved,error}:{brand:Brand;vo
               <Field label="Markenname *" name="name" defaultValue={brand.name} disabled={disabled}/>
               <Field label="Branche" name="industry" defaultValue={brand.industry} placeholder="z. B. Food, Fashion, Tech" disabled={disabled}/>
               <div className="sm:col-span-2"><Field label="Website" name="website" type="url" defaultValue={brand.website} placeholder="https://deine-marke.de" disabled={disabled}/></div>
-              <div className="sm:col-span-2"><label className={labelClass}>Logo-URL<input className={fieldClass} name="logo_url" type="url" value={logoUrl} onChange={(event)=>setLogoUrl(event.target.value)} placeholder="https://… (Logo-Upload folgt mit Medienbibliothek)" disabled={disabled}/></label></div>
+              <div className="sm:col-span-2"><div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end"><label className={labelClass}>Logo-URL<input className={fieldClass} name="logo_url" type="url" value={logoUrl} onChange={(event)=>setLogoUrl(event.target.value)} placeholder="https://… oder Logo hochladen" disabled={disabled}/></label><label className="inline-flex h-12 cursor-pointer items-center justify-center rounded-xl border border-black/10 bg-white px-4 text-xs font-bold transition hover:border-[#ff2e93] has-[:disabled]:opacity-50">{logoUploading?"Lädt …":"Logo-Datei wählen"}<input type="file" accept="image/png,image/jpeg,image/webp" disabled={disabled||logoUploading} onChange={event=>void uploadBrandLogo(event.target.files?.[0]||null)} className="sr-only"/></label></div>{logoUrl&&<div className="mt-3 flex items-center gap-3 rounded-xl border border-black/10 bg-white p-3"><img src={logoUrl} alt="Brand-Logo" className="h-12 w-24 object-contain"/><span className="text-xs text-black/45">Logo für Publisher-Vorlagen</span></div>}{logoMessage&&<p role="status" className="mt-2 text-xs font-semibold text-black/55">{logoMessage}</p>}</div>
               <div className="sm:col-span-2"><TextArea label="Kurzbeschreibung" name="description" defaultValue={brand.description} placeholder="Wofür steht die Marke? Was macht sie besonders?" disabled={disabled}/></div>
             </div>
           </section>

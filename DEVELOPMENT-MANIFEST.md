@@ -1099,3 +1099,9 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Publisher-News-Templates sind eine eigenständige zweite Designfamilie neben Editorial. Die Vorlagen bleiben aus einzelnen Canvas-Layern aufgebaut, einschließlich Brand-Logo-Bildebene.
 - Canvas unterstützt Mehrfachauswahl und persistente Gruppen-IDs. Gruppen-Transformationen wirken auf Position, proportionale Skalierung und Rotation der Mitglieder; Gruppen können wieder gelöst werden. Einzelschichten bleiben unabhängig editierbar.
 - Brandbook-Speicherfunktion wird zusätzlich in PostgreSQL auf Owner/Admin eingeschränkt; UI- und Server-Action-Schutz allein genügen nicht für SECURITY DEFINER RPCs.
+
+
+## Brandbook-Logo als verwaltetes Asset (17.12.2026)
+
+- Brandbook-Logos werden als Dateien in Supabase Storage (`brand-assets`) abgelegt, nicht als Base64 in der Datenbank. Erlaubt sind PNG, JPEG und WebP bis 5 MB.
+- Öffentliche Lesbarkeit ist erforderlich, damit Logo-Bildebenen in Canvas-Preview und serverunabhängigem Export geladen werden können. Upload/Änderung/Löschung ist über Storage-RLS auf Workspace-Owner/Admin beschränkt.

@@ -1,3 +1,11 @@
+## 2026-12-17 – Brandbook-Logo-Upload
+
+- Brandbook unterstützt Logo-Datei-Upload (PNG/JPEG/WebP, max. 5 MB) in den öffentlichen `brand-assets`-Bucket. Schreibrechte sind per Storage-RLS auf Owner/Admin des zugehörigen Workspace begrenzt; öffentliche Leserechte sind für Logo-Verwendung in Content-Exporten erforderlich.
+- Upload setzt die Logo-URL im Formular; die Brandbook-Änderung muss anschließend gespeichert werden.
+- Migration `brand_assets_storage` muss auf Supabase angewendet und danach Storage-Policies/Upload mit Owner/Admin sowie Editor geprüft werden.
+
+---
+
 ## 2026-12-17 – Publisher-Canvas: Ebenenpanel und Gruppentransformation
 
 - CanvasEffectsPanel erhält Mehrfachauswahl und Gruppenaktionen nun über die tatsächlichen Props; Auswahl per Shift/Cmd/Ctrl in der Ebenenliste.
