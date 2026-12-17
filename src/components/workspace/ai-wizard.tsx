@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useLocale,useTranslations} from 'next-intl';
 import * as Dialog from '@radix-ui/react-dialog';
-import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
+import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
 
 type RecordingStatus='idle'|'recording'|'transcribing';
 type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';

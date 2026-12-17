@@ -1816,5 +1816,5 @@
 - Bildquelle, Credit, Lizenz und Beschreibung werden zusätzlich in den Prompt aufgenommen. Wenn das Bild nicht abrufbar ist, bleibt der Textimport nutzbar.
 - Neuer Endpunkt `GET /api/publisher/import-wiki/image`: nur Owner/Admin/Editor, nur HTTPS Wikimedia Upload/Commons Hosts, keine Redirects, 10-Sekunden-Timeout, JPEG/PNG/WebP, max. 10 MB.
 - Kein Datenbank-Schemawechsel, keine neue Dependency.
-- Erster Vercel-Build für Commit `283d527` scheiterte an einem überzähligen JSX-Schließzeichen nach dem vereinfachten Eingabefeld. Ursache korrigiert im Folgecommit; kein lokaler Checkout verfügbar.
+- Vercel-Build `dpl_2gB1a8zM7LBAp1zQWFaY2SWvDYw1` für Commit `283d527` scheiterte zunächst an einem überzähligen JSX-Schließzeichen; Folgecommit `a6e4374` korrigierte das. Dieser Build kompilierte erfolgreich, TypeScript meldete anschließend den fehlenden `Newspaper`-Iconimport, der im nächsten Commit ergänzt wird. Kein lokaler Checkout verfügbar.
 - Einschränkung: Es wird zunächst ein erstes geeignetes Bild automatisch angehängt. Eine spätere Auswahl mehrerer Bilder ist bewusst nicht Teil dieses schlanken Imports.
