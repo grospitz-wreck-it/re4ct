@@ -2301,3 +2301,9 @@
 
 - Der erste Vercel-Build des Layoutgruppen-Commits ist beim Parsen der neuen API-Route fehlgeschlagen: zwei versehentlich als Text eingefügte `\\n`-Sequenzen standen außerhalb von Strings.
 - Diese Zeilenumbrüche sind korrigiert. Der erneute Build läuft mit dem korrigierten Stand.
+
+
+### Zweite Build-Korrektur – Layoutgruppen
+
+- Der nächste Build hat noch eine weitere versehentlich als Text eingefügte `\\n`-Sequenz in der Postprocessing-Schleife der KI-Route gefunden.
+- Auch diese wurde in einen echten Zeilenumbruch umgewandelt. Der nächste Build prüft jetzt die vollständige Implementierung.

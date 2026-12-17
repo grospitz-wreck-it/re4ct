@@ -101,7 +101,8 @@ export async function POST(request:Request){
    return {id:layer.id,x,y,width,height,fontSize:clamp(item.fontSize,8,120),rotation:clamp(Number.isFinite(item.rotation)?item.rotation:layer.rotation,-45,45)};
   });
   if(layouts.some((item:any)=>!item)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
-  const layouts=[...rawLayouts];\n  for(const groupId of new Set(targets.filter((layer:any)=>layer.groupId).map((layer:any)=>layer.groupId))){
+  const layouts=[...rawLayouts];
+  for(const groupId of new Set(targets.filter((layer:any)=>layer.groupId).map((layer:any)=>layer.groupId))){
    const members=targets.filter((layer:any)=>layer.groupId===groupId),container=members.find((layer:any)=>layer.type==='shape'),containerResult=layouts.find((item:any)=>item.id===container?.id);
    if(!container||!containerResult)continue;
    const sx=containerResult.width/Math.max(1,container.width),sy=containerResult.height/Math.max(1,container.height),scale=Math.sqrt(sx*sy);
