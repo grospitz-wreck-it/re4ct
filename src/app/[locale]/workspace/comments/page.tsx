@@ -14,7 +14,7 @@ export default async function CommentsPage({params}:{params:Promise<{locale:stri
  const admin=createAdminClient();
  const [{data:accounts,error:accountError},{data:comments,error:commentsError},{data:syncStates}]=await Promise.all([
   admin.from('social_accounts').select('id,provider,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false}),
-  admin.from('social_comments').select('id,social_account_id,external_comment_id,external_post_id,external_parent_comment_id,author_name,message,created_at_platform,permalink,post_text,post_permalink,is_from_account,inbox_status').eq('workspace_id',membership.workspace_id).order('created_at_platform',{ascending:false}).limit(400),
+  admin.from('social_comments').select('id,social_account_id,external_comment_id,external_post_id,external_parent_comment_id,author_name,message,created_at_platform,permalink,post_text,post_permalink,is_from_account,inbox_status').eq('workspace_id',membership.workspace_id).eq('is_hidden',false).order('created_at_platform',{ascending:false}).limit(400),
   admin.from('social_comment_sync_state').select('social_account_id,last_synced_at,sync_status,sync_error').eq('workspace_id',membership.workspace_id)
  ]);
  const accountRows=(accounts||[]) as AccountRow[],ids=accountRows.map(account=>account.id);

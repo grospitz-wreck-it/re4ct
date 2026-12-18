@@ -17,3 +17,17 @@ export async function PATCH(request:NextRequest,context:{params:Promise<{comment
  if(updateError||!updated)return NextResponse.json({error:'status_update_failed'},{status:500});
  return NextResponse.json({ok:true,comment:updated});
 }
+
+export async function DELETE(_request:NextRequest,context:{params:Promise<{commentId:string}>}){
+ const {commentId}=await context.params;
+ if(!/^[0-9a-f-]{36}$/i.test(commentId))return NextResponse.json({error:'invalid_comment_id'},{status:400});
+ const supabase=await createClient();if(!supabase)return NextResponse.json({error:'supabase_unavailable'},{status:503});
+ const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'unauthorized'},{status:401});
+ const admin=createAdminClient(),{data:comment,error:commentError}=await admin.from('social_comments').select('id,workspace_id').eq('id',commentId).maybeSingle();
+ if(commentError||!comment)return NextResponse.json({error:'comment_not_found'},{status:404});
+ const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id').eq('workspace_id',comment.workspace_id).eq('user_id',user.id).maybeSingle();
+ if(!membership)return NextResponse.json({error:'forbidden'},{status:403});
+ const {error:updateError}=await admin.from('social_comments').update({is_hidden:true,updated_at:new Date().toISOString()}).eq('id',commentId).eq('workspace_id',membership.workspace_id);
+ if(updateError)return NextResponse.json({error:'comment_delete_failed'},{status:500});
+ return NextResponse.json({ok:true});
+}

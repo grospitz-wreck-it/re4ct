@@ -1,3 +1,13 @@
+## 2026-12-18 – Kommentare-Inbox kompakt und mobil bedienbar (Preview)
+- Kommentare-Inbox auf das Interaktionsmuster der Content-Studio-Entwürfe umgestellt: Mobile Wischaktionen, Desktop-Icon-Aktionen.
+- Wischrichtung nach rechts zeigt „Löschen“ (lokal aus der Inbox ausblenden); Wischrichtung nach links zeigt „Erledigt“. Desktop zeigt dafür Check- und Papierkorb-Icons.
+- Die zweispaltige Liste-/Detailansicht und die separaten Account-Kacheln entfallen. Stattdessen eine kompakte Kommentar-Kachel pro Root-Kommentar; auf Klick klappt der Thread samt Antwortfeld innerhalb derselben Kachel auf.
+- Die Kachel zeigt Autor, Plattform/Account, Datum, Kommentartext und den gespeicherten Posttext als kurze Beitragsüberschrift. Der separate Post-Kontextblock entfällt.
+- Löschen entfernt den Kommentar nicht auf Instagram/Facebook, sondern blendet ihn nur lokal in dieser Workspace-Inbox aus. Das Flag bleibt bei erneuter Synchronisierung erhalten; keine Plattform-Moderation und kein irreversibles Löschen.
+- Neue Migration: `20261218101746_social_comments_hidden.sql` ergänzt `social_comments.is_hidden` und einen partiellen Workspace/Datum-Index. Die von Supabase registrierte Migrationsversion lautet `20261218101746`. Die Inbox-Abfrage blendet lokal entfernte Kommentare aus.
+- Preview-Build: Deployment `dpl_DtQ6fqiJTgXiGKZMq1DjKDcmgiYV` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 51/51 statische Seiten generiert. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben. Keine lokale Lint-Ausführung und keine manuelle Browser-QA; kein separater lokaler Checkout verfügbar. Keine neue Dependency, keine Änderungen an Content Studio oder Social-API-Replies.
+- Nächster Schritt: Preview auf Desktop und Mobil manuell prüfen (Swipe links/rechts, Icons, Erledigt-Filter, lokales Ausblenden, Thread/Reply inline) und erst nach Freigabe durch den Nutzer nach `main` übernehmen.
+
 ## 2026-12-18 – Kommentare-Inbox nach main übernommen
 
 - PR [#13](https://github.com/grospitz-wreck-it/re4ct/pull/13) „Add unified social comments inbox“ per Squash-Merge in `main` übernommen.
