@@ -2,8 +2,8 @@
 import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import {Link} from '@/i18n/navigation';
-import {CalendarBlank,House,List,ShareNetwork,Sparkle,X,BookOpen,UsersThree,ChartLineUp,Newspaper} from '@phosphor-icons/react';
-const items=[{label:'Overview',href:'/workspace',Icon:House},{label:'Content Studio',href:'/workspace/studio',Icon:Sparkle},{label:'Planner',href:'/workspace/planner',Icon:CalendarBlank},{label:'Performance',href:'/workspace/performance',Icon:ChartLineUp},{label:'Social Accounts',href:'/workspace?open_social=1',Icon:ShareNetwork},{label:'Team',href:'/workspace/team',Icon:UsersThree}];
+import {CalendarBlank,House,List,ShareNetwork,Sparkle,X,BookOpen,UsersThree,ChartLineUp,Newspaper,ChatCircleDots} from '@phosphor-icons/react';
+const items=[{label:'Overview',href:'/workspace',Icon:House},{label:'Content Studio',href:'/workspace/studio',Icon:Sparkle},{label:'Planner',href:'/workspace/planner',Icon:CalendarBlank},{label:'Performance',href:'/workspace/performance',Icon:ChartLineUp},{label:'Comments',href:'/workspace/comments',Icon:ChatCircleDots},{label:'Social Accounts',href:'/workspace?open_social=1',Icon:ShareNetwork},{label:'Team',href:'/workspace/team',Icon:UsersThree}];
 export function WorkspaceMobileNav({workspaceName,canUsePublisherSources=false,canManageBrandbook=false}:{workspaceName:string;canUsePublisherSources?:boolean;canManageBrandbook?:boolean}){
  const [open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null);
  useEffect(()=>{const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))setOpen(false);};const escape=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false);};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};},[]);
