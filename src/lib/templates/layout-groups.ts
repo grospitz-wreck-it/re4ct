@@ -1,33 +1,16 @@
 export type LayoutGroupGeometry={x:number;y:number;width:number;height:number;fontScale:number};
-export type LayoutGroupMember={id:string;type:string;x:number;y:number;width:number;height:number;fontSize?:number;groupId?:string;groupRole?:'container'|'content';groupLayout?:LayoutGroupGeometry};
-
-function bounds(layers:LayoutGroupMember[]){const left=Math.min(...layers.map(l=>l.x)),top=Math.min(...layers.map(l=>l.y)),right=Math.max(...layers.map(l=>l.x+l.width)),bottom=Math.max(...layers.map(l=>l.y+l.height));return {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};}
-
-/** Creates persistent local coordinates. If a shape is selected, it becomes the group's container. */
-export function createLayoutGroup<T extends LayoutGroupMember>(layers:T[],ids:string[],groupId:string):T[]{
- const selected=layers.filter(layer=>ids.includes(layer.id));
- if(selected.length<2)return layers;
- const container=selected.find(layer=>layer.groupRole==='container'||layer.type==='shape'||layer.type==='rect'||layer.type==='image'||(layer.type==='cta'&&!(layer as any).text?.trim()&&typeof (layer as any).background==='string'&&(layer as any).background!=='transparent'));
- const frame=container?{x:container.x,y:container.y,width:Math.max(1,container.width),height:Math.max(1,container.height)}:bounds(selected);
- return layers.map(layer=>{
-  if(!ids.includes(layer.id))return layer;
-  return {...layer,groupId,groupRole:container?(layer.id===container.id?'container':'content'): 'content',groupLayout:{
-   x:(layer.x-frame.x)/frame.width,y:(layer.y-frame.y)/frame.height,
-   width:layer.width/frame.width,height:layer.height/frame.height,
-   fontScale:layer.fontSize?layer.fontSize/Math.sqrt(frame.width*frame.height):1,
-  }};
- });
-}
-
-/** Rebuilds child geometry from the resized container, preserving authored proportions. */
-export function applyLayoutGroupFrame<T extends LayoutGroupMember>(layers:T[],groupId:string,frame:{x:number;y:number;width:number;height:number}):T[]{
- const members=layers.filter(layer=>layer.groupId===groupId&&layer.groupLayout);
- const container=members.find(layer=>layer.type==='shape'||layer.type==='rect'||layer.type==='image');
- if(!container)return layers;
- const sx=frame.width/Math.max(1,container.width),sy=frame.height/Math.max(1,container.height),fontScale=Math.sqrt(sx*sy);
- return layers.map(layer=>{
-  if(layer.groupId!==groupId||!layer.groupLayout)return layer;
-  const local=layer.groupLayout;
-  return {...layer,x:frame.x+local.x*frame.width,y:frame.y+local.y*frame.height,width:local.width*frame.width,height:local.height*frame.height,...(typeof layer.fontSize==='number'?{fontSize:Math.max(8,layer.fontSize*fontScale)}:{})};
- });
-}
+export type LayoutGroupMember={id:string;type:string;x:number;y:number;width:number;height:number;fontSize?:number;groupId?:string;groupRole?:'container'|'content';groupLayout?:LayoutGroupGeometry;text?:string;background?:string};
+export type LayoutPositionMode='top-left'|'center';
+export type LayoutGroupTransform={dx?:number;dy?:number;scale?:number;rotationDelta?:number};
+type Rect={left:number;top:number;width:number;height:number};
+function rectOf(layer:LayoutGroupMember,mode:LayoutPositionMode):Rect{return mode==='center'?{left:layer.x-layer.width/2,top:layer.y-layer.height/2,width:layer.width,height:layer.height}:{left:layer.x,top:layer.y,width:layer.width,height:layer.height};}
+function withRect<T extends LayoutGroupMember>(layer:T,rect:Rect,mode:LayoutPositionMode):T{return {...layer,x:mode==='center'?rect.left+rect.width/2:rect.left,y:mode==='center'?rect.top+rect.height/2:rect.top,width:rect.width,height:rect.height};}
+function bounds(layers:LayoutGroupMember[],mode:LayoutPositionMode):Rect{const rects=layers.map(layer=>rectOf(layer,mode)),left=Math.min(...rects.map(r=>r.left)),top=Math.min(...rects.map(r=>r.top)),right=Math.max(...rects.map(r=>r.left+r.width)),bottom=Math.max(...rects.map(r=>r.top+r.height));return {left,top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};}
+function isContainer(layer:LayoutGroupMember){return layer.groupRole==='container'||layer.type==='shape'||layer.type==='rect'||(layer.type==='cta'&&!layer.text?.trim()&&typeof layer.background==='string'&&layer.background!=='transparent');}
+function refreshGroupLayout<T extends LayoutGroupMember>(layers:T[],groupId:string,mode:LayoutPositionMode):T[]{const members=layers.filter(layer=>layer.groupId===groupId),container=members.find(isContainer),frame=container?rectOf(container,mode):bounds(members,mode);if(!members.length)return layers;return layers.map(layer=>{if(layer.groupId!==groupId)return layer;const rect=rectOf(layer,mode);return {...layer,groupLayout:{x:(rect.left-frame.left)/frame.width,y:(rect.top-frame.top)/frame.height,width:rect.width/frame.width,height:rect.height/frame.height,fontScale:typeof layer.fontSize==='number'?layer.fontSize/Math.sqrt(frame.width*frame.height):1}};});}
+/** Creates a persistent group in local coordinates. Coordinates are explicit because Abyss stores top-left positions while Studio stores centers. */
+export function createLayoutGroup<T extends LayoutGroupMember>(layers:T[],ids:string[],groupId:string,mode:LayoutPositionMode='top-left'):T[]{const selected=layers.filter(layer=>ids.includes(layer.id));if(selected.length<2)return layers;const container=selected.find(layer=>layer.groupRole==='container')||selected.find(layer=>layer.type==='shape'||layer.type==='rect')||selected.find(layer=>layer.type==='cta'&&!layer.text?.trim()&&typeof layer.background==='string'&&layer.background!=='transparent'),frame=container?rectOf(container,mode):bounds(selected,mode);const next=layers.map(layer=>{if(!ids.includes(layer.id))return layer;const rect=rectOf(layer,mode);return {...layer,groupId,groupRole:container?(layer.id===container.id?'container':'content'):'content',groupLayout:{x:(rect.left-frame.left)/frame.width,y:(rect.top-frame.top)/frame.height,width:rect.width/frame.width,height:rect.height/frame.height,fontScale:typeof layer.fontSize==='number'?layer.fontSize/Math.sqrt(frame.width*frame.height):1}} as T;});return next;}
+/** Applies a single affine transform to every member, then refreshes local coordinates so later edits use the current group geometry. */
+export function transformLayoutGroup<T extends LayoutGroupMember>(layers:T[],ids:string[],transform:LayoutGroupTransform,mode:LayoutPositionMode='center'):T[]{const selected=layers.filter(layer=>ids.includes(layer.id));if(!selected.length)return layers;const frame=bounds(selected,mode),cx=frame.left+frame.width/2,cy=frame.top+frame.height/2,scale=Math.max(.05,Math.min(20,transform.scale??1)),r=(transform.rotationDelta??0)*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r),dx=transform.dx??0,dy=transform.dy??0;const changed=layers.map(layer=>{if(!ids.includes(layer.id))return layer;const rect=rectOf(layer,mode),mx=rect.left+rect.width/2-cx,my=rect.top+rect.height/2-cy,nx=cx+(mx*cos-my*sin)*scale+dx,ny=cy+(mx*sin+my*cos)*scale+dy,w=Math.max(1,rect.width*scale),h=Math.max(1,rect.height*scale);return {...layer,x:mode==='center'?nx:nx-w/2,y:mode==='center'?ny:ny-h/2,width:w,height:h,...(typeof layer.fontSize==='number'?{fontSize:Math.max(8,layer.fontSize*scale)}:{}),...(transform.rotationDelta?{rotation:((Number((layer as any).rotation)||0)+transform.rotationDelta)%360}:{})};});const groups=new Set(selected.map(layer=>layer.groupId).filter((value):value is string=>Boolean(value)));let result=changed;for(const id of groups)result=refreshGroupLayout(result,id,mode);return result;}
+/** Rebuilds child geometry from a resized container while retaining its saved local proportions. */
+export function applyLayoutGroupFrame<T extends LayoutGroupMember>(layers:T[],groupId:string,frame:{x:number;y:number;width:number;height:number},mode:LayoutPositionMode='top-left'):T[]{const members=layers.filter(layer=>layer.groupId===groupId&&layer.groupLayout);const container=members.find(isContainer);if(!container)return layers;const old=rectOf(container,mode),sx=frame.width/Math.max(1,old.width),sy=frame.height/Math.max(1,old.height),fontScale=Math.min(sx,sy);const next=layers.map(layer=>{if(layer.groupId!==groupId||!layer.groupLayout)return layer;const local=layer.groupLayout,rect={left:frame.x+local.x*frame.width,top:frame.y+local.y*frame.height,width:local.width*frame.width,height:local.height*frame.height};return {...withRect(layer,rect,mode),...(typeof layer.fontSize==='number'?{fontSize:Math.max(8,layer.fontSize*fontScale)}:{})};});return refreshGroupLayout(next,groupId,mode);}

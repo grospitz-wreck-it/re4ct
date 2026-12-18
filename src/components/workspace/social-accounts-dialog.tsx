@@ -148,6 +148,7 @@ export function SocialAccountsDialog({
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-emerald-600"><CheckCircle size={19} weight="fill"/></span>
                 {status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='linkedin_community_connected'?'LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}
               </div>}
+            {status==='connected_comment_permissions_missing'&&<div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-900"><ClockCountdown size={19} className="mt-0.5 shrink-0"/>Meta hat die Verbindung erneuert, aber nicht alle Instagram-Kommentarrechte zurückgegeben. Prüfe im Meta Developer Dashboard den Advanced Access für instagram_manage_comments und verbinde die Konten danach erneut.</div>}
             {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</div>}
             {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
 

@@ -105,6 +105,8 @@ export async function GET(request: NextRequest) {
       .map(item => item.permission))];
 
     const requiredPermissions = ['pages_show_list','pages_read_engagement','pages_manage_posts'];
+    const commentPermissions = ['instagram_manage_comments','pages_manage_metadata'];
+    const missingCommentPermissions = commentPermissions.filter(permission => !grantedPermissions.includes(permission));
     const missingPermissions = requiredPermissions.filter(permission => !grantedPermissions.includes(permission));
     if (missingPermissions.length) {
       console.warn('Meta OAuth missing required permissions:', JSON.stringify({missingPermissions,grantedPermissions}));
@@ -135,7 +137,7 @@ export async function GET(request: NextRequest) {
     }
 
     const target = new URL('/workspace',origin);
-    target.searchParams.set('social_status','connected');
+    target.searchParams.set('social_status',missingCommentPermissions.length?'connected_comment_permissions_missing':'connected');
     return NextResponse.redirect(target);
   } catch (error) {
     console.error('Meta OAuth callback failed:', error instanceof Error ? error.message : 'unknown error');

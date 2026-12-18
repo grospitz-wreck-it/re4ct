@@ -2404,3 +2404,131 @@
 - Nicht durchgeführt: manuelle visuelle Browser-QA und Test mit tatsächlichem Drag & Drop.
 - Nächster Schritt: Upload im Abyss Editor im Browser prüfen und danach gezielt die Template-Vorschau/Template-Gestaltung verbessern. Bildbearbeitung bleibt ausdrücklich auf die Testfoto-Vorschau beschränkt; keine separate Bild-Composer-Oberfläche.
 - Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen, anschließend `src/components/admin/abyss-template-editor.tsx` prüfen. Weiter ausschließlich am Abyss Template Editor arbeiten; Content Studio nicht verändern.
+
+
+## 2026-12-17 – Abyss/Content Studio: gemeinsamer Template-Vertrag und Gruppen-Transformation
+
+- Abyss ist die maßgebliche Quelle für das Template-Design. Das Content Studio lädt veröffentlichte und dem Workspace, dessen Social Accounts, Accounttypen oder Plattformrollen zugewiesene Abyss-Templates über die bestehenden Tabellen `platform_templates` und `platform_template_assignments`.
+- Die Vorlagen erscheinen im Content Studio als zusätzliches Set „Abyss“. Das gemeinsame Runtime-Modul übernimmt Schriftgröße, Schriftrolle, Schriftschnitt, Brand-Fonts, Farben und Layer-Geometrie.
+- Canonical Template Documents verwenden jetzt eindeutig zentrierte Layer-Koordinaten. Bestehende Abyss-Dokumente ohne `coordinateSpace` werden beim Lesen als Legacy-Top-left-Koordinaten erkannt und verlustfrei in das Canonical-Modell überführt. Der Abyss-Editor konvertiert für seine bisherige Bedienlogik zurück.
+- Schriftgrößen werden beim Transfer im selben Format nicht umgerechnet. Ein Wert von 30 bleibt 30. Beim Formatwechsel skaliert die Runtime Text kontrolliert anhand der engeren Canvas-Dimension; z. B. Hochkant zu 16:9 kann die Schrift kleiner werden. Die Ausgangsvorlage bleibt unverändert und wird für weitere Zielformate erneut als Basis verwendet.
+- Schriftgewicht wird in Abyss editierbar und sowohl in der Abyss-Vorschau als auch im Content Studio aus dem Template übernommen. Heading-/Body-Fonts kommen weiterhin aus dem ausgewählten Brand Kit.
+- Gruppenlogik vereinheitlicht: Koordinatenmodus ist explizit (Abyss top-left, Content Studio center). Gruppen bewegen, skalieren und drehen ihre Mitglieder gemeinsam. Die Skalierung nimmt Positionen, Breite, Höhe und Schriftgröße mit. Nach Transformationen werden die relativen Gruppenkoordinaten neu berechnet.
+- Im Abyss-Editor zeigt eine Mehrfachauswahl bzw. Gruppe einen gemeinsamen Auswahlrahmen mit Resize- und Rotate-Griff. Die Griffe einzelner Ebenen werden bei einer Mehrfachauswahl ausgeblendet.
+- Gruppen mit Container-Fläche und reine Textgruppen bleiben beim Formatwechsel zusammen; ihre relativen Abstände werden aus `groupLayout` rekonstruiert.
+- Geänderte Dateien:
+  - `src/lib/templates/document-schema.ts`
+  - `src/lib/templates/layout-groups.ts`
+  - `src/lib/templates/runtime.ts`
+  - `src/components/admin/abyss-template-editor.tsx`
+  - `src/components/workspace/content-studio.tsx`
+  - `src/app/[locale]/workspace/studio/page.tsx`
+- Keine Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies. Die vorhandenen Abyss-Tabellen werden weiterverwendet.
+- Preview-Branch: `feat/abyss-template-contract-groups`. Konsolidierter Code-Commit: `9f229365ca032cabcfcb1d25160cfb69cbe29e55`.
+- Vercel Preview Deployment: `dpl_HSKukJpanGkJxd92qyK4QPQWk2EC`, URL: https://re4ct-iuzkgsqu1-grospitz-wreck-its-projects.vercel.app. Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript abgeschlossen, Build `/vercel/output [14s]`. Die npm-Warnungen zu `cache-dir` und Install-Scripts bestehen weiterhin, haben den Build nicht verhindert.
+- Nicht durchgeführt: manuelle visuelle Browser-QA und Interaktionstests. Insbesondere Gruppen-Drag/Resize/Rotate sowie Laden einer zugewiesenen Abyss-Vorlage im Content Studio und der Wechsel Hochkant → 16:9 müssen im Preview geprüft werden.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Gemäß Preview-Workflow erst nach fachlicher Abnahme und ausdrücklicher Freigabe mergen.
+- Nächster Schritt: Preview öffnen, eine Gruppe mit Text und Fläche verschieben/skalierten/drehen; danach eine veröffentlichte Abyss-Vorlage im Content Studio laden und Schriftgröße im Quellformat sowie kontrollierte Skalierung im Zielformat prüfen.
+- Folge-Chat: zuerst dieses Handover und `docs/DEVELOPMENT-MANIFEST.md` lesen. Änderungen bis zur Abnahme ausschließlich auf `feat/abyss-template-contract-groups`; Content Studio nicht außerhalb der beschriebenen Template-Anbindung ausweiten.
+
+
+## 2026-12-17 – Abyss: Typografie, Template-Palette, Raster und Plattform-Safe-Zones
+
+- Das gemeinsame Template-Dokument wurde erweitert:
+  - Textstil: horizontale und vertikale Ausrichtung, Zeilenhöhe, Zeichenabstand und Texttransformation.
+  - Schriftfamilie bleibt pro Layer speicherbar; Brand-Heading-/Body-Fonts bleiben als dynamische Rollen erhalten.
+  - Template-eigene Farbpalette mit ID, Name und Hex-Wert. Farb- und Flächen-Overrides referenzieren Palettenfarben, ohne das Brand Kit zu verändern.
+  - Plattform-Safe-Zones werden je Zielformat und Plattform im Dokument gespeichert.
+- Abyss Template Editor:
+  - Textoptionen im Layer-Inspector ergänzt.
+  - Font-Auswahl mit Live-Schriftprobe. Auswahl umfasst Brand-Schriftrollen und lokal verfügbare System-/Websafe-Familien; kein externer Font-Katalog und kein zusätzlicher Font-Loader.
+  - Eigene Palette kann ergänzt, benannt, eingefärbt und entfernt werden. Layer können Text- und Flächenfarben aus dieser Palette referenzieren.
+  - Einblendbares Raster mit 10/20/40/80 px und Snap beim Positionieren. Der Snap richtet den Gruppen-/Elementrahmen beim Transformieren am Raster aus.
+  - Plattform- und formatabhängige Safe-Zones können angezeigt und mit prozentualen Innenabständen angepasst werden.
+- Content Studio:
+  - Übernimmt Textausrichtung, Zeilenhöhe, Zeichenabstand, Texttransformation, Font-Familie und Palette aus der Abyss-Vorlage.
+  - Palettenfarben erscheinen im Ebenen-Inspector als auswählbare Farbfelder.
+  - Safe-Zone-Overlay wird für die gewählte Vorschauplattform angezeigt und kann ein-/ausgeschaltet werden.
+  - Raster und Snap bleiben bewusst Editor-Hilfen aus Abyss; sie werden nicht in den exportierten Inhalt eingebrannt.
+- Safe-Zone-Standardwerte sind ausdrücklich editierbare Orientierungswerte, keine offiziellen Plattformgarantien. Besonders Story-Werte sind konservative Startwerte und müssen im realen Plattform-Preview geprüft werden.
+- Geänderte Dateien:
+  - `src/lib/templates/document-schema.ts`
+  - `src/lib/templates/runtime.ts`
+  - `src/lib/templates/platform-guides.ts` (neu)
+  - `src/components/admin/abyss-template-editor.tsx`
+  - `src/components/workspace/canvas-effects-panel.tsx`
+  - `src/components/workspace/content-studio.tsx`
+- Keine Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Code-Commits:
+  - `d2450b0dd9cd53d3b1c462278af6c7418eb8d1f0` – erste Implementierung; Build wegen eines JSX-Fehlers in `canvas-effects-panel.tsx` fehlgeschlagen.
+  - `f7d84497a255ad6cf31969496bca27c4374803f8` – JSX korrigiert; Next.js Compile und TypeScript erfolgreich.
+  - `87f899d01ed9890854addc502dfd709331d6685e` – Textausrichtung durch explizite Spalten-Flexrichtung korrigiert.
+- Finaler Vercel Preview Build für Commit `87f899d01ed9890854addc502dfd709331d6685e`: Deployment `dpl_2TqdumWyQufmGUJ1RGMbdhtaTkya`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in `/vercel/output [13s]`. Die npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
+- Nicht durchgeführt: manuelle visuelle Browser-QA. Vor Abnahme sind mindestens zu prüfen:
+  1. Brand-Font-Rollen und benutzerdefinierte Fontfamilien in Abyss sowie im Content Studio.
+  2. Text-/Flächenfarben aus der eigenen Palette, inklusive Wechsel zwischen Brand-Rolle und Palette.
+  3. Raster-Snap beim Verschieben einzelner Layer und Gruppen.
+  4. Safe-Zone-Wechsel Instagram/Facebook/LinkedIn sowie Formatwechsel 4:5, 1:1, 16:9 und 9:16.
+  5. Safe-Zone-Overlay im Content Studio und sicherstellen, dass es nicht im Export landet.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Der bestehende Branch-Alias bleibt: https://re4ct-git-feat-abyss-templat-697b63-grospitz-wreck-its-projects.vercel.app
+- Nächster Schritt: Preview visuell und funktional testen, Rückmeldungen gezielt korrigieren. Erst nach fachlicher Abnahme und ausdrücklicher Freigabe nach `main` mergen.
+
+## 2026-12-17 – Abyss: Editor-Arbeitsfläche kompakt aufgeräumt
+
+- Editor-Layout verdichtet, damit die Arbeitsfläche im Desktop-Viewport mehr Raum erhält:
+  - Vorlagenliste auf eine schmale linke Spalte reduziert.
+  - Brand-Vorschau und Testbild-Upload zu einer flachen, kompakten Leiste oberhalb der Arbeitsfläche gemacht.
+  - Bildausschnitt-/Filter-Anpassungen in einen standardmäßig geschlossenen Bereich verschoben.
+  - Abstände und Innenabstände der drei Hauptspalten reduziert; Arbeitsfläche auf 56 vh (min. 360 px, max. 560 px) begrenzt, damit die Werkzeugleisten im Desktop-Viewport sichtbar bleiben.
+- Format, Safe-Zone, Raster und Einrasten liegen gemeinsam in der oberen Werkzeugzeile. Rastergröße ist dort ebenfalls auswählbar.
+- Safe-Zone ist nur noch eine allgemeine Orientierung auf Basis des Instagram-Presets, ohne Plattformauswahl und ohne editierbare Einzelränder. Vorhandene Safe-Zone-Werte im Dokument werden nicht aktiv umgeschrieben; die Anzeige nutzt den allgemeinen Preset-Aufruf.
+- Element-Inspector nach Aufgaben gruppiert:
+  - Textinhalt, Wizard-Feld, Schriftfamilie, Schriftrolle, Schriftschnitt und Typografie in „Text & Typografie“.
+  - Brand-/Palette-Farben, Flächen, Farbverläufe und Alpha-Fade in „Farben, Flächen & Effekte“.
+  - Manuelle Positions-/Größenwerte (x/y, Breite/Höhe, Rotation, Schriftgröße) in einem standardmäßig geschlossenen Bereich. Transformationen direkt auf der Arbeitsfläche bleiben der primäre Weg.
+  - Template-Farbpalette und Zuweisung ebenfalls einklappbar.
+- Geänderte Datei: `src/components/admin/abyss-template-editor.tsx`. Keine Datenbankmigration, keine neuen Umgebungsvariablen, keine neuen Dependencies.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Commits in diesem Durchgang:
+  - `4698541d0aa46cf0c110b24906088131d6410c25` – erste Verdichtung; nachfolgende Builds deckten JSX-Verschlussfehler in der Preview-Leiste auf.
+  - `1489c18e04ac11d95f7baa1af4736959e85eeaea` – Inspector-Felder nach Text und Farbe/Form gruppiert; erster Build hatte einen JSX-Fehler im Brand-/Foto-Strip.
+  - `f3917c2e86e01a2c9f303ce523ce32f2b2bb7e6f` – erster JSX-Fix; Build zeigte noch einen fehlenden Abschluss des Brand-Preview-Containers.
+  - `af31fa96fcb7dbbb965bd75bacf1b2a55ed4b9bb` – Brand-Preview-Verschluss korrigiert; finaler Build **READY**.
+- Finales Vercel Preview Deployment: `dpl_ARbzjCJcQwE9pNptCLWnn6LJYRAF`, Commit `af31fa96fcb7dbbb965bd75bacf1b2a55ed4b9bb`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in 14s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bestehen.
+- Keine manuelle visuelle Browser-QA durchgeführt. Bitte Preview bei Desktop-Auflösung prüfen: passen Vorlagenleiste, Brand-/Fotozeile, Format-/Guides-Zeile und rechte Inspector-Spalte ohne unnötiges Scrollen in den sichtbaren Bereich? Zusätzlich Bildanpassung und Inspector-Details auf-/zuklappen testen.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Weiterhin Preview-Abnahme abwarten.
+- Nächster Schritt: Preview visuell prüfen und bei konkretem Platz-/Scroll-Verhalten gezielt nachjustieren. Content Studio bleibt außerhalb der angeforderten Änderungen unangetastet.
+
+## 2026-12-17 – Abyss: Vorschau fixieren, Brand-/Bildleiste und Ebenengruppen vereinfachen
+
+- Die obere Werkzeugzeile enthält jetzt Set-Auswahl, Vorlagenname/-status, Duplizieren, Brand-Auswahl und Testbild-Upload. Brand und Testbild sind damit aus der Preview-Spalte herausgezogen.
+- Testbild-Upload auf das gewünschte Minimum reduziert: Bildsymbol und Upload-Button. Erneutes Hochladen ersetzt das temporäre Vorschau-Bild. Keine Dateinamen-/Thumbnail-Karte, kein Entfernen-Button und keine Bildanpassungs-UI. Die Vorschau nutzt das temporäre Bild als `object-cover`; Template-Dokument und Datenbank bleiben unberührt.
+- Die mittlere Spalte enthält nur noch Format, Safe-Zone, Raster, Einrasten/Rastergröße und die Canvas-Vorschau.
+- Preview-Spalte ist im Desktop-Layout sticky und auf die Viewport-Höhe begrenzt. Linke Vorlagenliste und rechter Inspector scrollen bei Bedarf eigenständig; das Öffnen längerer Inspector-Bereiche soll die Canvas nicht aus dem Viewport schieben.
+- Ebenenliste hat Checkboxen zur Mehrfachauswahl. „🔗 Verbinden“ gruppiert die ausgewählten Ebenen; gruppierte Ebenen zeigen ein kleines Kettensymbol, über das die Gruppe gelöst werden kann. „⛓ Lösen“ löst die ausgewählten Gruppen ebenfalls.
+- Verschachtelte Gruppen sind bewusst nicht implementiert. Werden Mitglieder bestehender Gruppen zusammen mit weiteren Ebenen verbunden, werden die betroffenen Gruppen zu einer gemeinsamen flachen Gruppe zusammengeführt. Das verhindert verschachtelte Transformationszustände und hält Move/Scale/Rotate nachvollziehbar.
+- Gruppen bleiben im bestehenden Template-Dokument über `groupId`, `groupRole` und `groupLayout` gespeichert. Keine neue Datenbankmigration, keine neuen Umgebungsvariablen und keine neuen Dependencies.
+- Geänderte Datei: `src/components/admin/abyss-template-editor.tsx`.
+- Preview-Branch: `feat/abyss-template-contract-groups`.
+- Code-Commits:
+  - `9703d8bd5587c5950c915bd01a8b9d92ffa24241` – Brand/Bild nach oben verlagert, Preview und Ebenenbereich umgebaut.
+  - `18f8705827bde12305bb3465edcdb44cb7d3c01d` – Preview-Toolbar-JSX-Struktur korrigiert.
+- Vercel Preview Deployment für Commit `18f8705827bde12305bb3465edcdb44cb7d3c01d`: `dpl_49RZmzCz71G8ZcjLYErWYJkSLxaZ`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 48/48 statische Seiten, Build Completed in 13s. Bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
+- Nicht durchgeführt: manuelle visuelle Browser-QA und echte Drag-/Group-Interaktion im Browser. Vor Abnahme prüfen:
+  1. Brand- und Testbild-Upload sitzen neben Duplizieren; ein erneuter Upload ersetzt das Bild.
+  2. Beim Scrollen bleibt die Preview sichtbar; geöffnete Inspector-Details scrollen innerhalb der rechten Spalte.
+  3. Zwei oder mehr Ebenen per Checkbox wählen, verbinden, auf der Canvas gemeinsam bewegen/skalieren/rotieren und wieder lösen.
+  4. Bereits gruppierte Ebenen mit einer weiteren Ebene verbinden; es entsteht eine flache Gruppe ohne Verschachtelung.
+- Kein Merge nach `main`, keine Production-Deployment-Aktion. Preview-Abnahme bleibt erforderlich.
+- Nächster Schritt: Preview auf Desktop-Auflösung funktional prüfen und nur konkrete UX-/Transformationsfehler nachjustieren.
+
+## 2026-12-18 – Meta OAuth um Instagram-Kommentarrechte erweitert
+
+- Meta-OAuth fordert jetzt zusätzlich `instagram_manage_comments` (Kommentare lesen/verwalten) und `pages_manage_metadata` (Page-/Webhook-Abonnements) an. Bestehende Publishing- und Insight-Scopes bleiben unverändert.
+- Der Callback speichert weiterhin alle tatsächlich erteilten Berechtigungen. Die beiden Kommentarrechte sind bewusst keine Voraussetzung für die bestehende Publishing-Verbindung; fehlen sie nach der Autorisierung, wird der Nutzer mit einem klaren Hinweis zurück zum Social Connector geleitet.
+- Der Social Connector zeigt diesen Fall als Warnung statt fälschlich eine vollständig kommentarbereite Verbindung zu melden.
+- Betroffene Dateien: `src/app/api/social/meta/connect/route.ts`, `src/app/api/social/meta/callback/route.ts`, `src/components/workspace/social-accounts-dialog.tsx`.
+- Keine Datenbankmigration, keine neue Umgebungsvariable, keine neue Dependency. Keine Webhook-Endpunkte oder Page-Subscriptions eingerichtet; diese sind ein separater Umsetzungsschritt für den tatsächlichen Kommentar-Sync.
+- Build: Vercel Preview Deployment `dpl_3QpkrrPjfmi7y8jSVHtKD1ruzqP2` für Commit `9626fb8bfd4fde8e07933486090439c8057ce8cd` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich (4,1 s), 48/48 statische Seiten generiert, Build Completed in 13 s. Preview: `https://re4ct-gnoklqzeg-grospitz-wreck-its-projects.vercel.app`; Branch-Alias: `https://re4ct-git-feat-abyss-templat-697b63-grospitz-wreck-its-projects.vercel.app`. Nicht blockierende npm-Warnungen zu `cache-dir` und install-scripts (`@parcel/watcher`, `@swc/core`) bleiben. `npm run lint` wurde nicht separat ausgeführt; keine manuelle OAuth-/Runtime-Abnahme.
+- OAuth-Test erst nach Freigabe und Deployment des Changes auf Production ausführen: `META_REDIRECT_URI` ist eine feste Callback-URL und führt den Flow derzeit auf die Produktionsdomain zurück; die Preview-Route allein reicht daher nicht für eine gültige Neuautorisierung. Danach im Social Connector „Berechtigungen erneuern“ anklicken und in `social_account_tokens.scopes` prüfen, ob `instagram_manage_comments` und `pages_manage_metadata` tatsächlich erteilt wurden. Webhook-Konfiguration und Page-Subscriptions anschließend als separaten Schritt umsetzen.

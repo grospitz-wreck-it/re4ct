@@ -52,6 +52,6 @@ export async function GET(request: Request) {
   url.searchParams.set('redirect_uri', redirectUri);
   url.searchParams.set('state', state);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', ['pages_show_list','pages_read_engagement','pages_manage_posts','read_insights','instagram_basic','instagram_content_publish','instagram_manage_insights'].join(','));
+  url.searchParams.set('scope', ['pages_show_list','pages_read_engagement','pages_manage_posts','pages_manage_metadata','read_insights','instagram_basic','instagram_content_publish','instagram_manage_insights','instagram_manage_comments'].join(','));
   return NextResponse.redirect(url);
 }
