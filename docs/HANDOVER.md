@@ -5,7 +5,7 @@
 - Die Kachel zeigt Autor, Plattform/Account, Datum, Kommentartext und den gespeicherten Posttext als kurze Beitragsüberschrift. Der separate Post-Kontextblock entfällt.
 - Löschen entfernt den Kommentar nicht auf Instagram/Facebook, sondern blendet ihn nur lokal in dieser Workspace-Inbox aus. Das Flag bleibt bei erneuter Synchronisierung erhalten; keine Plattform-Moderation und kein irreversibles Löschen.
 - Neue Migration: `20261218110000_social_comments_hidden.sql` ergänzt `social_comments.is_hidden` und einen partiellen Workspace/Datum-Index. Die Inbox-Abfrage blendet lokal entfernte Kommentare aus.
-- Build/Preview: noch ausstehend; nach dem Commit Preview-Build prüfen. Keine neue Dependency, keine Änderungen an Content Studio oder Social-API-Replies.
+- Preview-Build: Deployment `dpl_DtQ6fqiJTgXiGKZMq1DjKDcmgiYV` ist **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 51/51 statische Seiten generiert. Nicht blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten bleiben. Keine lokale Lint-Ausführung und keine manuelle Browser-QA; kein separater lokaler Checkout verfügbar. Keine neue Dependency, keine Änderungen an Content Studio oder Social-API-Replies.
 - Nächster Schritt: Preview auf Desktop und Mobil manuell prüfen (Swipe links/rechts, Icons, Erledigt-Filter, lokales Ausblenden, Thread/Reply inline) und erst nach Freigabe durch den Nutzer nach `main` übernehmen.
 
 ## 2026-12-18 – Kommentare-Inbox nach main übernommen
