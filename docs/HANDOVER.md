@@ -1,3 +1,14 @@
+## 2026-12-18 – Kommentare-Inbox nach main übernommen
+
+- PR [#13](https://github.com/grospitz-wreck-it/re4ct/pull/13) „Add unified social comments inbox“ per Squash-Merge in `main` übernommen.
+- Merge-Commit: `a65d491bd2f9abad9abf7c26d165b8ca65d3e56b`; Feature-Branch-Head: `19c87aaad2daf7021c7ed93720a7e91c6fb8fd57`.
+- Production Deployment: `dpl_9QgETYJNEDrkmENCWCuBJgN2sFC4`, Status **READY**. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript-Prüfung erfolgreich; Production-Aliase `https://re4ct.app` und `https://re4ct.vercel.app`.
+- Supabase-Migration `20261218082301_social_comments_inbox.sql` wurde bereits auf dem Produktionsprojekt `jdtiwgwnxoslrmzewwwn` angewendet. Tabellen und serverseitige Berechtigungen wurden geprüft.
+- Instagram-Kommentar-Lesezugriff wurde separat mit einem echten Kommentar erfolgreich getestet. Die neue Inbox selbst wurde nach dem Production-Deployment noch nicht manuell im Browser visuell/funktional abgenommen.
+- Einschränkungen bleiben: Facebook benötigt nach Deployment eine erneute Autorisierung mit den zusätzlichen Scopes; LinkedIn-Normalisierung ist vorhanden, aber LinkedIn-Sync und Replies sind noch nicht angebunden. Meta-Sync läuft per Cron im 15-Minuten-Takt.
+- Der Merge hat genau einen Production-Build ausgelöst. Diese Handover-Aktualisierung ist dokumentarisch und verwendet `[skip ci]`, um keinen weiteren Vercel-Build auszulösen.
+- Nächster Schritt: Inbox auf `https://re4ct.app` öffnen und die Instagram-Kommentare, Statuswechsel sowie Antwortfunktion praktisch testen; Facebook erst nach erneuter Autorisierung testen.
+
 ## 2026-12-18 – Kommentare-Inbox: Datenbank- und Migrationsabgleich
 
 - Supabase-Migration wurde auf dem produktiven Supabase-Projekt `jdtiwgwnxoslrmzewwwn` angewendet. Supabase führt sie in der Migrationshistorie unter Version `20261218082301`.
