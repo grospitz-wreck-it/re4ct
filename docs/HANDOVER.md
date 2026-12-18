@@ -1,3 +1,15 @@
+## 2026-12-18 – Serverseitiger Instagram-Kommentarzugriffstest
+
+- Neue read-only Diagnose-Route `GET /api/social/meta/comments/test?accountId=<social-account-uuid>`. Sie authentifiziert den Nutzer, prüft dessen Workspace-Mitgliedschaft, lädt ausschließlich ein aktives Instagram-Professional-Konto aus demselben Workspace und prüft den gespeicherten Scope `instagram_manage_comments`.
+- Das verschlüsselte Social-Token wird ausschließlich serverseitig entschlüsselt. Die Route liest maximal fünf Medien und ruft für maximal drei davon die `/{ig-media-id}/comments`-Edge ab. Es werden höchstens fünf Kommentare mit auf 500 Zeichen begrenztem Text zurückgegeben. Es erfolgt keine Speicherung und keine Moderations-/Schreibaktion.
+- Meta-Fehler werden ohne Token ausgegeben; die Antwort enthält HTTP-Status sowie Meta-Fehlercode/-Subcode. Der Test benötigt keine zusätzliche Tabelle, Migration, Umgebungsvariable oder Dependency.
+- Betroffene Datei: `src/app/api/social/meta/comments/test/route.ts`.
+- Testaufruf nach erfolgreichem Production-Build bei angemeldetem Nutzer: `https://re4ct.app/api/social/meta/comments/test?accountId=a78da5b8-981e-45a0-8e3a-62d57191b8ad` (Konto `@meineschranke`). Ein erfolgreicher Medienabruf allein gilt nicht als Kommentar-Test; `permissions.commentRead` wird erst nach erfolgreichem Aufruf mindestens einer Kommentar-Edge auf `true` gesetzt.
+- Vor Commit: manuelle Syntax-/Klammer-/Sicherheitsprüfung der neuen Route; kein lokaler Checkout verfügbar, daher kein lokales `npm run lint` oder `npm run typecheck`. Der Commit löst den Vercel-Production-Build aus; dessen Status ist vor dem API-Test zu prüfen. Der echte Graph-API-Aufruf steht nach dem Deployment noch aus.
+- Nächster Schritt: Production-Build prüfen, danach den Testaufruf als angemeldeter Workspace-Nutzer ausführen und das Ergebnis (inklusive etwaiger Meta-Fehlercodes) auswerten. Erst danach Webhooks und die eigentliche Kommentare-Inbox umsetzen.
+
+---
+
 ## 2026-12-17 – Abyss auf das gemeinsame Template-Dokumentmodell umgestellt (Paket 2)
 
 - `src/lib/templates/document-schema.ts`: Legacy-Layer ohne fieldKey werden anhand stabiler Layer-IDs semantisch normalisiert: headline/title → hook, eyebrow → eyebrow, subline → subline, quote → quote, attribution → attribution, cta → cta, credit/photo-credit → photo_credit. Vorhandene explizite Feldbindungen haben Vorrang. Dadurch wird der frühere Quote→caption-Fehler vermieden.
