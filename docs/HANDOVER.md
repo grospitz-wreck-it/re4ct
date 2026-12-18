@@ -2522,3 +2522,13 @@
   4. Bereits gruppierte Ebenen mit einer weiteren Ebene verbinden; es entsteht eine flache Gruppe ohne Verschachtelung.
 - Kein Merge nach `main`, keine Production-Deployment-Aktion. Preview-Abnahme bleibt erforderlich.
 - Nächster Schritt: Preview auf Desktop-Auflösung funktional prüfen und nur konkrete UX-/Transformationsfehler nachjustieren.
+
+## 2026-12-18 – Meta OAuth um Instagram-Kommentarrechte erweitert
+
+- Meta-OAuth fordert jetzt zusätzlich `instagram_manage_comments` (Kommentare lesen/verwalten) und `pages_manage_metadata` (Page-/Webhook-Abonnements) an. Bestehende Publishing- und Insight-Scopes bleiben unverändert.
+- Der Callback speichert weiterhin alle tatsächlich erteilten Berechtigungen. Die beiden Kommentarrechte sind bewusst keine Voraussetzung für die bestehende Publishing-Verbindung; fehlen sie nach der Autorisierung, wird der Nutzer mit einem klaren Hinweis zurück zum Social Connector geleitet.
+- Der Social Connector zeigt diesen Fall als Warnung statt fälschlich eine vollständig kommentarbereite Verbindung zu melden.
+- Betroffene Dateien: `src/app/api/social/meta/connect/route.ts`, `src/app/api/social/meta/callback/route.ts`, `src/components/workspace/social-accounts-dialog.tsx`.
+- Keine Datenbankmigration, keine neue Umgebungsvariable, keine neue Dependency. Keine Webhook-Endpunkte oder Page-Subscriptions eingerichtet; diese sind ein separater Umsetzungsschritt für den tatsächlichen Kommentar-Sync.
+- Buildstatus: nach dem Commit über Vercel Preview zu verifizieren; bis dahin keine erfolgreiche Build-/Runtime-Prüfung behaupten.
+- Nächster Schritt: Preview-Build prüfen, danach Meta-Berechtigungen im Social Connector erneuern und in `social_account_tokens.scopes` kontrollieren, ob beide Rechte tatsächlich erteilt wurden.
