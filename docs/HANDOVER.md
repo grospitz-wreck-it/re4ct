@@ -1,24 +1,26 @@
-## Preview-Build-Korrektur – 2026-12-18
+## 2026-12-18 – Kommentare-Inbox: Datenbank- und Migrationsabgleich
 
-- Die ersten drei automatisch erzeugten Preview-Builds auf feat/comments-inbox liefen bis zur TypeScript-Prüfung und scheiterten dort an der generischen Supabase-Client-Rückgabetypisierung in den Hilfsfunktionen des Kommentar-Cronjobs (untypisierte neue Tabellen wurden als never[] abgeleitet).
-- Korrektur: Die Service-Role-DB-Verbindung wird in den kleinen Cron-Hilfsfunktionen explizit als dynamischer Supabase-Client behandelt; die eigentliche Tabellenstruktur bleibt durch die SQL-Migration definiert.
-- Es wurden keine Supabase-Migrationen ausgeführt und keine produktiven Daten verändert. Nach dieser Korrektur folgt ein einzelner erneuter Preview-Build.
-- Preview-Deployments aus den vorigen Branch-Pushes: dpl_2Wu7w2XZK9v8UmRJ54x3PRV7Xykr, dpl_8WWThMueJ5KekxDJPk2HVJmzgiUo und dpl_8q1SU2XHQtA5GWDc3TLxRzcyYGbz; alle mit demselben TypeScript-Fehler beendet.
+- Supabase-Migration wurde auf dem produktiven Supabase-Projekt `jdtiwgwnxoslrmzewwwn` angewendet. Supabase führt sie in der Migrationshistorie unter Version `20261218082301`.
+- Die Migration erstellt `social_comments` und `social_comment_sync_state`. Tabellen, Spalten, Indizes, Unique-Key und RLS wurden nach dem Apply geprüft.
+- RLS ist auf beiden Tabellen aktiv. `anon` und `authenticated` besitzen keine direkten Tabellenrechte; `service_role` besitzt die benötigten Rechte. Die Advisor-Hinweise auf RLS-Tabellen ohne Policies sind hier beabsichtigt, da der Zugriff ausschließlich serverseitig über die Service Role erfolgt.
+- Es wurden keine Kommentar-Datensätze angelegt oder importiert. Die Tabellen sind leer, bis die Comments-Inbox-Anwendung und der Sync live sind.
+- Migrationsdatei im Feature-Branch auf den tatsächlich von Supabase registrierten Versionsnamen abgeglichen: `supabase/migrations/20261218082301_social_comments_inbox.sql`. Der vorherige Dateiname `20261218100000_social_comments_inbox.sql` wurde entfernt. So stimmen Repository und Datenbankhistorie überein.
+- Letzter erfolgreicher Preview-Build vor diesem Migrations-/Handover-Abgleich: `dpl_EKP7X7mDDVAnGGxoae6szs6nd7Jg`, Status **READY**, Next.js 16.5.1, TypeScript erfolgreich, 51/51 Seiten generiert. Preview: https://re4ct-git-feat-comments-inbox-grospitz-wreck-its-projects.vercel.app
+- Für diesen Abgleich wurde kein zusätzlicher Build absichtlich gestartet. Der Commit enthält ausschließlich den korrekten Migrationsdateinamen und diese Handover-Korrektur; es gab keinen Production-Merge und kein Production-Deployment.
+- Manuelle Browser-QA der Comments-Oberfläche und ein echter End-to-End-Sync über den Cronjob stehen weiterhin aus.
 
----
-
-## 2026-12-18 – Kommentare-Inbox (Preview-Implementierung)
+# 2026-12-18 – Kommentare-Inbox (Preview-Implementierung)
 
 - Neuer Bereich /workspace/comments, optisch und strukturell an Performance angelehnt: Kennzahlen, Filter Alle/Ungelesen/Offen/Erledigt, Plattform-/Account-Auswahl, Suche, Kommentar-Liste und Detail-/Threadansicht.
 - Provider-neutrales internes Kommentarformat in src/lib/social/comments/normalizer.ts; Mapping-Funktionen für Instagram, Facebook und LinkedIn halten Anbieterfeldnamen aus der Oberfläche heraus.
 - Meta-Synchronisierung über /api/cron/sync-social-comments im 15-Minuten-Takt. Instagram liest die letzten 15 Medien und deren Kommentare inklusive gelieferter Replies. Facebook-Seiten werden erst synchronisiert, wenn pages_read_user_content erteilt wurde. LinkedIn bleibt bis zur Freigabe von r_organization_social_feed bzw. r_member_social_feed als nicht verfügbar markiert.
 - Statusaktionen laufen über authentifizierte, workspace-geprüfte Server-Routen. Antworten werden über Meta veröffentlicht und anschließend lokal im Thread abgelegt. Interne Statuswerte verändern keine Moderation auf der Plattform.
-- Neue Migration 20261218100000_social_comments_inbox.sql erstellt social_comments und social_comment_sync_state, mit Unique-Key pro Account/Provider-Kommentar, Workspace-Indizes und RLS; direkte Zugriffe für anon/authenticated sind entzogen, Service-Role-only.
+- Migration 20261218082301_social_comments_inbox.sql erstellt social_comments und social_comment_sync_state, mit Unique-Key pro Account/Provider-Kommentar, Workspace-Indizes und RLS; direkte Zugriffe für anon/authenticated sind entzogen, Service-Role-only.
 - Meta OAuth fordert zusätzlich pages_read_user_content und pages_manage_engagement an. Bestehende Facebook-Seiten müssen Berechtigungen nach dem Production-Merge erneut autorisieren; Instagram-Kommentarzugriff ist bereits praktisch bestätigt.
 - Vercel Cron ergänzt: /api/cron/sync-social-comments alle 15 Minuten. Keine neue Dependency oder Umgebungsvariable.
-- Geänderte Dateien: src/app/[locale]/workspace/comments/page.tsx, src/components/workspace/comments-inbox.tsx, src/lib/social/comments/normalizer.ts, src/app/api/cron/sync-social-comments/route.ts, src/app/api/social/comments/[commentId]/status/route.ts, src/app/api/social/comments/[commentId]/reply/route.ts, src/app/[locale]/workspace/layout.tsx, src/components/workspace/workspace-mobile-nav.tsx, src/app/api/social/meta/connect/route.ts, vercel.json, supabase/migrations/20261218100000_social_comments_inbox.sql.
-- Die Migration wird im Preview-Schritt nicht auf die produktive Supabase-Datenbank angewendet. Vor Livegang muss sie nach Preview-Abnahme gezielt auf dem Supabase-Projekt jdtiwgwnxoslrmzewwwn angewendet und verifiziert werden.
-- Preview-Build und funktionale Abnahme stehen nach dem gebündelten Commit noch aus. Kein Production-Merge oder Production-Deployment ohne ausdrückliche Freigabe.
+- Geänderte Dateien: src/app/[locale]/workspace/comments/page.tsx, src/components/workspace/comments-inbox.tsx, src/lib/social/comments/normalizer.ts, src/app/api/cron/sync-social-comments/route.ts, src/app/api/social/comments/[commentId]/status/route.ts, src/app/api/social/comments/[commentId]/reply/route.ts, src/app/[locale]/workspace/layout.tsx, src/components/workspace/workspace-mobile-nav.tsx, src/app/api/social/meta/connect/route.ts, vercel.json, supabase/migrations/20261218082301_social_comments_inbox.sql.
+- Die Migration wurde auf dem produktiven Supabase-Projekt jdtiwgwnxoslrmzewwwn angewendet und verifiziert; die registrierte Migrationsversion ist 20261218082301.
+- Der Preview-Build ist erfolgreich (siehe aktuellen Build-Status oben). Manuelle funktionale Browser-Abnahme steht noch aus. Kein Production-Merge oder Production-Deployment ohne ausdrückliche Freigabe.
 - Einschränkungen: LinkedIn-Kommentare sind bis zur passenden Community-Management-Freigabe nicht abrufbar. Facebook-Kommentare erfordern die neuen Meta-Berechtigungen und eine erneute Autorisierung der jeweiligen Seiten. Die erste Synchronisierung ist auf die letzten 15 Beiträge je Account begrenzt; ältere Beiträge werden nicht rückwirkend vollständig importiert.
 
 ---
