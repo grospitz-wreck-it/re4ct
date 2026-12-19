@@ -1,3 +1,14 @@
+## 2026-12-20 – Landingpage und Auth-Bereich an das neue re4ct-Design angepasst
+
+- Landingpage mit stärkeren schwarzen Konturen, versetzten Schatten und Comic-Karten-Akzenten aktualisiert; vorhandene Inhalte, next-intl-Texte, CTAs, Locale-Switcher und Links bleiben erhalten.
+- Login und Registrierung teilen sich eine gemeinsame Auth-Oberfläche. Der Wechsel erfolgt clientseitig ohne Navigation; bestehende `/login`- und `/register`-Einstiegsrouten bleiben erhalten.
+- Desktop: dunkle Markenfläche gleitet mit Federkurve zwischen den beiden Hälften. Mobile: einspaltiges Formular mit kompakter Markenfläche.
+- Bestehende Eingaben, Passwortsichtbarkeit, Lade-/Fehlerzustände und Supabase-Login-/Sign-up-/E-Mail-Bestätigungsabläufe bleiben erhalten. `next`-Ziel bleibt auf Workspace-Pfade begrenzt.
+- Keine Datenbankmigration, neue Dependency oder Umgebungsvariable.
+- Geänderte Dateien: `src/components/marketing/landing-page.tsx`, `src/components/auth/auth-form.tsx`, `docs/HANDOVER.md`.
+- Build/Test: GitHub-Tree-Commit ohne lokalen Checkout; kein lokaler Build, Typecheck, Lint oder Browser-QA. Vercel-Production-Build nach Commit prüfen; visuelle Abnahme von Slide-Wechsel und Mobile-Layout erforderlich.
+- Nächster Schritt: Vercel-Buildstatus kontrollieren und anschließend Login, Registrierung und E-Mail-Bestätigung im Browser testen.
+
 
 
 ## 2026-12-19 – Wizard-Notch Referenzkorrektur

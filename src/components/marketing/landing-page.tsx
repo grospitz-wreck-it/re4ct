@@ -8,8 +8,8 @@ import {LocaleSwitcher} from '@/components/locale-switcher';
 export function LandingPage() {
   const t = useTranslations();
   return (
-    <main className="min-h-screen overflow-hidden">
-      <header className="relative z-20 mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8 lg:px-14">
+    <main className="min-h-screen overflow-hidden bg-[#f7f5f0] text-[#171717]">
+      <header className="relative z-20 mx-auto flex max-w-[1440px] items-center justify-between border-b-2 border-[#171717] px-5 py-5 sm:px-8 lg:px-14">
         <Link href="/" className="group flex items-center gap-2" aria-label="re4ct home">
           <Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} priority className="h-9 w-auto object-contain" />
           <span className="hidden rounded-full border border-black/10 px-2.5 py-1 text-[9px] font-bold tracking-[.18em] text-black/45 sm:inline">BETA SOON</span>
@@ -46,13 +46,13 @@ export function LandingPage() {
 
         <div id="studio" className="relative mx-auto w-full max-w-[620px] lg:ml-auto">
           <div className="absolute -right-4 -top-8 z-20 hidden rotate-6 rounded-2xl bg-[#ffe500] px-4 py-3 shadow-[0_12px_30px_rgba(0,0,0,.12)] sm:block animate-float-soft"><div className="flex items-center gap-2 text-[11px] font-black tracking-wide"><Sparkle size={16} weight="fill"/> IDEAS, MEET IMPACT.</div></div>
-          <div className="relative overflow-hidden rounded-[30px] bg-[#171717] p-4 shadow-[0_35px_90px_rgba(28,18,24,.2)] sm:rounded-[36px] sm:p-5">
+          <div className="relative overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#171717] p-4 shadow-[9px_9px_0_#171717] sm:rounded-[36px] sm:p-5">
             <div className="flex items-center justify-between border-b border-white/10 px-2 pb-4">
               <div className="flex items-center gap-2"><span className="size-2 rounded-full bg-[#ff2e93]"/><span className="text-[10px] font-extrabold tracking-[.2em] text-white/55">{t('home.studioLabel')}</span></div>
               <div className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-white/25"/><span className="size-1.5 rounded-full bg-white/25"/><span className="size-1.5 rounded-full bg-[#ffe500]"/></div>
             </div>
             <div className="grid gap-3 pt-4 sm:grid-cols-[1fr_132px]">
-              <div className="relative flex min-h-[370px] flex-col overflow-hidden rounded-[24px] bg-[#ff2e93] p-6 sm:min-h-[420px] sm:p-8">
+              <div className="relative flex min-h-[370px] flex-col overflow-hidden rounded-[24px] border-2 border-[#171717] bg-[#ff2e93] p-6 sm:min-h-[420px] sm:p-8">
                 <div className="relative z-10 flex items-center justify-between"><span className="rounded-full bg-black/10 px-3 py-1.5 text-[9px] font-black tracking-[.16em] text-[#2a1020]">NEW DROP / 04</span><span className="grid size-8 place-items-center rounded-full bg-[#ffe500] text-black"><ArrowUpRight size={16} weight="bold"/></span></div>
                 <div className="relative z-10 mt-auto"><p className="mb-3 text-[10px] font-black tracking-[.2em] text-[#381329]/65">{t('home.proof')}</p><h2 className="whitespace-pre-line text-[clamp(2.5rem,5vw,4.7rem)] font-black leading-[.88] tracking-[-.08em] text-[#171717]">{t('home.previewTitle')}</h2><p className="mt-5 max-w-[220px] text-[12px] font-semibold leading-5 text-[#3a172b]/70">{t('home.previewCaption')}</p></div>
                 <div className="pointer-events-none absolute -bottom-16 -right-14 size-64 rounded-full border-[34px] border-[#ffe500] sm:size-72"/><div className="pointer-events-none absolute -bottom-8 -right-7 size-44 rounded-full border-[1px] border-black/20 sm:size-52"/>
@@ -69,12 +69,12 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section id="workflow" className="border-y border-black/[.07] bg-[#fffefa] px-5 py-16 sm:px-8 lg:px-14 lg:py-20">
+      <section id="workflow" className="border-y-2 border-[#171717] bg-[#fffefa] px-5 py-16 sm:px-8 lg:px-14 lg:py-20">
         <div className="mx-auto max-w-[1296px]"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="mb-3 text-[10px] font-black tracking-[.22em] text-[#e9167b]">LESS TOOL CHAOS. MORE GOOD CONTENT.</p><h2 className="max-w-[650px] text-4xl font-black leading-[.98] tracking-[-.065em] sm:text-6xl">Everything connected.<br/><span className="text-[#ff2e93]">Nothing in the way.</span></h2></div><p className="max-w-[330px] text-sm leading-6 text-black/50">Ein klarer Flow statt zehn verschiedener Tools. Deine Ideen bleiben zusammen – vom ersten Gedanken bis zum Ergebnis.</p></div>
-          <div className="mt-12 grid gap-3 md:grid-cols-4">{[{n:'01',title:'Create',desc:'Aus einer Idee wird ein starker Beitrag.',icon:'✳',color:'bg-[#ffe500]'},{n:'02',title:'Adapt',desc:'Ein Master. Passende Varianten für jeden Kanal.',icon:'↗',color:'bg-[#ff2e93]'},{n:'03',title:'Publish',desc:'Freigeben, planen und zuverlässig veröffentlichen.',icon:'◷',color:'bg-[#171717]'},{n:'04',title:'Learn',desc:'Performance verstehen und bessere Inhalte machen.',icon:'↗',color:'bg-[#e9e5df]'}].map((item)=><div key={item.n} className="group rounded-[24px] border border-black/[.07] bg-[#f7f5f0] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"><div className="flex items-center justify-between"><span className="text-[10px] font-black tracking-[.16em] text-black/35">{item.n} / FLOW</span><span className={`grid size-11 place-items-center rounded-2xl text-xl font-black ${item.color} ${item.color==='bg-[#171717]'?'text-white':'text-black'}`}>{item.icon}</span></div><h3 className="mt-12 text-2xl font-black tracking-[-.05em]">{item.title}</h3><p className="mt-2 max-w-[220px] text-sm leading-6 text-black/50">{item.desc}</p></div>)}</div>
+          <div className="mt-12 grid gap-3 md:grid-cols-4">{[{n:'01',title:'Create',desc:'Aus einer Idee wird ein starker Beitrag.',icon:'✳',color:'bg-[#ffe500]'},{n:'02',title:'Adapt',desc:'Ein Master. Passende Varianten für jeden Kanal.',icon:'↗',color:'bg-[#ff2e93]'},{n:'03',title:'Publish',desc:'Freigeben, planen und zuverlässig veröffentlichen.',icon:'◷',color:'bg-[#171717]'},{n:'04',title:'Learn',desc:'Performance verstehen und bessere Inhalte machen.',icon:'↗',color:'bg-[#e9e5df]'}].map((item)=><div key={item.n} className="comic-card group rounded-[24px] bg-[#f7f5f0] p-5 transition duration-300 hover:-translate-y-1"><div className="flex items-center justify-between"><span className="text-[10px] font-black tracking-[.16em] text-black/35">{item.n} / FLOW</span><span className={`grid size-11 place-items-center rounded-2xl text-xl font-black ${item.color} ${item.color==='bg-[#171717]'?'text-white':'text-black'}`}>{item.icon}</span></div><h3 className="mt-12 text-2xl font-black tracking-[-.05em]">{item.title}</h3><p className="mt-2 max-w-[220px] text-sm leading-6 text-black/50">{item.desc}</p></div>)}</div>
         </div>
       </section>
-      <footer id="pricing" className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-8 text-[11px] font-semibold text-black/40 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-14"><Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} className="h-8 w-auto object-contain" /><span>© 2026 re4ct · Create once. Adapt everywhere. Learn from performance.</span><div className="flex gap-5"><a href="mailto:hello@re4ct.app" className="hover:text-black">Contact</a><Link href="/datenschutz" className="hover:text-black">{t("nav.privacy")}</Link></div></footer>
+      <footer id="pricing" className="mx-auto flex max-w-[1440px] flex-col gap-4 border-t-2 border-[#171717] px-5 py-8 text-[11px] font-semibold text-black/40 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-14"><Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} className="h-8 w-auto object-contain" /><span>© 2026 re4ct · Create once. Adapt everywhere. Learn from performance.</span><div className="flex gap-5"><a href="mailto:hello@re4ct.app" className="hover:text-black">Contact</a><Link href="/datenschutz" className="hover:text-black">{t("nav.privacy")}</Link></div></footer>
     </main>
   );
 }
