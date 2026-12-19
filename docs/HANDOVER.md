@@ -2715,3 +2715,12 @@
 - Keine Änderungen an Wizard-Funktionen, Datenbank, API, Abhängigkeiten oder Umgebungsvariablen.
 - Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
 - Nächster Schritt: READY-Status prüfen; mobil Default-Normalposition, Rechts-Schieben zu Mini und Rückkehr zu Normal testen.
+
+## 2026-12-20 – Sprachumschalter: Flaggen und Kürzel konsistent
+
+- Desktop-Sprachumschalter zeigt jetzt die Flagge und das Kürzel der aktuell aktiven Sprache (DE mit deutscher Flagge, EN mit US-Flagge). Der Klick wechselt weiterhin zur jeweils anderen Sprache; Tooltip und Screenreader-Label nennen das Wechselziel.
+- Die englische Flagge im Account-Menü wurde ebenfalls auf die US-Flagge umgestellt. Das dortige Zielsprachen-Prinzip (Flagge und Kürzel der Sprache, zu der gewechselt wird) bleibt konsistent.
+- Keine Änderung an Locale-Routing, Übersetzungen, Auth, Datenbank oder Abhängigkeiten.
+- Geänderte Dateien: src/components/locale-switcher.tsx, src/components/workspace/workspace-account-menu.tsx, docs/HANDOVER.md.
+- Build/Test: direkt auf main; Vercel-Production-Build nach Commit prüfen. Keine lokale Browser-QA verfügbar.
+- Nächster Schritt: Desktop-Sprachumschalter in DE und EN prüfen (DE/🇩🇪 → EN/🇺🇸 und EN/🇺🇸 → DE/🇩🇪) sowie das Account-Menü auf korrekte Zielsprachenanzeige testen.

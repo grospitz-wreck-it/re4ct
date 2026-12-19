@@ -8,7 +8,7 @@ import {CaretDown,Globe,SignOut} from '@phosphor-icons/react';
 
 function Flag({locale}:{locale:string}) {
   if(locale==='de') return <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,.14)]"><path fill="#171717" d="M0 0h24v5.34H0z"/><path fill="#DD0000" d="M0 5.33h24v5.34H0z"/><path fill="#FFCE00" d="M0 10.67h24V16H0z"/></svg>;
-  return <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,.14)]"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" strokeWidth="4" d="m0 0 24 16M24 0 0 16"/><path stroke="#C8102E" strokeWidth="1.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" strokeWidth="6" d="M12 0v16M0 8h24"/><path stroke="#C8102E" strokeWidth="3" d="M12 0v16M0 8h24"/></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,.14)]"><path fill="#B22234" d="M0 0h24v16H0z"/><path fill="#fff" d="M0 2h24v2H0zM0 6h24v2H0zM0 10h24v2H0zM0 14h24v2H0z"/><path fill="#3C3B6E" d="M0 0h11v9H0z"/><g fill="#fff"><circle cx="2" cy="2" r=".55"/><circle cx="5" cy="2" r=".55"/><circle cx="8" cy="2" r=".55"/><circle cx="3.5" cy="4.5" r=".55"/><circle cx="6.5" cy="4.5" r=".55"/><circle cx="2" cy="7" r=".55"/><circle cx="5" cy="7" r=".55"/><circle cx="8" cy="7" r=".55"/></g></svg>;
 }
 
 export function WorkspaceAccountMenu({fullName,email,inline=false}:{fullName:string;email:string;inline?:boolean}) {
