@@ -1,3 +1,14 @@
+
+
+## 2026-12-19 – Mobile-Profilmenü und Wizard-Notch-Verhalten
+
+- Mobiles Account-Menü öffnet jetzt oberhalb des Profilbereichs statt nach unten. Der Burger-Menü-Container schneidet das Popup nicht mehr per overflow-hidden ab.
+- Wizard-Notch unterscheidet beim Loslassen zwischen kurzem und maximalem Ausziehen: kurzer Zug aus Mini rastet in der normalen Breite ein; ein weiter Zug über die Schwelle federt in Mini zurück und wippt mit abklingender horizontaler/skalierender Bewegung nach.
+- Kurzer Zug in Gegenrichtung klappt die Notch weiterhin ein. Klick zum Öffnen bleibt erhalten.
+- Geänderte Dateien: src/components/workspace/workspace-account-menu.tsx, src/components/workspace/workspace-mobile-nav.tsx, src/components/workspace/ai-wizard.tsx, docs/HANDOVER.md.
+- Keine Datenbankmigration, keine neue Dependency und keine neue Umgebungsvariable.
+- Build/Test: Implementierung über GitHub-Dateioperationen ohne lokalen Checkout; kein lokaler Build, Typecheck, Lint oder Browser-QA ausgeführt. Vercel-Production-Build nach Commit prüfen; anschließend auf echtem Mobilgerät Popup-Platzierung sowie Notch-Zug in kurzem und vollem Hub testen.
+- Nächster Schritt: Production-Build abwarten und mobile Profile-Menü- sowie Wizard-Gesten praktisch abnehmen; bei Bedarf Schwelle/Amplitude feinjustieren.
 ## 2026-12-18 – Kommentare-Inbox kompakt und mobil bedienbar (Preview)
 - Kommentare-Inbox auf das Interaktionsmuster der Content-Studio-Entwürfe umgestellt: Mobile Wischaktionen, Desktop-Icon-Aktionen.
 - Wischrichtung nach rechts zeigt „Löschen“ (lokal aus der Inbox ausblenden); Wischrichtung nach links zeigt „Erledigt“. Desktop zeigt dafür Check- und Papierkorb-Icons.
