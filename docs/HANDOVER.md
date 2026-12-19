@@ -2677,3 +2677,15 @@
 - Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `docs/HANDOVER.md`.
 - Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
 - Nächster Schritt: READY-Status des neuen Production-Builds prüfen und anschließend die drei Bewegungsabläufe mobil visuell testen.
+
+## 2026-12-19 – Wizard-Notch: Mini- und Normalzustand sichtbar korrigiert
+
+- Ursache der sichtbaren Fehlfunktion war das zu knappe/angeschnittene Mini-Layout in Kombination mit einem nur per Opacity versteckten Label. Die Button-Geometrie wurde vereinfacht und an den rechten Bildschirmrand gelegt.
+- Mini: feste Breite 64 px, nur der Zauberstab ist sichtbar.
+- Normal: feste Breite 150 px, Zauberstab plus tatsächlich gerenderter Schriftzug „Wizard“.
+- Das Label wird im Mini-Zustand nicht mehr nur transparent gehalten, sondern gar nicht gerendert. Der Button sitzt bündig am rechten Rand; Innenabstände sind auf die jeweilige Breite abgestimmt.
+- Drag-Schwellen und Rückfeder-Verhalten bleiben bestehen: kurzer Zug dockt normal ein, langer Zug federt auf Mini zurück.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `docs/HANDOVER.md`.
+- Keine Änderungen an Wizard-Funktionen, Datenbank, API, Abhängigkeiten oder Umgebungsvariablen.
+- Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
+- Nächster Schritt: Production-Buildstatus kontrollieren und Mini-/Normalzustand auf dem Mobilgerät prüfen.
