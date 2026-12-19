@@ -2605,3 +2605,17 @@
 - i18n-Audit: Die Landingpage enthält weiterhin zahlreiche fest codierte Texte, insbesondere Workflow-Karten, Preview-Beschriftungen und Footer-Slogan. Workspace-Navigation und weitere Screens enthalten ebenfalls hardcodierte Labels. Die App ist damit noch nicht vollständig lokalisiert; diese Punkte sind als nächster Audit-/Übersetzungsumfang offen.
 - Kein lokaler Checkout verfügbar; daher kein lokaler Build, Typecheck, Lint oder Browser-QA ausgeführt. Der Push auf `main` löst den verbundenen Vercel-Production-Build aus; dessen Status muss nach dem Push geprüft werden.
 - Keine Datenbankmigration, keine neue Dependency und keine Änderung an Supabase oder API-Routen.
+
+
+## 2026-12-19 – Workspace-Profilbereich vereinheitlicht
+
+- Korrektur der vorherigen Richtung: Sprachwahl sitzt nicht im Burger-Menü. Der Burger bleibt ausschließlich Navigation.
+- Desktop: doppelten Profilauftritt entfernt. Das Profil in der Sidebar ist jetzt der einzige Profileinstieg; der zusätzliche Avatar-/Namensblock in der Headerleiste entfällt.
+- Sidebar-Profil zu einem erweiterbaren Account-Menü ausgebaut: Name/E-Mail, Sprachwahl DE/EN mit Inline-SVG-Flaggen und Abmelden.
+- Sprachwechsel nutzt next-intl-Navigation und behält die aktuelle lokalisierte Route bei.
+- Abmelden verwendet den bestehenden Supabase-Browserclient, ruft auth.signOut() auf und navigiert anschließend zur Loginseite.
+- Keine neue Icon-Dependency; vorhandene Phosphor-Icons und Inline-SVGs.
+- Geänderte Dateien: src/app/[locale]/workspace/layout.tsx, neu src/components/workspace/workspace-account-menu.tsx.
+- Keine Datenbankmigration und keine neuen Umgebungsvariablen.
+- Build/Test: Umsetzung via GitHub-Dateioperationen ohne lokalen Checkout; daher kein lokaler Build/Typecheck/Lint und keine Browser-QA. Das vorherige Deployment a20de114a12072932fd43c54bf3a7ea4ee0a753e war READY; aktueller Commit-Build muss separat geprüft werden.
+- Nächster Schritt: Production-Build prüfen; danach Profilmenü auf Desktop testen (öffnen/schließen, Sprachwechsel in derselben Route, Abmelden) und mobile Ansicht separat beurteilen.
