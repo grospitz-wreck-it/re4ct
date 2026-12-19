@@ -1,5 +1,15 @@
 
 
+## 2026-12-19 – Wizard-Notch: Mini- und Normalposition wieder getrennt
+
+- Korrektur: Mini (68 px) und Normal (112 px) sind wieder eigenständige Zustände statt eines booleschen Expanded-Flags. Der lange Zug ist weiterhin ein temporärer Overshoot während des Ziehens; beim Loslassen oberhalb der langen Schwelle federt die Notch zurück auf Mini. Ein kürzerer Zug rastet auf Normal ein.
+- Mobile Account-Popup-Korrektur aus dem vorherigen Commit bleibt enthalten.
+- Geänderte Dateien: src/components/workspace/ai-wizard.tsx, docs/HANDOVER.md.
+- Keine Migration, Dependency oder Env-Änderung.
+- Build/Test: kein lokaler Build/Typecheck/Browser-QA verfügbar; Vercel-Production-Build prüfen.
+- Nächster Schritt: Mobile testen: Mini → kurzer Zug → Normal; Mini → langer Zug → federnd zurück auf Mini.
+
+
 ## 2026-12-19 – Mobile-Profilmenü und Wizard-Notch-Verhalten
 
 - Mobiles Account-Menü öffnet jetzt oberhalb des Profilbereichs statt nach unten. Der Burger-Menü-Container schneidet das Popup nicht mehr per overflow-hidden ab.
