@@ -2689,3 +2689,14 @@
 - Keine Änderungen an Wizard-Funktionen, Datenbank, API, Abhängigkeiten oder Umgebungsvariablen.
 - Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
 - Nächster Schritt: Production-Buildstatus kontrollieren und Mini-/Normalzustand auf dem Mobilgerät prüfen.
+
+## 2026-12-19 – Wizard-Notch: Normalposition als Standard und eindeutiges Einrasten
+
+- Default-Zustand ist jetzt `normal`: der Button startet sichtbar mit Zauberstab und „Wizard“ (150 px).
+- Mini (64 px) wird durch Schieben nach rechts erreicht. Zusätzlich kann der Button aus der Normalposition deutlich nach links gezogen und beim Loslassen federnd in Mini zurückschnellen.
+- Ein kürzeres Ziehen nach links aus Mini stellt die beschriftete Normalposition wieder her. Loslassen in der Normalposition ohne ausreichende Geste lässt den Button dort einrasten.
+- Beide Wege in Mini nutzen jetzt dieselbe Rubberband-Animation; die bisherige uneindeutige Delta-Richtung wurde auf tatsächliche Pointer-Bewegung umgestellt.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `docs/HANDOVER.md`.
+- Keine Änderungen an Wizard-Funktionen, Datenbank, API, Abhängigkeiten oder Umgebungsvariablen.
+- Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
+- Nächster Schritt: READY-Status prüfen; mobil Default-Normalposition, Rechts-Schieben zu Mini und Rückkehr zu Normal testen.
