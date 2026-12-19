@@ -3,6 +3,7 @@ import Image from 'next/image';
 import {useTranslations} from 'next-intl';
 import {ArrowRight, ArrowUpRight, Check, InstagramLogo, LinkedinLogo, Play, Sparkle, YoutubeLogo} from '@phosphor-icons/react/dist/ssr';
 import {Button} from '@/components/ui/button';
+import {LocaleSwitcher} from '@/components/locale-switcher';
 
 export function LandingPage() {
   const t = useTranslations();
@@ -20,7 +21,7 @@ export function LandingPage() {
           <a className="transition hover:text-black" href="#pricing">{t('nav.pricing')}</a>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link href="/en" className="hidden text-[11px] font-bold text-black/45 transition hover:text-black sm:block">DE / EN</Link>
+          <LocaleSwitcher />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link href="/login">{t('nav.login')}</Link></Button>
           <Button asChild size="sm" className="h-10 px-4"><Link href="/register">{t('nav.start')} <ArrowUpRight size={16} weight="bold" /></Link></Button>
         </div>
@@ -73,7 +74,7 @@ export function LandingPage() {
           <div className="mt-12 grid gap-3 md:grid-cols-4">{[{n:'01',title:'Create',desc:'Aus einer Idee wird ein starker Beitrag.',icon:'✳',color:'bg-[#ffe500]'},{n:'02',title:'Adapt',desc:'Ein Master. Passende Varianten für jeden Kanal.',icon:'↗',color:'bg-[#ff2e93]'},{n:'03',title:'Publish',desc:'Freigeben, planen und zuverlässig veröffentlichen.',icon:'◷',color:'bg-[#171717]'},{n:'04',title:'Learn',desc:'Performance verstehen und bessere Inhalte machen.',icon:'↗',color:'bg-[#e9e5df]'}].map((item)=><div key={item.n} className="group rounded-[24px] border border-black/[.07] bg-[#f7f5f0] p-5 transition duration-300 hover:-translate-y-1 hover:shadow-xl"><div className="flex items-center justify-between"><span className="text-[10px] font-black tracking-[.16em] text-black/35">{item.n} / FLOW</span><span className={`grid size-11 place-items-center rounded-2xl text-xl font-black ${item.color} ${item.color==='bg-[#171717]'?'text-white':'text-black'}`}>{item.icon}</span></div><h3 className="mt-12 text-2xl font-black tracking-[-.05em]">{item.title}</h3><p className="mt-2 max-w-[220px] text-sm leading-6 text-black/50">{item.desc}</p></div>)}</div>
         </div>
       </section>
-      <footer id="pricing" className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-8 text-[11px] font-semibold text-black/40 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-14"><Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} className="h-8 w-auto object-contain" /><span>© 2026 re4ct · Create once. Adapt everywhere. Learn from performance.</span><div className="flex gap-5"><a href="mailto:hello@re4ct.app" className="hover:text-black">Contact</a><Link href="/en" className="hover:text-black">English</Link></div></footer>
+      <footer id="pricing" className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-8 text-[11px] font-semibold text-black/40 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-14"><Image src="/brand/react-logo.webp" alt="re4ct" width={156} height={48} className="h-8 w-auto object-contain" /><span>© 2026 re4ct · Create once. Adapt everywhere. Learn from performance.</span><div className="flex gap-5"><a href="mailto:hello@re4ct.app" className="hover:text-black">Contact</a><Link href="/datenschutz" className="hover:text-black">{t("nav.privacy")}</Link></div></footer>
     </main>
   );
 }

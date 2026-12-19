@@ -5,7 +5,8 @@
     "workflow": "Workflow",
     "pricing": "Preise",
     "login": "Anmelden",
-    "start": "Kostenlos starten"
+    "start": "Kostenlos starten",
+    "privacy": "Datenschutz"
   },
   "home": {
     "eyebrow": "SOCIAL CONTENT. REACTED.",
@@ -203,7 +204,6 @@
     "progressStepText": "Text & Design",
     "progressStepImage": "Bild",
     "progressStepSave": "Speichern",
-
     "briefingLabel": "Dein Briefing",
     "briefingPlaceholder": "Erzähl, was du veröffentlichen möchtest – Thema, Zielgruppe, Botschaft …",
     "visualPromptLabel": "Bildbeschreibung",
@@ -215,7 +215,6 @@
     "microphoneBriefingHint": "Idee erzählen oder eintippen. Nach der Aufnahme kannst du optional ein Bild beschreiben.",
     "microphoneVisualHint": "Optional: Bildmotiv beschreiben. Ohne Bildprompt erstellt die KI nur den Text.",
     "generatingText": "Dein Beitrag wird erstellt …",
-
     "imageGenLabel": "Bild generieren",
     "imageGenDescription": "Erzeuge ein neues Motiv aus deiner Beschreibung.",
     "imageGenLoading": "Cloudflare erstellt dein Bild …",
@@ -228,5 +227,26 @@
     "microphoneUnsupported": "Die Spracheingabe wird von diesem Browser nicht unterstützt.",
     "microphonePermissionDenied": "Der Mikrofonzugriff ist blockiert. Erlaube ihn in den Website-Einstellungen deines Browsers.",
     "microphoneStartFailed": "Die Mikrofonaufnahme konnte nicht gestartet werden. Prüfe Mikrofon und Browser-Einstellungen."
+  },
+  "privacy": {
+    "title": "Datenschutzhinweise",
+    "intro": "Informationen zur Verarbeitung personenbezogener Daten bei der Nutzung von re4ct.",
+    "draft": "Diese Seite ist eine Arbeitsfassung. Verantwortliche Kontaktdaten, eingesetzte Dienstleister, konkrete Speicherdauern und technische Details müssen vor der Veröffentlichung geprüft und vervollständigt werden.",
+    "controllerTitle": "Verantwortlicher",
+    "controller": "PXXL Productions UG (haftungsbeschränkt) – Kontaktdaten und ladungsfähige Anschrift werden vor Veröffentlichung ergänzt.",
+    "accountTitle": "Konto und Workspace",
+    "account": "Bei Registrierung und Nutzung verarbeiten wir Konto-, Workspace-, Rollen- und Nutzungsdaten, um den Dienst bereitzustellen und abzusichern.",
+    "contentTitle": "Inhalte und verbundene Plattformen",
+    "content": "Wenn du Social-Media-Konten verbindest, verarbeiten wir die dafür erforderlichen Kontodaten und Zugriffstokens sowie Inhalte, Veröffentlichungsdaten und – sofern aktiviert – Kommentare und Leistungsdaten. Zugriffstokens werden serverseitig geschützt gespeichert.",
+    "aiTitle": "KI-Funktionen",
+    "ai": "Wenn du KI-Funktionen nutzt, werden deine Eingaben und die dafür ausgewählten Kontextdaten an den jeweils konfigurierten KI-Dienst übermittelt. Die endgültigen Anbieter, Regionen und Vertragsgrundlagen müssen hier konkret benannt werden.",
+    "purposeTitle": "Zwecke und Rechtsgrundlagen",
+    "purpose": "Wir verarbeiten Daten zur Bereitstellung des Vertrags, zur Erfüllung rechtlicher Pflichten sowie – soweit erforderlich – auf Grundlage berechtigter Interessen oder deiner Einwilligung.",
+    "recipientsTitle": "Empfänger und Dienstleister",
+    "recipients": "Für Hosting, Datenbank, Dateiablage, Authentifizierung, KI-Verarbeitung und Zahlungsabwicklung können technische Dienstleister eingesetzt werden. Die konkreten Anbieter und Unterauftragnehmer sind vor Veröffentlichung zu ergänzen.",
+    "rightsTitle": "Deine Rechte",
+    "rights": "Du hast im gesetzlichen Umfang insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren.",
+    "contactTitle": "Kontakt",
+    "contact": "Datenschutzanfragen: Die verbindliche Kontaktadresse wird vor Veröffentlichung ergänzt."
   }
 }

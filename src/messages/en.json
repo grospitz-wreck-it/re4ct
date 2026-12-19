@@ -5,7 +5,8 @@
     "workflow": "Workflow",
     "pricing": "Pricing",
     "login": "Log in",
-    "start": "Get started"
+    "start": "Get started",
+    "privacy": "Privacy"
   },
   "home": {
     "eyebrow": "SOCIAL CONTENT. REACTED.",
@@ -203,7 +204,6 @@
     "progressStepText": "Text & design",
     "progressStepImage": "Image",
     "progressStepSave": "Save",
-
     "briefingLabel": "Your briefing",
     "briefingPlaceholder": "Tell us what you want to publish – topic, audience, message …",
     "visualPromptLabel": "Image description",
@@ -215,7 +215,6 @@
     "microphoneBriefingHint": "Tell your idea or type it. After recording, you can optionally describe an image.",
     "microphoneVisualHint": "Optional: describe the visual. Without an image prompt, AI creates text only.",
     "generatingText": "Creating your post …",
-
     "imageGenLabel": "Generate image",
     "imageGenDescription": "Create a new visual from your description.",
     "imageGenLoading": "Cloudflare is creating your image …",
@@ -228,5 +227,26 @@
     "microphoneUnsupported": "Speech input is not supported by this browser.",
     "microphonePermissionDenied": "Microphone access is blocked. Allow it in your browser's site settings.",
     "microphoneStartFailed": "The microphone could not be started. Check your microphone and browser settings."
+  },
+  "privacy": {
+    "title": "Privacy notice",
+    "intro": "Information about how re4ct processes personal data when you use the service.",
+    "draft": "This page is a working draft. The controller's contact details, service providers, specific retention periods and technical details must be reviewed and completed before publication.",
+    "controllerTitle": "Controller",
+    "controller": "PXXL Productions UG (haftungsbeschränkt) – contact details and registered address will be added before publication.",
+    "accountTitle": "Account and workspace",
+    "account": "When you register and use re4ct, we process account, workspace, role and usage data to provide and secure the service.",
+    "contentTitle": "Content and connected platforms",
+    "content": "When you connect social media accounts, we process the account data and access tokens required for the connection, as well as content, publishing data and – where enabled – comments and performance data. Access tokens are stored securely on the server.",
+    "aiTitle": "AI features",
+    "ai": "When you use AI features, your prompts and selected context are sent to the configured AI service. The actual providers, processing regions and contractual safeguards must be specified here.",
+    "purposeTitle": "Purposes and legal bases",
+    "purpose": "We process data to provide the contracted service, comply with legal obligations and, where applicable, on the basis of legitimate interests or your consent.",
+    "recipientsTitle": "Recipients and service providers",
+    "recipients": "Technical service providers may be used for hosting, databases, file storage, authentication, AI processing and payments. The actual providers and subprocessors must be listed before publication.",
+    "rightsTitle": "Your rights",
+    "rights": "Subject to applicable law, you may have rights to access, rectification, erasure, restriction, data portability and objection, as well as the right to lodge a complaint with a data protection supervisory authority.",
+    "contactTitle": "Contact",
+    "contact": "Privacy enquiries: the final contact address will be added before publication."
   }
 }
