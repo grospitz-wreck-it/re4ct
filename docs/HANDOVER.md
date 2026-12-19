@@ -2619,3 +2619,13 @@
 - Keine Datenbankmigration und keine neuen Umgebungsvariablen.
 - Build/Test: Umsetzung via GitHub-Dateioperationen ohne lokalen Checkout; daher kein lokaler Build/Typecheck/Lint und keine Browser-QA. Das vorherige Deployment a20de114a12072932fd43c54bf3a7ea4ee0a753e war READY; aktueller Commit-Build muss separat geprüft werden.
 - Nächster Schritt: Production-Build prüfen; danach Profilmenü auf Desktop testen (öffnen/schließen, Sprachwechsel in derselben Route, Abmelden) und mobile Ansicht separat beurteilen.
+
+
+## 2026-12-19 – Buildfix Workspace-Account-Menü
+
+- Vercel-Production-Build für Commit `7d457e3` schlug beim Modul-Import fehl: `@phosphor-icons/react` exportiert kein `LogOut`.
+- Ursache war ausschließlich der falsche Icon-Export im neuen Account-Menü. Import und JSX-Verwendung auf das vorhandene Phosphor-Icon `SignOut` korrigiert.
+- Keine Änderung an Logout-Verhalten, Supabase-Auth, Navigation oder UI-Konzept. Keine Dependency, Migration oder Umgebungsvariable ergänzt.
+- Geänderte Dateien: `src/components/workspace/workspace-account-menu.tsx`, `docs/HANDOVER.md`.
+- Der Buildfix wurde direkt auf `main` committed. Vercel startet dadurch einen neuen Production-Build; dessen Ergebnis ist nach dem Push separat zu prüfen. Bis dahin ist der Build nicht als erfolgreich zu bewerten.
+- Nächster Schritt: Vercel-Build des Fix-Commits kontrollieren. Bei erfolgreichem Build Account-Menü in Desktop und Mobile manuell prüfen (öffnen/schließen, Sprachwechsel auf derselben Route, Abmelden).
