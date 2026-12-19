@@ -2629,3 +2629,15 @@
 - Geänderte Dateien: `src/components/workspace/workspace-account-menu.tsx`, `docs/HANDOVER.md`.
 - Der Buildfix wurde direkt auf `main` committed. Vercel startet dadurch einen neuen Production-Build; dessen Ergebnis ist nach dem Push separat zu prüfen. Bis dahin ist der Build nicht als erfolgreich zu bewerten.
 - Nächster Schritt: Vercel-Build des Fix-Commits kontrollieren. Bei erfolgreichem Build Account-Menü in Desktop und Mobile manuell prüfen (öffnen/schließen, Sprachwechsel auf derselben Route, Abmelden).
+
+
+## 2026-12-19 – Account-Menü auch mobil erreichbar
+
+- Das Account-Menü ist jetzt zusätzlich am unteren Ende des geöffneten mobilen Burger-Menüs eingebunden.
+- Enthält dort dieselben Funktionen wie die Desktop-Sidebar: Profilname/E-Mail, Sprachwechsel DE/EN und Abmelden.
+- Mobile Variante klappt den Account-Bereich innerhalb des Menüs auf (kein abgeschnittenes Overlay); Desktop behält das nach oben öffnende Profil-Popup in der Sidebar.
+- Burger bleibt Navigationscontainer; Account-Funktionen sind optisch durch eine Trennlinie als eigener Bereich abgesetzt.
+- Geänderte Dateien: `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/workspace-mobile-nav.tsx`, `src/components/workspace/workspace-account-menu.tsx`, `docs/HANDOVER.md`.
+- Keine Datenbankmigration, keine neue Dependency oder Umgebungsvariable.
+- Build/Test: Änderung direkt auf `main`; Vercel-Build muss nach Push geprüft werden. Keine lokale Browser-QA verfügbar.
+- Nächster Schritt: Mobile Burger öffnen, Account-Bereich aufklappen, Sprachwechsel und Abmelden testen; zusätzlich Desktop-Profilmenü auf unverändertes Verhalten prüfen.
