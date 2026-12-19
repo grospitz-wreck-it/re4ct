@@ -13,7 +13,7 @@ export function AuthForm({mode,nextPath,locale}: {mode:'login'|'register';nextPa
  const isRegister=activeMode==='register';
  const safeNext=!!nextPath&&(nextPath==='/workspace'||nextPath.startsWith('/workspace/')||nextPath.startsWith('/workspace?')||nextPath==='/en/workspace'||nextPath.startsWith('/en/workspace/')||nextPath.startsWith('/en/workspace?'));
  const destination=safeNext?nextPath!:(locale==='en'?'/en/workspace':'/workspace');
- function switchMode(next:'login'|'register') { setActiveMode(next); setError(''); setMessage(''); setShowPassword(false); window.history.replaceState(null,'',next==='login'?'/login':'/register'); }
+ function switchMode(next:'login'|'register') { setActiveMode(next); setError(''); setMessage(''); setShowPassword(false); const route=(locale==='en'?'/en':'')+(next==='login'?'/login':'/register')+(nextPath?'?next='+encodeURIComponent(nextPath):''); window.history.replaceState(null,'',route); }
  async function submit(event:React.FormEvent<HTMLFormElement>) {
   event.preventDefault(); setBusy(true); setError(''); setMessage('');
   try { const supabase=createClient();

@@ -1,5 +1,9 @@
 ## 2026-12-20 – Landingpage und Auth-Bereich an das neue re4ct-Design angepasst
 
+- Nachprüfung: Zeilenumbrüche im animierten Markenclaim korrigiert; Moduswechsel erhält jetzt auch Locale-Präfix und `next`-Query in der Adresszeile.
+
+## 2026-12-20 – Landingpage und Auth-Bereich an das neue re4ct-Design angepasst
+
 - Landingpage mit stärkeren schwarzen Konturen, versetzten Schatten und Comic-Karten-Akzenten aktualisiert; vorhandene Inhalte, next-intl-Texte, CTAs, Locale-Switcher und Links bleiben erhalten.
 - Login und Registrierung teilen sich eine gemeinsame Auth-Oberfläche. Der Wechsel erfolgt clientseitig ohne Navigation; bestehende `/login`- und `/register`-Einstiegsrouten bleiben erhalten.
 - Desktop: dunkle Markenfläche gleitet mit Federkurve zwischen den beiden Hälften. Mobile: einspaltiges Formular mit kompakter Markenfläche.
