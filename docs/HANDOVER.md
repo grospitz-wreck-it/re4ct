@@ -1,5 +1,11 @@
 
 
+## 2026-12-19 – Wizard-Notch Referenzkorrektur
+
+- JSX-Referenzen der Icon-Rotation und des Labels auf den neuen dreistufigen Zustand umgestellt; Mini/Normal verwenden jetzt durchgängig wizardPosition.
+- Buildstatus: vorherige Zwischenrevision enthielt noch zwei alte wizardExpanded-Referenzen; in diesem Commit bereinigt. Production-Build erneut prüfen.
+
+
 ## 2026-12-19 – Wizard-Notch: Mini- und Normalposition wieder getrennt
 
 - Korrektur: Mini (68 px) und Normal (112 px) sind wieder eigenständige Zustände statt eines booleschen Expanded-Flags. Der lange Zug ist weiterhin ein temporärer Overshoot während des Ziehens; beim Loslassen oberhalb der langen Schwelle federt die Notch zurück auf Mini. Ein kürzerer Zug rastet auf Normal ein.
