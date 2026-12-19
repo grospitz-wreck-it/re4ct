@@ -2668,3 +2668,12 @@
 - Keine Datenbankmigration, keine neue Dependency oder Umgebungsvariable.
 - Build/Test: Änderung direkt auf `main`; Vercel-Build muss nach Push geprüft werden. Keine lokale Browser-QA verfügbar.
 - Nächster Schritt: Mobile Burger öffnen, Account-Bereich aufklappen, Sprachwechsel und Abmelden testen; zusätzlich Desktop-Profilmenü auf unverändertes Verhalten prüfen.
+
+## 2026-12-19 – Wizard-Notch: normale Position vollständig sichtbar
+
+- Die normale Ruheposition des Wizard-Buttons wurde von 112 px auf 148 px verbreitert. Damit sind Zauberstab und der Schriftzug „Wizard“ vollständig sichtbar; der Button fährt deutlich weiter in den Bildschirm.
+- Mini bleibt unverändert bei 68 px (Zauberstab-Button am rechten Rand). Das lange Ausziehen bleibt eine temporäre Drag-Bewegung und federt beim Loslassen oberhalb der vollen Zugschwelle zurück auf Mini. Ein kurzer Zug aus Mini setzt die normale Position.
+- Keine Änderung an Dialog, Wizard-Funktionen, API, Datenbank oder Abhängigkeiten.
+- Geänderte Dateien: `src/components/workspace/ai-wizard.tsx`, `docs/HANDOVER.md`.
+- Build/Test: direkt auf `main`; Vercel-Production-Build nach Commit prüfen. Kein lokaler Checkout für Typecheck/Lint/Browser-QA verfügbar.
+- Nächster Schritt: READY-Status des neuen Production-Builds prüfen und anschließend die drei Bewegungsabläufe mobil visuell testen.
