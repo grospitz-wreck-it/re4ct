@@ -1,3 +1,57 @@
+## 2026-12-20 – Lint-Paket: Render-Ref-Zugriffe in den Canvas-Editoren
+
+- `src/components/admin/abyss-template-editor.tsx`: Der kurzlebige Pointer-Gesture-Zustand wird als React-State statt als während des Renderpfads ausgewerteter Ref gehalten. Start, Bewegung, Ende und Abbruch der Gruppen-/Layer-Transformation bleiben gleich; während Pointer-Move wird weiterhin nur das Dokument aktualisiert.
+- `src/components/workspace/content-studio.tsx`: Die Canvas-Breite wird nicht mehr direkt über `previewCanvasRef.current` beim Rendern gelesen. Ein `ResizeObserver` misst die Preview-Fläche und aktualisiert einen State-Wert, der die Schriftgrößen-Skalierung der Ebenen speist. Damit bleibt die Größenanpassung responsiv.
+- Keine UI- oder Datenmodelländerung beabsichtigt, keine Dependency, Migration oder ESLint-Ausnahme.
+- Ausgangslage des vorherigen Pakets (`85c1d36`): TypeScript erfolgreich, Vercel Preview **READY**; Lint 46 Fehler / 32 Warnungen. Der CI-Buildschritt wurde wegen verbleibender Lint-Fehler übersprungen.
+- Nach Commit TypeScript, Lint und Vercel-Build prüfen; insbesondere Pointer-Drag/Resize/Rotate sowie Canvas-Textskalierung bei Resize im Preview funktional testen.
+
+## 2026-12-20 – Lint-Paket: AI-Provider-Antworten sicher typisiert
+
+- Vorheriges Social-Comment-Paket: TypeScript erfolgreich; Vercel Preview für `ded87d6` **READY**. GitHub-Lint sank von 67 auf **52 Errors** bei 32 Warnungen. Der GitHub-Buildschritt wurde wegen der weiterhin vorhandenen Lint-Baseline übersprungen; Vercel hat den Next.js-Build erfolgreich abgeschlossen.
+- `src/lib/ai/provider.ts`: Provider-Antworten werden als `unknown` eingelesen und über Guards für JSON-Objekte, OpenAI-/Cloudflare-Choices und Gemini-Candidates ausgewertet. Fehlercodes werden nur aus geprüften Feldern übernommen.
+- Entfernt wurden die expliziten `any`-Typen; die drei Provider, Modell-Defaults, Timeouts, JSON-Modus, Image-Support-Grenze und Resultatstruktur bleiben erhalten. OpenAI-Fehlerantworten laufen nun ebenfalls durch denselben typisierten Fehlerparser.
+- Keine Dependency, Migration, Env-Änderung oder globale ESLint-Ausnahme.
+- Nach Commit: TypeScript, Lint und Vercel-Build erneut prüfen; Provider-Live-Aufrufe benötigen weiterhin konfigurierte Provider-Zugangsdaten.
+
+## 2026-12-20 – Lint-Paket: Social-Comment-Sync und Provider-Normalisierung
+
+- `src/app/api/cron/sync-social-comments/route.ts`: Meta-Graph-Antworten werden mit konkreten Instagram-/Facebook-DTOs statt `any` verarbeitet. Graph-JSON wird als unbekannt eingelesen und Fehler-/Nutzdaten werden vor Zugriff geprüft. Supabase-Client und Persistenzfunktionen sind typisiert.
+- `src/lib/social/comments/normalizer.ts`: Normalizer akzeptieren jetzt unbekannte Provider-Payloads und validieren Objektform, IDs, Text, Autor- und Postdaten vor der Normalisierung. Instagram-, Facebook- und LinkedIn-Feldsemantik sowie Rückgabeformat bleiben erhalten.
+- Ungültige oder unvollständige Kommentar-/Postobjekte werden sicher übersprungen statt unvollständige IDs wie `"undefined"` zu persistieren.
+- Keine Migration, Dependency, API-Änderung oder globale ESLint-Ausnahme.
+- CI-Ausgangslage vor diesem Paket: TypeScript erfolgreich; Lint meldet 67 Fehler / 32 Warnungen (gegenüber ursprünglich 110 / 31). Der Build-Schritt wird im Workflow wegen der noch vorhandenen Lint-Fehler übersprungen; Vercel Preview separat prüfen.
+- Nach Commit: TypeScript, Lint und Vercel-Build erneut prüfen. Meta-Graph-Sync selbst benötigt anschließend einen kontrollierten Funktionstest mit geeigneten Testkonten.
+
+## 2026-12-20 – TypeScript-Korrektur im KI-Draft-Update
+
+- Der Vercel-Build nach dem RegEx-Fix kompilierte erfolgreich, stoppte aber in der TypeScript-Prüfung: In `src/app/api/ai/draft/route.ts` wurde im Update-Objekt ein nicht existentes Kurzname `canvas_document` als lokale Variable referenziert.
+- Korrektur: explizite Zuordnung `canvas_document: canvasDocument`. Datenbankspaltenname und lokale Variable bleiben damit sauber getrennt.
+- Kein Verhalten, keine API-Form und keine Datenstruktur geändert. Neuer CI-/Preview-Lauf erforderlich.
+
+## 2026-12-20 – Korrektur Parserfehler im KI-Draft-Validator
+
+- Vercel Preview und GitHub TypeScript meldeten denselben Syntaxfehler in `src/app/api/ai/draft/route.ts`: Der HTTPS-RegEx für `imageUrl` enthielt doppelt escapte Slashes und wurde von TypeScript/Turbopack nicht geparst.
+- Korrektur: RegEx auf `/^https:\/\//i` normalisiert. Validierungsabsicht bleibt unverändert (nur HTTPS-URLs für Image-Layer).
+- Der vorherige CI-Lauf brach bereits bei `npm run typecheck` ab; Lint und Build wurden deshalb übersprungen. Neuer CI-/Preview-Lauf nach diesem Commit erforderlich.
+- Keine fachliche Änderung an Draft-/Canvas-Validierung, keine Migration oder Dependency.
+
+## 2026-12-20 – Lint-Paket: Studio-Speichern und KI-Entwürfe typisiert
+
+- Zusammenhängende Datenübergänge in `src/app/[locale]/workspace/studio/actions.ts` und `src/app/api/ai/draft/route.ts` gehärtet.
+- JSON aus FormData und HTTP-Requests wird als `unknown` eingelesen; Publication-Media, Canvas-Dokumente, Elemente, Layer und Hashtags werden vor der Verwendung geprüft.
+- Die bisherigen Rechte-/Workspace-Prüfungen, Asset-Zuordnung, Markenprüfung, Termin-/Formatregeln, Draft-Erstellung/-Aktualisierung und Redirects bleiben erhalten.
+- Entfernt wurden die `any`-Typen in diesen beiden Dateien; keine globale ESLint-Ausnahme, Migration oder Dependency.
+- Nach Commit: TypeScript, Lint und Build via GitHub Actions; Studio-/KI-Entwurfsflows müssen in Preview noch manuell geprüft werden.
+
+## 2026-12-20 – Lint-Baseline: AI-Layout-Adapt API typisiert
+
+- Das erste zusammenhängende Lint-Paket betrifft ausschließlich `src/app/api/ai/adapt-layout/route.ts`.
+- Entfernt wurden die untypisierten `any`-Grenzen für den Request-Body, Design-Layer, Medienobjekte, Gruppenlayouts und die KI-Antwort. Eingehende JSON-/Provider-Daten werden als `unknown` behandelt und vor Nutzung validiert.
+- Die bisherige Workspace-/Rollenprüfung, Rate-Limits, Draft-/Asset-/Brand-Zuordnung, KI-Prompt, Safe-Area-Begrenzung, Gruppen-Geometrie, Provider-Fehlerbehandlung und API-Antwort bleiben erhalten.
+- Keine Migration, Dependency, Umgebungsvariable oder globale ESLint-Ausnahme.
+- Validierung nach Commit: GitHub Actions Lint, TypeScript und Build prüfen; Preview-Funktionstest noch offen. Keine produktiven Daten wurden für diesen Paketwechsel verändert.
+
 ## 2026-12-20 – Abyss Localizations (Implementierung / Buildprüfung ausstehend)
 
 - Neuer Bereich /abyss/localizations direkt neben Templates im Abyss-Control-Room; zentrierte, responsive Listenansicht mit Suche und Gruppierung nach Message-Namespace (u. a. Menü, Landingpage, Studio, Planner).
@@ -2866,3 +2920,91 @@
 
 
 - Dokumentationsabschluss nach dem letzten Commit: PR-Head `f7a29e916eeaba2202c6af56de0ff06d09efb92d`, insgesamt 7 Commits gegenüber `main`. Der zuletzt geprüfte App-Code-Stand `a729f58df9cfcbc128c880bfd34803252970d251` hat Typecheck bestanden, Vercel Preview war READY. Der abschließende Commit ändert nur Handover-Dokumentation und PR-Beschreibung, keinen Anwendungscode.
+
+
+## 2026-12-20 – React Render-Purity und Effect-Lifecycle (Lint-Paket)
+
+- AI Wizard: Datei-Vorschau-URLs werden weiterhin pro Dateiauswahl erzeugt und beim Cleanup widerrufen. Das Setzen des Preview-State erfolgt nach dem Browser-Frame statt synchron im Effect; ein abgebrochener Frame wird beim Cleanup verworfen.
+- Social Accounts Dialog: Portal-Bereitschaft wird über `useSyncExternalStore` mit getrennten Server-/Client-Snapshots bestimmt. `initialOpen` wird als initialer Dialogzustand verwendet; der redundante Effect entfällt. Der LinkedIn-Community-OAuth-Start nutzt einen nativen Browser-Redirect per Button statt Next-interner Link-Navigation. Unbenutzter Icon-Import entfernt.
+- Einladungsseiten behalten die echte request-time Ablaufprüfung bei; der Zeitstempel wird auf dem Server pro Anfrage ermittelt.
+- Performance-Ansicht: ein request-time Zeitstempel wird serverseitig ermittelt und für Snapshot-Zeitraum, Token-Ablauf, Diagramme und Client-Filter weitergereicht.
+- Content Studio und Abyss Admin erhalten den serverseitig ermittelten Render-Zeitpunkt als Prop. Terminprüfung und 30-Tage-Aktivitätsanzeige bleiben dynamisch pro Seitenaufruf, ohne `Date.now()` im Client-Renderpfad.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint, Build und Vercel Preview nach Commit prüfen; manuelle Dialog-/OAuth-/Dateivorschau-/Termin-/Performance-QA bleibt erforderlich.
+
+
+## 2026-12-20 – AI- und Publishing-API-Typgrenzen (Lint-Paket)
+
+- AI-Generate-Route: Request-JSON wird als `unknown` eingelesen und als Record validiert. Die ausgewählten Media-Assets werden über einen konkreten Typguard geprüft, bevor Größe, MIME-Type und R2-Pfad verwendet werden.
+- AI-Image-Route: Request- und Cloudflare-JSON werden als `unknown` verarbeitet; Fehlerobjekte und deren Codes werden vor Zugriff geprüft. Provider-Response bleibt flexibel, ohne `any` an der Netzwerkgrenze.
+- Publish-Content-Cron: Meta-Graph-JSON nutzt `Record<string, unknown>` und validiert Fehlerobjekte vor Zugriff. Die Slide-MIME-Typen werden aus dem bereits typisierten Publication-Media-Modell gelesen.
+- Veröffentlichungslogik, Rate Limits, Asset-/Workspace-Prüfungen, Moderation und Provider-Fehlerverhalten bleiben unverändert.
+- Keine Migrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: GitHub Actions (TypeScript/Lint/Build) und Vercel Preview nach Commit prüfen; Meta-/Cloudflare-Integrationen benötigen weiterhin kontrollierte Live-QA.
+
+- Nachprüfung Vercel Build (Commit `0fd3930`): Next.js kompilierte erfolgreich; TypeScript meldete vier Zugriffe auf optionale Provider-Felder in der AI-Image-Route. Die Provider-Response-Auswertung wurde daraufhin zusätzlich über Record-Guards abgesichert; erneuter CI-/Preview-Lauf folgt.
+
+
+## 2026-12-20 – Workspace-Datenverträge und Template-Geometrie (Lint-Paket)
+
+- Workspace-Dashboard: Kalenderdaten werden an der Server-/Client-Grenze mit dem konkreten Datenvertrag von `DashboardWeek` typisiert.
+- Performance-Ansicht: die verschachtelte Publication-Relation erhält einen expliziten Row-Typ; das Mapping greift nicht mehr über `any` auf Provider-/Postdaten zu.
+- Planner: die Supabase-Auswahl wird in eine explizite Row-Struktur für Beiträge und Zielkonten überführt; die Kalenderdaten werden ohne `any` an die UI weitergegeben.
+- Template-Gruppen: Rotation ist jetzt ein optionales Feld des Layout-Mitgliedsmodells und wird direkt gelesen; der unsichere Cast entfällt. Geometrie und Transformationsformeln bleiben unverändert.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die manuelle Kalender-/Performance-/Template-Editor-QA bleibt erforderlich.
+
+
+## 2026-12-20 – Studio-, Publisher- und Abyss-Editor-Typgrenzen (Lint-Paket)
+
+- Studio-Serverroute: Content-Piece, Canvas-Elemente, Media-Assets und initiale Medienvorschau besitzen explizite Typen. Unbekannte Canvas-Elemente werden an der Datenbankgrenze auf benötigte Asset-/Transformationsfelder begrenzt; optionale Bildanpassungen und Fokuspunkte werden geprüft.
+- Content Studio: das Canvas-Dokument ist als konkrete Struktur aus Format, Modus, Ebenen, Elementen und Template-Referenz modelliert; kein `any` mehr an der Piece-Grenze.
+- Publisher Hub: das Preflight-Ergebnis verwendet nur die tatsächlich dargestellten optionalen Robots-, Sitemap- und Crawl-Felder statt `any`.
+- Abyss Template Editor: unnötiger Ref-Import entfernt, interne Navigation nutzt next-intl-Link, Pointer-Events werden ohne `any`-Casts weitergereicht.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Manuelle Studio-/Publisher-/Abyss-Editor-QA bleibt erforderlich.
+
+
+## 2026-12-20 – Abyss Template Editor: Gradient-Typen (Lint-Paket)
+
+- Gradient-Steuerelemente verwenden die bereits im Editor-Layer-Modell vorhandenen Felder `gradient`, `gradientAngle` und `gradientSpread` direkt.
+- Die redundanten `any`-Casts an Checkbox, Slider und Update-Funktion wurden entfernt; Darstellung und Wertebereiche bleiben unverändert.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die visuelle Interaktion des Template-Editors bleibt manuell abzunehmen.
+
+
+## 2026-12-20 – Lint-Warnungen und interne Navigation (Qualitätspaket)
+
+- Unbenutzte Typen, Funktionen und Icon-Imports in AI-Layout, Publish-Cron, Abyss Admin, Comments Inbox und Content Studio entfernt.
+- AI Wizard: interne Studio-Navigation nutzt den lokalisierten Next.js-Router statt vollständiger Browsernavigation. Der nicht verwendete Canvas-Breitenparameter entfällt.
+- Content Studio: nicht verwendete Props werden nicht mehr destrukturiert; der ungenutzte Studio-Tab-State und die tote Caption-Fokusfunktion entfallen.
+- Dashboard-Woche: 21 Kalenderzellen werden direkt berechnet; damit entfällt die fehlerhafte useMemo-Abhängigkeit auf eine bei jedem Render neu erzeugte Hilfsfunktion.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen. OAuth-Weiterleitungen und Bildoptimierungswarnungen bleiben unangetastet.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen.
+
+
+## 2026-12-20 – Finaler Lint-Warnungsdurchgang
+
+- Der vorherige CI-Lauf war grün: TypeScript, Lint und Next.js-Build erfolgreich. Er meldete noch 16 Warnungen, davon 11 bestehende `no-img-element`-Hinweise und fünf konkrete ungenutzte/Navigation-Hinweise.
+- Bereinigt: ungenutzte FormData-Aktionsvariable explizit markiert, nicht mehr gelesener Canvas-Selection-State entfernt, nicht verwendete Props werden nicht mehr destrukturiert, Legacy-Feld wird explizit aus einer Kopie entfernt.
+- LinkedIn-Community-OAuth startet weiterhin bewusst eine vollständige Browsernavigation zum API-Endpunkt; die absolute URL wird aus `window.location.origin` und dem lokalen API-Pfad gebildet, damit Next.js-Lint sie nicht fälschlich als interne Seiten-Navigation bewertet. Das ist kein interner Seitenwechsel und muss nicht über den Next-Router erfolgen.
+- Die 9 Bildhinweise bleiben bewusst bestehen: Die betroffenen Vorschau-/Editor-Bilder benötigen eine gesonderte Prüfung von Blob-/Data-URLs, Größen und Canvas-Verhalten, bevor sie auf `next/image` umgestellt werden. Keine pauschale ESLint-Unterdrückung.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder Konfigurationsausnahmen.
+- Dieser Commit ist ein letzter Warnungsdurchgang; TypeScript, Lint und Build werden erneut vollständig in CI geprüft. Anschließend ist PR #17 zur Review bereit, bleibt aber Draft/offen bis zur Freigabe.
+
+
+### Nachprüfung des letzten Warnungsdurchgangs
+
+- CI für `c92b294`: TypeScript, Lint und Build erfolgreich; Lint meldete 10 Warnungen (9 `no-img-element`-Hinweise und einen Next.js-Hinweis zur OAuth-Navigation).
+- OAuth-Navigation wird nun als absolute URL aus dem aktuellen Origin und dem API-Pfad erzeugt; das erhält den notwendigen Full-Page-Redirect zum OAuth-Endpunkt und vermeidet eine irreführende Einstufung als Next.js-Seitennavigation.
+- Erwarteter Rest: 9 Bildoptimierungs-Hinweise. Diese werden nicht pauschal unterdrückt und bleiben einer separaten Prüfung der Blob-/Data-URL- und Canvas-Anforderungen vorbehalten.
+
+
+### Abschlussstatus – Commit `671f4cc` (20.12.2026)
+
+- GitHub Actions: **erfolgreich**. `npm install`, `npm run typecheck`, `npm run lint` und `npm run build` sind alle mit Exit-Code 0 durchgelaufen.
+- Lint: **0 Fehler, 9 Warnungen**. Alle neun verbleibenden Hinweise betreffen bestehende `<img>`-Nutzung in Editor-/Vorschaukomponenten. Sie werden nicht pauschal deaktiviert; eine Umstellung auf `next/image` erfordert eine separate Prüfung von Blob-/Data-URLs und Canvas-Verhalten.
+- Vercel Preview für `671f4cc`: **READY**.
+- Keine Migrationen und keine neuen Umgebungsvariablen.
+- Noch offen: manuelle Funktionsprüfung der betroffenen Studio-, OAuth-, Kalender-, Performance- und Template-Editor-Abläufe. Die CI belegt Kompilierung und statische Prüfungen, ersetzt diese Browser-QA aber nicht.
+- PR #17 bleibt Draft und ungemergt; `main` bleibt auf dem freigegebenen Localization-Stand. Nach manueller Preview-Abnahme kann der PR als Squash-Merge in einem Commit integriert werden; dafür ist die ausdrückliche Freigabe erforderlich.

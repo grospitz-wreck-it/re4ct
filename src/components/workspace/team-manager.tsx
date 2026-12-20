@@ -3,7 +3,7 @@ import {useState,useTransition} from 'react';
 import {createInvitation,revokeInvitation,updateMemberRole,removeMember} from '@/app/[locale]/workspace/team/actions';
 type Member={id:string;role:string;createdAt:string;email:string;name:string};
 type Invitation={id:string;email:string;role:string;invitee_name:string|null;expires_at:string;created_at:string};
-export function TeamManager({language,role,workspaceName,members,invitations,currentUserId}:{language:'de'|'en';role:string;workspaceName:string;members:Member[];invitations:Invitation[];currentUserId:string}) {
+export function TeamManager({language,role,workspaceName,members,invitations}:{language:'de'|'en';role:string;workspaceName:string;members:Member[];invitations:Invitation[];currentUserId:string}) {
  const en=language==='en', owner=role==='owner';
  const [email,setEmail]=useState(''),[inviteeName,setInviteeName]=useState(''),[inviteRole,setInviteRole]=useState('editor'),[inviteUrl,setInviteUrl]=useState(''),[error,setError]=useState('');
  const [pending,startTransition]=useTransition();

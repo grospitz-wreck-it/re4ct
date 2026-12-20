@@ -7,16 +7,91 @@ export const runtime='nodejs';
 export const maxDuration=60;
 
 type Format='portrait'|'square'|'landscape'|'story';
-const dimensions:Record<Format,{width:number;height:number}>={portrait:{width:1080,height:1350},square:{width:1080,height:1080},landscape:{width:1920,height:1080},story:{width:1080,height:1920}};
-function parseStructuredOutput(value:string):any{
+type JsonRecord=Record<string,unknown>;
+type GroupLayout={x:number;y:number;width:number;height:number;fontScale:number};
+type DesignLayer={
+ id:string;name:string;type:string;text:string;fieldKey:string|null;
+ groupRole:'container'|'content'|null;groupId:string|null;groupLayout:GroupLayout|null;
+ x:number;y:number;width:number;height:number;rotation:number;zIndex:number;fontSize:number;
+ fontFamily:string;fontWeight:number;color:string;background:string;visible:boolean;locked:boolean;shape:string|null;
+};
+type MediaItem={
+ id:string;width:number;height:number;x:number;y:number;scale:number;rotation:number;
+ focalPoint:{x:number;y:number};
+};
+type LayoutResult={id:string;x:number;y:number;width:number;height:number;fontSize:number;rotation:number};
+const dimensions:Record<Format,{width:number;height:number}>={
+ portrait:{width:1080,height:1350},square:{width:1080,height:1080},
+ landscape:{width:1920,height:1080},story:{width:1080,height:1920}
+};
+const editableTypes=new Set(['text','cta','sticker']);
+
+function isRecord(value:unknown):value is JsonRecord{
+ return typeof value==='object'&&value!==null&&!Array.isArray(value);
+}
+function finite(value:unknown,fallback=0):number{
+ const parsed=typeof value==='number'?value:Number(value);
+ return Number.isFinite(parsed)?parsed:fallback;
+}
+function parseStructuredOutput(value:string):unknown{
  const trimmed=value.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,'').trim();
- try{return JSON.parse(trimmed);}catch{}
+ try{return JSON.parse(trimmed) as unknown;}catch{}
  const start=trimmed.indexOf('{'),end=trimmed.lastIndexOf('}');
- if(start>=0&&end>start)return JSON.parse(trimmed.slice(start,end+1));
+ if(start>=0&&end>start)return JSON.parse(trimmed.slice(start,end+1)) as unknown;
  throw new Error('AI_LAYOUT_OUTPUT_INVALID');
 }
 function clamp(value:number,min:number,max:number){return Math.max(min,Math.min(max,value));}
-function isFormat(value:unknown):value is Format{return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dimensions,value);}
+function isFormat(value:unknown):value is Format{
+ return typeof value==='string'&&Object.prototype.hasOwnProperty.call(dimensions,value);
+}
+function readGroupLayout(value:unknown):GroupLayout|null{
+ if(!isRecord(value))return null;
+ return {
+  x:finite(value.x,Number.NaN),y:finite(value.y,Number.NaN),
+  width:finite(value.width,Number.NaN),height:finite(value.height,Number.NaN),
+  fontScale:finite(value.fontScale,1)||1
+ };
+}
+function sanitizeLayer(value:unknown):DesignLayer{
+ const layer=isRecord(value)?value:{};
+ const groupRole=layer.groupRole==='container'||layer.groupRole==='content'?layer.groupRole:null;
+ return {
+  id:typeof layer.id==='string'?layer.id.slice(0,80):'',
+  name:typeof layer.name==='string'?layer.name.slice(0,100):'',
+  type:typeof layer.type==='string'?layer.type.slice(0,20):'',
+  text:typeof layer.text==='string'?layer.text.slice(0,1000):'',
+  fieldKey:typeof layer.fieldKey==='string'?layer.fieldKey.slice(0,50):null,
+  groupRole,groupId:typeof layer.groupId==='string'?layer.groupId.slice(0,80):null,
+  groupLayout:readGroupLayout(layer.groupLayout),
+  x:finite(layer.x,Number.NaN),y:finite(layer.y,Number.NaN),
+  width:finite(layer.width,Number.NaN),height:finite(layer.height,Number.NaN),
+  rotation:finite(layer.rotation),zIndex:finite(layer.zIndex),fontSize:finite(layer.fontSize,24)||24,
+  fontFamily:typeof layer.fontFamily==='string'?layer.fontFamily.slice(0,100):'Arial',
+  fontWeight:finite(layer.fontWeight,700)||700,
+  color:typeof layer.color==='string'?layer.color.slice(0,32):'#171717',
+  background:typeof layer.background==='string'?layer.background.slice(0,32):'transparent',
+  visible:layer.visible!==false,locked:Boolean(layer.locked),
+  shape:typeof layer.shape==='string'?layer.shape:null
+ };
+}
+function sanitizeMedia(value:unknown):MediaItem{
+ const item=isRecord(value)?value:{};
+ const focal=isRecord(item.focalPoint)?item.focalPoint:{};
+ return {
+  id:String(item.id),width:clamp(finite(item.width,1)||1,1,12000),
+  height:clamp(finite(item.height,1)||1,1,12000),
+  x:clamp(finite(item.x),-2000,2000),y:clamp(finite(item.y),-2000,2000),
+  scale:clamp(finite(item.scale,1)||1,.1,8),
+  rotation:clamp(finite(item.rotation),-180,180),
+  focalPoint:{x:clamp(finite(focal.x,.5),0,1),y:clamp(finite(focal.y,.5),0,1)}
+ };
+}
+function isLayoutResult(value:unknown):value is LayoutResult{
+ if(!isRecord(value)||typeof value.id!=='string')return false;
+ return [value.x,value.y,value.width,value.height,value.fontSize].every(
+  item=>typeof item==='number'&&Number.isFinite(item)
+ )&&(value.rotation===undefined||(typeof value.rotation==='number'&&Number.isFinite(value.rotation)));
+}
 
 export async function POST(request:Request){
  const supabase=await createClient();
@@ -29,56 +104,60 @@ export async function POST(request:Request){
   const allowed=await consumeApiRateLimit({userId:user.id,scope:'ai-layout-adapt',limit:8,windowSeconds:60});
   if(!allowed)return NextResponse.json({error:'Zu viele KI-Anfragen. Bitte warte kurz und versuche es erneut.'},{status:429});
  }catch{return NextResponse.json({error:'Der KI-Dienst ist momentan nicht verfügbar.'},{status:503});}
- let body:any;
+
+ let body:unknown;
  try{body=await request.json();}catch{return NextResponse.json({error:'Ungültige Anfrage.'},{status:400});}
- if(typeof body?.id!=='string'||body.id.length>80||!isFormat(body.sourceFormat)||!isFormat(body.targetFormat)||body.sourceFormat===body.targetFormat||!Array.isArray(body.layers)||body.layers.length>40||!Array.isArray(body.media)||body.media.length>10)return NextResponse.json({error:'Die Designdaten sind ungültig.'},{status:400});
+ if(!isRecord(body)||typeof body.id!=='string'||body.id.length>80||
+  !isFormat(body.sourceFormat)||!isFormat(body.targetFormat)||body.sourceFormat===body.targetFormat||
+  !Array.isArray(body.layers)||body.layers.length>40||!Array.isArray(body.media)||body.media.length>10||body.media.some(item=>!isRecord(item)||typeof item.id!=='string')){
+  return NextResponse.json({error:'Die Designdaten sind ungültig.'},{status:400});
+ }
+ const layers:DesignLayer[]=body.layers.map(sanitizeLayer);
+ const media:MediaItem[]=body.media.map(sanitizeMedia);
  const {data:piece,error:pieceError}=await supabase.from('content_pieces').select('id,brand_id').eq('id',body.id).eq('workspace_id',membership.workspace_id).eq('status','draft').maybeSingle();
  if(pieceError||!piece)return NextResponse.json({error:'Der Entwurf wurde nicht gefunden oder ist nicht mehr bearbeitbar.'},{status:404});
- const mediaIds=body.media.map((item:any)=>item?.id).filter((id:unknown)=>typeof id==='string');
- if(mediaIds.length!==body.media.length||new Set(mediaIds).size!==mediaIds.length)return NextResponse.json({error:'Die Bilddaten sind ungültig.'},{status:400});
+ const mediaIds=media.map(item=>item.id);
+ if(mediaIds.some(id=>!id||id==='undefined')||new Set(mediaIds).size!==mediaIds.length)return NextResponse.json({error:'Die Bilddaten sind ungültig.'},{status:400});
  if(mediaIds.length){
   const {data:assets,error}=await supabase.from('content_media_assets').select('id').eq('workspace_id',membership.workspace_id).eq('content_piece_id',piece.id).in('id',mediaIds);
   if(error||(assets||[]).length!==mediaIds.length)return NextResponse.json({error:'Ein Bild gehört nicht zu diesem Entwurf.'},{status:400});
  }
  const requestedBrandId=typeof body.brandId==='string'?body.brandId:piece.brand_id;
- let brand:any=null;
+ let brand: {
+  name:string|null;primary_color:string|null;secondary_color:string|null;accent_color:string|null;
+  background_color:string|null;heading_font:string|null;body_font:string|null;
+ }|null=null;
  if(requestedBrandId){
   const {data,error}=await supabase.from('brands').select('name,primary_color,secondary_color,accent_color,background_color,heading_font,body_font').eq('id',requestedBrandId).eq('workspace_id',membership.workspace_id).maybeSingle();
   if(error||!data)return NextResponse.json({error:'Die ausgewählte Marke gehört nicht zu diesem Workspace.'},{status:400});
   brand=data;
  }
- const safeLayers=body.layers.map((layer:any)=>({
-  id:typeof layer?.id==='string'?layer.id.slice(0,80):'',
-  name:typeof layer?.name==='string'?layer.name.slice(0,100):'',
-  type:typeof layer?.type==='string'?layer.type.slice(0,20):'',
-  text:typeof layer?.text==='string'?layer.text.slice(0,1000):'',
-  fieldKey:typeof layer?.fieldKey==='string'?layer.fieldKey.slice(0,50):null,groupRole:layer?.groupRole==='container'?'container':layer?.groupRole==='content'?'content':null,groupId:typeof layer?.groupId==='string'?layer.groupId.slice(0,80):null,groupLayout:layer?.groupLayout&&typeof layer.groupLayout==='object'?{x:Number(layer.groupLayout.x),y:Number(layer.groupLayout.y),width:Number(layer.groupLayout.width),height:Number(layer.groupLayout.height),fontScale:Number(layer.groupLayout.fontScale)||1}:null,
-  x:Number(layer?.x),y:Number(layer?.y),width:Number(layer?.width),height:Number(layer?.height),
-  rotation:Number(layer?.rotation)||0,zIndex:Number(layer?.zIndex)||0,fontSize:Number(layer?.fontSize)||24,
-  fontFamily:typeof layer?.fontFamily==='string'?layer.fontFamily.slice(0,100):'Arial',fontWeight:Number(layer?.fontWeight)||700,
-  color:typeof layer?.color==='string'?layer.color.slice(0,32):'#171717',background:typeof layer?.background==='string'?layer.background.slice(0,32):'transparent',
-  visible:layer?.visible!==false,locked:Boolean(layer?.locked),shape:typeof layer?.shape==='string'?layer.shape:null
- }));
- if(safeLayers.some((layer:any)=>!layer.id||![layer.x,layer.y,layer.width,layer.height].every(Number.isFinite)))return NextResponse.json({error:'Ein Designelement enthält ungültige Werte.'},{status:400});
- const groupedIds=new Set(safeLayers.filter((layer:any)=>layer.groupId&&layer.visible&&!layer.locked&&['text','cta','sticker'].includes(layer.type)&&layer.text.trim()).map((layer:any)=>layer.groupId));
- const targets=safeLayers.filter((layer:any)=>layer.visible&&!layer.locked&&((['text','cta','sticker'].includes(layer.type)&&layer.text.trim())||(layer.groupId&&groupedIds.has(layer.groupId))));
+ if(layers.some(layer=>!layer.id||![layer.x,layer.y,layer.width,layer.height].every(Number.isFinite)))return NextResponse.json({error:'Ein Designelement enthält ungültige Werte.'},{status:400});
+ const groupedIds=new Set(layers.filter(layer=>layer.groupId&&layer.visible&&!layer.locked&&editableTypes.has(layer.type)&&layer.text.trim()).map(layer=>layer.groupId as string));
+ const targets=layers.filter(layer=>layer.visible&&!layer.locked&&
+  ((editableTypes.has(layer.type)&&layer.text.trim().length>0)||(layer.groupId!==null&&groupedIds.has(layer.groupId))));
  if(!targets.length)return NextResponse.json({layouts:[]});
- const groupedLayers=targets.filter((layer:any)=>layer.groupId);
- for(const groupId of new Set(groupedLayers.map((layer:any)=>layer.groupId))){const group=groupedLayers.filter((layer:any)=>layer.groupId===groupId);const container=group.find((layer:any)=>layer.groupRole==='container');if(container&&group.some((layer:any)=>layer.type==='text'||layer.type==='cta'||layer.type==='sticker')){for(const member of group){if(!member.groupLayout||![member.groupLayout.x,member.groupLayout.y,member.groupLayout.width,member.groupLayout.height].every(Number.isFinite))return NextResponse.json({error:'Eine Layoutgruppe enthält keine gültigen relativen Positionen. Bitte gruppiere die Elemente erneut.'},{status:400});}}}
- const safeMedia=body.media.map((item:any)=>({
-  id:String(item.id),width:clamp(Number(item.width)||1,1,12000),height:clamp(Number(item.height)||1,1,12000),
-  x:clamp(Number(item.x)||0,-2000,2000),y:clamp(Number(item.y)||0,-2000,2000),
-  scale:clamp(Number(item.scale)||1,.1,8),rotation:clamp(Number(item.rotation)||0,-180,180),
-  focalPoint:{x:clamp(Number(item.focalPoint?.x??.5),0,1),y:clamp(Number(item.focalPoint?.y??.5),0,1)}
- }));
- const targetFormat=body.targetFormat as Format,sourceFormat=body.sourceFormat as Format;
+ const groupedLayers=targets.filter(layer=>layer.groupId!==null);
+ for(const groupId of new Set(groupedLayers.map(layer=>layer.groupId as string))){
+  const group=groupedLayers.filter(layer=>layer.groupId===groupId);
+  const container=group.find(layer=>layer.groupRole==='container');
+  if(container&&group.some(layer=>editableTypes.has(layer.type))){
+   for(const member of group){
+    const local=member.groupLayout;
+    if(!local||![local.x,local.y,local.width,local.height].every(Number.isFinite)){
+     return NextResponse.json({error:'Eine Layoutgruppe enthält keine gültigen relativen Positionen. Bitte gruppiere die Elemente erneut.'},{status:400});
+    }
+   }
+  }
+ }
+ const targetFormat=body.targetFormat,sourceFormat=body.sourceFormat;
  const target=dimensions[targetFormat],source=dimensions[sourceFormat];
- const safeArea=targetFormat==='story'?{top:10,right:7,bottom:14,left:7}:body.targetFormat==='landscape'?{top:7,right:6,bottom:7,left:6}:{top:6,right:6,bottom:6,left:6};
+ const safeArea=targetFormat==='story'?{top:10,right:7,bottom:14,left:7}:targetFormat==='landscape'?{top:7,right:6,bottom:7,left:6}:{top:6,right:6,bottom:6,left:6};
  const payload={
-  source:{format:body.sourceFormat,...source},target:{format:body.targetFormat,...target,safeArea},
+  source:{format:sourceFormat,...source},target:{format:targetFormat,...target,safeArea},
   brand:brand?{name:brand.name,colors:{primary:brand.primary_color,secondary:brand.secondary_color,accent:brand.accent_color,background:brand.background_color},fonts:{heading:brand.heading_font,body:brand.body_font}}:null,
   post:{caption:typeof body.caption==='string'?body.caption.slice(0,2500):'',hashtags:typeof body.hashtags==='string'?body.hashtags.slice(0,600):''},
-  media:safeMedia,layers:safeLayers
+  media,layers
  };
  try{
   const result=await completeWithAi({messages:[
@@ -95,13 +174,13 @@ DESIGNDATEN:
 ${JSON.stringify(payload)}`}
   ],maxTokens:2200,temperature:.2});
   const output=parseStructuredOutput(result.text);
-  if(!output||!Array.isArray(output.layouts)||output.layouts.length!==targets.length)return NextResponse.json({error:'Die KI hat kein vollständiges Layout geliefert. Bitte versuche es erneut.'},{status:502});
-  const byId=new Map<string,any>();
-  for(const item of output.layouts){
-   if(!item||typeof item.id!=='string'||byId.has(item.id)||![item.x,item.y,item.width,item.height,item.fontSize].every(Number.isFinite))return NextResponse.json({error:'Die KI hat ungültige Layoutdaten geliefert. Bitte versuche es erneut.'},{status:502});
-   byId.set(item.id,item);
+  if(!isRecord(output)||!Array.isArray(output.layouts)||output.layouts.length!==targets.length)return NextResponse.json({error:'Die KI hat kein vollständiges Layout geliefert. Bitte versuche es erneut.'},{status:502});
+  const byId=new Map<string,LayoutResult>();
+  for(const candidate of output.layouts){
+   if(!isLayoutResult(candidate)||byId.has(candidate.id))return NextResponse.json({error:'Die KI hat ungültige Layoutdaten geliefert. Bitte versuche es erneut.'},{status:502});
+   byId.set(candidate.id,candidate);
   }
-  const rawLayouts=targets.map((layer:any)=>{
+  const rawLayouts:Array<LayoutResult|null>=targets.map(layer=>{
    const item=byId.get(layer.id);
    if(!item)return null;
    const width=clamp(item.width,8,90),height=clamp(item.height,4,50);
@@ -109,13 +188,29 @@ ${JSON.stringify(payload)}`}
    const y=clamp(item.y,safeArea.top+height/2,100-safeArea.bottom-height/2);
    return {id:layer.id,x,y,width,height,fontSize:clamp(item.fontSize,8,120),rotation:clamp(Number.isFinite(item.rotation)?item.rotation:layer.rotation,-45,45)};
   });
-  if(rawLayouts.some((item:any)=>!item)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
-  const layouts=[...rawLayouts];
-  for(const groupId of new Set(targets.filter((layer:any)=>layer.groupId).map((layer:any)=>layer.groupId))){
-   const members=targets.filter((layer:any)=>layer.groupId===groupId),container=members.find((layer:any)=>layer.groupRole==='container'),containerResult=layouts.find((item:any)=>item.id===container?.id);
+  if(rawLayouts.some(item=>item===null)||byId.size!==targets.length)return NextResponse.json({error:'Die KI hat nicht alle Designelemente angepasst. Bitte versuche es erneut.'},{status:502});
+  const layouts=rawLayouts as LayoutResult[];
+  for(const groupId of new Set(targets.filter(layer=>layer.groupId).map(layer=>layer.groupId as string))){
+   const members=targets.filter(layer=>layer.groupId===groupId);
+   const container=members.find(layer=>layer.groupRole==='container');
+   const containerResult=layouts.find(item=>item.id===container?.id);
    if(!container||!containerResult)continue;
-   const sx=containerResult.width/Math.max(1,container.width),sy=containerResult.height/Math.max(1,container.height),scale=Math.sqrt(sx*sy);
-   for(const member of members){if(member.id===container.id||!member.groupLayout)continue;const local=member.groupLayout;const existing=layouts.find((item:any)=>item.id===member.id);if(!existing)continue;const width=clamp(local.width*containerResult.width,2,100),height=clamp(local.height*containerResult.height,2,100),left=containerResult.x-containerResult.width/2,top=containerResult.y-containerResult.height/2;existing.x=clamp(left+local.x*containerResult.width+width/2,width/2,100-width/2);existing.y=clamp(top+local.y*containerResult.height+height/2,height/2,100-height/2);existing.width=width;existing.height=height;existing.fontSize=clamp(member.fontSize*scale,8,120);existing.rotation=containerResult.rotation+member.rotation-container.rotation;}
+   const sx=containerResult.width/Math.max(1,container.width);
+   const sy=containerResult.height/Math.max(1,container.height);
+   const scale=Math.sqrt(sx*sy);
+   for(const member of members){
+    if(member.id===container.id||!member.groupLayout)continue;
+    const local=member.groupLayout,existing=layouts.find(item=>item.id===member.id);
+    if(!existing)continue;
+    const width=clamp(local.width*containerResult.width,2,100);
+    const height=clamp(local.height*containerResult.height,2,100);
+    const left=containerResult.x-containerResult.width/2,top=containerResult.y-containerResult.height/2;
+    existing.x=clamp(left+local.x*containerResult.width+width/2,width/2,100-width/2);
+    existing.y=clamp(top+local.y*containerResult.height+height/2,height/2,100-height/2);
+    existing.width=width;existing.height=height;
+    existing.fontSize=clamp(member.fontSize*scale,8,120);
+    existing.rotation=containerResult.rotation+member.rotation-container.rotation;
+   }
   }
   return NextResponse.json({layouts,provider:result.provider,model:result.model});
  }catch(error){

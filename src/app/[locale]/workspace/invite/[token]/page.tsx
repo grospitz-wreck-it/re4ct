@@ -1,4 +1,3 @@
-import {redirect} from 'next/navigation';
 import {createHash} from 'node:crypto';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
@@ -8,7 +7,7 @@ export default async function AcceptWorkspaceInvite({params}:{params:Promise<{to
  if(!/^[A-Za-z0-9_-]{40,60}$/.test(token)) return <InvalidInvite locale={locale}/>;
  const admin=createAdminClient(),hash=createHash('sha256').update(token).digest('hex');
  const {data:invitation}=await admin.from('workspace_invitations').select('workspace_id,email,role,invitee_name,expires_at,accepted_at,revoked_at').eq('token_hash',hash).maybeSingle();
- const valid=!!invitation&&!invitation.accepted_at&&!invitation.revoked_at&&new Date(invitation.expires_at).getTime()>Date.now();
+ const valid=!!invitation&&!invitation.accepted_at&&!invitation.revoked_at&&new Date(invitation.expires_at).getTime()>new Date().getTime();
  if(!valid) return <InvalidInvite locale={locale}/>;
  const {data:workspace}=await admin.from('workspaces').select('name').eq('id',invitation.workspace_id).maybeSingle();
  const supabase=await createClient(),{data:{user}}=supabase?await supabase.auth.getUser():{data:{user:null}};

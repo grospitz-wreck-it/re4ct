@@ -9,6 +9,12 @@ import type {Re4ctSkillId} from '@/lib/ai/types';
 export const runtime='nodejs';
 export const maxDuration=60;
 const validSkills:Re4ctSkillId[]=['content-creator','platform-adapter','creative-critic'];
+type JsonRecord=Record<string,unknown>;
+type AiImageAsset={id:string;storage_path:string;mime_type:string|null;byte_size:number|null};
+function isRecord(value:unknown):value is JsonRecord{return typeof value==='object'&&value!==null&&!Array.isArray(value);}
+function isAiImageAsset(value:unknown):value is AiImageAsset{
+ return isRecord(value)&&typeof value.id==='string'&&typeof value.storage_path==='string'&&(typeof value.mime_type==='string'||value.mime_type===null)&&(typeof value.byte_size==='number'||value.byte_size===null);
+}
 
 function parseStructuredOutput(value:string):unknown{
  const trimmed=value.trim();
@@ -31,11 +37,13 @@ export async function POST(request:Request){
   const allowed=await consumeApiRateLimit({userId:user.id,scope:'ai-generate',limit:10,windowSeconds:60});
   if(!allowed)return NextResponse.json({error:'Rate limit exceeded. Please try again shortly.'},{status:429});
  }catch{return NextResponse.json({error:'AI service temporarily unavailable.'},{status:503});}
- let body:any;
- try{body=await request.json();}catch{return NextResponse.json({error:'Invalid JSON body.'},{status:400});}
- const skillId=body?.skill as Re4ctSkillId,input=typeof body?.input==='string'?body.input.trim():'';
+ let parsedBody:unknown;
+ try{parsedBody=await request.json();}catch{return NextResponse.json({error:'Invalid JSON body.'},{status:400});}
+ if(!isRecord(parsedBody))return NextResponse.json({error:'Invalid JSON body.'},{status:400});
+ const body=parsedBody;
+ const skillId=body.skill as Re4ctSkillId,input=typeof body.input==='string'?body.input.trim():'';
  if(!validSkills.includes(skillId)||!input||input.length>8000)return NextResponse.json({error:'A supported skill and input of 1–8000 characters are required.'},{status:400});
- const context=body?.context&&typeof body.context==='object'?body.context:{};
+ const context=isRecord(body.context)?body.context:{};
  const safeContext={
   language:typeof context.language==='string'?context.language.slice(0,20):undefined,
   platforms:Array.isArray(context.platforms)?context.platforms.filter((v:unknown)=>typeof v==='string').slice(0,6):undefined,
@@ -49,10 +57,12 @@ export async function POST(request:Request){
   if(typeof body.contentPieceId!=='string')return NextResponse.json({error:'Die Bildreferenz ist ungültig.'},{status:400});
   const {data:assets,error:assetError}=await supabase.from('content_media_assets').select('id,storage_path,mime_type,byte_size').eq('workspace_id',membership.workspace_id).eq('content_piece_id',body.contentPieceId).in('id',imageAssetIds);
   if(assetError||(assets||[]).length!==imageAssetIds.length)return NextResponse.json({error:'Ein Bild gehört nicht zu diesem Entwurf.'},{status:400});
-  const totalBytes=(assets||[]).reduce((sum:number,asset:any)=>sum+Number(asset.byte_size||0),0);
+  const mediaAssets=(assets||[]).filter(isAiImageAsset);
+  if(mediaAssets.length!==imageAssetIds.length)return NextResponse.json({error:'Ein Bild gehört nicht zu diesem Entwurf.'},{status:400});
+  const totalBytes=mediaAssets.reduce((sum,asset)=>sum+Number(asset.byte_size||0),0);
   if(totalBytes>10*1024*1024)return NextResponse.json({error:'Die ausgewählten Bilder sind zusammen zu groß. Bitte maximal 10 MB verwenden.'},{status:413});
   try{
-   imageInputs=await Promise.all((assets||[]).map(async(asset:any)=>{
+   imageInputs=await Promise.all(mediaAssets.map(async(asset)=>{
     const mimeType=String(asset.mime_type||'').toLowerCase();
     if(!['image/jpeg','image/png','image/webp'].includes(mimeType))throw new Error('AI_IMAGE_TYPE_UNSUPPORTED');
     const bytes=await getR2ObjectBytes(asset.storage_path);

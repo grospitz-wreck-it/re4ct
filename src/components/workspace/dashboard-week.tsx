@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo,useRef,useState} from 'react';
+import {useRef,useState} from 'react';
 import {Link} from '@/i18n/navigation';
 import {ArrowLeft,ArrowRight,CalendarBlank,ArrowUpRight,FacebookLogo,InstagramLogo} from '@phosphor-icons/react';
 
@@ -25,7 +25,7 @@ export function DashboardWeek({items,language='de'}:{items:Planned[];language?:'
  const today=new Date();
  const base=monday(today);
  const weekStart=(offset:number)=>{const d=new Date(base);d.setDate(d.getDate()+offset*7);return d;};
- const weeks=useMemo(()=>[-1,0,1].map(offset=>{const d=weekStart(weekOffset+offset);return Array.from({length:7},(_,i)=>{const day=new Date(d);day.setDate(d.getDate()+i);return day;});}),[weekOffset]);
+ const weeks=[-1,0,1].map(offset=>{const d=weekStart(weekOffset+offset);return Array.from({length:7},(_,i)=>{const day=new Date(d);day.setDate(d.getDate()+i);return day;});});
  const monthAnchor=weekStart(weekOffset);monthAnchor.setDate(monthAnchor.getDate()+3);
  const monthNumber=pad(monthAnchor.getMonth()+1);
  const monthLabel=(en?monthNamesEN:monthNamesDE)[monthAnchor.getMonth()];

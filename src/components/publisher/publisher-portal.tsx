@@ -2,7 +2,7 @@
 import {useState,useTransition} from 'react';
 import {createPublisherSource,revokePublisherSource,runPublisherPreflight,savePublisherFieldMapping} from '@/app/[locale]/workspace/publisher/actions';
 import {Globe,ShieldCheck,FilePdf,Clock,CheckCircle,WarningCircle,Trash} from '@phosphor-icons/react';
-type Source={id:string;website_url:string;normalized_domain:string;status:string;created_at:string;source_mode:string;verification_token:string|null;verified_at:string|null;preflight_checked_at:string|null;preflight_result:any;last_crawl_error:string|null};
+type Source={id:string;website_url:string;normalized_domain:string;status:string;created_at:string;source_mode:string;verification_token:string|null;verified_at:string|null;preflight_checked_at:string|null;preflight_result:{robots?:{status?:number|null}|null;sitemap?:{found?:number|null}|null;pagesFetched?:number|null}|null;last_crawl_error:string|null};
 type Page={id:string;source_id:string;page_url:string;title:string|null;content_excerpt:string;fetched_at:string};
 type Event={id:string;source_id:string;event_type:string;terms_version:string;created_at:string;signed_document_path:string|null};
 type Mapping={id:string;source_id:string;source_format:string;mapping_version:number;field_map:Record<string,string|string[]>;is_active:boolean};

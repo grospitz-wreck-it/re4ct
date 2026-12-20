@@ -9,7 +9,8 @@ const GRAPH_VERSION='v27.0';
 const MAX_ATTEMPTS=5;
 
 type GraphError=Error & {httpStatus?:number;metaCode?:number};
-type JsonRecord=Record<string,any>;
+type JsonRecord=Record<string,unknown>;
+function isRecord(value:unknown):value is JsonRecord{return typeof value==='object'&&value!==null&&!Array.isArray(value);}
 
 function graphError(message:string,status:number,code?:number):GraphError{
  const error=new Error(message) as GraphError;error.httpStatus=status;error.metaCode=code;return error;
@@ -20,14 +21,11 @@ async function graph<T extends JsonRecord>(path:string,token:string,params:Recor
  const response=await fetch(method==='GET'?`${url.toString()}?${body.toString()}`:url.toString(),{
   method,cache:'no-store',...(method==='POST'?{headers:{'content-type':'application/x-www-form-urlencoded'},body}:{})
  });
- const data=await response.json().catch(()=>({}));
- if(!response.ok||data.error)throw graphError(data.error?.message||'Meta API request failed.',response.status,data.error?.code);
+ const rawData:unknown=await response.json().catch(()=>({}));
+ const data=isRecord(rawData)?rawData:{};
+ const apiError=isRecord(data.error)?data.error:{};
+ if(!response.ok||data.error)throw graphError(typeof apiError.message==='string'?apiError.message:'Meta API request failed.',response.status,typeof apiError.code==='number'?apiError.code:undefined);
  return data as T;
-}
-function isRetryable(error:unknown){
- if(!(error instanceof Error))return false;
- const e=error as GraphError;
- return e.httpStatus===429||(e.httpStatus!==undefined&&e.httpStatus>=500);
 }
 function formatCaption(piece:{caption:string;hashtags:string[]}) {
  const tags=(piece.hashtags||[]).map(tag=>'#'+String(tag).replace(/^#+/,'')).filter(Boolean).join(' ');
@@ -251,7 +249,7 @@ export async function GET(request:Request){
     if(isStory)throw graphError('Stories sind für LinkedIn nicht verfügbar.',422);
     if(isCarousel&&(imageUrls.length<2||imageUrls.length>10))throw graphError('LinkedIn-Multi-Image-Beiträge benötigen 2 bis 10 Bilder.',422);
     if(imageUrls.length>1&&!isCarousel)throw graphError('Mehrere Bilder müssen als Carousel angelegt sein.',422);
-    externalId=await publishLinkedIn(account.provider_account_id,token,caption,piece.title||'Beitrag',imageUrls,slides.map((slide:any)=>slide.mime_type||'image/jpeg'));
+    externalId=await publishLinkedIn(account.provider_account_id,token,caption,piece.title||'Beitrag',imageUrls,slides.map(slide=>slide.mime_type||'image/jpeg'));
    }else throw graphError('Dieser Kontotyp wird noch nicht unterstützt.',422);
    await db.from('content_piece_publications').update({status:'published',external_post_id:externalId,published_at:new Date().toISOString(),last_error:null}).eq('id',job.id);
    published++;
