@@ -1,3 +1,11 @@
+## 2026-12-20 – Lint-Paket: AI-Provider-Antworten sicher typisiert
+
+- Vorheriges Social-Comment-Paket: TypeScript erfolgreich; Vercel Preview für `ded87d6` **READY**. GitHub-Lint sank von 67 auf **52 Errors** bei 32 Warnungen. Der GitHub-Buildschritt wurde wegen der weiterhin vorhandenen Lint-Baseline übersprungen; Vercel hat den Next.js-Build erfolgreich abgeschlossen.
+- `src/lib/ai/provider.ts`: Provider-Antworten werden als `unknown` eingelesen und über Guards für JSON-Objekte, OpenAI-/Cloudflare-Choices und Gemini-Candidates ausgewertet. Fehlercodes werden nur aus geprüften Feldern übernommen.
+- Entfernt wurden die expliziten `any`-Typen; die drei Provider, Modell-Defaults, Timeouts, JSON-Modus, Image-Support-Grenze und Resultatstruktur bleiben erhalten. OpenAI-Fehlerantworten laufen nun ebenfalls durch denselben typisierten Fehlerparser.
+- Keine Dependency, Migration, Env-Änderung oder globale ESLint-Ausnahme.
+- Nach Commit: TypeScript, Lint und Vercel-Build erneut prüfen; Provider-Live-Aufrufe benötigen weiterhin konfigurierte Provider-Zugangsdaten.
+
 ## 2026-12-20 – Lint-Paket: Social-Comment-Sync und Provider-Normalisierung
 
 - `src/app/api/cron/sync-social-comments/route.ts`: Meta-Graph-Antworten werden mit konkreten Instagram-/Facebook-DTOs statt `any` verarbeitet. Graph-JSON wird als unbekannt eingelesen und Fehler-/Nutzdaten werden vor Zugriff geprüft. Supabase-Client und Persistenzfunktionen sind typisiert.
