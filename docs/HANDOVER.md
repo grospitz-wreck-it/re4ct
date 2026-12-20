@@ -1,3 +1,9 @@
+## 2026-12-20 – TypeScript-Korrektur im KI-Draft-Update
+
+- Der Vercel-Build nach dem RegEx-Fix kompilierte erfolgreich, stoppte aber in der TypeScript-Prüfung: In `src/app/api/ai/draft/route.ts` wurde im Update-Objekt ein nicht existentes Kurzname `canvas_document` als lokale Variable referenziert.
+- Korrektur: explizite Zuordnung `canvas_document: canvasDocument`. Datenbankspaltenname und lokale Variable bleiben damit sauber getrennt.
+- Kein Verhalten, keine API-Form und keine Datenstruktur geändert. Neuer CI-/Preview-Lauf erforderlich.
+
 ## 2026-12-20 – Korrektur Parserfehler im KI-Draft-Validator
 
 - Vercel Preview und GitHub TypeScript meldeten denselben Syntaxfehler in `src/app/api/ai/draft/route.ts`: Der HTTPS-RegEx für `imageUrl` enthielt doppelt escapte Slashes und wurde von TypeScript/Turbopack nicht geparst.

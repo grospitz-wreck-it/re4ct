@@ -91,7 +91,7 @@ export async function PATCH(request:Request){
  const updates:{
   canvas_document:CanvasDocument;content_type:'image_post'|'text_post';brand_id?:string|null;
   title?:string;hook?:string;caption?:string;cta?:string;hashtags?:string[];
- }={canvas_document,content_type:ids.length?'image_post':'text_post'};
+ }={canvas_document:canvasDocument,content_type:ids.length?'image_post':'text_post'};
  if(typeof body.brandId==='string'&&body.brandId){
   const {data:brand}=await supabase.from('brands').select('id').eq('id',body.brandId).eq('workspace_id',membership.workspace_id).maybeSingle();
   if(!brand)return NextResponse.json({error:'Die ausgewählte Marke gehört nicht zu diesem Workspace.'},{status:400});
