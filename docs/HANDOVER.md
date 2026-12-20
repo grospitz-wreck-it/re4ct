@@ -1,3 +1,11 @@
+## 2026-12-20 – Lint-Paket: Render-Ref-Zugriffe in den Canvas-Editoren
+
+- `src/components/admin/abyss-template-editor.tsx`: Der kurzlebige Pointer-Gesture-Zustand wird als React-State statt als während des Renderpfads ausgewerteter Ref gehalten. Start, Bewegung, Ende und Abbruch der Gruppen-/Layer-Transformation bleiben gleich; während Pointer-Move wird weiterhin nur das Dokument aktualisiert.
+- `src/components/workspace/content-studio.tsx`: Die Canvas-Breite wird nicht mehr direkt über `previewCanvasRef.current` beim Rendern gelesen. Ein `ResizeObserver` misst die Preview-Fläche und aktualisiert einen State-Wert, der die Schriftgrößen-Skalierung der Ebenen speist. Damit bleibt die Größenanpassung responsiv.
+- Keine UI- oder Datenmodelländerung beabsichtigt, keine Dependency, Migration oder ESLint-Ausnahme.
+- Ausgangslage des vorherigen Pakets (`85c1d36`): TypeScript erfolgreich, Vercel Preview **READY**; Lint 46 Fehler / 32 Warnungen. Der CI-Buildschritt wurde wegen verbleibender Lint-Fehler übersprungen.
+- Nach Commit TypeScript, Lint und Vercel-Build prüfen; insbesondere Pointer-Drag/Resize/Rotate sowie Canvas-Textskalierung bei Resize im Preview funktional testen.
+
 ## 2026-12-20 – Lint-Paket: AI-Provider-Antworten sicher typisiert
 
 - Vorheriges Social-Comment-Paket: TypeScript erfolgreich; Vercel Preview für `ded87d6` **READY**. GitHub-Lint sank von 67 auf **52 Errors** bei 32 Warnungen. Der GitHub-Buildschritt wurde wegen der weiterhin vorhandenen Lint-Baseline übersprungen; Vercel hat den Next.js-Build erfolgreich abgeschlossen.
