@@ -2764,3 +2764,15 @@
 - Keine Datenbankmigration, keine neuen Abhängigkeiten und keine Änderungen an Geschäftslogik oder Auth-Flows beabsichtigt.
 - Build/Test: Vercel-Production-Build für den aktuellen Stand `66aea47949ccfd5e481aa3e5e33caa9bdebf3f18` läuft; noch kein READY-Ergebnis. Kein lokaler Typecheck/Lint/Browser-QA ausgeführt.
 - Nächster Schritt: Buildstatus prüfen; bei READY die verbliebenen Module systematisch vervollständigen und anschließend DE/EN-Routen auf Desktop und Mobile praktisch testen. Nicht als vollständig abgeschlossen markieren, bevor diese Prüfung erfolgt ist.
+## 2026-12-20 – i18n-Audit: zweite Nachbesserungsrunde
+
+- Planner: zentrale Bedienelemente, Status, Empty States, Wochentage sowie Datums-/Zeitformat folgen der aktiven Locale.
+- Performance: KPI-Bezeichnungen, Chart-Beschriftungen, Filter, Empty States, Diagramm-Hinweise und Zahlen-/Datumsformat wurden weiter lokalisiert.
+- Brand Kit: Markenprofil, visuelle Identität, Brand Voice, Eingabehilfen, Fehler-/Uploadmeldungen und Vorschau-Texte wurden für Englisch ergänzt.
+- Canvas Effects: Effekte-/Ebenen-Bedienung, Typografie, Farb- und Bildlook-Kontrollen wurden für Englisch ergänzt.
+- Social Connector: Verbindungsstatus, Fehlertexte, Plattformverwaltung, Konten und Empty States wurden zweisprachig nachgezogen.
+- Abyss Template Editor: Locale-Weitergabe und zentrale Editor-Steuerelemente/Abschnitte wurden lokalisiert.
+- Publisher Hub: Kernüberschriften, zentrale Status-/Empty-Textbereiche und Datumsformat wurden lokalisiert; Detailtexte des Freigabeformulars und der technischen Prüfschritte sind noch nicht vollständig übersetzt.
+- Weiter offen: vollständiger Sprach-Audit aller Content-Studio-Meldungen/Fehlerzustände, Publisher-Detailtexte, einzelne Social-Connector-Bestätigungen/Confirm-Dialoge, sämtliche Randtexte im Abyss Template Editor sowie ein abschließender Scan aller Seiten auf verbliebene hardcodierte Strings. Performance-/Brand-Kit-Unterbereiche benötigen ebenfalls eine visuelle DE/EN-Prüfung.
+- Build/Test: Vercel-Production-Build für `9794bad12f3f5032a2918880377f9bdcc475e603` läuft; noch kein READY-Ergebnis. Kein lokaler Typecheck/Lint/Browser-QA ausgeführt.
+- Nächster Schritt: Buildstatus prüfen; bei READY TypeScript-/Buildfehler beheben und danach die offenen Detailtexte sowie alle DE/EN-Routen auf Desktop und Mobile durchtesten. Bis dahin i18n nicht als vollständig abgeschlossen markieren.
