@@ -3,7 +3,8 @@ import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {PerformanceOverview} from '@/components/workspace/performance-overview';
 export const dynamic='force-dynamic';
-export default async function PerformancePage(){
+export default async function PerformancePage({params}:{params:Promise<{locale:string}>}){
+ const {locale}=await params;
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
  const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id').eq('user_id',user.id).limit(1).maybeSingle();if(!membership)redirect('/workspace');
@@ -20,5 +21,5 @@ export default async function PerformancePage(){
  const linkedinIds=(accounts||[]).filter(a=>a.provider==='linkedin').map(a=>a.id);
  const communityTokens=(communityTokenResult.data||[]) as Array<{social_account_id:string;token_expires_at:string|null}>;
  const linkedinCommunityConnected=linkedinIds.length>0&&linkedinIds.every(id=>communityTokens.some(t=>t.social_account_id===id&&(!t.token_expires_at||new Date(t.token_expires_at).getTime()>Date.now())));
- return <PerformanceOverview accounts={hydrated} posts={posts} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountError||snapshotResult.error||publicationResult.error||communityTokenResult.error)}/>;
+ return <PerformanceOverview locale={locale} accounts={hydrated} posts={posts} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountError||snapshotResult.error||publicationResult.error||communityTokenResult.error)}/>;
 }

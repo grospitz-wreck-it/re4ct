@@ -2739,3 +2739,10 @@
 - Workspace-Onboarding verwendet jetzt die aktive Sprache.
 - Weitere Workspace-Module und Admin-/Publisher-Bereiche bleiben im Audit.
 - Build/Test noch ausstehend; nach Abschluss des Audits gemeinsam ausführen.
+
+
+## 2026-12-20 – i18n-Audit: Performance und Publisher
+
+- Publisher Hub erhält Locale-abhängige Status-/Datumsdarstellung und zentrale UI-Texte; Performance-Seite erhält Locale-abhängige Beschriftungen, Filter und Zahlenformatierung.
+- Social-Accounts-Dialog ist für zweisprachige Fehlercodes vorbereitet; sichtbare Dialogtexte werden im nächsten Audit-Schritt vervollständigt.
+- Build/Test noch ausstehend.

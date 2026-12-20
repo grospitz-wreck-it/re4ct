@@ -3,7 +3,8 @@ import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {PublisherPortal} from '@/components/publisher/publisher-portal';
 export const dynamic='force-dynamic';
-export default async function PublisherPage(){
+export default async function PublisherPage({params}:{params:Promise<{locale:string}>}){
+ const {locale}=await params;
  const supabase=await createClient();
  if(!supabase) redirect('/login');
  const {data:{user}}=await supabase.auth.getUser();
@@ -17,5 +18,5 @@ export default async function PublisherPage(){
   admin.from('publisher_crawl_pages').select('id,source_id,page_url,title,content_excerpt,fetched_at').eq('user_id',user.id).order('fetched_at',{ascending:false}).limit(30),
   admin.from('publisher_field_mappings').select('id,source_id,source_format,mapping_version,field_map,is_active').eq('user_id',user.id)
  ]);
- return <PublisherPortal sources={sources||[]} events={events||[]} pages={pages||[]} mappings={mappings||[]} loadError={Boolean(sourcesError||eventsError||pagesError||mappingsError)}/>;
+ return <PublisherPortal locale={locale} sources={sources||[]} events={events||[]} pages={pages||[]} mappings={mappings||[]} loadError={Boolean(sourcesError||eventsError||pagesError||mappingsError)}/>;
 }

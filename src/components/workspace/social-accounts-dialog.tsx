@@ -19,6 +19,7 @@ type SocialAccount = {
   is_enabled:boolean;
 };
 type Props = {
+  locale?:string;
   accounts:SocialAccount[];
   linkedinCommunityConnected?:boolean;
   initialOpen?:boolean;
@@ -29,7 +30,7 @@ type Props = {
   hideTrigger?:boolean;
 };
 
-const errorText:Record<string,string> = {
+const errorTextDE:Record<string,string> = {
   config:'Die Verbindung ist gerade nicht verfügbar.',
   forbidden:'Dir fehlen die Rechte für diese Aktion.',
   meta_config:'Die Meta-App ist noch nicht vollständig konfiguriert.',
@@ -59,8 +60,10 @@ const platforms = [
 ];
 
 export function SocialAccountsDialog({
-  accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false
+  accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false,locale='de'
 }:Props) {
+  const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
+  const errorText:Record<string,string> = en?{config:'The connection is currently unavailable.',forbidden:'You do not have permission for this action.',meta_config:'The Meta app is not fully configured yet.',linkedin_config:'The LinkedIn app is not fully configured yet.',linkedin_community_config:'The separate LinkedIn Community app is not fully configured yet.',linkedin_community_denied:'LinkedIn Analytics permission was not granted.',linkedin_community_exchange:'The LinkedIn Community connection could not be completed. Check app access and redirect URL.',linkedin_community_profile:'LinkedIn did not return a profile for the Community connection.',linkedin_denied:'The LinkedIn connection was cancelled.',linkedin_exchange:'LinkedIn could not complete the connection. Check client settings and redirect URL.',linkedin_profile:'LinkedIn did not return a profile.',oauth_state:'The security check failed. Please reconnect.',oauth_state_store:'The secure connection could not be started. Please try again.',meta_permissions:'Meta did not grant all required publishing permissions. Please review permissions.',no_pages:'Meta did not find any manageable Facebook Pages.',meta_exchange:'Meta could not complete the connection. Check app mode and permissions.',save:'The change could not be saved.',disconnect:'The account could not be disconnected.',not_found:'The account was not found.'}:errorTextDE;
   const [open,setOpen]=useState(initialOpen);
   const [portalReady,setPortalReady]=useState(false);
   const router=useRouter();
