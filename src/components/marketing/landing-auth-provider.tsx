@@ -15,7 +15,6 @@ function LandingAuthSidebar({mode,onClose}:{mode:AuthMode;onClose:()=>void}){
  const [showPassword,setShowPassword]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');
  const isRegister=activeMode==='register';
  const destination=locale==='de'?'/workspace':'/'+locale+'/workspace';
- useEffect(()=>{setActiveMode(mode);},[mode]);
  useEffect(()=>{const previous=document.body.style.overflow;document.body.style.overflow='hidden';const onKey=(event:KeyboardEvent)=>{if(event.key==='Escape')onClose();};window.addEventListener('keydown',onKey);return()=>{document.body.style.overflow=previous;window.removeEventListener('keydown',onKey);};},[onClose]);
  function switchMode(next:AuthMode){setActiveMode(next);setError('');setMessage('');setShowPassword(false);}
  async function submit(event:React.FormEvent<HTMLFormElement>){
