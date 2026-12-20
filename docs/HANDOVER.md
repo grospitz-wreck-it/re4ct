@@ -2998,3 +2998,13 @@
 - CI für `c92b294`: TypeScript, Lint und Build erfolgreich; Lint meldete 10 Warnungen (9 `no-img-element`-Hinweise und einen Next.js-Hinweis zur OAuth-Navigation).
 - OAuth-Navigation wird nun als absolute URL aus dem aktuellen Origin und dem API-Pfad erzeugt; das erhält den notwendigen Full-Page-Redirect zum OAuth-Endpunkt und vermeidet eine irreführende Einstufung als Next.js-Seitennavigation.
 - Erwarteter Rest: 9 Bildoptimierungs-Hinweise. Diese werden nicht pauschal unterdrückt und bleiben einer separaten Prüfung der Blob-/Data-URL- und Canvas-Anforderungen vorbehalten.
+
+
+### Abschlussstatus – Commit `671f4cc` (20.12.2026)
+
+- GitHub Actions: **erfolgreich**. `npm install`, `npm run typecheck`, `npm run lint` und `npm run build` sind alle mit Exit-Code 0 durchgelaufen.
+- Lint: **0 Fehler, 9 Warnungen**. Alle neun verbleibenden Hinweise betreffen bestehende `<img>`-Nutzung in Editor-/Vorschaukomponenten. Sie werden nicht pauschal deaktiviert; eine Umstellung auf `next/image` erfordert eine separate Prüfung von Blob-/Data-URLs und Canvas-Verhalten.
+- Vercel Preview für `671f4cc`: **READY**.
+- Keine Migrationen und keine neuen Umgebungsvariablen.
+- Noch offen: manuelle Funktionsprüfung der betroffenen Studio-, OAuth-, Kalender-, Performance- und Template-Editor-Abläufe. Die CI belegt Kompilierung und statische Prüfungen, ersetzt diese Browser-QA aber nicht.
+- PR #17 bleibt Draft und ungemergt; `main` bleibt auf dem freigegebenen Localization-Stand. Nach manueller Preview-Abnahme kann der PR als Squash-Merge in einem Commit integriert werden; dafür ist die ausdrückliche Freigabe erforderlich.
