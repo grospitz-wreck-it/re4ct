@@ -3032,3 +3032,10 @@
 - Cloudflare Workers Build Check für diesen Branch wurde als fehlgeschlagen gemeldet; der konkrete Fehler wurde in diesem Durchgang nicht verifiziert. Keine Worker-Konfiguration wurde verändert.
 - Noch offen: manuelle Browser-QA der drei Desktop-Spalten bei verschiedenen Breiten, Mobile-Stacking, Sidebar-Schließen (X/Backdrop/Escape), Login, Registrierung inklusive E-Mail-Bestätigung sowie Daten-Leer-/Fehlerzustände.
 - PR #18 bleibt Draft und ungemergt. Keine Produktionsfreigabe oder Produktionsdeployment durch diesen Arbeitsgang.
+
+
+## Workspace-Übersicht – i18n-Nachbesserung und Manifestregel (20.12.2026)
+- Die neuen Performance- und Kommentare-Kurzmodule verwenden jetzt den bestehenden `next-intl`-Namespace `workspaceOverview`; Übersetzungen liegen in `src/messages/de.json` und `src/messages/en.json`.
+- Localeabhängige Follower-Zahlenformatierung folgt der aktiven Locale. Sichtbare Modultexte und ARIA-Labels sind über die zentralen Message-Kataloge angebunden.
+- `docs/DEVELOPMENT-MANIFEST.md` um eine verbindliche Regel ergänzt: Jedes neue UI-Modul/Element muss ab dem ersten Commit das vorhandene i18n-System nutzen; keine hardcodierten Locale-Ternaries oder parallelen Übersetzungslösungen. Auch ARIA-Texte, Tooltips, Status- und Fehlermeldungen müssen lokalisiert werden.
+- Message-Dateien erfolgreich als JSON geparst. Vollständige Typecheck-, Lint- und Next-Build-Prüfung für den aktualisierten Branch steht nach diesen Änderungen noch aus; PR #18 bleibt Draft und ungemergt.
