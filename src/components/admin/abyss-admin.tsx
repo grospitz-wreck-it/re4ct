@@ -2,7 +2,7 @@
 
 import {useMemo,useState,useTransition} from 'react';
 import {setPlatformRole} from '@/app/[locale]/abyss/actions';
-import {UsersThree,UserPlus,Handshake,Newspaper,Palette,Globe,PlugsConnected,ShieldCheck,ArrowUpRight,MagnifyingGlass,ClockCounterClockwise,CheckCircle,WarningCircle} from '@phosphor-icons/react';
+import {UsersThree,Handshake,Newspaper,Palette,Globe,PlugsConnected,ShieldCheck,ArrowUpRight,MagnifyingGlass,ClockCounterClockwise,CheckCircle,WarningCircle} from '@phosphor-icons/react';
 
 type Role='partner'|'publisher'|'creator';
 type UserRow={id:string;email:string;name:string;createdAt:string;lastSignInAt:string|null;roles:string[];workspaces:{workspace:string;role:string}[]};

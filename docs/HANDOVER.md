@@ -2971,3 +2971,13 @@
 - Die redundanten `any`-Casts an Checkbox, Slider und Update-Funktion wurden entfernt; Darstellung und Wertebereiche bleiben unverändert.
 - Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
 - Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die visuelle Interaktion des Template-Editors bleibt manuell abzunehmen.
+
+
+## 2026-12-20 – Lint-Warnungen und interne Navigation (Qualitätspaket)
+
+- Unbenutzte Typen, Funktionen und Icon-Imports in AI-Layout, Publish-Cron, Abyss Admin, Comments Inbox und Content Studio entfernt.
+- AI Wizard: interne Studio-Navigation nutzt den lokalisierten Next.js-Router statt vollständiger Browsernavigation. Der nicht verwendete Canvas-Breitenparameter entfällt.
+- Content Studio: nicht verwendete Props werden nicht mehr destrukturiert; der ungenutzte Studio-Tab-State und die tote Caption-Fokusfunktion entfallen.
+- Dashboard-Woche: 21 Kalenderzellen werden direkt berechnet; damit entfällt die fehlerhafte useMemo-Abhängigkeit auf eine bei jedem Render neu erzeugte Hilfsfunktion.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen. OAuth-Weiterleitungen und Bildoptimierungswarnungen bleiben unangetastet.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen.

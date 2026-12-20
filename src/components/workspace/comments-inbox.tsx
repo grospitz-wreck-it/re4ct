@@ -1,6 +1,6 @@
 'use client';
 import {useMemo,useRef,useState} from 'react';
-import {ChatCircleDots,InstagramLogo,FacebookLogo,LinkedinLogo,ShareNetwork,MagnifyingGlass,PaperPlaneTilt,CheckCircle,Eye,Trash,ArrowSquareOut,CircleNotch,Check} from '@phosphor-icons/react';
+import {ChatCircleDots,InstagramLogo,FacebookLogo,LinkedinLogo,ShareNetwork,MagnifyingGlass,PaperPlaneTilt,CheckCircle,Trash,ArrowSquareOut,CircleNotch,Check} from '@phosphor-icons/react';
 
 type SyncState={last_synced_at:string|null;sync_status:'ok'|'missing_scope'|'error';sync_error:string|null}|null;
 type Account={id:string;provider:string;account_type:string;name:string;username:string|null;is_enabled:boolean;commentAccess:'available'|'permission_missing';replyAccess:'available'|'permission_missing';sync:SyncState};

@@ -20,7 +20,6 @@ type MediaItem={
  focalPoint:{x:number;y:number};
 };
 type LayoutResult={id:string;x:number;y:number;width:number;height:number;fontSize:number;rotation:number};
-type LayoutResponse={layouts:unknown};
 const dimensions:Record<Format,{width:number;height:number}>={
  portrait:{width:1080,height:1350},square:{width:1080,height:1080},
  landscape:{width:1920,height:1080},story:{width:1080,height:1920}

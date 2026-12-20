@@ -3,6 +3,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {useLocale,useTranslations} from 'next-intl';
+import {useRouter} from '@/i18n/navigation';
 import {TEMPLATE_FIELD_IDS} from '@/lib/templates/content-fields';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,MagicWand,Microphone,Newspaper,Paperclip,GearSix,PencilSimple,Sparkle,Trash,WarningCircle,X} from '@phosphor-icons/react';
@@ -10,7 +11,7 @@ import {ArrowClockwise,CheckCircle,Copy,DotsSixVertical,Image as ImageIcon,Magic
 type RecordingStatus='idle'|'recording'|'transcribing';
 type ProcessingStage='preparing'|'uploading'|'writing'|'image'|'saving'|'opening';
 type TextPlacement='top-left'|'top-right'|'bottom-left'|'bottom-right'|'center';
-function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>,canvasWidth:number){
+function createDesignLayers(design:Record<string,unknown>,output:Record<string,unknown>){
  const placement:TextPlacement=['top-left','top-right','bottom-left','bottom-right','center'].includes(String(design.textPlacement))?String(design.textPlacement) as TextPlacement:'bottom-left';
  const composition=['minimal','editorial','campaign'].includes(String(design.composition))?String(design.composition):'editorial';
  const light=design.overlay==='light';
@@ -55,6 +56,7 @@ function OutputView({result}:{result:ApiResult}){
 }
 export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
  const t=useTranslations('aiWizard');
+ const router=useRouter();
  const locale=useLocale();
  const en=locale==='en';
  const [open,setOpen]=useState(false);
@@ -341,7 +343,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
     const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
     const [width,height]=dimensions[format];
     elements.push({id:imageData.asset.id,assetId:imageData.asset.id,type:'image',x:0,y:0,width:imageData.asset.width||width,height:imageData.asset.height||height,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:1});
-    const layers=createDesignLayers(design,output,width);
+    const layers=createDesignLayers(design,output);
     const canvasDocument={version:3,format,mode:'single',width,height,elements,layers};
     setProcessingStage('saving');
     setProcessingStage('saving');
@@ -349,7 +351,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
     const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
     if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
     setProcessingStage('opening');
-    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
+    router.push('/workspace/studio?id='+encodeURIComponent(draft.id));
     return;
    }
    if(skill!=='content-creator'){setResult(generated);return;}
@@ -360,7 +362,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    const dimensions:Record<string,[number,number]>={portrait:[1080,1350],square:[1080,1080],landscape:[1920,1080],story:[1080,1920]};
    const [width,height]=dimensions[format];
    const headline=String(design.headline||output.hook||'').trim().slice(0,52);
-   const layers=createDesignLayers(design,output,width);
+   const layers=createDesignLayers(design,output);
    if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
    const treatment=String(design.imageTreatment||'original');
    const adjustments=treatment==='warm'?{brightness:103,contrast:104,saturation:112,warmth:18,vignette:0,preset:'warm'}:treatment==='pop'?{brightness:104,contrast:116,saturation:132,warmth:0,vignette:0,preset:'pop'}:treatment==='mono'?{brightness:102,contrast:112,saturation:0,warmth:0,vignette:0,preset:'mono'}:treatment==='film'?{brightness:98,contrast:108,saturation:82,warmth:10,vignette:28,preset:'film'}:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'};
@@ -370,7 +372,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    const savedData=await saved.json().catch(()=>({error:'Design konnte nicht gespeichert werden.'}));
    if(!saved.ok)throw new Error(savedData.error||'Das Design konnte nicht gespeichert werden.');
    setProcessingStage('opening');
-   window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
+   router.push('/workspace/studio?id='+encodeURIComponent(draft.id));
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
    setError({title:aborted?(en?'The request is taking too long.':'Die Anfrage dauert zu lange.'):(en?'Could not create the draft.':'Der Entwurf konnte nicht erstellt werden.'),detail:aborted?(en?'The request was stopped after 120 seconds. Check the AI provider and try again.':'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.'):err instanceof Error?err.message:(en?'Unknown network error.':'Unbekannter Netzwerkfehler.')});

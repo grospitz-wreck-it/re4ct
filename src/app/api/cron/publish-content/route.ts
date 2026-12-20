@@ -27,11 +27,6 @@ async function graph<T extends JsonRecord>(path:string,token:string,params:Recor
  if(!response.ok||data.error)throw graphError(typeof apiError.message==='string'?apiError.message:'Meta API request failed.',response.status,typeof apiError.code==='number'?apiError.code:undefined);
  return data as T;
 }
-function isRetryable(error:unknown){
- if(!(error instanceof Error))return false;
- const e=error as GraphError;
- return e.httpStatus===429||(e.httpStatus!==undefined&&e.httpStatus>=500);
-}
 function formatCaption(piece:{caption:string;hashtags:string[]}) {
  const tags=(piece.hashtags||[]).map(tag=>'#'+String(tag).replace(/^#+/,'')).filter(Boolean).join(' ');
  return [piece.caption?.trim(),tags].filter(Boolean).join('\n\n');
