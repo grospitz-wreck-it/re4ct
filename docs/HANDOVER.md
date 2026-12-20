@@ -2931,3 +2931,13 @@
 - Content Studio und Abyss Admin erhalten den serverseitig ermittelten Render-Zeitpunkt als Prop. Terminprüfung und 30-Tage-Aktivitätsanzeige bleiben dynamisch pro Seitenaufruf, ohne `Date.now()` im Client-Renderpfad.
 - Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
 - Qualitätssicherung: TypeScript, Lint, Build und Vercel Preview nach Commit prüfen; manuelle Dialog-/OAuth-/Dateivorschau-/Termin-/Performance-QA bleibt erforderlich.
+
+
+## 2026-12-20 – AI- und Publishing-API-Typgrenzen (Lint-Paket)
+
+- AI-Generate-Route: Request-JSON wird als `unknown` eingelesen und als Record validiert. Die ausgewählten Media-Assets werden über einen konkreten Typguard geprüft, bevor Größe, MIME-Type und R2-Pfad verwendet werden.
+- AI-Image-Route: Request- und Cloudflare-JSON werden als `unknown` verarbeitet; Fehlerobjekte und deren Codes werden vor Zugriff geprüft. Provider-Response bleibt flexibel, ohne `any` an der Netzwerkgrenze.
+- Publish-Content-Cron: Meta-Graph-JSON nutzt `Record<string, unknown>` und validiert Fehlerobjekte vor Zugriff. Die Slide-MIME-Typen werden aus dem bereits typisierten Publication-Media-Modell gelesen.
+- Veröffentlichungslogik, Rate Limits, Asset-/Workspace-Prüfungen, Moderation und Provider-Fehlerverhalten bleiben unverändert.
+- Keine Migrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: GitHub Actions (TypeScript/Lint/Build) und Vercel Preview nach Commit prüfen; Meta-/Cloudflare-Integrationen benötigen weiterhin kontrollierte Live-QA.
