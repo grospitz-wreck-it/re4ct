@@ -101,7 +101,8 @@ export function AbyssLocalizationManager({locale,languages:initialLanguages,cata
  const languageOptions=useMemo(()=>getCodeOptions('language',displayLocale),[displayLocale]);
  const countryOptions=useMemo(()=>getCodeOptions('region',displayLocale),[displayLocale]);
  const localePreview=useMemo(()=>{
-  try{const canonicalLanguage=Intl.getCanonicalLocales(newLanguageCode)[0];\n   return new Intl.Locale(canonicalLanguage,newCountryCode?{region:newCountryCode}:undefined).toString();}catch{return '';}
+  try{const canonicalLanguage=Intl.getCanonicalLocales(newLanguageCode)[0];
+   return new Intl.Locale(canonicalLanguage,newCountryCode?{region:newCountryCode}:undefined).toString();}catch{return '';}
  },[newLanguageCode,newCountryCode]);
  const selectedLanguage=languages.find(item=>item.locale===selected);
  const german=catalogs.de||EMPTY_CATALOG,active=catalogs[selected]||german;
