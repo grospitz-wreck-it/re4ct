@@ -69,6 +69,7 @@ function rgbaHex(hex:string,opacity=100){const match=/^#?([0-9a-f]{6})$/i.exec(h
 function SaveButton({mobile=false,disabled=false,scheduled=false,preparing=false}:{mobile?:boolean;disabled?:boolean;scheduled?:boolean;preparing?:boolean}){const t=useTranslations('studio'),{pending}=useFormStatus();return <button type="submit" form="content-form" name="submit_intent" value={scheduled?'schedule':'draft'} disabled={disabled||pending||preparing} className={mobile?'flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff2e93] text-sm font-black text-white shadow-lg disabled:opacity-50':'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#ff2e93] px-4 text-xs font-black text-white shadow-sm disabled:opacity-50'}>{preparing?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('preparingImage')}</>:pending?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('saving')}</>:<><FloppyDisk size={mobile?17:16}/>{scheduled?t('schedulePost'):mobile?t('saveDraft'):t('save')}</>}</button>}
 function SwipeDraftCard({item,canEdit}:{item:Recent;canEdit:boolean}) {
  const t=useTranslations('studio');
+ const locale=useLocale();
  const [mode,setMode]=useState<'delete'|'archive'|null>(null);
  const [visible,setVisible]=useState(true);
  const [pending,setPending]=useState(false);
