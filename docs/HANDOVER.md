@@ -1,3 +1,11 @@
+## 2026-12-20 – Lint-Paket: Studio-Speichern und KI-Entwürfe typisiert
+
+- Zusammenhängende Datenübergänge in `src/app/[locale]/workspace/studio/actions.ts` und `src/app/api/ai/draft/route.ts` gehärtet.
+- JSON aus FormData und HTTP-Requests wird als `unknown` eingelesen; Publication-Media, Canvas-Dokumente, Elemente, Layer und Hashtags werden vor der Verwendung geprüft.
+- Die bisherigen Rechte-/Workspace-Prüfungen, Asset-Zuordnung, Markenprüfung, Termin-/Formatregeln, Draft-Erstellung/-Aktualisierung und Redirects bleiben erhalten.
+- Entfernt wurden die `any`-Typen in diesen beiden Dateien; keine globale ESLint-Ausnahme, Migration oder Dependency.
+- Nach Commit: TypeScript, Lint und Build via GitHub Actions; Studio-/KI-Entwurfsflows müssen in Preview noch manuell geprüft werden.
+
 ## 2026-12-20 – Lint-Baseline: AI-Layout-Adapt API typisiert
 
 - Das erste zusammenhängende Lint-Paket betrifft ausschließlich `src/app/api/ai/adapt-layout/route.ts`.
