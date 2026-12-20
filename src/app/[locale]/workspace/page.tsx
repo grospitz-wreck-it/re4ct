@@ -58,7 +58,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
       <div className="grid items-stretch gap-4 xl:grid-cols-3">
         <DashboardWeek language={locale==='en'?'en':'de'} items={(calendarItems||[]) as unknown as Array<{id:string;title:string;scheduled_at:string;status:'scheduled'|'publishing'|'published'|'failed';targets:{social_account:{account_type:string}|null}[]}>}/>
         <PerformanceQuickModule locale={locale} followers={snapshotError?null:followerTotal} accounts={accountRows.filter(account=>account.is_enabled).length} publishedPosts={publishedError?null:(publishedPosts??0)}/>
-        <CommentsQuickModule locale={locale} unread={unreadError?null:(unreadComments??0)} open={openError?null:(openComments??0)}/>
+        <CommentsQuickModule unread={unreadError?null:(unreadComments??0)} open={openError?null:(openComments??0)}/>
       </div>
       <section aria-label="Beitrag erstellen und Plattformen" className="comic-card relative isolate mt-4 overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:rounded-[34px] sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-[#ffe500]/90 blur-[1px]"/>
