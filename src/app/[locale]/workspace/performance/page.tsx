@@ -11,8 +11,10 @@ export default async function PerformancePage({params}:{params:Promise<{locale:s
  const admin=createAdminClient();
  const {data:accounts,error:accountError}=await admin.from('social_accounts').select('id,provider,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false});
  const ids=(accounts||[]).map(a=>a.id);
+ const currentTime=new Date().getTime();
+ const snapshotCutoff=new Date(currentTime-370*86400000).toISOString().slice(0,10);
  const [snapshotResult,publicationResult,communityTokenResult]=await Promise.all([
-  ids.length?admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status,sync_error').in('social_account_id',ids).gte('snapshot_date',new Date(Date.now()-370*86400000).toISOString().slice(0,10)).order('snapshot_date',{ascending:true}):Promise.resolve({data:[],error:null}),
+  ids.length?admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status,sync_error').in('social_account_id',ids).gte('snapshot_date',snapshotCutoff).order('snapshot_date',{ascending:true}):Promise.resolve({data:[],error:null}),
   supabase.from('content_piece_publications').select('id,status,external_post_id,published_at,created_at,social_account:social_accounts!inner(id,account_type,name,username),content_piece:content_pieces!inner(id,title,caption,content_type,workspace_id,deleted_at)').eq('content_piece.workspace_id',membership.workspace_id).eq('status','published').is('content_piece.deleted_at',null).order('published_at',{ascending:false}).limit(100),
   ids.length?admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',ids):Promise.resolve({data:[],error:null})
  ]);
@@ -20,6 +22,6 @@ export default async function PerformancePage({params}:{params:Promise<{locale:s
  const hydrated=(accounts||[]).map(a=>({...a,snapshots:(snapshotResult.data||[]).filter(s=>s.social_account_id===a.id)}));
  const linkedinIds=(accounts||[]).filter(a=>a.provider==='linkedin').map(a=>a.id);
  const communityTokens=(communityTokenResult.data||[]) as Array<{social_account_id:string;token_expires_at:string|null}>;
- const linkedinCommunityConnected=linkedinIds.length>0&&linkedinIds.every(id=>communityTokens.some(t=>t.social_account_id===id&&(!t.token_expires_at||new Date(t.token_expires_at).getTime()>Date.now())));
- return <PerformanceOverview locale={locale} accounts={hydrated} posts={posts} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountError||snapshotResult.error||publicationResult.error||communityTokenResult.error)}/>;
+ const linkedinCommunityConnected=linkedinIds.length>0&&linkedinIds.every(id=>communityTokens.some(t=>t.social_account_id===id&&(!t.token_expires_at||new Date(t.token_expires_at).getTime()>currentTime)));
+ return <PerformanceOverview now={currentTime} locale={locale} accounts={hydrated} posts={posts} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountError||snapshotResult.error||publicationResult.error||communityTokenResult.error)}/>;
 }

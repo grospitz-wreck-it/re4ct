@@ -31,11 +31,11 @@ function BrandMark(){return <svg aria-hidden="true" viewBox="0 0 58 34" classNam
 function PanelHeading({eyebrow,title,subtitle,icon:Icon,accent=brand.pink}:{eyebrow:string;title:string;subtitle:string;icon:typeof ChartLineUp;accent?:string}){
   return <div className="mb-4 flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{background:accent+'18',color:accent}}><Icon size={21} weight="bold"/></span><div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:accent}}>{eyebrow}</p><h2 className="mt-0.5 text-lg font-black tracking-[-.045em]">{title}</h2><p className="mt-0.5 text-[11px] text-black/45">{subtitle}</p></div></div><BrandMark/></div>;
 }
-function FollowerChart({accounts,cutoff,locale='de'}:{accounts:Account[];cutoff:string;locale?:string}){
+function FollowerChart({accounts,cutoff,now,locale='de'}:{accounts:Account[];cutoff:string;now:number;locale?:string}){
   const series=accounts.map(a=>({account:a,meta:platform(a.account_type,a.provider),points:a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null&&s.snapshot_date>=cutoff)}));
   const values=series.flatMap(s=>s.points.map(p=>p.followers_count as number));
   const max=Math.max(10,...values),spread=max;
-  const start=new Date(cutoff+'T00:00:00').getTime(),end=Date.now(),span=Math.max(1,end-start);
+  const start=new Date(cutoff+'T00:00:00').getTime(),end=now,span=Math.max(1,end-start);
   const x=(d:string)=>42+(new Date(d+'T12:00:00').getTime()-start)/span*570;
   const y=(v:number)=>174-(v/spread)*142;
   return <div>
@@ -60,8 +60,8 @@ function CommunityMix({accounts,locale='de'}:{accounts:Account[];locale?:string}
     <div className="w-full space-y-2.5">{rows.map(a=>{const Icon=a.meta.Icon;return <div key={a.id} className="flex items-center gap-2 border-b border-black/[.06] pb-2"><span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{background:a.meta.accent+'16',color:a.meta.accent}}><Icon size={16} weight="fill"/></span><span className="min-w-0 flex-1 truncate text-xs font-bold">{a.meta.label}</span><span className="text-xs tabular-nums text-black/55">{number(a.count,locale)}</span><b className="w-12 text-right text-xs">{total?(a.count/total*100).toLocaleString(locale==='en'?'en-US':'de-DE',{maximumFractionDigits:1}):'0'}%</b></div>;})}</div>
   </div>;
 }
-function PublicationBars({accounts,posts,cutoff,locale='de'}:{accounts:Account[];posts:Post[];cutoff:string;locale?:string}){
-  const end=Date.now(),start=new Date(cutoff+'T00:00:00').getTime(),span=Math.max(1,end-start),count=6;
+function PublicationBars({accounts,posts,cutoff,now,locale='de'}:{accounts:Account[];posts:Post[];cutoff:string;now:number;locale?:string}){
+  const end=now,start=new Date(cutoff+'T00:00:00').getTime(),span=Math.max(1,end-start),count=6;
   const buckets=Array.from({length:count},(_,i)=>{const from=start+span*i/count,to=start+span*(i+1)/count;return {label:new Intl.DateTimeFormat(locale==='en'?'en-US':'de-DE',{day:'2-digit',month:'short'}).format(new Date(from)),from,to,values:accounts.map(a=>({id:a.id,label:platform(a.account_type,a.provider).label,color:platform(a.account_type,a.provider).accent,count:posts.filter(p=>p.account?.id===a.id&&new Date(p.publishedAt).getTime()>=from&&new Date(p.publishedAt).getTime()<to).length}))};});
   const max=Math.max(1,...buckets.flatMap(b=>b.values.map(v=>v.count)));
   const totals=accounts.map(a=>({account:a,count:posts.filter(p=>p.account?.id===a.id).length}));
@@ -79,10 +79,10 @@ function TopPosts({posts,locale='de'}:{posts:Post[];locale?:string}){
     :<div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-[#faf8f3] px-4 py-6 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[4px_4px_0_#ff2e93]"><TrendUp size={23} weight="bold"/></span><p className="mt-3 text-xs font-black" >{locale==='en'?'No top posts yet':'Noch keine Top-Beiträge'}</p><p className="mt-1 max-w-xs text-[10px] leading-4 text-black/45">{locale==='en'?'Your strongest content will appear here once posts are published and insights become available.':'Sobald Beiträge veröffentlicht und Insights verfügbar sind, erscheinen hier deine stärksten Inhalte.'}</p></div>}
   </div>;
 }
-export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityConnected,locale='de'}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean;locale?:string}){
+export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityConnected,now,locale='de'}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean;now:number;locale?:string}){
   const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
   const [range,setRange]=useState('30'),[accountFilter,setAccountFilter]=useState('all');
-  const cutoff=useMemo(()=>{const d=new Date();d.setDate(d.getDate()-Number(range));return d.toISOString().slice(0,10);},[range]);
+  const cutoff=useMemo(()=>{const d=new Date(now);d.setDate(d.getDate()-Number(range));return d.toISOString().slice(0,10);},[range,now]);
   const selectedAccounts=accounts.filter(a=>accountFilter==='all'||a.id===accountFilter);
   const selectedIds=new Set(selectedAccounts.map(a=>a.id));
   const filteredPosts=posts.filter(p=>new Date(p.publishedAt)>=new Date(cutoff)&&selectedIds.has(p.account?.id));
@@ -113,7 +113,7 @@ export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityC
       <div className="mb-4 grid gap-4 lg:grid-cols-12">
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-8">
           <PanelHeading eyebrow="Community" title={locale==='en'?'Community growth':'Community-Wachstum'} subtitle={locale==='en'?'Follower growth during the selected period':'Entwicklung deiner Follower im gewählten Zeitraum'} icon={UsersThree}/>
-          <FollowerChart accounts={selectedAccounts} cutoff={cutoff} locale={locale}/>
+          <FollowerChart accounts={selectedAccounts} cutoff={cutoff} now={now} locale={locale}/>
         </section>
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-4">
           <PanelHeading eyebrow="Verteilung" title="Community-Mix" subtitle="Follower nach Plattform" icon={ShareNetwork} accent={brand.purple}/>
@@ -123,7 +123,7 @@ export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityC
       <div className="mb-4 grid gap-4 lg:grid-cols-12">
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-7">
           <PanelHeading eyebrow="Publishing" title={locale==='en'?'Published posts':'Veröffentlichungen'} subtitle={locale==='en'?'Posts per channel during the selected period':'Anzahl der Beiträge je Kanal im Zeitraum'} icon={CalendarBlank} accent={brand.teal}/>
-          <PublicationBars accounts={selectedAccounts} posts={filteredPosts} cutoff={cutoff} locale={locale}/>
+          <PublicationBars accounts={selectedAccounts} posts={filteredPosts} cutoff={cutoff} now={now} locale={locale}/>
         </section>
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-5">
           <PanelHeading eyebrow="Content Intelligence" title={locale==='en'?'Top posts':'Top-Beiträge'} subtitle={locale==='en'?'Best-performing posts':'Beiträge mit der besten Performance'} icon={TrendUp} accent={brand.pink}/>

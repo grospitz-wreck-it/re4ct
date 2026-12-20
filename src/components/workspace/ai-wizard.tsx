@@ -100,7 +100,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
   mediaRecorderRef.current=null;
   mediaStreamRef.current=null;
  },[]);
- useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));setFilePreviewUrls(urls);return()=>urls.forEach(url=>URL.revokeObjectURL(url));},[selectedFiles]);
+ useEffect(()=>{const urls=selectedFiles.map(file=>URL.createObjectURL(file));const frame=window.requestAnimationFrame(()=>setFilePreviewUrls(urls));return()=>{window.cancelAnimationFrame(frame);urls.forEach(url=>URL.revokeObjectURL(url));};},[selectedFiles]);
  async function importWikiSource(){
   if(!sourceInput.trim()||wikiLoading)return;
   setWikiLoading(true);setWikiError(null);reset();

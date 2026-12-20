@@ -2920,3 +2920,14 @@
 
 
 - Dokumentationsabschluss nach dem letzten Commit: PR-Head `f7a29e916eeaba2202c6af56de0ff06d09efb92d`, insgesamt 7 Commits gegenüber `main`. Der zuletzt geprüfte App-Code-Stand `a729f58df9cfcbc128c880bfd34803252970d251` hat Typecheck bestanden, Vercel Preview war READY. Der abschließende Commit ändert nur Handover-Dokumentation und PR-Beschreibung, keinen Anwendungscode.
+
+
+## 2026-12-20 – React Render-Purity und Effect-Lifecycle (Lint-Paket)
+
+- AI Wizard: Datei-Vorschau-URLs werden weiterhin pro Dateiauswahl erzeugt und beim Cleanup widerrufen. Das Setzen des Preview-State erfolgt nach dem Browser-Frame statt synchron im Effect; ein abgebrochener Frame wird beim Cleanup verworfen.
+- Social Accounts Dialog: Portal-Bereitschaft wird über `useSyncExternalStore` mit getrennten Server-/Client-Snapshots bestimmt. `initialOpen` wird als initialer Dialogzustand verwendet; der redundante Effect entfällt. Der LinkedIn-Community-OAuth-Start nutzt einen nativen Browser-Redirect per Button statt Next-interner Link-Navigation. Unbenutzter Icon-Import entfernt.
+- Einladungsseiten behalten die echte request-time Ablaufprüfung bei; der Zeitstempel wird auf dem Server pro Anfrage ermittelt.
+- Performance-Ansicht: ein request-time Zeitstempel wird serverseitig ermittelt und für Snapshot-Zeitraum, Token-Ablauf, Diagramme und Client-Filter weitergereicht.
+- Content Studio und Abyss Admin erhalten den serverseitig ermittelten Render-Zeitpunkt als Prop. Terminprüfung und 30-Tage-Aktivitätsanzeige bleiben dynamisch pro Seitenaufruf, ohne `Date.now()` im Client-Renderpfad.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint, Build und Vercel Preview nach Commit prüfen; manuelle Dialog-/OAuth-/Dateivorschau-/Termin-/Performance-QA bleibt erforderlich.

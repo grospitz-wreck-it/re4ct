@@ -39,5 +39,5 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
   }));
   if(order.length)initialMedia.sort((a,b)=>{const ai=order.indexOf(a.id),bi=order.indexOf(b.id);return (ai<0?999:ai)-(bi<0?999:bi);});
  }
- return <ContentStudio key={params.id||'new'} abyssTemplates={abyssTemplates} workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'} brands={brands||[]} accounts={accounts||[]} recent={recent||[]} trash={trash||[]} initialPiece={initialPiece} initialMedia={initialMedia} initialTargetIds={initialTargetIds} workspaceId={workspaceId} initialScheduledAt={params.scheduled_at||initialPiece?.scheduled_at||null} canEdit={canEdit} saved={params.saved==='1'} deleted={params.deleted==='1'} error={params.error}/>;
+ return <ContentStudio now={new Date().getTime()} key={params.id||'new'} abyssTemplates={abyssTemplates} workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'} brands={brands||[]} accounts={accounts||[]} recent={recent||[]} trash={trash||[]} initialPiece={initialPiece} initialMedia={initialMedia} initialTargetIds={initialTargetIds} workspaceId={workspaceId} initialScheduledAt={params.scheduled_at||initialPiece?.scheduled_at||null} canEdit={canEdit} saved={params.saved==='1'} deleted={params.deleted==='1'} error={params.error}/>;
 }

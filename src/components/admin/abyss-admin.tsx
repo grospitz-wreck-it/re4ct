@@ -10,12 +10,12 @@ type SourceRow={id:string;user_id:string;source_mode:string;website_url:string;n
 type ConsentRow={id:string;user_id:string;source_id:string;event_type:string;terms_version:string;created_at:string;signed_document_path:string|null;normalized_domain:string;email:string;signedDocumentUrl:string|null};
 const roleMeta:Record<Role,{label:string;description:string;Icon:typeof Handshake;color:string;bg:string}> = {partner:{label:'Partner',description:'Partner-Funktionen und Kooperationen',Icon:Handshake,color:'#8b5cf6',bg:'#f3e8ff'},publisher:{label:'Publisher',description:'Website-Quellen und Publisher-Integrationen',Icon:Newspaper,color:'#0891b2',bg:'#cffafe'},creator:{label:'Creator',description:'Content Studio und Creator-Werkzeuge',Icon:Palette,color:'#e9167b',bg:'#fff0f7'}};
 const date=(value:string|null)=>value?new Date(value).toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}):'Noch nie';
-export function AbyssAdmin({language,locale,users,sources,consents,currentUserId,loadError}:{language:'de'|'en';locale?:string;users:UserRow[];sources:SourceRow[];consents:ConsentRow[];currentUserId:string;loadError:boolean}){
+export function AbyssAdmin({language,locale,users,sources,consents,currentUserId,loadError,now}:{language:'de'|'en';locale?:string;users:UserRow[];sources:SourceRow[];consents:ConsentRow[];currentUserId:string;loadError:boolean;now:number}){
  const en=language==='en',t=(de:string,eng:string)=>en?eng:de;
  const [query,setQuery]=useState(''),[pending,startTransition]=useTransition(),[error,setError]=useState('');
  const filtered=useMemo(()=>users.filter(user=>(user.email+' '+user.name+' '+user.workspaces.map(w=>w.workspace).join(' ')).toLowerCase().includes(query.toLowerCase())),[users,query]);
  const count=(role:Role)=>users.filter(user=>user.roles.includes(role)).length;
- const active=users.filter(user=>user.lastSignInAt&&Date.now()-new Date(user.lastSignInAt).getTime()<30*86400000).length;
+ const active=users.filter(user=>user.lastSignInAt&&now-new Date(user.lastSignInAt).getTime()<30*86400000).length;
  function toggle(userId:string,role:Role,enabled:boolean){setError('');startTransition(async()=>{try{const data=new FormData();data.set('userId',userId);data.set('role',role);data.set('enabled',String(enabled));await setPlatformRole(data);}catch(e){setError(e instanceof Error?e.message:t('Änderung fehlgeschlagen.','Could not update role.'));}});}
  const card='comic-card rounded-[25px] border-2 border-[#171717] bg-[#fffefa] shadow-[5px_5px_0_#171717]';
  return <main className="mx-auto max-w-[1500px] px-4 pb-14 pt-6 sm:px-7 sm:pt-9">

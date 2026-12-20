@@ -1,10 +1,10 @@
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useSyncExternalStore} from 'react';
 import {createPortal} from 'react-dom';
 import {useRouter} from 'next/navigation';
 import {
-  FacebookLogo,InstagramLogo,LinkSimple,X,Check,CheckCircle,XCircle,
+  FacebookLogo,InstagramLogo,LinkSimple,X,CheckCircle,XCircle,
   PlugsConnected,TiktokLogo,YoutubeLogo,LinkedinLogo,LinkBreak,ClockCountdown
 } from '@phosphor-icons/react';
 import {
@@ -65,11 +65,8 @@ export function SocialAccountsDialog({
   const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
   const errorText:Record<string,string> = en?{config:'The connection is currently unavailable.',forbidden:'You do not have permission for this action.',meta_config:'The Meta app is not fully configured yet.',linkedin_config:'The LinkedIn app is not fully configured yet.',linkedin_community_config:'The separate LinkedIn Community app is not fully configured yet.',linkedin_community_denied:'LinkedIn Analytics permission was not granted.',linkedin_community_exchange:'The LinkedIn Community connection could not be completed. Check app access and redirect URL.',linkedin_community_profile:'LinkedIn did not return a profile for the Community connection.',linkedin_denied:'The LinkedIn connection was cancelled.',linkedin_exchange:'LinkedIn could not complete the connection. Check client settings and redirect URL.',linkedin_profile:'LinkedIn did not return a profile.',oauth_state:'The security check failed. Please reconnect.',oauth_state_store:'The secure connection could not be started. Please try again.',meta_permissions:'Meta did not grant all required publishing permissions. Please review permissions.',no_pages:'Meta did not find any manageable Facebook Pages.',meta_exchange:'Meta could not complete the connection. Check app mode and permissions.',save:'The change could not be saved.',disconnect:'The account could not be disconnected.',not_found:'The account was not found.'}:errorTextDE;
   const [open,setOpen]=useState(initialOpen);
-  const [portalReady,setPortalReady]=useState(false);
+  const portalReady=useSyncExternalStore(()=>()=>{},()=>true,()=>false);
   const router=useRouter();
-
-  useEffect(()=>setPortalReady(true),[]);
-  useEffect(()=>{if(initialOpen)setOpen(true);},[initialOpen]);
 
   function close(){
     setOpen(false);
@@ -205,9 +202,9 @@ export function SocialAccountsDialog({
                       :key==='linkedin'&&canManage&&unlinkAccount
                         ?<div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
                           <div className="flex flex-wrap justify-end gap-1.5">
-                            <a href="/api/social/linkedin/community/connect" className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
+                            <button type="button" onClick={()=>window.location.assign('/api/social/linkedin/community/connect')} className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
                               <LinkedinLogo size={14} weight="fill"/>{linkedinCommunityConnected?'Analytics verbunden':'Analytics verbinden'}
-                            </a>
+                            </button>
                             <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
                               <ClockCountdown size={14} weight="bold"/>Publishing erneuern
                             </a>
