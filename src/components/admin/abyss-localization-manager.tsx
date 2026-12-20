@@ -1,0 +1,93 @@
+'use client';
+
+import {useMemo,useState,useTransition} from 'react';
+import {createLocalizationLanguage,saveLocalizationCatalog} from '@/app/[locale]/abyss/localizations/actions';
+
+type Catalog=Record<string,unknown>;
+type Language={locale:string;label:string;nativeName:string;enabled:boolean;isDefault:boolean};
+type Entry={key:string;value:string};
+function flattenCatalog(value:unknown,prefix=''):Entry[]{
+ if(!value||typeof value!=='object'||Array.isArray(value))return [];
+ return Object.entries(value as Catalog).flatMap(([key,child])=>{
+  const path=prefix?prefix+'.'+key:key;
+  if(typeof child==='string')return [{key:path,value:child}];
+  return flattenCatalog(child,path);
+ });
+}
+function getPath(source:unknown,path:string):string|undefined{
+ const value=path.split('.').reduce<unknown>((current,key)=>current&&typeof current==='object'?(current as Catalog)[key]:undefined,source);
+ return typeof value==='string'?value:undefined;
+}
+function setPath(source:Catalog,path:string,value:string):Catalog{
+ const result=JSON.parse(JSON.stringify(source)) as Catalog;
+ const parts=path.split('.');let current=result;
+ for(const part of parts.slice(0,-1)){if(!current[part]||typeof current[part]!=='object'||Array.isArray(current[part]))current[part]={};current=current[part] as Catalog;}
+ current[parts[parts.length-1]]=value;
+ return result;
+}
+const sectionNames:Record<string,string>={nav:'Menüstruktur',home:'Landingpage',auth:'Login & Registrierung',studio:'Content Studio',aiWizard:'AI Wizard',planner:'Planner',analytics:'Analytics',settings:'Einstellungen',privacy:'Datenschutz & Recht',common:'Allgemein',admin:'Admin',abyss:'Abyss'};
+function sectionLabel(key:string,en:boolean){return sectionNames[key]||(en?key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase()):key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase()));}
+export function AbyssLocalizationManager({locale,languages:initialLanguages,catalogs:initialCatalogs,lockedKeys:initialLockedKeys,loadError}:{locale:string;languages:Language[];catalogs:Record<string,Catalog>;lockedKeys:string[];loadError:boolean}){
+ const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
+ const [languages,setLanguages]=useState(initialLanguages),[catalogs,setCatalogs]=useState(initialCatalogs),[selected,setSelected]=useState('de'),[lockedKeys,setLockedKeys]=useState(initialLockedKeys),[query,setQuery]=useState(''),[notice,setNotice]=useState(''),[error,setError]=useState(''),[pending,startTransition]=useTransition();
+ const [newLocale,setNewLocale]=useState('fr'),[newLabel,setNewLabel]=useState('French'),[newNative,setNewNative]=useState('Français'),[showGenerator,setShowGenerator]=useState(false);
+ const german=catalogs.de||{},active=catalogs[selected]||german;
+ const entries=useMemo(()=>flattenCatalog(german).filter(entry=>(entry.key+' '+entry.value+' '+(getPath(active,entry.key)??'')).toLowerCase().includes(query.toLowerCase())),[german,active,query]);
+ const groups=useMemo(()=>entries.reduce<Record<string,Entry[]>>((result,entry)=>{const group=entry.key.split('.')[0];(result[group]||(result[group]=[])).push(entry);return result;},{}),[entries]);
+ const dirtyCount=useMemo(()=>flattenCatalog(active).filter(entry=>entry.value!==getPath(german,entry.key)).length,[active,german]);
+ const card='rounded-[22px] border-2 border-[#171717] bg-[#fffefa] shadow-[4px_4px_0_#171717]';
+ function updateValue(key:string,value:string){setCatalogs(current=>({...current,[selected]:setPath(current[selected]||{},key,value)}));setNotice('');}
+ function toggleLock(key:string){setLockedKeys(current=>current.includes(key)?current.filter(item=>item!==key):[...current,key]);setNotice('');}
+ function save(){
+  setError('');setNotice('');
+  const language=languages.find(item=>item.locale===selected);
+  if(!language){setError(t('Sprache nicht gefunden.','Language not found.'));return;}
+  startTransition(async()=>{
+   const result=await saveLocalizationCatalog({locale:selected,label:language.label,nativeName:language.nativeName,catalog:active,lockedKeys});
+   if(result.ok)setNotice(t('Änderungen gespeichert.','Changes saved.'));
+   else setError(result.error||t('Speichern fehlgeschlagen.','Could not save changes.'));
+  });
+ }
+ function generate(){
+  setError('');setNotice('');
+  startTransition(async()=>{
+   const result=await createLocalizationLanguage({locale:newLocale,label:newLabel,nativeName:newNative});
+   if(!result.ok||!result.language){setError(result.error||t('Sprache konnte nicht erstellt werden.','Could not create language.'));return;}
+   const language:Language={locale:result.language.locale,label:result.language.label,nativeName:result.language.nativeName,enabled:true,isDefault:false};
+   setLanguages(current=>[...current.filter(item=>item.locale!==language.locale),language].sort((a,b)=>a.locale.localeCompare(b.locale)));
+   setCatalogs(current=>({...current,[language.locale]:result.language.catalog}));
+   setSelected(language.locale);setShowGenerator(false);setNotice(t('Sprache wurde mit KI erstellt. Du kannst alle Einträge jetzt manuell anpassen.','Language created with AI. You can now edit every entry manually.'));
+  });
+ }
+ return <main className="min-h-screen bg-[#f4f1eb] px-4 py-6 text-[#171717] lg:px-7">
+  <div className="mx-auto max-w-[1640px]">
+   <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div><a href={locale==="de"?"/abyss":"/"+locale+"/abyss"} className="text-xs font-black text-[#e9167b]">← ABYSS / CONTROL ROOM</a><p className="mt-3 text-[10px] font-black tracking-[.2em] text-black/40">LANGUAGE MANAGEMENT</p><h1 className="text-4xl font-black tracking-[-.06em] sm:text-5xl">Localizations<span className="text-[#e9167b]">.</span></h1><p className="mt-1 max-w-2xl text-sm text-black/50">{t('Alle UI-Texte zentral verwalten. Deutsch ist die führende Quelle; Übersetzungen bleiben jederzeit manuell editierbar.','Manage every UI string centrally. German is the source of truth; translations remain editable at any time.')}</p></div>
+    <div className="flex flex-wrap gap-2"><a href={locale==="de"?"/abyss/templates":"/"+locale+"/abyss/templates"} className="rounded-xl border-2 border-[#171717] bg-white px-4 py-3 text-xs font-black shadow-[3px_3px_0_#171717]">▦ Templates</a><button type="button" onClick={save} disabled={pending} className="rounded-xl border-2 border-[#171717] bg-[#ffe500] px-5 py-3 text-xs font-black shadow-[3px_3px_0_#171717] disabled:opacity-50">{pending?t('Speichert …','Saving …'):'↳ '+t('Speichern','Save')}</button></div>
+   </header>
+   <section className={card+' mb-5 p-4 sm:p-5'}>
+    <div className="flex flex-wrap items-end justify-between gap-4">
+     <div className="min-w-[220px] flex-1"><label className="mb-2 block text-[10px] font-black tracking-[.16em] text-black/45">{t('SPRACHE BEARBEITEN','EDIT LANGUAGE')}</label><select value={selected} onChange={event=>setSelected(event.target.value)} className="h-12 w-full max-w-md rounded-xl border-2 border-[#171717] bg-white px-3 text-sm font-black shadow-[2px_2px_0_#171717]">{languages.map(language=><option key={language.locale} value={language.locale}>{language.nativeName} · {language.label} ({language.locale}){language.isDefault?' · MAIN':''}</option>)}</select><p className="mt-2 text-[11px] text-black/45">{selected==='de'?t('Deutsch ist die Main-Sprache. Änderungen hier aktualisieren die Basis.','German is the main language. Changes here update the source catalog.'):t('Links steht der deutsche Originaltext, rechts die bearbeitbare Übersetzung.','The German source is on the left; the editable translation is on the right.')}</p></div>
+     <div className="flex flex-wrap items-center gap-2"><span className="rounded-full border border-black/10 bg-[#f7f5f0] px-3 py-2 text-[11px] font-bold">{entries.length} {t('Texte','strings')}</span><span className="rounded-full border border-black/10 bg-[#f7f5f0] px-3 py-2 text-[11px] font-bold">{lockedKeys.length} {t('gesperrt','locked')}</span><button type="button" onClick={()=>setShowGenerator(value=>!value)} className="rounded-xl border-2 border-[#171717] bg-[#e9167b] px-4 py-3 text-xs font-black text-white shadow-[3px_3px_0_#171717]">✦ {t('Sprache mit KI erstellen','Create language with AI')}</button></div>
+    </div>
+    {showGenerator&&<div className="mt-5 grid gap-3 rounded-2xl border-2 border-[#171717] bg-[#fff0f7] p-4 sm:grid-cols-[.8fr_1fr_1fr_auto] sm:items-end"><label className="text-[10px] font-black">{t('SPRACHCODE','LOCALE CODE')}<input value={newLocale} onChange={event=>setNewLocale(event.target.value)} placeholder="fr-FR" className="mt-2 h-11 w-full rounded-lg border-2 border-[#171717] bg-white px-3 text-sm font-semibold"/></label><label className="text-[10px] font-black">{t('SPRACHNAME','LANGUAGE NAME')}<input value={newLabel} onChange={event=>setNewLabel(event.target.value)} placeholder="French" className="mt-2 h-11 w-full rounded-lg border-2 border-[#171717] bg-white px-3 text-sm font-semibold"/></label><label className="text-[10px] font-black">{t('EIGENBEZEICHNUNG','NATIVE NAME')}<input value={newNative} onChange={event=>setNewNative(event.target.value)} placeholder="Français" className="mt-2 h-11 w-full rounded-lg border-2 border-[#171717] bg-white px-3 text-sm font-semibold"/></label><button type="button" onClick={generate} disabled={pending||!newLocale.trim()||!newLabel.trim()||!newNative.trim()} className="h-11 rounded-xl border-2 border-[#171717] bg-[#ffe500] px-4 text-xs font-black shadow-[3px_3px_0_#171717] disabled:opacity-50">{pending?t('Erstellt …','Creating …'):t('Übersetzen & anlegen','Translate & create')}</button><p className="text-[11px] leading-relaxed text-black/55 sm:col-span-4">{t('Die KI übersetzt alle deutschen Textwerte, lässt Schlüssel und Struktur unverändert und übernimmt gesperrte Begriffe wortgleich. Anschließend kannst du jede Zeile manuell korrigieren.','AI translates all German string values, preserves keys and structure, and keeps locked terms verbatim. You can then edit every row manually.')}</p></div>}
+   </section>
+   {loadError&&<div className="mb-4 rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm text-amber-800">{t('Die gespeicherten Localization-Daten konnten nicht vollständig geladen werden.','Some saved localization data could not be loaded.')}</div>}
+   {error&&<div role="alert" className="mb-4 rounded-xl border-2 border-red-500 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+   {notice&&<div role="status" className="mb-4 rounded-xl border-2 border-emerald-600 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{notice}</div>}
+   <section className={card+' mb-5 p-4 sm:p-5'}>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-black">{t('Textkatalog','String catalog')}</h2><p className="text-xs text-black/45">{t('Rubriziert nach Bereichen und Fundorten in der Oberfläche.','Grouped by sections and where strings appear in the interface.')}</p></div><label className="flex h-11 w-full max-w-md items-center gap-2 rounded-xl border-2 border-[#171717] bg-white px-3 shadow-[2px_2px_0_#171717]"><span>⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={t('Schlüssel oder Text suchen …','Search key or text …')} className="min-w-0 flex-1 bg-transparent text-xs font-semibold outline-none"/></label></div>
+   </section>
+   <div className="space-y-4">{Object.entries(groups).map(([group,items])=><details key={group} open className={card+' overflow-hidden'}><summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 border-b-2 border-[#171717] bg-[#ffe500] px-4 py-4 sm:px-5"><span><span className="text-[10px] font-black tracking-[.18em] text-black/45">{group.toUpperCase()}</span><span className="ml-3 text-base font-black">{sectionLabel(group,en)}</span></span><span className="rounded-full border-2 border-[#171717] bg-white px-3 py-1 text-[10px] font-black">{items.length}</span></summary>
+    <div className="divide-y divide-black/10">{items.map(entry=>{const locked=lockedKeys.includes(entry.key),storedValue=getPath(active,entry.key),value=storedValue===undefined?entry.value:storedValue;return <article key={entry.key} className="grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(190px,.75fr)_minmax(250px,1fr)_minmax(280px,1.2fr)_auto] lg:items-start">
+     <div className="min-w-0"><p className="break-all font-mono text-[11px] font-bold text-[#e9167b]">{entry.key}</p><p className="mt-1 text-[10px] text-black/35">{entry.key.split('.').slice(0,-1).join(' / ')||t('Allgemein','General')}</p></div>
+     <div className="rounded-lg bg-[#f7f5f0] p-3"><p className="mb-1 text-[9px] font-black tracking-[.12em] text-black/35">DE · {t('MAIN','SOURCE')}</p><p className="whitespace-pre-wrap break-words text-xs leading-relaxed">{entry.value||<span className="italic text-black/30">{t('Leer','Empty')}</span>}</p></div>
+     <div><label className="mb-1 block text-[9px] font-black tracking-[.12em] text-black/35">{selected.toUpperCase()} · {t('ÜBERSETZUNG / TEXT','TRANSLATION / TEXT')}</label><textarea rows={Math.min(5,Math.max(2,Math.ceil(value.length/90)))} value={value} onChange={event=>updateValue(entry.key,event.target.value)} disabled={selected!=='de'&&locked} className="min-h-[64px] w-full resize-y rounded-lg border-2 border-black/15 bg-white px-3 py-2 text-xs leading-relaxed outline-none transition focus:border-[#e9167b] disabled:bg-[#f1efe9] disabled:text-black/45"/></div>
+     <button type="button" onClick={()=>toggleLock(entry.key)} title={locked?t('Übersetzung freigeben','Unlock translation'):t('Wortlaut in allen Sprachen sperren','Lock wording across languages')} aria-pressed={locked} className={'flex min-h-10 items-center justify-center gap-2 rounded-lg border-2 px-3 text-[10px] font-black transition lg:mt-5 '+(locked?'border-[#171717] bg-[#171717] text-white shadow-[2px_2px_0_#e9167b]':'border-black/15 bg-white text-black/55 hover:border-black/50')}><span>{locked?'🔒':'🔓'}</span>{locked?t('Gesperrt','Locked'):t('Sperren','Lock')}</button>
+    </article>})}</div>
+   </details>)}</div>
+   {entries.length===0&&<div className={card+' p-12 text-center text-sm text-black/45'}>{t('Keine passenden Texte gefunden.','No matching strings found.')}</div>}
+   <footer className="mt-7 flex flex-wrap items-center justify-between gap-3 text-[10px] text-black/35"><span>RE4CT / ABYSS · LOCALIZATION CONTROL</span><span>{dirtyCount} {t('abweichende Texte im Katalog','customized strings in catalog')} · {t('Deutsch bleibt Main','German remains main')}</span></footer>
+  </div>
+ </main>;
+}
