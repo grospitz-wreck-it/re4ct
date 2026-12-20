@@ -40,7 +40,7 @@ function getCodeOptions(type:DisplayType,displayLocale:string):CodeOption[]{
   for(const second of alphabet){
    const code=first+second;
    if(type==='region'&&excludedRegions.has(code))continue;
-   if(type==='language'&&Intl.getCanonicalLocales(code)[0]!==code.toLowerCase())continue;
+   if(type==='language'&&Intl.getCanonicalLocales(code)[0]!==code.toLowerCase()&&code.toLowerCase()!=='tl')continue;
    const name=displayNames.of(code);
    if(name&&name.toLowerCase()!==code.toLowerCase())options.push({code,name});
   }
@@ -53,7 +53,7 @@ function sectionLabel(key:string){return sectionNames[key]||(key.replace(/([A-Z]
 const suggestedLanguageByRegion:Record<string,string>={
  DE:'de',AT:'de',CH:'de',LI:'de',FR:'fr',BE:'nl',LU:'fr',US:'en',GB:'en',IE:'en',CA:'en',AU:'en',NZ:'en',
  ES:'es',MX:'es',AR:'es',CL:'es',CO:'es',PE:'es',BR:'pt',PT:'pt',NL:'nl',PL:'pl',TR:'tr',RU:'ru',UA:'uk',
- IT:'it',JP:'ja',CN:'zh',TW:'zh',KR:'ko',SA:'ar',EG:'ar',IN:'hi',SE:'sv',NO:'no',DK:'da',FI:'fi',
+ IT:'it',JP:'ja',CN:'zh',TW:'zh',KR:'ko',SA:'ar',EG:'ar',IN:'hi',PH:'tl',SE:'sv',NO:'no',DK:'da',FI:'fi',
  CZ:'cs',SK:'sk',HU:'hu',RO:'ro',GR:'el',IL:'he',ID:'id',TH:'th',VN:'vi'
 };
 
@@ -101,7 +101,7 @@ export function AbyssLocalizationManager({locale,languages:initialLanguages,cata
  const languageOptions=useMemo(()=>getCodeOptions('language',displayLocale),[displayLocale]);
  const countryOptions=useMemo(()=>getCodeOptions('region',displayLocale),[displayLocale]);
  const localePreview=useMemo(()=>{
-  try{return new Intl.Locale(newLanguageCode,newCountryCode?{region:newCountryCode}:undefined).toString();}catch{return '';}
+  try{const canonicalLanguage=Intl.getCanonicalLocales(newLanguageCode)[0];\n   return new Intl.Locale(canonicalLanguage,newCountryCode?{region:newCountryCode}:undefined).toString();}catch{return '';}
  },[newLanguageCode,newCountryCode]);
  const selectedLanguage=languages.find(item=>item.locale===selected);
  const german=catalogs.de||EMPTY_CATALOG,active=catalogs[selected]||german;
@@ -117,7 +117,7 @@ export function AbyssLocalizationManager({locale,languages:initialLanguages,cata
   if(!selectedLanguage){setError(t('Sprache nicht gefunden.','Language not found.'));return;}
   if(!selectedLanguage.enabled){setError(t('Diese Sprache ist deaktiviert und kann nicht gespeichert werden.','This language is disabled and cannot be saved.'));return;}
   startTransition(async()=>{
-   const result=await saveLocalizationCatalog({locale:selected,catalog:active,lockedKeys});
+   const result=await saveLocalizationCatalog({locale:selected,languageCode:selectedLanguage.languageCode,regionCode:selectedLanguage.regionCode,catalog:active,lockedKeys});
    if(result.ok)setNotice(t('Änderungen gespeichert.','Changes saved.'));
    else setError(result.error||t('Speichern fehlgeschlagen.','Could not save changes.'));
   });
