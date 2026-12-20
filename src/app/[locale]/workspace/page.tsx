@@ -20,15 +20,14 @@ const platforms:Platform[]=[
 
 export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
   const {locale}=await params;
-  const {locale}=await params;
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
   const {data: {user}} = await supabase.auth.getUser();
   if (!user) redirect('/login');
   const {data: memberships, error} = await supabase.from('workspace_memberships').select('role, workspace:workspaces(id,name,slug)').eq('user_id', user.id).limit(1);
   if (error || !memberships?.length) {
-    const params = await searchParams;
-    return <WorkspaceOnboarding error={params.error} locale={locale}/>;
+    const queryParams = await searchParams;
+    return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
   }
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
   const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
@@ -44,7 +43,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
   const linkedinCommunityConnected=linkedinAccountIds.length>0&&linkedinAccountIds.every(id=>(communityTokens||[]).some(token=>token.social_account_id===id&&(!token.token_expires_at||new Date(token.token_expires_at).getTime()>Date.now())));
   const linkedTypes=new Set(accountRows.map(account=>account.account_type));
   const enabledTypes=new Set(accountRows.filter(account=>account.is_enabled).map(account=>account.account_type));
-  const params = await searchParams;
+  const queryParams = await searchParams;
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
     <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
       <DashboardWeek language={locale==='en'?'en':'de'} items={(calendarItems||[]) as any}/>
@@ -88,7 +87,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
         </div>
         {accountsError&&<p className="mt-2 text-xs text-red-600">{locale==='en'?'Connection status could not be loaded.':'Verbindungsstatus konnte gerade nicht geladen werden.'}</p>}
       </section>
-      <SocialAccountsDialog locale={locale} accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
+      <SocialAccountsDialog locale={locale} accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(queryParams.open_social||queryParams.social_status||queryParams.social_error)} status={queryParams.social_status} error={queryParams.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
     </div>
   </div>;
 }

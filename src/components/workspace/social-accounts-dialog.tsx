@@ -184,7 +184,7 @@ export function SocialAccountsDialog({
                         <CheckCircle size={13} weight="fill"/>Verknüpft
                       </span>}
                     </div>
-                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]">{{t(detail,detail==='Videos & Kurzformate'?'Videos & short-form content':detail==='Persönliches Profil'?'Personal profile':detail)}</p>
+                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]" >{t(detail,detail==='Videos & Kurzformate'?'Videos & short-form content':detail==='Persönliches Profil'?'Personal profile':detail)}</p>
                     {connected&&<p className="mt-1 text-[9px] font-semibold text-black/50">
                       {platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabledCount} aktiv{pausedCount>0?' · '+pausedCount+' pausiert':''}
                     </p>}
