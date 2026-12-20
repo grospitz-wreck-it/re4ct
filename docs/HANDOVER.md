@@ -2784,3 +2784,11 @@
 - Weiter offen: Publisher-Formular-/Detailtexte und einzelne Statusmeldungen, vollständiger Social-Connector-Dialog einschließlich Bestätigungs- und Aktionsmeldungen, restliche Content-Studio-/AI-Wizard-Fehler- und Statusmeldungen, einzelne Brand-Kit- und Abyss-Template-Editor-Randtexte. Zusätzlich müssen beide Sprachen visuell auf Desktop und Mobile durchgetestet werden.
 - Keine Datenbankmigration und keine neuen Abhängigkeiten.
 - Nächster Schritt: READY-Status des aktuellen Commits prüfen; verbleibende Texte systematisch nachziehen und abschließend beide Locale-Routen auf Desktop/Mobile praktisch prüfen. i18n erst danach als vollständig abgeschlossen markieren.
+## 2026-12-20 – i18n-Audit: Content Studio und Buildstatus
+
+- Content Studio: zentrale Datumsfelder, Bildaktionen, Scheduling-Hinweise, Vorschau-/Rekompositionsmeldung und Papierkorb-Aktionen verwenden jetzt die aktive Locale; ein Hook-Scope-Fehler wurde korrigiert.
+- Vercel-Production-Build für Commit `37a6a80af58f29b30af7ec04dd7aaed3d9ffe6cf` erfolgreich: Compile, TypeScript, statische Seitengenerierung (53/53) und Deployment abgeschlossen; Status READY.
+- Build bestätigt nur die technische Kompilierung, keine vollständige funktionale oder visuelle DE/EN-Abnahme.
+- Noch offen: Publisher-Formular-/Detailtexte und einzelne Statusmeldungen, Social-Connector-Confirm-/Aktionsmeldungen, restliche Content-Studio-/AI-Wizard-Fehler- und Statusmeldungen, einzelne Brand-Kit-/Abyss-Template-Editor-Randtexte. Zusätzlich beide Sprachen auf Desktop und Mobile visuell prüfen.
+- Keine Datenbankmigration und keine neuen Abhängigkeiten.
+- Nächster Schritt: offene Detailtexte vervollständigen und anschließend alle Locale-Routen auf Desktop/Mobile praktisch durchtesten. i18n erst danach als vollständig abgeschlossen markieren.
