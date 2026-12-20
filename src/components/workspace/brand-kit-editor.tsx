@@ -34,7 +34,7 @@ function TextArea({label,name,defaultValue,placeholder,disabled=false}:{label:st
   return <label className={labelClass}>{label}<textarea className={textareaClass} name={name} defaultValue={defaultValue ?? ''} placeholder={placeholder} disabled={disabled}/></label>;
 }
 
-export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error}:{workspaceId:string;brand:Brand;voice:Voice|null;canEdit:boolean;saved:boolean;error?:string}) {
+export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error,locale='de'}:{workspaceId:string;brand:Brand;voice:Voice|null;canEdit:boolean;saved:boolean;error?:string;locale?:string}) {
   const [colors,setColors] = useState({
     primary_color:brand.primary_color || '#FF2E93', secondary_color:brand.secondary_color || '#FFE500',
     accent_color:brand.accent_color || '#E9167B', background_color:brand.background_color || '#F7F5F0'
