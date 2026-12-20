@@ -43,11 +43,11 @@ function FollowerChart({accounts,cutoff,locale='de'}:{accounts:Account[];cutoff:
       <svg viewBox="0 0 640 218" role="img" aria-label={locale==="en"?"Follower growth by connected channel":"Follower-Entwicklung je verbundenem Kanal"} className="h-[220px] w-full">
         {[0,1,2,3].map(i=>{const val=max*(1-i/3);return <g key={i}><line x1="42" x2="612" y1={28+i*48} y2={28+i*48} stroke="#dedbd3" strokeWidth="1" strokeDasharray="3 4"/><text x="34" y={32+i*48} textAnchor="end" fontSize="10" fill="#96928a">{number(Math.round(val),locale)}</text></g>;})}
         {series.map(s=>{const pts=s.points.length?s.points.map(p=>[x(p.snapshot_date),y(p.followers_count||0)] as [number,number]):[[42,174],[612,174]];const points=pts.map(p=>p.join(',')).join(' ');const last=pts[pts.length-1];return <g key={s.account.id}><polyline points={points} fill="none" stroke={s.meta.accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><circle cx={last[0]} cy={last[1]} r="5" fill={s.meta.accent} stroke="#fffefa" strokeWidth="2.5"/></g>;})}
-        <text x="42" y="204" fontSize="10" fill="#96928a">{date(cutoff,undefined,locale)}</text><text x="612" y="204" textAnchor="end" fontSize="10" fill="#96928a" >{t('Heute','Today')}</text>
+        <text x="42" y="204" fontSize="10" fill="#96928a">{date(cutoff,undefined,locale)}</text><text x="612" y="204" textAnchor="end" fontSize="10" fill="#96928a" >{locale==='en'?'Today':'Heute'}</text>
       </svg>
       {values.length<2&&<span className="absolute right-4 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold text-black/45 shadow-sm" >{locale==='en'?'History starts with the first measurement':'Verlauf startet mit der ersten Messung'}</span>}
     </div>
-    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{series.map(s=>{const Icon=s.meta.Icon;const last=s.points[s.points.length-1]?.followers_count||0;return <span key={s.account.id} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-black/65"><Icon size={15} weight="fill" style={{color:s.meta.accent}}/>{s.meta.label}<b className="text-black">{number(last)}</b></span>;})}</div>
+    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{series.map(s=>{const Icon=s.meta.Icon;const last=s.points[s.points.length-1]?.followers_count||0;return <span key={s.account.id} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-black/65"><Icon size={15} weight="fill" style={{color:s.meta.accent}}/>{s.meta.label}<b className="text-black">{number(last,locale)}</b></span>;})}</div>
   </div>;
 }
 function CommunityMix({accounts,locale='de'}:{accounts:Account[];locale?:string}){
