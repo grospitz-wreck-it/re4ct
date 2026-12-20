@@ -30,7 +30,7 @@ type Props = {
   hideTrigger?:boolean;
 };
 
-const errorText:Record<string,string> = {
+const errorTextDE:Record<string,string> = {
   config:'Die Verbindung ist gerade nicht verfügbar.',
   forbidden:'Dir fehlen die Rechte für diese Aktion.',
   meta_config:'Die Meta-App ist noch nicht vollständig konfiguriert.',
@@ -62,6 +62,7 @@ const platforms = [
 export function SocialAccountsDialog({
   accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false,locale='de'
 }:Props) {
+  const errorText:Record<string,string> = en?{config:'The connection is currently unavailable.',forbidden:'You do not have permission for this action.',meta_config:'The Meta app is not fully configured yet.',linkedin_config:'The LinkedIn app is not fully configured yet.',linkedin_community_config:'The separate LinkedIn Community app is not fully configured yet.',linkedin_community_denied:'LinkedIn Analytics permission was not granted.',linkedin_community_exchange:'The LinkedIn Community connection could not be completed. Check app access and redirect URL.',linkedin_community_profile:'LinkedIn did not return a profile for the Community connection.',linkedin_denied:'The LinkedIn connection was cancelled.',linkedin_exchange:'LinkedIn could not complete the connection. Check client settings and redirect URL.',linkedin_profile:'LinkedIn did not return a profile.',oauth_state:'The security check failed. Please reconnect.',oauth_state_store:'The secure connection could not be started. Please try again.',meta_permissions:'Meta did not grant all required publishing permissions. Please review permissions.',no_pages:'Meta did not find any manageable Facebook Pages.',meta_exchange:'Meta could not complete the connection. Check app mode and permissions.',save:'The change could not be saved.',disconnect:'The account could not be disconnected.',not_found:'The account was not found.'}:errorTextDE;
   const [open,setOpen]=useState(initialOpen);
   const [portalReady,setPortalReady]=useState(false);
   const router=useRouter();
@@ -122,11 +123,11 @@ export function SocialAccountsDialog({
                 <div className="min-w-0">
                   <p className="mb-1 text-[9px] font-black uppercase tracking-[.22em] text-[#ffe500] sm:text-[10px]">re4ct · channel control</p>
                   <h2 id="social-dialog-title" className="text-[23px] font-black leading-none tracking-[-.045em] sm:text-[30px]">Social Connector<span className="text-[#ff2e93]">.</span></h2>
-                  <p className="mt-2 text-[11px] font-medium text-white/60 sm:text-sm">Alle Kanäle. Ein gemeinsamer Workflow.</p>
+                  <p className="mt-2 text-[11px] font-medium text-white/60 sm:text-sm">{t("Alle Kanäle. Ein gemeinsamer Workflow.","All channels. One shared workflow.")}</p>
                 </div>
               </div>
               <button
-                type="button" onClick={close} aria-label="Schließen"
+                type="button" onClick={close} aria-label={t("Schließen","Close")}
                 className="grid size-10 shrink-0 place-items-center rounded-full border border-white/15 bg-white/10 text-white/75 transition hover:rotate-90 hover:bg-[#f00078] hover:text-white"
               ><X size={19} weight="bold"/></button>
             </div>
@@ -147,16 +148,16 @@ export function SocialAccountsDialog({
             {(status==='connected'||status==='linkedin_connected'||status==='linkedin_community_connected'||status==='saved'||status==='disconnected')&&
               <div role="status" className="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-[#e9fff5] px-4 py-3 text-[11px] font-bold text-emerald-900">
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-emerald-600"><CheckCircle size={19} weight="fill"/></span>
-                {status==='connected'?'Meta-Konten erfolgreich verbunden.':status==='linkedin_connected'?'LinkedIn-Profil erfolgreich verbunden.':status==='linkedin_community_connected'?'LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.':status==='saved'?'Änderung gespeichert.':'Konto getrennt.'}
+                {status==='connected'?t('Meta-Konten erfolgreich verbunden.','Meta accounts connected successfully.'):status==='linkedin_connected'?t('LinkedIn-Profil erfolgreich verbunden.','LinkedIn profile connected successfully.'):status==='linkedin_community_connected'?t('LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.','LinkedIn Analytics connected successfully to the Social Connector.'):status==='saved'?t('Änderung gespeichert.','Changes saved.'):t('Konto getrennt.','Account disconnected.')}
               </div>}
             {status==='connected_comment_permissions_missing'&&<div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-900"><ClockCountdown size={19} className="mt-0.5 shrink-0"/>Meta hat die Verbindung erneuert, aber nicht alle Instagram-Kommentarrechte zurückgegeben. Prüfe im Meta Developer Dashboard den Advanced Access für instagram_manage_comments und verbinde die Konten danach erneut.</div>}
-            {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||'Die Verbindung ist fehlgeschlagen.'}</div>}
+            {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||t('Die Verbindung ist fehlgeschlagen.','The connection failed.')}</div>}
             {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
 
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">Deine Verbindungen</p>
-                <h3 className="mt-1 text-[21px] font-black tracking-[-.04em] sm:text-2xl">Plattformen verwalten</h3>
+                <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">{t("Deine Verbindungen","Your connections")}</p>
+                <h3 className="mt-1 text-[21px] font-black tracking-[-.04em] sm:text-2xl">{t("Plattformen verwalten","Manage platforms")}</h3>
               </div>
               <span className="rounded-full bg-[#ffe500] px-3 py-1.5 text-[9px] font-black uppercase tracking-[.08em] text-black">Connect your world</span>
             </div>
@@ -183,7 +184,7 @@ export function SocialAccountsDialog({
                         <CheckCircle size={13} weight="fill"/>Verknüpft
                       </span>}
                     </div>
-                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]">{detail}</p>
+                    <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]">{{t(detail,detail==='Videos & Kurzformate'?'Videos & short-form content':detail==='Persönliches Profil'?'Personal profile':detail)}</p>
                     {connected&&<p className="mt-1 text-[9px] font-semibold text-black/50">
                       {platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabledCount} aktiv{pausedCount>0?' · '+pausedCount+' pausiert':''}
                     </p>}
@@ -238,10 +239,10 @@ export function SocialAccountsDialog({
             <div className="mt-8">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">Deine Accounts</p>
-                  <h3 className="mt-1 text-lg font-black tracking-[-.035em]">Verbundene Konten</h3>
+                  <p className="text-[9px] font-black uppercase tracking-[.2em] text-[#e9167b]">{t("Deine Accounts","Your accounts")}</p>
+                  <h3 className="mt-1 text-lg font-black tracking-[-.035em]">{t("Verbundene Konten","Connected accounts")}</h3>
                 </div>
-                <span className="text-[9px] font-bold text-black/35">Aktivieren · Pausieren · Trennen</span>
+                <span className="text-[9px] font-bold text-black/35">{t("Aktivieren · Pausieren · Trennen","Enable · Pause · Disconnect")}</span>
               </div>
 
               {accounts.length>0
@@ -284,8 +285,8 @@ export function SocialAccountsDialog({
                 :<div className="relative overflow-hidden rounded-[22px] border border-dashed border-black/15 bg-[#f8f6f0] px-5 py-8 text-center">
                   <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-32 rounded-full bg-[#ffe500]/70"/>
                   <div className="relative mx-auto grid size-12 place-items-center rounded-2xl bg-[#171717] text-[#ffe500]"><PlugsConnected size={23} weight="fill"/></div>
-                  <p className="relative mt-3 text-[12px] font-black">Noch keine Konten verbunden</p>
-                  <p className="relative mx-auto mt-1 max-w-sm text-[10px] leading-5 text-black/45">Verbinde Meta oder LinkedIn, um deine verfügbaren Social-Media-Konten zu übernehmen.</p>
+                  <p className="relative mt-3 text-[12px] font-black">{t("Noch keine Konten verbunden","No accounts connected yet")}</p>
+                  <p className="relative mx-auto mt-1 max-w-sm text-[10px] leading-5 text-black/45">{t("Verbinde Meta oder LinkedIn, um deine verfügbaren Social-Media-Konten zu übernehmen.","Connect Meta or LinkedIn to import your available social media accounts.")}</p>
                 </div>}
             </div>
 
