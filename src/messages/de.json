@@ -283,4 +283,22 @@
     "mobileRegister": "Ein klarer Flow für alles, was du auf Social Media bewegst.",
     "mobileLogin": "Dein Content Studio wartet auf dich."
   }
+  ,"workspaceOverview": {
+    "performanceEyebrow": "QUICK INSIGHT",
+    "performanceTitle": "Performance",
+    "followers": "Follower",
+    "latestSnapshot": "Letzter verfügbarer Stand",
+    "published": "Veröffentlicht",
+    "postsInWorkspace": "Beiträge im Workspace",
+    "connectedAccounts": "verbundene Konten",
+    "details": "Details",
+    "commentsEyebrow": "COMMUNITY",
+    "commentsTitle": "Kommentare",
+    "unread": "Ungelesen",
+    "open": "Offen",
+    "inboxOverview": "Inbox-Überblick",
+    "openInbox": "Inbox öffnen",
+    "openPerformance": "Performance öffnen",
+    "openComments": "Kommentare öffnen"
+  }
 }
