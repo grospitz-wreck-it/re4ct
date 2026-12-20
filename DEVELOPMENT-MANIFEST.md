@@ -1157,3 +1157,17 @@ Jeder zentrale Screen wird vor Abschluss visuell geprüft – Desktop und Mobile
 - Templates bleiben markenneutral: Farb- und Schriftrollen referenzieren das aktuell ausgewählte Brand Kit zur Laufzeit. Kein Duplizieren von Template-Einzelversionen pro Kunde.
 - Abyss-Preview kann einen temporären Foto-Test und eine dynamische Brand-Auswahl nutzen; diese Preview-Daten gehören nicht automatisch in die produktiven Kundendaten.
 - Zielarchitektur: veröffentlichte und zugewiesene DB-Templates werden vom Wizard/Studio geladen und anhand derselben Feld-IDs mit KI-Ausgaben befüllt. Der aktuelle Stand hat die Feld-ID-Grundlage geschaffen; dynamische DB-Template-Auswahl im Wizard ist noch offen.
+
+
+---
+
+## Amendment 20.12.2026 – Standardisierte Länder-, Sprach- und Locale-Codes
+
+- Länder-/Regionsauswahl verwendet ISO 3166-1 alpha-2 (z. B. `DE`, `US`, `FR`).
+- Sprachkennungen verwenden ISO 639-1 alpha-2 (z. B. `de`, `en`, `fr`). Das ist bewusst die zweistellige MVP-Basis; eine spätere Erweiterung auf ISO 639-2/3 muss als eigener Kompatibilitätsschritt erfolgen.
+- Das kombinierte Locale folgt BCP 47 (z. B. `de-DE`, `en-US`, `fr-FR`). Sprache und Region bleiben getrennte Felder; die Region ist optional.
+- Die Länderwahl darf eine naheliegende Sprache vorschlagen (z. B. `DE` → `de`), aber nicht erzwingen. Mehrsprachige Länder müssen eine freie Sprachwahl erlauben.
+- Länder- und Sprachnamen werden anhand ihrer standardisierten Codes mit `Intl.DisplayNames` in der aktiven UI-Sprache angezeigt. Sie sind keine frei editierbaren Stammdaten und werden nicht als Locale-Schlüssel gespeichert.
+- Persistiert werden Sprachcode, optionaler Regionscode und das kanonische BCP-47-Locale. Legacy-Felder für Klartextnamen bleiben bis zu einer separaten Bereinigung nullable und werden nicht mehr beschrieben.
+- Suchfelder müssen sowohl den Code als auch den lokalisierten Namen finden können. Beispiel: Eingabe `DE` zeigt Deutschland; die Sprache wird zunächst auf Deutsch gesetzt und bleibt änderbar.
+- Keine zusätzliche Länder-/Sprachbibliothek nur für Anzeigenamen einführen; `Intl.DisplayNames` und die standardisierten Code-Sets sind der bevorzugte Weg.

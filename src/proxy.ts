@@ -11,7 +11,7 @@ export default async function proxy(request:NextRequest){
  const segments=pathname.split('/').filter(Boolean);
  const first=segments[0]||'';
  const isManagedLocale=localePattern.test(first)&&!routing.locales.includes(first as (typeof routing.locales)[number]);
- let response=isManagedLocale?NextResponse.next():handleI18nRouting(request);
+ const response=isManagedLocale?NextResponse.next():handleI18nRouting(request);
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
  const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  if(!url||!key)return response;

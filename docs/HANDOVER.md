@@ -2816,3 +2816,41 @@
 - Build-Feedback: Der erste Buildversuch meldete einen Parserfehler in `publisher-portal.tsx`; die betroffene Datei wurde sauber korrigiert und derselbe Commit aktualisiert.
 - Finaler Produktions-Build für Commit `456e0c3c6400cda21618877d71ef6b1f8a999fe0`: **READY**. Turbopack-Kompilierung erfolgreich, TypeScript erfolgreich, alle 53 statischen Seiten generiert. Vercel-Deployment: `dpl_AKeGdLcKMFjdUuLXAXgSwP29QeoV`.
 - Offener QA-Punkt: keine visuelle manuelle Browserprüfung sämtlicher DE-/EN-Seiten in Desktop- und Mobile-Ansicht durchgeführt. Die Übersetzungslücken wurden anhand der Quelltexte geprüft; dynamische Fremdplattform-/API-Fehlermeldungen können weiterhin von externen APIs geliefert werden.
+
+
+## 2026-12-20 – Abyss Localization Management: ISO-Codes, atomisches Speichern und Preview
+
+### Umsetzung
+- Abyss Localization Manager um durchsuchbare Länder- und Sprachauswahl erweitert.
+- Länder-/Regionscodes: ISO 3166-1 alpha-2; Sprachcodes: ISO 639-1 alpha-2; erzeugtes Locale: kanonisches BCP-47 (z. B. `DE` → Deutschland, Vorschlag Deutsch, Locale `de-DE`).
+- Sprache und Region sind getrennte Werte. Die Länderwahl schlägt eine Sprache nur vor; bei mehrsprachigen Ländern bleibt die Auswahl änderbar.
+- Anzeigenamen werden mit `Intl.DisplayNames` in der aktiven UI-Sprache erzeugt. Neue Datensätze speichern Codes und Locale, keine frei eingegebenen Namen. Die alten Spalten `label` und `native_name` sind nullable und werden nicht mehr beschrieben.
+- Speichern von Sprachkatalog und globalen Sperrschlüsseln erfolgt atomar über `save_platform_localization` (SECURITY INVOKER, nur service_role).
+- Runtime-Lokalisierung lädt Katalog, deutschen Basiskatalog und Sperrschlüssel mit einem RPC-Aufruf (`get_platform_localization_bundle`) statt drei separaten Datenbankabfragen.
+- Wenn der Editor seine Daten nicht vollständig laden kann, sind Speichern und KI-Erstellung gesperrt. Deaktivierte Sprachen sind schreibgeschützt.
+- Keine neue npm-Abhängigkeit.
+
+### Datenbank
+- Migration `20261220090749_localization_standard_codes_and_atomic_rpc` auf dem einzigen Supabase-Projekt `jdtiwgwnxoslrmzewwwn` angewendet.
+- Vor der Migration waren beide Localization-Tabellen leer; nach der Migration sind sie weiterhin leer. Es wurden keine vorhandenen Inhalte verändert.
+- Beide RPCs sind als SECURITY INVOKER angelegt. Ausführung ist ausschließlich für `service_role` freigegeben; `anon` und `authenticated` haben keine EXECUTE-Berechtigung.
+- RPC-Leseaufruf als service_role erfolgreich. Schreibtest innerhalb einer Transaktion erfolgreich ausgeführt und zurückgerollt; keine Testdaten verblieben.
+
+### Build und Qualitätssicherung
+- Vercel Preview für den Code-Stand `33098f450c08fd11199380dd776c9deb07977485`: **READY**. Preview-URL: `https://re4ct-git-preview-localizati-daef72-grospitz-wreck-its-projects.vercel.app`.
+- Direkt zu prüfende Route: `/abyss/localizations` (Deutsch, Standard-Locale ohne Präfix); Englisch unter `/en/abyss/localizations`.
+- GitHub CI: `npm install` erfolgreich, `npm run typecheck` erfolgreich. `npm run lint` scheitert weiterhin an 110 Fehlern und 31 Warnungen in anderen, bereits bestehenden Projektdateien. In den geänderten Localization-Dateien wurden im letzten Lauf keine ESLint-Diagnosen ausgegeben. Der CI-Build-Schritt wurde wegen des vorgeschalteten Lint-Fehlers übersprungen; der Vercel-Preview-Build war READY.
+- Cloudflare-PR-Build des Workers `re4ct` ist fehlgeschlagen: Wrangler 4.176.0 meldet, dass die Wrangler-Konfiguration einen `previews`-Block benötigt. Im Repository existiert derzeit keine Wrangler-Konfigurationsdatei; die branchbezogene Worker-Build-Konfiguration verwendet `npx wrangler preview` und meldet `previews_enabled: false`. Es wurde kein Cloudflare-Worker-Preview deployt und keine Wrangler-Konfiguration blind ergänzt. Das ist getrennt vom erfolgreichen Vercel-App-Preview.
+- Eine manuelle visuelle Browserprüfung konnte aus dieser Umgebung nicht durchgeführt werden. Picker, mobile Darstellung, Locale-Routing, KI-Erstellung und Speichern müssen noch praktisch abgenommen werden.
+
+### Betriebs- und Freigabehinweis
+- Vercel Preview verwendet laut bestehender Projektkonfiguration dieselben Supabase-Umgebungsvariablen wie Production. Es ist **keine isolierte Datenbankumgebung**. Die Preview bitte zunächst nur visuell prüfen; Speichern oder KI-Erstellung würde produktive Daten bzw. API-Kontingent verändern.
+- Supabase-Schemaänderung ist bereits auf der einzigen produktiven Supabase-Instanz vorhanden. Die App-Änderungen sind **nicht** nach `main` gemergt; es wurde kein Production-App-Deployment ausgelöst.
+- PR #15: `preview/localization-standard-codes` → `main`. Noch offen, nicht gemergt. Die Zwischenänderungen werden vor einem späteren Merge zu einem Commit zusammengefasst.
+
+### Nächste Schritte
+1. Preview visuell auf Desktop und Mobile prüfen: `DE`-Suche, Deutschland-Anzeige, Sprachvorschlag Deutsch, manuelle Sprachänderung, Locale-Vorschau.
+2. Dynamische Locale-Routen und disabled-locale-Verhalten prüfen.
+3. Schreibende Tests nur nach bewusster Freigabe durchführen, da Preview und Production dieselbe Supabase-Instanz verwenden.
+4. Vor Merge CI-Lint-Baseline als eigenes Projektproblem behandeln; keine 110 fremden Lint-Fehler im Localization-PR nebenbei umschreiben.
+5. Nach ausdrücklicher Freigabe PR #15 squash-merge; anschließend Production-Deployment und Runtime-Verifikation separat prüfen.
