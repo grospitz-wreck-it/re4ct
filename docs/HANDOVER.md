@@ -1,3 +1,11 @@
+## 2026-12-20 – Lint-Baseline: AI-Layout-Adapt API typisiert
+
+- Das erste zusammenhängende Lint-Paket betrifft ausschließlich `src/app/api/ai/adapt-layout/route.ts`.
+- Entfernt wurden die untypisierten `any`-Grenzen für den Request-Body, Design-Layer, Medienobjekte, Gruppenlayouts und die KI-Antwort. Eingehende JSON-/Provider-Daten werden als `unknown` behandelt und vor Nutzung validiert.
+- Die bisherige Workspace-/Rollenprüfung, Rate-Limits, Draft-/Asset-/Brand-Zuordnung, KI-Prompt, Safe-Area-Begrenzung, Gruppen-Geometrie, Provider-Fehlerbehandlung und API-Antwort bleiben erhalten.
+- Keine Migration, Dependency, Umgebungsvariable oder globale ESLint-Ausnahme.
+- Validierung nach Commit: GitHub Actions Lint, TypeScript und Build prüfen; Preview-Funktionstest noch offen. Keine produktiven Daten wurden für diesen Paketwechsel verändert.
+
 ## 2026-12-20 – Abyss Localizations (Implementierung / Buildprüfung ausstehend)
 
 - Neuer Bereich /abyss/localizations direkt neben Templates im Abyss-Control-Room; zentrierte, responsive Listenansicht mit Suche und Gruppierung nach Message-Namespace (u. a. Menü, Landingpage, Studio, Planner).
