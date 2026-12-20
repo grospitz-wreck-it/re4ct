@@ -2754,3 +2754,13 @@
 - Landingpage-Links verwenden jetzt next-intl-Navigation; Login/Register-Text und Brand-Erstellung wurden nachgezogen.
 - Noch offen: vollständiger Content-Studio-/AI-Wizard-Audit, Performance-Detailtexte, Brand-Kit-Editor, Publisher-Detailtexte, Admin-Template-Editor sowie alle übrigen Randfälle.
 - Build und Browser-QA stehen noch aus; die folgenden Schritte müssen zunächst den Rest-Audit und anschließend einen gemeinsamen Production-Build umfassen.
+
+## 2026-12-20 – i18n-Audit Deutsch/Englisch: erste Nachbesserungsrunde
+
+- Geprüft wurden alle App-Routen unter `src/app/[locale]`, die Locale-Konfiguration sowie die zentralen Marketing-, Auth- und Workspace-Komponenten.
+- Nachgezogen: Login/Register, Landingpage-Navigation und zentrale Marketingabschnitte, Workspace-Shell und Mobile-Navigation, Account-Menü, Workspace-Onboarding, Brandbook-/Markenerstellung, Planner-Kerntexte und Datumsdarstellung, Performance-Dashboard-Überschriften sowie Publisher-Hub-Kernüberschriften/Datumsdarstellung.
+- Bereits zweisprachige Bereiche identifiziert: Comments Inbox, Team Manager, Invitation Onboarding und Abyss Admin. Die Datenschutzseite und die Kerntexte der Landingpage nutzen die bestehenden next-intl-Nachrichten.
+- Locale wird über die betroffenen Routen an Planner, Performance, Brand Kit, Publisher und Social Connector weitergereicht. Noch nicht vollständig übersetzt sind insbesondere Detailtexte im Social Connector, Brand-Kit-Editor, Publisher-Formulare/Statusmeldungen, Performance-Unterbereiche, Content Studio/Canvas Effects/AI Wizard sowie der Abyss Template Editor. Auch einige statische Status-/Fehlermeldungen und Datumsformate in diesen Modulen benötigen noch eine vollständige Prüfung.
+- Keine Datenbankmigration, keine neuen Abhängigkeiten und keine Änderungen an Geschäftslogik oder Auth-Flows beabsichtigt.
+- Build/Test: Vercel-Production-Build für den aktuellen Stand `66aea47949ccfd5e481aa3e5e33caa9bdebf3f18` läuft; noch kein READY-Ergebnis. Kein lokaler Typecheck/Lint/Browser-QA ausgeführt.
+- Nächster Schritt: Buildstatus prüfen; bei READY die verbliebenen Module systematisch vervollständigen und anschließend DE/EN-Routen auf Desktop und Mobile praktisch testen. Nicht als vollständig abgeschlossen markieren, bevor diese Prüfung erfolgt ist.
