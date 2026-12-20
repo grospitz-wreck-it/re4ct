@@ -2941,3 +2941,5 @@
 - Veröffentlichungslogik, Rate Limits, Asset-/Workspace-Prüfungen, Moderation und Provider-Fehlerverhalten bleiben unverändert.
 - Keine Migrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
 - Qualitätssicherung: GitHub Actions (TypeScript/Lint/Build) und Vercel Preview nach Commit prüfen; Meta-/Cloudflare-Integrationen benötigen weiterhin kontrollierte Live-QA.
+
+- Nachprüfung Vercel Build (Commit `0fd3930`): Next.js kompilierte erfolgreich; TypeScript meldete vier Zugriffe auf optionale Provider-Felder in der AI-Image-Route. Die Provider-Response-Auswertung wurde daraufhin zusätzlich über Record-Guards abgesichert; erneuter CI-/Preview-Lauf folgt.
