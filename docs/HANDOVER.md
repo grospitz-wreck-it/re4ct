@@ -2776,3 +2776,11 @@
 - Weiter offen: vollständiger Sprach-Audit aller Content-Studio-Meldungen/Fehlerzustände, Publisher-Detailtexte, einzelne Social-Connector-Bestätigungen/Confirm-Dialoge, sämtliche Randtexte im Abyss Template Editor sowie ein abschließender Scan aller Seiten auf verbliebene hardcodierte Strings. Performance-/Brand-Kit-Unterbereiche benötigen ebenfalls eine visuelle DE/EN-Prüfung.
 - Build/Test: Vercel-Production-Build für `9794bad12f3f5032a2918880377f9bdcc475e603` läuft; noch kein READY-Ergebnis. Kein lokaler Typecheck/Lint/Browser-QA ausgeführt.
 - Nächster Schritt: Buildstatus prüfen; bei READY TypeScript-/Buildfehler beheben und danach die offenen Detailtexte sowie alle DE/EN-Routen auf Desktop und Mobile durchtesten. Bis dahin i18n nicht als vollständig abgeschlossen markieren.
+## 2026-12-20 – i18n-Audit: Buildkorrekturen und Studio-Nachbesserung
+
+- Die ersten i18n-Änderungen wurden durch Vercel-Logs geprüft. Dabei gefundene JSX-/Scope-Fehler in Landingpage, Brandbook, Social Connector, Workspace-/Planner-Routen und Performance-Chart wurden korrigiert.
+- Production-Build für Commit `1d22c622fbe3042490536a71e34d916b24a4a2ba` lief erfolgreich durch: Next.js-Compile erfolgreich, TypeScript erfolgreich, alle 53 statischen Seiten generiert, Deployment READY.
+- Anschließend wurden weitere Content-Studio-Beschriftungen und Datumsausgaben lokalisiert; der aktuelle Stand ist `2e55bc83be90e1e6957ba261be9f4656eb1d24ba`. Für diesen neueren Stand ist der Vercel-Build noch zu prüfen.
+- Weiter offen: Publisher-Formular-/Detailtexte und einzelne Statusmeldungen, vollständiger Social-Connector-Dialog einschließlich Bestätigungs- und Aktionsmeldungen, restliche Content-Studio-/AI-Wizard-Fehler- und Statusmeldungen, einzelne Brand-Kit- und Abyss-Template-Editor-Randtexte. Zusätzlich müssen beide Sprachen visuell auf Desktop und Mobile durchgetestet werden.
+- Keine Datenbankmigration und keine neuen Abhängigkeiten.
+- Nächster Schritt: READY-Status des aktuellen Commits prüfen; verbleibende Texte systematisch nachziehen und abschließend beide Locale-Routen auf Desktop/Mobile praktisch prüfen. i18n erst danach als vollständig abgeschlossen markieren.
