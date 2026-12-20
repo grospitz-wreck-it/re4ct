@@ -20,7 +20,7 @@ function isCanvasElement(value:unknown):value is CanvasElement{
 function isCanvasLayer(value:unknown):value is CanvasLayer{
  if(!isRecord(value)||typeof value.id!=='string'||!['text','cta','sticker','image','pixelate'].includes(String(value.type))||
   typeof value.text!=='string'||value.text.length>120)return false;
- if(value.type==='image'&&(typeof value.imageUrl!=='string'||!/^https:\\/\\//i.test(value.imageUrl)))return false;
+ if(value.type==='image'&&(typeof value.imageUrl!=='string'||!/^https:\/\//i.test(value.imageUrl)))return false;
  if(typeof value.color!=='string'||!/^#[0-9a-f]{6}$/i.test(value.color))return false;
  if(typeof value.background!=='string'||(value.type==='text'?value.background!=='transparent'&&!/^#[0-9a-f]{6}$/i.test(value.background):!/^#[0-9a-f]{6}$/i.test(value.background)))return false;
  if(![value.x,value.y,value.width,value.height,value.rotation,value.zIndex,value.fontSize].every(isFiniteNumber))return false;

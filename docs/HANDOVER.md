@@ -1,3 +1,10 @@
+## 2026-12-20 – Korrektur Parserfehler im KI-Draft-Validator
+
+- Vercel Preview und GitHub TypeScript meldeten denselben Syntaxfehler in `src/app/api/ai/draft/route.ts`: Der HTTPS-RegEx für `imageUrl` enthielt doppelt escapte Slashes und wurde von TypeScript/Turbopack nicht geparst.
+- Korrektur: RegEx auf `/^https:\/\//i` normalisiert. Validierungsabsicht bleibt unverändert (nur HTTPS-URLs für Image-Layer).
+- Der vorherige CI-Lauf brach bereits bei `npm run typecheck` ab; Lint und Build wurden deshalb übersprungen. Neuer CI-/Preview-Lauf nach diesem Commit erforderlich.
+- Keine fachliche Änderung an Draft-/Canvas-Validierung, keine Migration oder Dependency.
+
 ## 2026-12-20 – Lint-Paket: Studio-Speichern und KI-Entwürfe typisiert
 
 - Zusammenhängende Datenübergänge in `src/app/[locale]/workspace/studio/actions.ts` und `src/app/api/ai/draft/route.ts` gehärtet.
