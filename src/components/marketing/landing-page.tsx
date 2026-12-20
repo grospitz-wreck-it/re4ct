@@ -2,7 +2,7 @@ import {Link} from '@/i18n/navigation';
 import Image from 'next/image';
 import {useTranslations,useLocale} from 'next-intl';
 import {ArrowRight, ArrowUpRight, Check, InstagramLogo, LinkedinLogo, Play, Sparkle, YoutubeLogo} from '@phosphor-icons/react/dist/ssr';
-import {Button} from '@/components/ui/button';
+import {LandingAuthTrigger} from '@/components/marketing/landing-auth-provider';
 import {LocaleSwitcher} from '@/components/locale-switcher';
 
 export function LandingPage() {
@@ -23,8 +23,8 @@ export function LandingPage() {
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex"><Link href="/login">{t('nav.login')}</Link></Button>
-          <Button asChild size="sm" className="h-10 px-4"><Link href="/register">{t('nav.start')} <ArrowUpRight size={16} weight="bold" /></Link></Button>
+          <LandingAuthTrigger mode="login" variant="ghost" size="sm" className="hidden sm:inline-flex">{t('nav.login')}</LandingAuthTrigger>
+          <LandingAuthTrigger mode="register" size="sm" className="h-10 px-4">{t('nav.start')} <ArrowUpRight size={16} weight="bold" /></LandingAuthTrigger>
         </div>
       </header>
 
@@ -39,7 +39,7 @@ export function LandingPage() {
           <h1 className="max-w-[740px] whitespace-pre-line text-[clamp(3.5rem,7.2vw,7.3rem)] font-black leading-[.88] tracking-[-.085em]">{t('home.headline').split('\n').map((line, i) => <span key={line} className="block">{i === 1 ? <span className="relative inline-block">{line}<span className="absolute -bottom-1 left-0 -z-10 h-[.22em] w-full -rotate-1 bg-[#ffe500]"/></span> : line}</span>)}</h1>
           <p className="mt-8 max-w-[510px] text-[16px] leading-7 text-[#66615d] sm:text-[18px] sm:leading-8">{t('home.sub')}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button asChild size="lg" className="group h-[56px] justify-between gap-8 rounded-full px-6"><Link href="/register">{t('home.cta')} <span className="grid size-8 place-items-center rounded-full bg-white/20 transition group-hover:translate-x-1"><ArrowRight size={18} weight="bold"/></span></Link></Button>
+            <LandingAuthTrigger mode="register" size="lg" className="group h-[56px] justify-between gap-8 rounded-full px-6">{t('home.cta')} <span className="grid size-8 place-items-center rounded-full bg-white/20 transition group-hover:translate-x-1"><ArrowRight size={18} weight="bold"/></span></LandingAuthTrigger>
             <a href="#workflow" className="inline-flex h-12 items-center gap-2 px-2 text-sm font-bold text-black/55 transition hover:text-black"><span className="grid size-8 place-items-center rounded-full border border-black/15"><Play size={12} weight="fill"/></span>{t('home.secondary')}</a>
           </div>
           <div className="mt-10 flex items-center gap-3 text-[11px] font-semibold text-black/40"><span className="flex -space-x-2"><span className="grid size-7 place-items-center rounded-full border-2 border-[#f7f5f0] bg-[#ffe500] text-[9px] font-black">AI</span><span className="grid size-7 place-items-center rounded-full border-2 border-[#f7f5f0] bg-[#ff2e93] text-[9px] font-black text-white">✳</span><span className="grid size-7 place-items-center rounded-full border-2 border-[#f7f5f0] bg-[#242424] text-[9px] font-black text-white">↗</span></span>{t('home.note')}</div>
