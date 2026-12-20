@@ -64,7 +64,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
             const linked=Boolean(accountType&&linkedTypes.has(accountType));
             const active=Boolean(accountType&&enabledTypes.has(accountType));
             const paused=linked&&!active;
-            const stateLabel=active?'verbunden':paused?'verbunden, pausiert':'nicht verbunden oder noch nicht verfügbar';
+            const stateLabel=locale==='en'?(active?'connected':paused?'connected, paused':'not connected or not yet available'):(active?'verbunden':paused?'verbunden, pausiert':'nicht verbunden oder noch nicht verfügbar');
             return <div
               key={key}
               aria-label={label+' '+stateLabel}

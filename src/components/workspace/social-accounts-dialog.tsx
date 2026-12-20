@@ -151,7 +151,7 @@ export function SocialAccountsDialog({
                 <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-white text-emerald-600"><CheckCircle size={19} weight="fill"/></span>
                 {status==='connected'?t('Meta-Konten erfolgreich verbunden.','Meta accounts connected successfully.'):status==='linkedin_connected'?t('LinkedIn-Profil erfolgreich verbunden.','LinkedIn profile connected successfully.'):status==='linkedin_community_connected'?t('LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.','LinkedIn Analytics connected successfully to the Social Connector.'):status==='saved'?t('Änderung gespeichert.','Changes saved.'):t('Konto getrennt.','Account disconnected.')}
               </div>}
-            {status==='connected_comment_permissions_missing'&&<div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-900"><ClockCountdown size={19} className="mt-0.5 shrink-0"/>Meta hat die Verbindung erneuert, aber nicht alle Instagram-Kommentarrechte zurückgegeben. Prüfe im Meta Developer Dashboard den Advanced Access für instagram_manage_comments und verbinde die Konten danach erneut.</div>}
+            {status==='connected_comment_permissions_missing'&&<div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-900"><ClockCountdown size={19} className="mt-0.5 shrink-0"/>{t('Meta hat die Verbindung erneuert, aber nicht alle Instagram-Kommentarrechte zurückgegeben. Prüfe im Meta Developer Dashboard den Advanced Access für instagram_manage_comments und verbinde die Konten danach erneut.','Meta refreshed the connection but did not return all Instagram comment permissions. Check Advanced Access for instagram_manage_comments in the Meta Developer Dashboard, then reconnect your accounts.')}</div>}
             {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||t('Die Verbindung ist fehlgeschlagen.','The connection failed.')}</div>}
             {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
 
@@ -182,7 +182,7 @@ export function SocialAccountsDialog({
                     <div className="flex flex-wrap items-center gap-2">
                       <h4 className="text-[13px] font-black tracking-[-.02em] sm:text-sm">{label}</h4>
                       {connected&&<span className="inline-flex items-center gap-1 text-[9px] font-bold text-[#087a4b]">
-                        <CheckCircle size={13} weight="fill"/>Verknüpft
+                        <CheckCircle size={13} weight="fill"/>{t('Verknüpft','Connected')}
                       </span>}
                     </div>
                     <p className="mt-0.5 text-[10px] font-medium text-black/45 sm:text-[11px]" >{t(detail,detail==='Videos & Kurzformate'?'Videos & short-form content':detail==='Persönliches Profil'?'Personal profile':detail)}</p>
@@ -196,7 +196,7 @@ export function SocialAccountsDialog({
                         <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
                           <ClockCountdown size={14} weight="bold"/>Berechtigungen erneuern
                         </a>
-                        <form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?'))event.preventDefault();}}>
+                        <form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm(t('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?','Really disconnect the Meta connection and all associated Facebook and Instagram accounts in this workspace?')))event.preventDefault();}}>
                           <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
                             <LinkBreak size={14} weight="bold"/>Entkoppeln
                           </button>
@@ -220,15 +220,15 @@ export function SocialAccountsDialog({
                           </form>
                         </div>
                         :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078]/10 px-3 text-[10px] font-black text-[#d9006c]">
-                          <CheckCircle size={15} weight="fill"/>Verknüpft
+                          <CheckCircle size={15} weight="fill"/>{t('Verknüpft','Connected')}
                         </span>
                     :available&&canManage
                       ?<a href={connectHref} className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
-                        <LinkSimple size={15} weight="bold"/>Verknüpfen
+                        <LinkSimple size={15} weight="bold"/>{t('Verknüpfen','Connect')}
                       </a>
                       :!available
                         ?<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-3 text-[10px] font-black text-white">
-                          <ClockCountdown size={15} weight="bold"/>Demnächst
+                          <ClockCountdown size={15} weight="bold"/>{t('Demnächst','Coming soon')}
                         </span>
                         :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-black/[.06] px-3 text-[10px] font-bold text-black/40">
                           <XCircle size={15}/>Keine Rechte
@@ -293,7 +293,7 @@ export function SocialAccountsDialog({
 
             <div className="mt-6 flex items-start gap-2 rounded-2xl bg-[#f5f3ed] px-3.5 py-3 text-[9px] leading-5 text-black/45">
               <PlugsConnected size={15} weight="fill" className="mt-0.5 shrink-0 text-[#e9167b]"/>
-              Weitere Plattformen folgen. Verfügbare Veröffentlichungsziele hängen von den jeweiligen API-Berechtigungen ab.
+              {t('Weitere Plattformen folgen. Verfügbare Veröffentlichungsziele hängen von den jeweiligen API-Berechtigungen ab.','More platforms are coming. Available publishing destinations depend on each platform’s API permissions.')}
             </div>
           </div>
         </section>

@@ -2792,3 +2792,14 @@
 - Noch offen: Publisher-Formular-/Detailtexte und einzelne Statusmeldungen, Social-Connector-Confirm-/Aktionsmeldungen, restliche Content-Studio-/AI-Wizard-Fehler- und Statusmeldungen, einzelne Brand-Kit-/Abyss-Template-Editor-Randtexte. Zusätzlich beide Sprachen auf Desktop und Mobile visuell prüfen.
 - Keine Datenbankmigration und keine neuen Abhängigkeiten.
 - Nächster Schritt: offene Detailtexte vervollständigen und anschließend alle Locale-Routen auf Desktop/Mobile praktisch durchtesten. i18n erst danach als vollständig abgeschlossen markieren.
+
+## i18n-Audit – gebündelte Nachbesserung (20.12.2026)
+- DE/EN-Routen und Komponenten systematisch gescannt; die beiden Message-Kataloge `src/messages/de.json` und `src/messages/en.json` besitzen identische Schlüssel (236/236).
+- Nachgezogen: Publisher Hub (einschließlich inhaltlich gleichwertiger englischer Crawl-Freigabe und sprachabhängig dokumentiertem Consent-Text), Social Connector, Brand Kit, Performance-Ansicht, AI Wizard-Fehlertexte, Template Studio-Bedienelemente, Wochen-Dashboard und Bild-Komposer.
+- Datums-/Zahlenformatierung in betroffenen Performance- und Wochenansichten an die aktive Sprache gebunden.
+- Keine Datenbankmigrationen und keine neuen Abhängigkeiten.
+- Build-/Deployment-Ergebnis wird nach dem gebündelten Commit ergänzt. Eine visuelle Browser-QA beider Sprachen ist weiterhin gesondert erforderlich.
+
+- Build-Feedback: Der erste Buildversuch meldete einen Parserfehler in `publisher-portal.tsx`; die betroffene Datei wurde sauber korrigiert und derselbe Commit aktualisiert.
+- Finaler Produktions-Build für Commit `456e0c3c6400cda21618877d71ef6b1f8a999fe0`: **READY**. Turbopack-Kompilierung erfolgreich, TypeScript erfolgreich, alle 53 statischen Seiten generiert. Vercel-Deployment: `dpl_AKeGdLcKMFjdUuLXAXgSwP29QeoV`.
+- Offener QA-Punkt: keine visuelle manuelle Browserprüfung sämtlicher DE-/EN-Seiten in Desktop- und Mobile-Ansicht durchgeführt. Die Übersetzungslücken wurden anhand der Quelltexte geprüft; dynamische Fremdplattform-/API-Fehlermeldungen können weiterhin von externen APIs geliefert werden.

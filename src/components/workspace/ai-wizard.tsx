@@ -56,6 +56,7 @@ function OutputView({result}:{result:ApiResult}){
 export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
  const t=useTranslations('aiWizard');
  const locale=useLocale();
+ const en=locale==='en';
  const [open,setOpen]=useState(false);
  const [wizardPosition,setWizardPosition]=useState<'mini'|'normal'>('normal');
  const [wizardSnapBack,setWizardSnapBack]=useState(false);
@@ -105,24 +106,24 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
   setWikiLoading(true);setWikiError(null);reset();
   try{
    const response=await fetch('/api/publisher/import-wiki',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({url:sourceInput.trim()})});
-   const data=await response.json().catch(()=>({error:'Ungültige Serverantwort.'}));
+   const data=await response.json().catch(()=>({error:(en?'Invalid server response.':'Ungültige Serverantwort.')}));
    if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Der Wiki-Artikel konnte nicht importiert werden.');
    const article=data.article as WikiArticle;
    const image=article.images.find(item=>/^https:\/\/upload\.wikimedia\.org\//i.test(item.url));
    let imageNote='';
    if(image){
     try{
-     if(selectedFiles.length>=10)throw new Error('Maximal 10 Anhänge pro Beitrag.');
+     if(selectedFiles.length>=10)throw new Error((en?'Maximum 10 attachments per post.':'Maximal 10 Anhänge pro Beitrag.'));
      const imageResponse=await fetch('/api/publisher/import-wiki/image?url='+encodeURIComponent(image.url),{credentials:'same-origin'});
      if(!imageResponse.ok)throw new Error('Bild konnte nicht geladen werden.');
      const blob=await imageResponse.blob();
      const mime=blob.type||image.mimeType||'image/jpeg';
      const extension=mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';
      const file=new File([blob],(image.alt||'wiki-bild').replace(/[^a-z0-9_-]+/gi,'-').slice(0,70)+'.'+extension,{type:mime});
-     if(file.size>10*1024*1024)throw new Error('Bild ist größer als 10 MB.');
+     if(file.size>10*1024*1024)throw new Error((en?'Image is larger than 10 MB.':'Bild ist größer als 10 MB.'));
      setSelectedFiles(current=>[...current,file]);
      imageNote='\n\nBILDQUELLE: '+image.url+'\nBildnachweis: '+(image.creditLine||image.photographer||'nicht angegeben')+'\nLizenz: '+(image.rightsUsageTerms||article.license||'nicht ermittelt')+'\nBildbeschreibung: '+(image.caption||image.alt||'nicht angegeben');
-    }catch(imageError){imageNote='\n\nHINWEIS: Das Bild konnte nicht angehängt werden: '+(imageError instanceof Error?imageError.message:'Unbekannter Bildfehler')+'.';}
+    }catch(imageError){imageNote='\n\nHINWEIS: Das Bild konnte nicht angehängt werden: '+(imageError instanceof Error?imageError.message:(en?'Unknown image error':'Unbekannter Bildfehler'))+'.';}
    }
    const refs=article.sourceReferences.slice(0,12).map((item,index)=>(index+1)+'. '+item.title+': '+item.url).join('\n');
    const sourceText=['QUELLE: '+(article.headline||'Wiki-Artikel'),'URL: '+(article.permanentUrl||article.canonicalUrl||sourceInput),'Autor: '+(article.author||'nicht angegeben'),'Veröffentlicht: '+(article.publishedAt||'unbekannt'),'Lizenz: '+(article.license||'nicht automatisch ermittelt'),'','ARTIKELTEXT:',(article.body||'').slice(0,6500),refs?'\nVERLINKTE QUELLEN:\n'+refs:'',imageNote].join('\n');
@@ -163,7 +164,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
   const timeout=window.setTimeout(()=>controller.abort(),60_000);
   try{
    const response=await fetch('/api/ai/transcribe',{method:'POST',credentials:'same-origin',body:formData,signal:controller.signal});
-   const data=await response.json().catch(()=>({error:'Die Transkription hat keine gültige Antwort geliefert.'}));
+   const data=await response.json().catch(()=>({error:(en?'Transcription returned an invalid response.':'Die Transkription hat keine gültige Antwort geliefert.')}));
    if(!response.ok)throw new Error(typeof data.error==='string'?data.error:'Die Aufnahme konnte nicht transkribiert werden.');
    const transcript=typeof data.text==='string'?data.text.trim():'';
    if(!transcript)throw new Error(locale==='en'?'No speech was recognized. Please try again.':'Es wurde keine Sprache erkannt. Bitte versuche es erneut.');
@@ -287,24 +288,24 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
       const extension=file.name.toLowerCase().split('.').pop()||'';
       const mimeType=['video/mp4','video/quicktime'].includes(file.type)?file.type:extension==='mov'?'video/quicktime':extension==='mp4'?'video/mp4':'';
       if(!mimeType)throw new Error('Bitte MP4 oder MOV verwenden.');
-      if(file.size<1||file.size>200*1024*1024)throw new Error('Das Video darf maximal 200 MB groß sein.');
+      if(file.size<1||file.size>200*1024*1024)throw new Error((en?'Video must be 200 MB or smaller.':'Das Video darf maximal 200 MB groß sein.'));
       const objectUrl=URL.createObjectURL(file);
       try{
        const meta=await new Promise<{width:number;height:number;duration:number}>((resolve,reject)=>{const video=document.createElement('video');video.preload='metadata';video.onloadedmetadata=()=>resolve({width:video.videoWidth,height:video.videoHeight,duration:video.duration});video.onerror=()=>reject(new Error('Videodaten konnten nicht gelesen werden.'));video.src=objectUrl;});
-       if(!meta.width||!meta.height||meta.width>12000||meta.height>12000||!Number.isFinite(meta.duration)||meta.duration<=0||meta.duration>900)throw new Error('Das Video muss gültige Maße haben und darf maximal 15 Minuten lang sein.');
+       if(!meta.width||!meta.height||meta.width>12000||meta.height>12000||!Number.isFinite(meta.duration)||meta.duration<=0||meta.duration>900)throw new Error((en?'Video must have valid dimensions and be no longer than 15 minutes.':'Das Video muss gültige Maße haben und darf maximal 15 Minuten lang sein.'));
        const prepared=await fetch('/api/media/upload-url',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,contentType:mimeType,byteSize:file.size})});
        const upload=await prepared.json();if(!prepared.ok)throw new Error(upload.error||'Video-Upload konnte nicht vorbereitet werden.');
-       const put=await fetch(upload.uploadUrl,{method:'PUT',headers:{'Content-Type':mimeType},body:file});if(!put.ok)throw new Error('Das Video konnte nicht übertragen werden.');
+       const put=await fetch(upload.uploadUrl,{method:'PUT',headers:{'Content-Type':mimeType},body:file});if(!put.ok)throw new Error((en?'Video could not be uploaded.':'Das Video konnte nicht übertragen werden.'));
        const completed=await fetch('/api/media/complete',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({workspaceId:draft.workspaceId,contentPieceId:draft.id,assetId:upload.assetId,storagePath:upload.storagePath,mimeType,byteSize:file.size,width:meta.width,height:meta.height,durationMs:Math.round(meta.duration*1000),title:file.name.replace(/\.(mp4|mov)$/i,'')})});
        const result=await completed.json();if(!completed.ok)throw new Error(result.error||'Video konnte nicht gespeichert werden.');
       }finally{URL.revokeObjectURL(objectUrl);}
       continue;
      }
      if(elements.length>=10)throw new Error('Maximal 10 Bilder pro Beitrag.');
-     if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Bitte JPEG, PNG oder WebP verwenden. AVIF wird für die Bildanalyse noch nicht unterstützt.');
+     if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error((en?'Please use JPEG, PNG or WebP. AVIF is not yet supported for image analysis.':'Bitte JPEG, PNG oder WebP verwenden. AVIF wird für die Bildanalyse noch nicht unterstützt.'));
      if(file.size>10*1024*1024)throw new Error('Maximal 10 MB pro Bild.');
      const bitmap=await createImageBitmap(file),imageWidth=bitmap.width,imageHeight=bitmap.height;bitmap.close();
-     if(imageWidth>12000||imageHeight>12000)throw new Error('Das Bild hat eine zu hohe Auflösung.');
+     if(imageWidth>12000||imageHeight>12000)throw new Error((en?'Image resolution is too high.':'Das Bild hat eine zu hohe Auflösung.'));
      const formData=new FormData();
      formData.set('file',file,file.name);
      formData.set('workspaceId',draft.workspaceId);
@@ -312,26 +313,26 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
      formData.set('width',String(imageWidth));
      formData.set('height',String(imageHeight));
      const uploaded=await fetch('/api/media/upload',{method:'POST',credentials:'same-origin',body:formData});
-     const uploadedData=await uploaded.json().catch(()=>({error:'Der Upload-Endpunkt hat keine gültige Antwort geliefert.'}));
+     const uploadedData=await uploaded.json().catch(()=>({error:(en?'Upload endpoint returned an invalid response.':'Der Upload-Endpunkt hat keine gültige Antwort geliefert.')}));
      if(!uploaded.ok||!uploadedData.asset?.id)throw new Error(uploadedData.error||'Bild konnte nicht gespeichert werden.');
      elements.push({id:uploadedData.asset.id,assetId:uploadedData.asset.id,type:'image',x:0,y:0,width:imageWidth,height:imageHeight,scale:1,rotation:0,adjustments:{brightness:100,contrast:100,saturation:100,warmth:0,vignette:0,preset:'original'},zIndex:elements.length+1});
     }
    }
    setProcessingStage('writing');
    const response=await fetch('/api/ai/generate',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({skill:skill==='image-generation'?'content-creator':skill,input:activePrompt,contentPieceId:draft?.id,imageAssetIds:elements.map(element=>String(element.assetId)),context:{language:locale==='en'?'en':'de',platforms:['instagram','facebook','linkedin']}})});
-   const data=await response.json().catch(()=>({error:'Die Serverantwort war kein gültiges JSON.'}));
+   const data=await response.json().catch(()=>({error:(en?'Server response was not valid JSON.':'Die Serverantwort war kein gültiges JSON.')}));
    if(!response.ok){
-    const messages:Record<number,string>={504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
+    const messages:Record<number,string>=en?{504:'The AI did not respond in time. Please try again.',401:'Please sign in again.',403:'Your workspace access does not allow this action.',429:'You have made too many requests. Please wait a minute.',503:'The AI provider is not configured correctly or is currently unavailable.',502:'The AI provider returned an error.'}:{504:'Die KI hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.',401:'Bitte melde dich erneut an.',403:'Dein Workspace-Zugang reicht für diese Aktion nicht aus.',429:'Du hast gerade zu viele Anfragen gestellt. Bitte warte eine Minute.',503:'Der KI-Anbieter ist nicht korrekt konfiguriert oder gerade nicht verfügbar.',502:'Der KI-Anbieter hat einen Fehler zurückgegeben.'};
     setError({title:messages[response.status]||'Die Anfrage konnte nicht verarbeitet werden.',detail:typeof data.error==='string'?data.error:'Unbekannter Serverfehler.',status:response.status,diagnostic:data.diagnostic&&typeof data.diagnostic==='object'?data.diagnostic as ApiDiagnostic:undefined});
     return;
    }
-   if(!data.output||typeof data.output!=='object')throw new Error('Die Antwort enthält kein verwertbares Ergebnis.');
+   if(!data.output||typeof data.output!=='object')throw new Error((en?'The response does not contain a usable result.':'Die Antwort enthält kein verwertbares Ergebnis.'));
    const generated=data as ApiResult;
    if(imageIntent){
     setProcessingStage('image');
     if(!draft)throw new Error('Der Entwurf konnte nicht vorbereitet werden.');
     const generatedImage=await fetch('/api/ai/image',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',signal:controller.signal,body:JSON.stringify({contentPieceId:draft.id,prompt:imagePrompt})});
-    const imageData=await generatedImage.json().catch(()=>({error:'Ungültige Bildgenerierungs-Antwort.'}));
+    const imageData=await generatedImage.json().catch(()=>({error:(en?'Invalid image generation response.':'Ungültige Bildgenerierungs-Antwort.')}));
     if(!generatedImage.ok||!imageData.asset?.id)throw new Error(imageData.code==='POLICY_VIOLATION'?t('imageGenPolicy'):imageData.error||t('imageGenFailed'));
     const output=generated.output;
     const design=(output.design&&typeof output.design==='object'?output.design:{}) as Record<string,unknown>;
@@ -372,7 +373,7 @@ export function AiWizard({canImportWiki=false}:{canImportWiki?:boolean}){
    window.location.assign('/workspace/studio?id='+encodeURIComponent(draft.id));
   }catch(err){
    const aborted=err instanceof Error&&err.name==='AbortError';
-   setError({title:aborted?'Die Anfrage dauert zu lange.':'Der Entwurf konnte nicht erstellt werden.',detail:aborted?'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.':err instanceof Error?err.message:'Unbekannter Netzwerkfehler.'});
+   setError({title:aborted?(en?'The request is taking too long.':'Die Anfrage dauert zu lange.'):(en?'Could not create the draft.':'Der Entwurf konnte nicht erstellt werden.'),detail:aborted?(en?'The request was stopped after 120 seconds. Check the AI provider and try again.':'Nach 120 Sekunden wurde abgebrochen. Prüfe den KI-Anbieter und versuche es erneut.'):err instanceof Error?err.message:(en?'Unknown network error.':'Unbekannter Netzwerkfehler.')});
   }finally{window.clearTimeout(timeout);setLoading(false);}
  }
  function handleWizardPointerDown(event:React.PointerEvent<HTMLButtonElement>){
@@ -437,7 +438,7 @@ async function copyResult(){
       {canImportWiki&&articleMode&&<div className="block">
        <label htmlFor="ai-wizard-source" className="sr-only">MediaWiki-Quelle</label>
        <div className="flex h-12 overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717] transition focus-within:-translate-y-0.5 focus-within:shadow-[4px_4px_0_#171717]">
-        <input id="ai-wizard-source" type="url" inputMode="url" autoComplete="url" value={sourceInput} onChange={event=>{setSourceInput(event.target.value);setWikiError(null);if(error||result)reset();}} placeholder="Artikel-URL einfügen …" className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm font-medium outline-none ring-0 placeholder:text-black/35 focus:outline-none focus:ring-0"/>
+        <input id="ai-wizard-source" type="url" inputMode="url" autoComplete="url" value={sourceInput} onChange={event=>{setSourceInput(event.target.value);setWikiError(null);if(error||result)reset();}} placeholder={en?'Paste article URL …':'Artikel-URL einfügen …'} className="h-full min-w-0 flex-1 border-0 bg-transparent px-4 text-sm font-medium outline-none ring-0 placeholder:text-black/35 focus:outline-none focus:ring-0"/>
         <button type="button" onClick={importWikiSource} disabled={wikiLoading||!sourceInput.trim()} aria-label={wikiLoading?'Artikel wird importiert':'Artikel importieren'} title={wikiLoading?'Artikel wird importiert':'Artikel importieren'} className="flex h-full w-12 shrink-0 items-center justify-center border-l-2 border-[#171717] bg-[#ffe500] text-[#171717] transition hover:bg-[#ffdc00] active:translate-y-0.5 disabled:cursor-wait disabled:opacity-70">{wikiLoading?<ArrowClockwise size={20} className="animate-spin"/>:<GearSix size={20} weight="bold"/>}</button>
        </div>
        {wikiError&&<p role="alert" className="mt-2 text-xs font-semibold text-[#a3332d]">{wikiError}</p>}
@@ -454,7 +455,7 @@ async function copyResult(){
       <div className="mt-4 flex flex-col items-center gap-3">
         <div className="flex items-center justify-center gap-4 sm:gap-5">
          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,.mp4,.mov" multiple className="sr-only" onChange={event=>{const files=Array.from(event.target.files||[]),videos=files.filter(file=>file.type.startsWith("video/")||/\.(mp4|mov)$/i.test(file.name));if(videos.length){if(videos.length!==1||files.length!==1||selectedFiles.length){setMicError("startFailed");setMicErrorMessage(locale==="en"?"Choose either one video or up to ten photos.":"Bitte entweder ein Video oder bis zu zehn Fotos auswählen.");event.target.value="";return;}setSelectedFiles([videos[0]]);}else if(selectedFiles.some(file=>file.type.startsWith("video/"))){setMicError("startFailed");setMicErrorMessage(locale==="en"?"A video cannot be combined with photos.":"Ein Video kann nicht mit Fotos kombiniert werden.");}else setSelectedFiles(current=>[...current,...files].slice(0,10));event.target.value="";}}/>
-         <button type="button" aria-label="Fotos und Videos hinzufügen" onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
+         <button type="button" aria-label={en?'Add photos and videos':'Fotos und Videos hinzufügen'} onClick={()=>fileInputRef.current?.click()} disabled={selectedFiles.length>=10} className="grid size-16 shrink-0 place-items-center rounded-full border border-[#171717]/10 bg-[#ffe500] text-[#171717] shadow-[0_8px_22px_rgba(20,16,10,.14)] transition hover:-translate-y-1 hover:rotate-[-5deg] hover:shadow-[0_12px_26px_rgba(20,16,10,.2)] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ffe500]"><Paperclip size={25} weight="bold"/></button>
          <button type="button" aria-label={recordingStatus==='transcribing'?(locale==='en'?'Transcribing recording':'Aufnahme wird transkribiert'):recordingStatus==='recording'?(locale==='en'?'Finish recording':'Aufnahme beenden'):dictationStage==='briefing'?t('microphoneBriefingStart'):t('microphoneVisualStart')} aria-pressed={recordingStatus==='recording'} onClick={toggleRecording} disabled={recordingStatus==='transcribing'} className={'relative grid size-28 touch-manipulation select-none place-items-center rounded-full '+(recordingStatus==='recording'?'bg-[#ff2e93] scale-105':'bg-[#171717]')+' text-white shadow-[0_12px_30px_rgba(20,16,10,.18)] transition-colors duration-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#ff2e93] '+(recordingStatus==='transcribing'?' cursor-wait opacity-80':' hover:scale-[1.03]')}>
           {recordingStatus==='recording'&&<svg aria-hidden="true" viewBox="0 0 112 112" className="pointer-events-none absolute inset-0 size-full">{Array.from({length:12},(_,i)=><circle key={i} cx="56" cy="5" r="2" fill="#ffe500" opacity={recordingSeconds%12>i?1:.12} transform={`rotate(${i*30} 56 56)`}/>)}</svg>}
           {recordingStatus==='recording'&&<span className="absolute inset-2 flex items-center justify-center gap-[3px]" aria-hidden="true">{Array.from({length:13},(_,i)=><span key={i} className="w-[3px] rounded-full bg-white/80 animate-pulse" style={{height:(9+((i*7)%19))+'px',animationDelay:(i*55)+'ms',animationDuration:(420+(i%4)*110)+'ms'}}/>)}</span>}

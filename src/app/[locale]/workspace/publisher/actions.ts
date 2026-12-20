@@ -7,6 +7,7 @@ import {createAdminClient} from '@/lib/supabase/admin';
 import {inspectAndCrawl} from '@/lib/publisher/crawler';
 
 const TERMS_VERSION='publisher-crawl-v1-2026-12-17';
+const CONSENT_TEXT_EN='I confirm that I control this website or have explicit authorization from the rights holder to approve it for this purpose. I authorize re4ct to automatically retrieve and technically analyze publicly accessible content from the specified domain within the approved scope and make it available as source material in my re4ct workspace for creating and editing social media content in the Creation Studio. This authorization does not transfer copyright or any other rights to the content. I may revoke this authorization at any time with effect for the future. Retrieval will only begin after separate domain verification and technical checks by re4ct.';
 const CONSENT_TEXT='Ich bestätige, dass ich die Website kontrolliere oder vom Rechteinhaber ausdrücklich dazu berechtigt bin, sie für diesen Zweck freizugeben. Ich ermächtige re4ct, die öffentlich erreichbaren Inhalte der angegebenen Domain im freigegebenen Umfang automatisiert abzurufen, technisch zu analysieren und als Quellenmaterial in meinem re4ct-Workspace für die Erstellung und Bearbeitung von Social-Media-Inhalten im Creation Studio bereitzustellen. Diese Freigabe überträgt keine Urheber- oder sonstigen Rechte an den Inhalten. Ich kann die Freigabe jederzeit mit Wirkung für die Zukunft widerrufen. Ein Abruf beginnt erst nach gesonderter Domain-Verifizierung und technischen Prüfungen durch re4ct.';
 
 async function requirePublisher(){
@@ -29,6 +30,8 @@ function normalizeWebsite(input:string){
 }
 export async function createPublisherSource(formData:FormData){
  const {user,admin}=await requirePublisher();
+ const isEnglish=formData.get('locale')==='en';
+ const termsVersion=TERMS_VERSION+(isEnglish?'-en':'-de');
  if(formData.get('crawlConsent')!=='on') throw new Error('Bitte bestätige zuerst ausdrücklich die Crawl-Freigabe.');
  const website=normalizeWebsite(String(formData.get('websiteUrl')||''));
  const sourceId=randomUUID();
@@ -52,7 +55,7 @@ export async function createPublisherSource(formData:FormData){
   throw new Error('Die Website-Freigabe konnte nicht gespeichert werden.');
  }
  const {error:eventError}=await admin.from('publisher_source_consent_events').insert({
-  source_id:sourceId,user_id:user.id,event_type:'granted',terms_version:TERMS_VERSION,terms_text:CONSENT_TEXT,
+  source_id:sourceId,user_id:user.id,event_type:'granted',terms_version:termsVersion,terms_text:isEnglish?CONSENT_TEXT_EN:CONSENT_TEXT,
   website_url:website.url,normalized_domain:website.host,crawl_scope:['/'],signed_document_path:documentPath
  });
  if(eventError){
