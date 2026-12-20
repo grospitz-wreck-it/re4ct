@@ -1,7 +1,6 @@
 'use client';
 
 import {useState} from 'react';
-import {useLocale} from 'next-intl';
 import {Check, FloppyDisk, ImageSquare, Palette, TextAa, Waveform} from '@phosphor-icons/react';
 import Link from 'next/link';
 import {saveBrandKit} from '@/app/[locale]/workspace/actions';
@@ -19,10 +18,10 @@ type Voice = {
 };
 const fonts = ['Geist','Manrope','DM Sans','Space Grotesk','Playfair Display'];
 const colorFields = [
-  {name:'primary_color',label:locale==='en'?'Primary color':'Primärfarbe'},
-  {name:'secondary_color',label:locale==='en'?'Secondary color':'Sekundärfarbe'},
-  {name:'accent_color',label:locale==='en'?'Accent color':'Akzentfarbe'},
-  {name:'background_color',label:locale==='en'?'Background':'Hintergrund'}
+  {name:'primary_color',label:'Primärfarbe'},
+  {name:'secondary_color',label:'Sekundärfarbe'},
+  {name:'accent_color',label:'Akzentfarbe'},
+  {name:'background_color',label:'Hintergrund'}
 ] as const;
 const fieldClass = 'mt-2 h-12 w-full rounded-xl border-2 border-black/15 bg-white px-4 text-sm outline-none transition placeholder:text-black/25 focus:border-[#ff2e93] focus:ring-4 focus:ring-[#ff2e93]/10 disabled:opacity-60';
 const labelClass = 'block text-xs font-bold text-black/70';
@@ -36,8 +35,6 @@ function TextArea({label,name,defaultValue,placeholder,disabled=false}:{label:st
 }
 
 export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error}:{workspaceId:string;brand:Brand;voice:Voice|null;canEdit:boolean;saved:boolean;error?:string}) {
-  const locale=useLocale(),en=locale==='en';
-  const t=(de:string,eng:string)=>en?eng:de;
   const [colors,setColors] = useState({
     primary_color:brand.primary_color || '#FF2E93', secondary_color:brand.secondary_color || '#FFE500',
     accent_color:brand.accent_color || '#E9167B', background_color:brand.background_color || '#F7F5F0'
@@ -45,7 +42,7 @@ export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error}:{wo
   const [logoUrl,setLogoUrl] = useState(brand.logo_url || '');
   const [logoUploading,setLogoUploading] = useState(false);
   const [logoMessage,setLogoMessage] = useState('');
-  async function uploadBrandLogo(file:File|null){if(!file||logoUploading)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setLogoMessage('{t('Bitte PNG, JPEG oder WebP verwenden.','Please use PNG, JPEG or WebP.')}');return;}if(file.size>5*1024*1024){setLogoMessage('{t('Das Logo darf maximal 5 MB groß sein.','The logo must be 5 MB or smaller.')}');return;}setLogoUploading(true);setLogoMessage('');try{const supabase=createClient();if(!supabase)throw new Error('{t('Supabase ist nicht konfiguriert.','Supabase is not configured.')}');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=workspaceId+'/'+brand.id+'/logo-'+Date.now()+'.'+ext;const {error}=await supabase.storage.from('brand-assets').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});if(error)throw error;const {data}=supabase.storage.from('brand-assets').getPublicUrl(path);setLogoUrl(data.publicUrl);setLogoMessage('Logo hochgeladen. Bitte {t('Brand Kit speichern','Save brand kit')}.');}catch(error){setLogoMessage(error instanceof Error?error.message:'Logo-Upload fehlgeschlagen.');}finally{setLogoUploading(false);}}
+  async function uploadBrandLogo(file:File|null){if(!file||logoUploading)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)){setLogoMessage('Bitte PNG, JPEG oder WebP verwenden.');return;}if(file.size>5*1024*1024){setLogoMessage('Das Logo darf maximal 5 MB groß sein.');return;}setLogoUploading(true);setLogoMessage('');try{const supabase=createClient();if(!supabase)throw new Error('Supabase ist nicht konfiguriert.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path=workspaceId+'/'+brand.id+'/logo-'+Date.now()+'.'+ext;const {error}=await supabase.storage.from('brand-assets').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});if(error)throw error;const {data}=supabase.storage.from('brand-assets').getPublicUrl(path);setLogoUrl(data.publicUrl);setLogoMessage('Logo hochgeladen. Bitte Brand Kit speichern.');}catch(error){setLogoMessage(error instanceof Error?error.message:'Logo-Upload fehlgeschlagen.');}finally{setLogoUploading(false);}}
   const [headingFont,setHeadingFont] = useState(brand.heading_font || 'Geist');
   const [bodyFont,setBodyFont] = useState(brand.body_font || 'Geist');
   const [locale,setLocale] = useState(voice?.locale || brand.default_locale || 'de-DE');
@@ -99,12 +96,12 @@ export function BrandKitEditor({workspaceId,brand,voice,canEdit,saved,error}:{wo
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <section className="overflow-hidden comic-card rounded-[22px] bg-[#fffefa]">
             <div className="border-b border-black/[.06] px-5 py-4"><p className="text-[9px] font-black tracking-[.18em] text-black/35">LIVE BRAND PREVIEW</p><p className="mt-1 text-sm font-bold">Dein Look in Aktion</p></div>
-            <div className="p-4"><div className="overflow-hidden rounded-[18px] p-5" style={{backgroundColor:colors.background_color,color:colors.primary_color}}><div className="flex items-center justify-between"><span className="text-[9px] font-black tracking-[.18em]">YOUR BRAND</span>{logoUrl ? <span role="img" aria-label="Logo-Vorschau" className="size-10 rounded-lg border border-black/10 bg-white bg-contain bg-center bg-no-repeat" style={{backgroundImage:"url("+logoUrl+")"}}/> : <span className="size-3 rounded-full" style={{backgroundColor:colors.secondary_color}}/>}</div><div className="mt-10 text-3xl font-black leading-[.95] tracking-[-.06em]" style={{fontFamily:headingFont}}>{brand.name}<br/><span style={{color:colors.accent_color}}>stands out.</span></div><p className="mt-4 text-xs leading-5" style={{fontFamily:bodyFont,color:'#171717'}}>{t('Eine klare Stimme. Ein eigener Look. Content mit Wiedererkennung.','A clear voice. A distinct look. Recognizable content.')}</p><div className="mt-6 inline-flex rounded-full px-4 py-2 text-[9px] font-black text-[#171717]" style={{backgroundColor:colors.secondary_color}}>MAKE IT REACT</div></div></div>
+            <div className="p-4"><div className="overflow-hidden rounded-[18px] p-5" style={{backgroundColor:colors.background_color,color:colors.primary_color}}><div className="flex items-center justify-between"><span className="text-[9px] font-black tracking-[.18em]">YOUR BRAND</span>{logoUrl ? <span role="img" aria-label="Logo-Vorschau" className="size-10 rounded-lg border border-black/10 bg-white bg-contain bg-center bg-no-repeat" style={{backgroundImage:"url("+logoUrl+")"}}/> : <span className="size-3 rounded-full" style={{backgroundColor:colors.secondary_color}}/>}</div><div className="mt-10 text-3xl font-black leading-[.95] tracking-[-.06em]" style={{fontFamily:headingFont}}>{brand.name}<br/><span style={{color:colors.accent_color}}>stands out.</span></div><p className="mt-4 text-xs leading-5" style={{fontFamily:bodyFont,color:'#171717'}}>Eine klare Stimme. Ein eigener Look. Content mit Wiedererkennung.</p><div className="mt-6 inline-flex rounded-full px-4 py-2 text-[9px] font-black text-[#171717]" style={{backgroundColor:colors.secondary_color}}>MAKE IT REACT</div></div></div>
             <div className="grid grid-cols-4 gap-2 px-4 pb-4">{Object.entries(colors).map(([key,value])=><div key={key} className="min-w-0"><span className="block h-8 rounded-lg border border-black/5" style={{backgroundColor:value}}/><span className="mt-1 block truncate text-[8px] font-mono text-black/40">{value}</span></div>)}</div>
           </section>
-          <section className="rounded-[22px] border-2 border-[#171717] bg-[#171717] p-5 text-white shadow-[5px_5px_0_#171717]"><div className="flex items-center gap-2 text-[#ffe500]"><TextAa size={17}/><span className="text-[9px] font-black tracking-[.18em]">CONTENT READY</span></div><p className="mt-3 text-sm font-bold">{t('Ein Brand Kit. Viele konsistente Posts.','One brand kit. Consistent posts.')}</p><p className="mt-2 text-xs leading-5 text-white/45">{t('Diese Angaben bilden später die Grundlage für KI-Texte, Designvorlagen und Plattformvarianten.','These details will power AI copy, design templates and platform variants.')}</p></section>
+          <section className="rounded-[22px] border-2 border-[#171717] bg-[#171717] p-5 text-white shadow-[5px_5px_0_#171717]"><div className="flex items-center gap-2 text-[#ffe500]"><TextAa size={17}/><span className="text-[9px] font-black tracking-[.18em]">CONTENT READY</span></div><p className="mt-3 text-sm font-bold">Ein Brand Kit. Viele konsistente Posts.</p><p className="mt-2 text-xs leading-5 text-white/45">Diese Angaben bilden später die Grundlage für KI-Texte, Designvorlagen und Plattformvarianten.</p></section>
         </aside>
-        {canEdit && <div className="flex items-center justify-end gap-3 lg:col-span-2"><Link href="/workspace" className="rounded-full border-2 border-black/15 px-4 py-3 text-xs font-bold text-black/65 hover:border-black hover:text-black">{t('Abbrechen','Cancel')}</Link><Button type="submit" size="lg" className="min-w-44"><FloppyDisk size={17}/> {t('Brand Kit speichern','Save brand kit')}</Button></div>}
+        {canEdit && <div className="flex items-center justify-end gap-3 lg:col-span-2"><Link href="/workspace" className="rounded-full border-2 border-black/15 px-4 py-3 text-xs font-bold text-black/65 hover:border-black hover:text-black">Abbrechen</Link><Button type="submit" size="lg" className="min-w-44"><FloppyDisk size={17}/> Brand Kit speichern</Button></div>}
       </form>
     </main>
   </div>;
