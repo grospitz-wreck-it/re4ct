@@ -25,13 +25,13 @@ function platform(type:string,provider?:string):PlatformMeta{
   let hash=0;for(let i=0;i<raw.length;i++)hash=(hash*31+raw.charCodeAt(i))>>>0;
   return {label,Icon:ShareNetwork,accent:fallbackColors[hash%fallbackColors.length],connect:'/workspace/social-accounts'};
 }
-function number(value:number|null|undefined){return new Intl.NumberFormat('de-DE').format(typeof value==='number'&&Number.isFinite(value)?value:0);}
-function date(value:string,options:Intl.DateTimeFormatOptions={day:'2-digit',month:'short'}){return new Intl.DateTimeFormat('de-DE',options).format(new Date(value+'T12:00:00'));}
+function number(value:number|null|undefined,locale='de'){return new Intl.NumberFormat(locale==='en'?'en-US':'de-DE').format(typeof value==='number'&&Number.isFinite(value)?value:0);}
+function date(value:string,options:Intl.DateTimeFormatOptions={day:'2-digit',month:'short'},locale='de'){return new Intl.DateTimeFormat(locale==='en'?'en-US':'de-DE',options).format(new Date(value+'T12:00:00'));}
 function BrandMark(){return <svg aria-hidden="true" viewBox="0 0 58 34" className="h-7 w-12" fill="none"><path d="M17 2h24L25 32H1L17 2Z" fill={brand.pink}/><path d="M37 2h20L41 32H21L37 2Z" fill={brand.yellow}/></svg>;}
 function PanelHeading({eyebrow,title,subtitle,icon:Icon,accent=brand.pink}:{eyebrow:string;title:string;subtitle:string;icon:typeof ChartLineUp;accent?:string}){
   return <div className="mb-4 flex items-start justify-between gap-3"><div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{background:accent+'18',color:accent}}><Icon size={21} weight="bold"/></span><div className="min-w-0"><p className="text-[9px] font-black uppercase tracking-[.2em]" style={{color:accent}}>{eyebrow}</p><h2 className="mt-0.5 text-lg font-black tracking-[-.045em]">{title}</h2><p className="mt-0.5 text-[11px] text-black/45">{subtitle}</p></div></div><BrandMark/></div>;
 }
-function FollowerChart({accounts,cutoff}:{accounts:Account[];cutoff:string}){
+function FollowerChart({accounts,cutoff,locale='de'}:{accounts:Account[];cutoff:string;locale?:string}){
   const series=accounts.map(a=>({account:a,meta:platform(a.account_type,a.provider),points:a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null&&s.snapshot_date>=cutoff)}));
   const values=series.flatMap(s=>s.points.map(p=>p.followers_count as number));
   const max=Math.max(10,...values),spread=max;
@@ -40,29 +40,29 @@ function FollowerChart({accounts,cutoff}:{accounts:Account[];cutoff:string}){
   const y=(v:number)=>174-(v/spread)*142;
   return <div>
     <div className="relative overflow-hidden rounded-xl bg-[#faf8f3] px-2 pt-3">
-      <svg viewBox="0 0 640 218" role="img" aria-label="Follower-Entwicklung je verbundenem Kanal" className="h-[220px] w-full">
-        {[0,1,2,3].map(i=>{const val=max*(1-i/3);return <g key={i}><line x1="42" x2="612" y1={28+i*48} y2={28+i*48} stroke="#dedbd3" strokeWidth="1" strokeDasharray="3 4"/><text x="34" y={32+i*48} textAnchor="end" fontSize="10" fill="#96928a">{number(Math.round(val))}</text></g>;})}
+      <svg viewBox="0 0 640 218" role="img" aria-label={locale==="en"?"Follower growth by connected channel":"Follower-Entwicklung je verbundenem Kanal"} className="h-[220px] w-full">
+        {[0,1,2,3].map(i=>{const val=max*(1-i/3);return <g key={i}><line x1="42" x2="612" y1={28+i*48} y2={28+i*48} stroke="#dedbd3" strokeWidth="1" strokeDasharray="3 4"/><text x="34" y={32+i*48} textAnchor="end" fontSize="10" fill="#96928a">{number(Math.round(val),locale)}</text></g>;})}
         {series.map(s=>{const pts=s.points.length?s.points.map(p=>[x(p.snapshot_date),y(p.followers_count||0)] as [number,number]):[[42,174],[612,174]];const points=pts.map(p=>p.join(',')).join(' ');const last=pts[pts.length-1];return <g key={s.account.id}><polyline points={points} fill="none" stroke={s.meta.accent} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><circle cx={last[0]} cy={last[1]} r="5" fill={s.meta.accent} stroke="#fffefa" strokeWidth="2.5"/></g>;})}
-        <text x="42" y="204" fontSize="10" fill="#96928a">{date(cutoff)}</text><text x="612" y="204" textAnchor="end" fontSize="10" fill="#96928a" >{t('Heute','Today')}</text>
+        <text x="42" y="204" fontSize="10" fill="#96928a">{date(cutoff,undefined,locale)}</text><text x="612" y="204" textAnchor="end" fontSize="10" fill="#96928a" >{t('Heute','Today')}</text>
       </svg>
-      {values.length<2&&<span className="absolute right-4 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold text-black/45 shadow-sm">Verlauf startet mit der ersten Messung</span>}
+      {values.length<2&&<span className="absolute right-4 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[9px] font-bold text-black/45 shadow-sm" >{locale==='en'?'History starts with the first measurement':'Verlauf startet mit der ersten Messung'}</span>}
     </div>
     <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{series.map(s=>{const Icon=s.meta.Icon;const last=s.points[s.points.length-1]?.followers_count||0;return <span key={s.account.id} className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-black/65"><Icon size={15} weight="fill" style={{color:s.meta.accent}}/>{s.meta.label}<b className="text-black">{number(last)}</b></span>;})}</div>
   </div>;
 }
-function CommunityMix({accounts}:{accounts:Account[]}){
+function CommunityMix({accounts,locale='de'}:{accounts:Account[];locale?:string}){
   const rows=accounts.map(a=>({...a,meta:platform(a.account_type,a.provider),count:a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null).slice(-1)[0]?.followers_count||0}));
   const total=rows.reduce((n,a)=>n+a.count,0);
   let offset=0;
   const stops=rows.map(a=>{const from=offset;offset+=total?a.count/total*100:0;return a.meta.accent+' '+from+'% '+offset+'%';}).join(', ');
   return <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-around">
-    <div className="relative size-40 shrink-0 rounded-full shadow-[0_8px_24px_rgba(0,0,0,.07)]" style={{background:total?'conic-gradient('+stops+')':'conic-gradient(#e9e6df 0% 100%)'}}><div className="absolute inset-[17px] flex flex-col items-center justify-center rounded-full border border-black/[.04] bg-[#fffefa]"><b className="text-2xl font-black tracking-tight">{number(total)}</b><span className="text-[10px] font-semibold text-black/45">Follower</span><span className="mt-1 rounded-full bg-[#ffe500] px-2 py-0.5 text-[8px] font-black">COMMUNITY</span></div></div>
-    <div className="w-full space-y-2.5">{rows.map(a=>{const Icon=a.meta.Icon;return <div key={a.id} className="flex items-center gap-2 border-b border-black/[.06] pb-2"><span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{background:a.meta.accent+'16',color:a.meta.accent}}><Icon size={16} weight="fill"/></span><span className="min-w-0 flex-1 truncate text-xs font-bold">{a.meta.label}</span><span className="text-xs tabular-nums text-black/55">{number(a.count)}</span><b className="w-12 text-right text-xs">{total?(a.count/total*100).toLocaleString('de-DE',{maximumFractionDigits:1}):'0'}%</b></div>;})}</div>
+    <div className="relative size-40 shrink-0 rounded-full shadow-[0_8px_24px_rgba(0,0,0,.07)]" style={{background:total?'conic-gradient('+stops+')':'conic-gradient(#e9e6df 0% 100%)'}}><div className="absolute inset-[17px] flex flex-col items-center justify-center rounded-full border border-black/[.04] bg-[#fffefa]"><b className="text-2xl font-black tracking-tight">{number(total,locale)}</b><span className="text-[10px] font-semibold text-black/45">{locale==='en'?'Followers':'Follower'}</span><span className="mt-1 rounded-full bg-[#ffe500] px-2 py-0.5 text-[8px] font-black">COMMUNITY</span></div></div>
+    <div className="w-full space-y-2.5">{rows.map(a=>{const Icon=a.meta.Icon;return <div key={a.id} className="flex items-center gap-2 border-b border-black/[.06] pb-2"><span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{background:a.meta.accent+'16',color:a.meta.accent}}><Icon size={16} weight="fill"/></span><span className="min-w-0 flex-1 truncate text-xs font-bold">{a.meta.label}</span><span className="text-xs tabular-nums text-black/55">{number(a.count,locale)}</span><b className="w-12 text-right text-xs">{total?(a.count/total*100).toLocaleString(locale==='en'?'en-US':'de-DE',{maximumFractionDigits:1}):'0'}%</b></div>;})}</div>
   </div>;
 }
-function PublicationBars({accounts,posts,cutoff}:{accounts:Account[];posts:Post[];cutoff:string}){
+function PublicationBars({accounts,posts,cutoff,locale='de'}:{accounts:Account[];posts:Post[];cutoff:string;locale?:string}){
   const end=Date.now(),start=new Date(cutoff+'T00:00:00').getTime(),span=Math.max(1,end-start),count=6;
-  const buckets=Array.from({length:count},(_,i)=>{const from=start+span*i/count,to=start+span*(i+1)/count;return {label:new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'short'}).format(new Date(from)),from,to,values:accounts.map(a=>({id:a.id,label:platform(a.account_type,a.provider).label,color:platform(a.account_type,a.provider).accent,count:posts.filter(p=>p.account?.id===a.id&&new Date(p.publishedAt).getTime()>=from&&new Date(p.publishedAt).getTime()<to).length}))};});
+  const buckets=Array.from({length:count},(_,i)=>{const from=start+span*i/count,to=start+span*(i+1)/count;return {label:new Intl.DateTimeFormat(locale==='en'?'en-US':'de-DE',{day:'2-digit',month:'short'}).format(new Date(from)),from,to,values:accounts.map(a=>({id:a.id,label:platform(a.account_type,a.provider).label,color:platform(a.account_type,a.provider).accent,count:posts.filter(p=>p.account?.id===a.id&&new Date(p.publishedAt).getTime()>=from&&new Date(p.publishedAt).getTime()<to).length}))};});
   const max=Math.max(1,...buckets.flatMap(b=>b.values.map(v=>v.count)));
   const totals=accounts.map(a=>({account:a,count:posts.filter(p=>p.account?.id===a.id).length}));
   return <div>
@@ -70,13 +70,13 @@ function PublicationBars({accounts,posts,cutoff}:{accounts:Account[];posts:Post[
       <div className="flex h-40 items-end justify-around gap-2 border-b border-black/10 px-2">{buckets.map((b,i)=><div key={i} className="flex h-full flex-1 items-end justify-center gap-1">{b.values.map(v=><div key={v.id} title={v.label+': '+v.count} className="w-3 max-w-[24%] rounded-t-md opacity-95" style={{height:Math.max(3,v.count/max*100)+'%',background:v.color}}/>)}</div>)}</div>
       <div className="flex justify-around gap-2 py-2">{buckets.map((b,i)=><span key={i} className="flex-1 text-center text-[9px] font-semibold text-black/45">{b.label}</span>)}</div>
     </div>
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">{totals.map(({account,count})=>{const meta=platform(account.account_type,account.provider),Icon=meta.Icon;return <span key={account.id} className="inline-flex items-center gap-1.5 text-[10px] font-bold text-black/65"><Icon size={15} weight="fill" style={{color:meta.accent}}/>{meta.label}<b className="text-black">{number(count)}</b></span>;})}<span className="ml-auto rounded-full bg-[#ffe500] px-2.5 py-1 text-[9px] font-black">GESAMT {number(posts.length)}</span></div>
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">{totals.map(({account,count})=>{const meta=platform(account.account_type,account.provider),Icon=meta.Icon;return <span key={account.id} className="inline-flex items-center gap-1.5 text-[10px] font-bold text-black/65"><Icon size={15} weight="fill" style={{color:meta.accent}}/>{meta.label}<b className="text-black">{number(count,locale)}</b></span>;})}<span className="ml-auto rounded-full bg-[#ffe500] px-2.5 py-1 text-[9px] font-black">GESAMT {number(posts.length,locale)}</span></div>
   </div>;
 }
-function TopPosts({posts}:{posts:Post[]}){
+function TopPosts({posts,locale='de'}:{posts:Post[];locale?:string}){
   return <div className="flex min-h-[205px] flex-col">
-    {posts.length?posts.slice(0,3).map((post,i)=>{const meta=platform(post.account?.account_type||'',post.account?.provider),Icon=meta.Icon;return <div key={post.id} className="flex items-center gap-3 border-b border-black/[.06] py-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ffe500] text-xs font-black">{i+1}</span><span className="grid size-10 shrink-0 place-items-center rounded-lg" style={{background:meta.accent+'18',color:meta.accent}}><Icon size={21} weight="fill"/></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{post.piece?.title||post.piece?.caption?.slice(0,75)||'Unbenannter Beitrag'}</p><p className="mt-1 text-[10px] text-black/45">{meta.label} · {date(post.publishedAt,{day:'2-digit',month:'short'})}</p></div><span className="rounded-full bg-[#f4f1eb] px-2 py-1 text-[9px] font-bold text-black/40">Insights offen</span></div>;})
-    :<div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-[#faf8f3] px-4 py-6 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[4px_4px_0_#ff2e93]"><TrendUp size={23} weight="bold"/></span><p className="mt-3 text-xs font-black">Noch keine Top-Beiträge</p><p className="mt-1 max-w-xs text-[10px] leading-4 text-black/45">Sobald Beiträge veröffentlicht und Insights verfügbar sind, erscheinen hier deine stärksten Inhalte.</p></div>}
+    {posts.length?posts.slice(0,3).map((post,i)=>{const meta=platform(post.account?.account_type||'',post.account?.provider),Icon=meta.Icon;return <div key={post.id} className="flex items-center gap-3 border-b border-black/[.06] py-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#ffe500] text-xs font-black">{i+1}</span><span className="grid size-10 shrink-0 place-items-center rounded-lg" style={{background:meta.accent+'18',color:meta.accent}}><Icon size={21} weight="fill"/></span><div className="min-w-0 flex-1"><p className="truncate text-xs font-bold">{post.piece?.title||post.piece?.caption?.slice(0,75)||(locale==='en'?'Untitled post':'Unbenannter Beitrag')}</p><p className="mt-1 text-[10px] text-black/45">{meta.label} · {date(post.publishedAt,{day:'2-digit',month:'short'})}</p></div><span className="rounded-full bg-[#f4f1eb] px-2 py-1 text-[9px] font-bold text-black/40" >{locale==='en'?'Insights pending':'Insights offen'}</span></div>;})
+    :<div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-[#faf8f3] px-4 py-6 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[4px_4px_0_#ff2e93]"><TrendUp size={23} weight="bold"/></span><p className="mt-3 text-xs font-black" >{locale==='en'?'No top posts yet':'Noch keine Top-Beiträge'}</p><p className="mt-1 max-w-xs text-[10px] leading-4 text-black/45">{locale==='en'?'Your strongest content will appear here once posts are published and insights become available.':'Sobald Beiträge veröffentlicht und Insights verfügbar sind, erscheinen hier deine stärksten Inhalte.'}</p></div>}
   </div>;
 }
 export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityConnected,locale='de'}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean;locale?:string}){
@@ -89,10 +89,10 @@ export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityC
   const rows=selectedAccounts.map(a=>{const valid=a.snapshots.filter(s=>s.sync_status==='ok'&&s.followers_count!==null),inRange=valid.filter(s=>s.snapshot_date>=cutoff),latest=valid[valid.length-1]||null,first=inRange[0]||null,last=inRange[inRange.length-1]||null,delta=first&&last&&first.snapshot_date!==last.snapshot_date?(last.followers_count||0)-(first.followers_count||0):0;return {...a,meta:platform(a.account_type,a.provider),latest,delta};});
   const followerTotal=rows.reduce((n,a)=>n+(a.latest?.followers_count||0),0),growth=rows.reduce((n,a)=>n+a.delta,0);
   const kpis=[
-    {label:t('Follower','Followers'),value:number(followerTotal),note:t('Community gesamt','Total community'),color:brand.pink,Icon:UsersThree,change:(growth>0?'+':'')+number(growth)},
+    {label:t('Follower','Followers'),value:number(followerTotal,locale),note:t('Community gesamt','Total community'),color:brand.pink,Icon:UsersThree,change:(growth>0?'+':'')+number(growth,locale)},
     {label:t('Reichweite','Reach'),value:'0',note:t('Noch keine Insights','No insights yet'),color:brand.yellow,Icon:ChartLineUp,change:'0 %'},
     {label:t('Interaktionen','Interactions'),value:'0',note:t('Noch keine Insights','No insights yet'),color:brand.purple,Icon:Info,change:'0 %'},
-    {label:t('Beiträge','Posts'),value:number(filteredPosts.length),note:t('veröffentlicht','published'),color:brand.teal,Icon:ShareNetwork,change:number(filteredPosts.length)+' gesamt'}
+    {label:t('Beiträge','Posts'),value:number(filteredPosts.length,locale),note:t('veröffentlicht','published'),color:brand.teal,Icon:ShareNetwork,change:number(filteredPosts.length)+' gesamt'}
   ];
   const topPosts=filteredPosts.slice().sort((a,b)=>new Date(b.publishedAt).getTime()-new Date(a.publishedAt).getTime());
   return <main className="relative min-h-[calc(100vh-76px)] overflow-hidden px-4 pb-14 pt-6 text-[#171717] sm:px-7 lg:px-9">
@@ -113,21 +113,21 @@ export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityC
       <div className="mb-4 grid gap-4 lg:grid-cols-12">
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-8">
           <PanelHeading eyebrow="Community" title="Community-Wachstum" subtitle="Entwicklung deiner Follower im gewählten Zeitraum" icon={UsersThree}/>
-          <FollowerChart accounts={selectedAccounts} cutoff={cutoff}/>
+          <FollowerChart accounts={selectedAccounts} cutoff={cutoff} locale={locale}/>
         </section>
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-4">
           <PanelHeading eyebrow="Verteilung" title="Community-Mix" subtitle="Follower nach Plattform" icon={ShareNetwork} accent={brand.purple}/>
-          <CommunityMix accounts={selectedAccounts}/>
+          <CommunityMix accounts={selectedAccounts} locale={locale}/>
         </section>
       </div>
       <div className="mb-4 grid gap-4 lg:grid-cols-12">
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-7">
           <PanelHeading eyebrow="Publishing" title="Veröffentlichungen" subtitle="Anzahl der Beiträge je Kanal im Zeitraum" icon={CalendarBlank} accent={brand.teal}/>
-          <PublicationBars accounts={selectedAccounts} posts={filteredPosts} cutoff={cutoff}/>
+          <PublicationBars accounts={selectedAccounts} posts={filteredPosts} cutoff={cutoff} locale={locale}/>
         </section>
         <section className="comic-card rounded-2xl border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:p-5 lg:col-span-5">
           <PanelHeading eyebrow="Content Intelligence" title="Top-Beiträge" subtitle="Beiträge mit der besten Performance" icon={TrendUp} accent={brand.pink}/>
-          <TopPosts posts={topPosts}/>
+          <TopPosts posts={topPosts} locale={locale}/>
           <div className="mt-3 flex items-start gap-2 rounded-lg border-l-4 border-[#ffe500] bg-[#faf8f3] p-3"><Info size={15} className="mt-0.5 shrink-0 text-[#9d1558]"/><p className="text-[10px] leading-4 text-black/55" >{t('Reichweite und Interaktionen werden mit den Insights der Plattformen ergänzt. Bis dahin stehen diese Kennzahlen auf 0.','Reach and interactions will be supplemented with platform insights. Until then, these metrics remain at 0.')}</p></div>
         </section>
       </div>
