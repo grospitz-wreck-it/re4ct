@@ -18,7 +18,9 @@ export default async function PerformancePage({params}:{params:Promise<{locale:s
   supabase.from('content_piece_publications').select('id,status,external_post_id,published_at,created_at,social_account:social_accounts!inner(id,account_type,name,username),content_piece:content_pieces!inner(id,title,caption,content_type,workspace_id,deleted_at)').eq('content_piece.workspace_id',membership.workspace_id).eq('status','published').is('content_piece.deleted_at',null).order('published_at',{ascending:false}).limit(100),
   ids.length?admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',ids):Promise.resolve({data:[],error:null})
  ]);
- const posts=(publicationResult.data||[]).map((r:any)=>({id:r.id,publishedAt:r.published_at||r.created_at,account:r.social_account,piece:r.content_piece}));
+ type PublicationRow={id:string;published_at:string|null;created_at:string;social_account:{id:string;account_type:string;name:string;username:string|null};content_piece:{id:string;title:string|null;caption:string|null;content_type:string}};
+ const publicationRows=(publicationResult.data||[]) as unknown as PublicationRow[];
+ const posts=publicationRows.map(r=>({id:r.id,publishedAt:r.published_at||r.created_at,account:r.social_account,piece:r.content_piece}));
  const hydrated=(accounts||[]).map(a=>({...a,snapshots:(snapshotResult.data||[]).filter(s=>s.social_account_id===a.id)}));
  const linkedinIds=(accounts||[]).filter(a=>a.provider==='linkedin').map(a=>a.id);
  const communityTokens=(communityTokenResult.data||[]) as Array<{social_account_id:string;token_expires_at:string|null}>;

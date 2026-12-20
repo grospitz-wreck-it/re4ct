@@ -2943,3 +2943,13 @@
 - Qualitätssicherung: GitHub Actions (TypeScript/Lint/Build) und Vercel Preview nach Commit prüfen; Meta-/Cloudflare-Integrationen benötigen weiterhin kontrollierte Live-QA.
 
 - Nachprüfung Vercel Build (Commit `0fd3930`): Next.js kompilierte erfolgreich; TypeScript meldete vier Zugriffe auf optionale Provider-Felder in der AI-Image-Route. Die Provider-Response-Auswertung wurde daraufhin zusätzlich über Record-Guards abgesichert; erneuter CI-/Preview-Lauf folgt.
+
+
+## 2026-12-20 – Workspace-Datenverträge und Template-Geometrie (Lint-Paket)
+
+- Workspace-Dashboard: Kalenderdaten werden an der Server-/Client-Grenze mit dem konkreten Datenvertrag von `DashboardWeek` typisiert.
+- Performance-Ansicht: die verschachtelte Publication-Relation erhält einen expliziten Row-Typ; das Mapping greift nicht mehr über `any` auf Provider-/Postdaten zu.
+- Planner: die Supabase-Auswahl wird in eine explizite Row-Struktur für Beiträge und Zielkonten überführt; die Kalenderdaten werden ohne `any` an die UI weitergegeben.
+- Template-Gruppen: Rotation ist jetzt ein optionales Feld des Layout-Mitgliedsmodells und wird direkt gelesen; der unsichere Cast entfällt. Geometrie und Transformationsformeln bleiben unverändert.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die manuelle Kalender-/Performance-/Template-Editor-QA bleibt erforderlich.
