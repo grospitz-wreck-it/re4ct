@@ -2854,3 +2854,12 @@
 3. Schreibende Tests nur nach bewusster Freigabe durchführen, da Preview und Production dieselbe Supabase-Instanz verwenden.
 4. Vor Merge CI-Lint-Baseline als eigenes Projektproblem behandeln; keine 110 fremden Lint-Fehler im Localization-PR nebenbei umschreiben.
 5. Nach ausdrücklicher Freigabe PR #15 squash-merge; anschließend Production-Deployment und Runtime-Verifikation separat prüfen.
+
+
+### Nachprüfung am 20.12.2026 – aktueller Stand
+- Aktueller PR-Head: `a729f58df9cfcbc128c880bfd34803252970d251` (6 Commits gegenüber `main`, keine Commits hinter `main`).
+- Vercel Preview für den aktuellen PR-Stand: **READY**. URL: `https://re4ct-git-preview-localizati-daef72-grospitz-wreck-its-projects.vercel.app`.
+- GitHub CI: `npm install` erfolgreich, `npm run typecheck` erfolgreich. `npm run lint` scheitert an der bestehenden Gesamtbaseline mit 110 Errors und 31 Warnings. Die Ausgabe enthält keine Diagnose aus den geänderten Localization-Dateien. Deshalb wird der CI-Schritt `npm run build` übersprungen; der Vercel-Preview-Build kompiliert den App-Stand jedoch erfolgreich.
+- Ein zwischenzeitlicher TypeScript-Parserfehler aus einem fehlerhaft eingefügten Zeilenumbruch wurde korrigiert. Der aktuelle PR-Head besteht den Typecheck.
+- Supabase-Migrationshistorie bestätigt, dass sowohl `20261220090749` als auch `20261220091444` angewendet wurden. Die zweite Migration ersetzt die gleiche RPC-Definition erneut; sie ist redundant, aber idempotent und bleibt zur Übereinstimmung mit der bereits angewendeten Datenbankhistorie im Repository.
+- Weiterhin keine manuelle Browser-QA und keine Schreibtests gegen die produktiv genutzte Supabase-Instanz durchgeführt.
