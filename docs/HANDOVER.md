@@ -2963,3 +2963,11 @@
 - Abyss Template Editor: unnötiger Ref-Import entfernt, interne Navigation nutzt next-intl-Link, Pointer-Events werden ohne `any`-Casts weitergereicht.
 - Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
 - Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Manuelle Studio-/Publisher-/Abyss-Editor-QA bleibt erforderlich.
+
+
+## 2026-12-20 – Abyss Template Editor: Gradient-Typen (Lint-Paket)
+
+- Gradient-Steuerelemente verwenden die bereits im Editor-Layer-Modell vorhandenen Felder `gradient`, `gradientAngle` und `gradientSpread` direkt.
+- Die redundanten `any`-Casts an Checkbox, Slider und Update-Funktion wurden entfernt; Darstellung und Wertebereiche bleiben unverändert.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die visuelle Interaktion des Template-Editors bleibt manuell abzunehmen.
