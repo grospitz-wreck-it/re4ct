@@ -200,3 +200,11 @@
 
 - Keine neue Dependency, Datenbank, Queue oder Microservice-Schicht ohne konkreten Bedarf.
 - Diese Ergänzung ist eine dauerhafte Integrationsleitlinie; der aktuelle Implementierungsstand und externe Freigabestatus gehören ins docs/HANDOVER.md.
+
+## Internationalisierung neuer UI-Module und Elemente – verbindlich
+- Jedes neu angelegte oder wesentlich geänderte UI-Modul, jede Komponente und jedes sichtbare UI-Element muss vom ersten Commit an in das bestehende i18n-System integriert werden. Nachträgliche Lokalisierung ist kein akzeptabler Abschlusszustand.
+- Für UI-Texte ausschließlich die vorhandene `next-intl`-Integration und die zentralen Message-Kataloge unter `src/messages/` verwenden. Keine fest codierten deutschen/englischen Textvarianten, keine lokalen Locale-Ternaries und keine parallelen Übersetzungsmechanismen.
+- Neue Übersetzungsschlüssel in allen unterstützten statischen Locale-Katalogen konsistent ergänzen (derzeit mindestens `de.json` und `en.json`); Namespace passend zum Feature/Modul wählen und bestehende Benennungskonventionen fortführen.
+- Komponenten verwenden die passenden `next-intl`-APIs (z. B. `useTranslations` in Client-/Server-Komponenten bzw. `getTranslations` in Server-Kontexten). Locale-abhängige Datums-, Zahlen- und Währungsformate über Intl/Locale formatieren, nicht durch Text-Ternaries nachbilden.
+- Auch Accessibility-Texte (ARIA-Labels, Titel, Status-/Fehlermeldungen, leere Zustände, Tooltips und dynamische Hinweise) müssen lokalisiert sein. Keine sichtbaren oder assistiven UI-Texte hardcodieren, sofern sie nicht echte Eigennamen/Plattformbezeichnungen sind.
+- Bei jedem Feature-Review prüfen, dass beide Kataloge vollständig und strukturell konsistent sind und keine neuen UI-Texte außerhalb des i18n-Systems eingeführt wurden.
