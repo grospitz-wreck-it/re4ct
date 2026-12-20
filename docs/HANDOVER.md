@@ -2953,3 +2953,13 @@
 - Template-Gruppen: Rotation ist jetzt ein optionales Feld des Layout-Mitgliedsmodells und wird direkt gelesen; der unsichere Cast entfällt. Geometrie und Transformationsformeln bleiben unverändert.
 - Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen.
 - Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Die manuelle Kalender-/Performance-/Template-Editor-QA bleibt erforderlich.
+
+
+## 2026-12-20 – Studio-, Publisher- und Abyss-Editor-Typgrenzen (Lint-Paket)
+
+- Studio-Serverroute: Content-Piece, Canvas-Elemente, Media-Assets und initiale Medienvorschau besitzen explizite Typen. Unbekannte Canvas-Elemente werden an der Datenbankgrenze auf benötigte Asset-/Transformationsfelder begrenzt; optionale Bildanpassungen und Fokuspunkte werden geprüft.
+- Content Studio: das Canvas-Dokument ist als konkrete Struktur aus Format, Modus, Ebenen, Elementen und Template-Referenz modelliert; kein `any` mehr an der Piece-Grenze.
+- Publisher Hub: das Preflight-Ergebnis verwendet nur die tatsächlich dargestellten optionalen Robots-, Sitemap- und Crawl-Felder statt `any`.
+- Abyss Template Editor: unnötiger Ref-Import entfernt, interne Navigation nutzt next-intl-Link, Pointer-Events werden ohne `any`-Casts weitergereicht.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder globalen ESLint-Ausnahmen.
+- Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen. Manuelle Studio-/Publisher-/Abyss-Editor-QA bleibt erforderlich.
