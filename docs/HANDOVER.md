@@ -1,3 +1,19 @@
+## 2026-12-20 – Abyss Localizations (Implementierung / Buildprüfung ausstehend)
+
+- Neuer Bereich /abyss/localizations direkt neben Templates im Abyss-Control-Room; zentrierte, responsive Listenansicht mit Suche und Gruppierung nach Message-Namespace (u. a. Menü, Landingpage, Studio, Planner).
+- Alle String-Blätter der deutschen Main-Nachrichten werden als Einträge dargestellt: technischer Schlüssel, deutscher Main-Text und editierbares Feld für die gewählte Sprache. Login-/Registrierungstexte wurden dafür aus der bisherigen Inline-Übersetzung in den zentralen auth-Namespace überführt. Bereiche: nav, home, auth, studio, aiWizard und privacy.
+- Deutsch (de) bleibt Main-Sprache. Änderungen an DE/EN und zusätzlichen Sprachkatalogen werden als JSONB in Supabase gespeichert und beim next-intl-Request geladen.
+- Globale Sperrliste für vollständige Message-Keys: gesperrte Werte werden zur Laufzeit aus dem deutschen Katalog übernommen; das Übersetzungsfeld bleibt in anderen Sprachen gesperrt.
+- KI-Spracherstellung nutzt den bestehenden completeWithAi-Provider und übersetzt den deutschen Katalog strukturerhaltend; neue BCP-47-Locale-Präfixe werden über proxy.ts, Layout und Request-Config dynamisch unterstützt.
+- Neue Tabellen: platform_localization_languages, platform_localization_settings. Migration 20261220074139_create_platform_localization_management ist auf Supabase-Projekt jdtiwgwnxoslrmzewwwn angewendet; RLS aktiv, Zugriff auf service_role begrenzt, keine öffentlichen Grants/Policies. Keine neue Dependency oder Env-Variable.
+- Geänderte Dateien: src/components/admin/abyss-admin.tsx, src/app/[locale]/abyss/page.tsx, src/app/[locale]/abyss/localizations/page.tsx, src/app/[locale]/abyss/localizations/actions.ts, src/components/admin/abyss-localization-manager.tsx, src/components/auth/auth-form.tsx, src/messages/de.json, src/messages/en.json, src/i18n/request.ts, src/app/[locale]/layout.tsx, src/proxy.ts, supabase/migrations/20261220074139_create_platform_localization_management.sql, docs/HANDOVER.md.
+- Build/TypeScript: Vercel-Preview für Commit-Kandidat ca1aed91ab2722ad4837b245419dcf8f77e4fd6f ist READY (Deployment dpl_G2NhV1BYrbnCs1VxXFmvt8gnky3k). Turbopack-Compile erfolgreich, TypeScript erfolgreich, 55/55 statische Seiten generiert. Der erste TypeScript-Lauf hatte einen optionalen KI-Rückgabewert beanstandet; nach Guard-Fix ist der erneute Lauf sauber. Kein lokaler Checkout und daher kein lokales Lint ausgeführt.
+- Offene QA: visuell Desktop/Mobile prüfen; KI-Spracherstellung mit aktuell konfiguriertem AI-Provider praktisch testen; neue Sprache über ihren Locale-Prefix und normale App-Routen testen.
+- Nachrichtenkataloge geprüft: de.json und en.json haben nun 268/268 identische String-Schlüssel, inklusive neu zentralisierter Login-/Registrierungstexte im auth-Namespace.
+- Supabase-Verifikation: Beide Tabellen haben RLS aktiviert; service_role besitzt SELECT, authenticated und anon besitzen keinen SELECT-Zugriff.
+- Offener QA-Punkt: keine visuelle manuelle Browserprüfung in Desktop/Mobile und kein Live-Test der KI-Spracherstellung ausgeführt. Vorhandene AI-Provider-Konfiguration wird wiederverwendet; keine neuen Env-Variablen.
+- Nächster Schritt: den geprüften Commit einmalig nach main übernehmen und den Production-Build kontrollieren.
+
 ## 2026-12-20 – Landingpage und Auth-Bereich an das neue re4ct-Design angepasst
 
 - Nachprüfung: Zeilenumbrüche im animierten Markenclaim korrigiert; Moduswechsel erhält jetzt auch Locale-Präfix und `next`-Query in der Adresszeile.

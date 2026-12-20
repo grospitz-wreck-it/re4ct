@@ -44,5 +44,5 @@ export default async function AbyssPage({params}:{params:Promise<{locale:string}
     if(item.signed_document_path){const {data}=await admin.storage.from('publisher-consents').createSignedUrl(item.signed_document_path,600);signedDocumentUrl=data?.signedUrl||null;}
     return {...item,email:rows.find(userRow=>userRow.id===item.user_id)?.email||'',signedDocumentUrl};
   }));
-  return <AbyssAdmin language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} consents={consentRows} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError||consentsError)}/>;
+  return <AbyssAdmin locale={locale} language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} consents={consentRows} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError||consentsError)}/>;
 }
