@@ -20,6 +20,7 @@ const platforms:Platform[]=[
 
 export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
   const {locale}=await params;
+  const {locale}=await params;
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
   const {data: {user}} = await supabase.auth.getUser();

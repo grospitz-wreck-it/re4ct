@@ -2,8 +2,8 @@ import {notFound, redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {BrandKitEditor} from '@/components/workspace/brand-kit-editor';
 
-export default async function BrandKitPage({params,searchParams}: {params:Promise<{brandId:string}>;searchParams:Promise<{saved?:string;error?:string}>}) {
-  const {brandId} = await params;
+export default async function BrandKitPage({params,searchParams}: {params:Promise<{brandId:string;locale:string}>;searchParams:Promise<{saved?:string;error?:string}>}) {
+  const {brandId,locale} = await params;
   const query = await searchParams;
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
@@ -17,5 +17,5 @@ export default async function BrandKitPage({params,searchParams}: {params:Promis
   ]);
   if (!membership || !['owner','admin'].includes(membership.role)) notFound();
   const canEdit = true;
-  return <BrandKitEditor workspaceId={brand.workspace_id} brand={brand} voice={voice} canEdit={canEdit} saved={query.saved==='1'} error={query.error}/>;
+  return <BrandKitEditor locale={locale} workspaceId={brand.workspace_id} brand={brand} voice={voice} canEdit={canEdit} saved={query.saved==='1'} error={query.error}/>;
 }

@@ -2731,3 +2731,11 @@
 - Workspace-Shell und Mobile-Navigation wurden weiter lokalisiert; Dashboard-Wochenübersicht berücksichtigt die Sprache bei Beschriftungen und Datumsausgabe.
 - Weitere Module und Landingpage-Texte bleiben im Audit und werden im nächsten Schritt ergänzt.
 - Build/Test noch ausstehend; nach Abschluss des Gesamt-Audits gemeinsam ausführen.
+
+
+## 2026-12-20 – i18n-Audit: Brandbook und Onboarding
+
+- Brandbook, Brand-Kit-Editor und Markenanlage um englische UI-Texte ergänzt; Locale wird über die Routen an den Editor weitergegeben.
+- Workspace-Onboarding verwendet jetzt die aktive Sprache.
+- Weitere Workspace-Module und Admin-/Publisher-Bereiche bleiben im Audit.
+- Build/Test noch ausstehend; nach Abschluss des Audits gemeinsam ausführen.
