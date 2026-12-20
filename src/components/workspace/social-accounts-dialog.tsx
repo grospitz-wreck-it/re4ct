@@ -202,7 +202,7 @@ export function SocialAccountsDialog({
                       :key==='linkedin'&&canManage&&unlinkAccount
                         ?<div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
                           <div className="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onClick={()=>window.location.assign('/api/social/linkedin/community/connect')} className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
+                            <button type="button" onClick={()=>{window.location.href='/api/social/linkedin/community/connect';}} className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
                               <LinkedinLogo size={14} weight="fill"/>{linkedinCommunityConnected?'Analytics verbunden':'Analytics verbinden'}
                             </button>
                             <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">

@@ -79,7 +79,7 @@ function TopPosts({posts,locale='de'}:{posts:Post[];locale?:string}){
     :<div className="flex flex-1 flex-col items-center justify-center rounded-xl bg-[#faf8f3] px-4 py-6 text-center"><span className="grid size-12 place-items-center rounded-2xl bg-[#ffe500] text-black shadow-[4px_4px_0_#ff2e93]"><TrendUp size={23} weight="bold"/></span><p className="mt-3 text-xs font-black" >{locale==='en'?'No top posts yet':'Noch keine Top-Beiträge'}</p><p className="mt-1 max-w-xs text-[10px] leading-4 text-black/45">{locale==='en'?'Your strongest content will appear here once posts are published and insights become available.':'Sobald Beiträge veröffentlicht und Insights verfügbar sind, erscheinen hier deine stärksten Inhalte.'}</p></div>}
   </div>;
 }
-export function PerformanceOverview({accounts,posts,loadError,linkedinCommunityConnected,now,locale='de'}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean;now:number;locale?:string}){
+export function PerformanceOverview({accounts,posts,loadError,now,locale='de'}:{accounts:Account[];posts:Post[];loadError:boolean;linkedinCommunityConnected:boolean;now:number;locale?:string}){
   const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
   const [range,setRange]=useState('30'),[accountFilter,setAccountFilter]=useState('all');
   const cutoff=useMemo(()=>{const d=new Date(now);d.setDate(d.getDate()-Number(range));return d.toISOString().slice(0,10);},[range,now]);

@@ -2981,3 +2981,13 @@
 - Dashboard-Woche: 21 Kalenderzellen werden direkt berechnet; damit entfällt die fehlerhafte useMemo-Abhängigkeit auf eine bei jedem Render neu erzeugte Hilfsfunktion.
 - Keine Datenbankmigrationen, neuen Abhängigkeiten oder ESLint-Ausnahmen. OAuth-Weiterleitungen und Bildoptimierungswarnungen bleiben unangetastet.
 - Qualitätssicherung: TypeScript, Lint und Vercel Preview nach diesem Commit prüfen.
+
+
+## 2026-12-20 – Finaler Lint-Warnungsdurchgang
+
+- Der vorherige CI-Lauf war grün: TypeScript, Lint und Next.js-Build erfolgreich. Er meldete noch 16 Warnungen, davon 11 bestehende `no-img-element`-Hinweise und fünf konkrete ungenutzte/Navigation-Hinweise.
+- Bereinigt: ungenutzte FormData-Aktionsvariable explizit markiert, nicht mehr gelesener Canvas-Selection-State entfernt, nicht verwendete Props werden nicht mehr destrukturiert, Legacy-Feld wird explizit aus einer Kopie entfernt.
+- LinkedIn-Community-OAuth startet weiterhin bewusst eine vollständige Browsernavigation zum API-Endpunkt; dafür wird `window.location.href` verwendet. Das ist kein interner Seitenwechsel und muss nicht über den Next-Router erfolgen.
+- Die 11 Bildhinweise bleiben bewusst bestehen: Die betroffenen Vorschau-/Editor-Bilder benötigen eine gesonderte Prüfung von Blob-/Data-URLs, Größen und Canvas-Verhalten, bevor sie auf `next/image` umgestellt werden. Keine pauschale ESLint-Unterdrückung.
+- Keine Datenbankmigrationen, neuen Abhängigkeiten oder Konfigurationsausnahmen.
+- Dieser Commit ist ein letzter Warnungsdurchgang; TypeScript, Lint und Build werden erneut vollständig in CI geprüft. Anschließend ist PR #17 zur Review bereit, bleibt aber Draft/offen bis zur Freigabe.

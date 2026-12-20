@@ -132,6 +132,7 @@ export async function removeMember(formData: FormData) {
 }
 
 export async function acceptInvitation(token: string, locale: string, _formData: FormData) {
+  void _formData;
   const supabase=await createClient();
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();

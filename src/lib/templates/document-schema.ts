@@ -127,7 +127,8 @@ function normalizeLayer(value: unknown): TemplateDocumentLayer | null {
   };
   const rawFieldKey = value.fieldKey ?? (value.type === 'text' ? legacyLayerField[value.id] : undefined);
   const fieldKey = resolveTemplateFieldId(rawFieldKey, { scope: 'canvas', layerId: value.id });
-  const { fieldKey: _legacyFieldKey, ...rest } = value;
+  const rest = { ...value };
+  delete rest.fieldKey;
   return {
     ...rest,
     id: value.id,

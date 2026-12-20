@@ -5,7 +5,7 @@ import Image from 'next/image';
 import {Link} from '@/i18n/navigation';
 import {WorkspaceAccountMenu} from '@/components/workspace/workspace-account-menu';
 import {CalendarBlank,House,List,ShareNetwork,Sparkle,X,BookOpen,UsersThree,ChartLineUp,Newspaper,ChatCircleDots} from '@phosphor-icons/react';
-export function WorkspaceMobileNav({workspaceName,fullName,email,canUsePublisherSources=false,canManageBrandbook=false,language='de'}:{workspaceName:string;fullName:string;email:string;canUsePublisherSources?:boolean;canManageBrandbook?:boolean;language?:string}){
+export function WorkspaceMobileNav({workspaceName,fullName,email,canUsePublisherSources=false,canManageBrandbook=false}:{workspaceName:string;fullName:string;email:string;canUsePublisherSources?:boolean;canManageBrandbook?:boolean;language?:string}){
  const [open,setOpen]=useState(false),root=useRef<HTMLDivElement>(null);
  const locale=useLocale(),en=locale==='en';
  const items=[{label:en?'Overview':'Übersicht',href:'/workspace',Icon:House},{label:'Content Studio',href:'/workspace/studio',Icon:Sparkle},{label:'Planner',href:'/workspace/planner',Icon:CalendarBlank},{label:'Performance',href:'/workspace/performance',Icon:ChartLineUp},{label:en?'Comments':'Kommentare',href:'/workspace/comments',Icon:ChatCircleDots},{label:en?'Social Accounts':'Social-Media-Konten',href:'/workspace?open_social=1',Icon:ShareNetwork},{label:'Team',href:'/workspace/team',Icon:UsersThree}];
