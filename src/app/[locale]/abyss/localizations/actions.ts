@@ -29,6 +29,12 @@ const unsupportedRegions=new Set(['AC','AN','BU','CP','CQ','CS','DD','DG','DY','
 function isSupportedLanguageCode(code:string){
  if(!/^[a-z]{2}$/.test(code))return false;
  const name=new Intl.DisplayNames(['en'],{type:'language'}).of(code);
+ const canonical=Intl.getCanonicalLocales(code)[0];
+ return Boolean(name&&name.toLowerCase()!==code)&&(canonical===code||code==='tl');
+}
+function isSupportedLanguageTag(code:string){
+ if(!/^[a-z]{2,3}$/.test(code))return false;
+ const name=new Intl.DisplayNames(['en'],{type:'language'}).of(code);
  return Boolean(name&&name.toLowerCase()!==code);
 }
 function isSupportedRegionCode(code:string){
@@ -43,7 +49,7 @@ function canonicalLocale(value:string):LocaleParts{
  if(parsed.toString()!==parsed.baseName)throw new Error('Locale-Erweiterungen werden hier nicht unterstützt.');
  const languageCode=parsed.language.toLowerCase();
  const regionCode=parsed.region?.toUpperCase()||null;
- if(!isSupportedLanguageCode(languageCode))throw new Error('Bitte einen gültigen ISO-639-1-Sprachcode verwenden.');
+ if(!isSupportedLanguageTag(languageCode))throw new Error('Bitte ein gültiges BCP-47-Sprach-Subtag verwenden.');
  if(regionCode&&!isSupportedRegionCode(regionCode))throw new Error('Bitte einen gültigen ISO-3166-1-Ländercode verwenden.');
  if(!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(locale))throw new Error('Ungültiger BCP-47-Locale-Code.');
  return {locale,languageCode,regionCode};
@@ -91,15 +97,15 @@ function parseCatalog(value:string):unknown{
  try{return JSON.parse(clean);}catch{const start=clean.indexOf('{'),end=clean.lastIndexOf('}');if(start>=0&&end>start)return JSON.parse(clean.slice(start,end+1));throw new Error('Die KI hat keinen gültigen JSON-Katalog geliefert.');}
 }
 
-export async function saveLocalizationCatalog(input:{locale:string;catalog:unknown;lockedKeys:string[]}){
+export async function saveLocalizationCatalog(input:{locale:string;languageCode:string;regionCode:string|null;catalog:unknown;lockedKeys:string[]}){
  try{
   const {admin,user}=await requirePlatformAdmin();
   const parts=canonicalLocale(input.locale);
-  const catalog=validateCatalog(input.catalog);
+  if(!isSupportedLanguageCode(input.languageCode)||Intl.getCanonicalLocales(input.languageCode)[0]!==parts.languageCode||(input.regionCode?.toUpperCase()||null)!==parts.regionCode)throw new Error('Sprach- und Regionscode passen nicht zum Locale.');\n  const catalog=validateCatalog(input.catalog);
   const lockedKeys=Array.from(new Set((input.lockedKeys||[]).filter(key=>typeof key==='string'&&/^[\w-]+(?:\.[\w-]+)*$/.test(key)).slice(0,3000)));
   const {error}=await admin.rpc('save_platform_localization',{
    p_locale:parts.locale,
-   p_language_code:parts.languageCode,
+   p_language_code:input.languageCode,
    p_region_code:parts.regionCode,
    p_catalog:catalog,
    p_locked_keys:lockedKeys,
@@ -116,7 +122,7 @@ export async function createLocalizationLanguage(input:{locale:string;languageCo
   const {admin,user}=await requirePlatformAdmin();
   const parts=canonicalLocale(input.locale);
   if(parts.locale==='de'||parts.locale==='en')throw new Error('Deutsch und Englisch sind bereits vorhanden.');
-  if(parts.languageCode!==input.languageCode.toLowerCase()||parts.regionCode!==(input.regionCode?.toUpperCase()||null))throw new Error('Sprach- und Ländercode passen nicht zum Locale.');
+  if(!isSupportedLanguageCode(input.languageCode)||Intl.getCanonicalLocales(input.languageCode)[0]!==parts.languageCode||parts.regionCode!==(input.regionCode?.toUpperCase()||null))throw new Error('Sprach- und Ländercode passen nicht zum Locale.');
   const {data:existing,error:existingError}=await admin.from('platform_localization_languages').select('locale').eq('locale',parts.locale).maybeSingle();
   if(existingError)throw existingError;
   if(existing)throw new Error('Diese Sprache ist bereits angelegt.');
@@ -130,7 +136,7 @@ export async function createLocalizationLanguage(input:{locale:string;languageCo
   const lockedKeys=Array.isArray(settings?.locked_keys)?settings.locked_keys.filter((key:unknown):key is string=>typeof key==='string'):[];
   const allowed=await consumeApiRateLimit({userId:user.id,scope:'abyss-localization-ai',limit:3,windowSeconds:60});
   if(!allowed)throw new Error('Zu viele KI-Übersetzungen. Bitte kurz warten.');
-  const languageName=new Intl.DisplayNames(['en'],{type:'language'}).of(parts.languageCode)||parts.languageCode;
+  const languageName=new Intl.DisplayNames(['en'],{type:'language'}).of(input.languageCode)||input.languageCode;
   const regionName=parts.regionCode?new Intl.DisplayNames(['en'],{type:'region'}).of(parts.regionCode):null;
   const target=regionName?languageName+' ('+regionName+')':languageName;
   const prompt='Translate every German string value in this JSON catalog into '+target+'. Return only a valid JSON object with exactly the same keys, nesting and non-string values. Never rename keys. Preserve placeholders such as {name}, ICU expressions, HTML tags, URLs, product names and formatting tokens exactly. Do not translate any value whose dotted key is in the locked key list; copy it verbatim from the source. Keep translations concise but natural. Target locale: '+parts.locale+'. Locked keys: '+JSON.stringify(lockedKeys)+'. Source catalog:\n'+JSON.stringify(german);
@@ -142,7 +148,7 @@ export async function createLocalizationLanguage(input:{locale:string;languageCo
   if(!sameCatalogShape(german,translated))throw new Error('Die KI-Antwort hat die Katalogstruktur verändert. Bitte erneut versuchen.');
   const catalog=mergeLockedTranslations(validateCatalog(translated),german,lockedKeys);
   const {error}=await admin.from('platform_localization_languages').insert({
-   locale:parts.locale,language_code:parts.languageCode,region_code:parts.regionCode,catalog,
+   locale:parts.locale,language_code:input.languageCode,region_code:parts.regionCode,catalog,
    enabled:true,is_default:false,created_by:user.id,updated_by:user.id
   });
   if(error)throw error;
