@@ -3007,4 +3007,13 @@
 - Vercel Preview für `671f4cc`: **READY**.
 - Keine Migrationen und keine neuen Umgebungsvariablen.
 - Noch offen: manuelle Funktionsprüfung der betroffenen Studio-, OAuth-, Kalender-, Performance- und Template-Editor-Abläufe. Die CI belegt Kompilierung und statische Prüfungen, ersetzt diese Browser-QA aber nicht.
-- PR #17 bleibt Draft und ungemergt; `main` bleibt auf dem freigegebenen Localization-Stand. Nach manueller Preview-Abnahme kann der PR als Squash-Merge in einem Commit integriert werden; dafür ist die ausdrückliche Freigabe erforderlich.
+- PR #17 wurde am 20.12.2026 nach erfolgreicher CI-Prüfung per Squash-Merge in `main` integriert. Der Squash-Merge-Commit ist `fd93623a140b807b53489a7ed0cc732ab544d82a`.
+
+
+## 2026-12-20 – PR #17 Squash-Merge nach main
+
+- PR #17 `Harden API typing and stabilize workspace lint baseline` wurde nach ausdrücklicher Freigabe des Nutzers als Squash Merge integriert.
+- Merge-Commit auf `main`: `fd93623a140b807b53489a7ed0cc732ab544d82a`.
+- Vor dem Merge erfolgreich: GitHub Actions `npm install`, TypeScript, ESLint und Next.js Build; Lint meldete 0 Fehler und 9 bestehende Bildoptimierungswarnungen. Vercel Preview war READY.
+- Die manuelle Browser-QA der Studio-, OAuth-, Kalender-, Performance- und Template-Editor-Abläufe bleibt als nächster fachlicher Abnahmeschritt offen.
+- Der Merge hat eine Vercel Production Deployment für `main` ausgelöst; deren Status ist separat zu prüfen. Es wurde kein manueller Produktions-Promotion-/Rollback-Schritt ausgeführt.
