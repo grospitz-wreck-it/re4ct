@@ -101,7 +101,8 @@ export async function saveLocalizationCatalog(input:{locale:string;languageCode:
  try{
   const {admin,user}=await requirePlatformAdmin();
   const parts=canonicalLocale(input.locale);
-  if(!isSupportedLanguageCode(input.languageCode)||Intl.getCanonicalLocales(input.languageCode)[0]!==parts.languageCode||(input.regionCode?.toUpperCase()||null)!==parts.regionCode)throw new Error('Sprach- und Regionscode passen nicht zum Locale.');\n  const catalog=validateCatalog(input.catalog);
+  if(!isSupportedLanguageCode(input.languageCode)||Intl.getCanonicalLocales(input.languageCode)[0]!==parts.languageCode||(input.regionCode?.toUpperCase()||null)!==parts.regionCode)throw new Error('Sprach- und Regionscode passen nicht zum Locale.');
+  const catalog=validateCatalog(input.catalog);
   const lockedKeys=Array.from(new Set((input.lockedKeys||[]).filter(key=>typeof key==='string'&&/^[\w-]+(?:\.[\w-]+)*$/.test(key)).slice(0,3000)));
   const {error}=await admin.rpc('save_platform_localization',{
    p_locale:parts.locale,
@@ -153,6 +154,6 @@ export async function createLocalizationLanguage(input:{locale:string;languageCo
   });
   if(error)throw error;
   revalidatePath('/','layout');
-  return {ok:true,language:{locale:parts.locale,languageCode:parts.languageCode,regionCode:parts.regionCode,catalog},message:'Sprache wurde erstellt.'};
+  return {ok:true,language:{locale:parts.locale,languageCode:input.languageCode,regionCode:parts.regionCode,catalog},message:'Sprache wurde erstellt.'};
  }catch(error){return {ok:false,error:error instanceof Error?error.message:'KI-Übersetzung fehlgeschlagen.'};}
 }
