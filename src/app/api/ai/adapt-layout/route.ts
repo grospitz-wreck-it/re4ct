@@ -110,7 +110,7 @@ export async function POST(request:Request){
  try{body=await request.json();}catch{return NextResponse.json({error:'Ungültige Anfrage.'},{status:400});}
  if(!isRecord(body)||typeof body.id!=='string'||body.id.length>80||
   !isFormat(body.sourceFormat)||!isFormat(body.targetFormat)||body.sourceFormat===body.targetFormat||
-  !Array.isArray(body.layers)||body.layers.length>40||!Array.isArray(body.media)||body.media.length>10){
+  !Array.isArray(body.layers)||body.layers.length>40||!Array.isArray(body.media)||body.media.length>10||body.media.some(item=>!isRecord(item)||typeof item.id!=='string')){
   return NextResponse.json({error:'Die Designdaten sind ungültig.'},{status:400});
  }
  const layers:DesignLayer[]=body.layers.map(sanitizeLayer);
