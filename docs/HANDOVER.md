@@ -1,3 +1,12 @@
+## 2026-12-20 – Lint-Paket: Social-Comment-Sync und Provider-Normalisierung
+
+- `src/app/api/cron/sync-social-comments/route.ts`: Meta-Graph-Antworten werden mit konkreten Instagram-/Facebook-DTOs statt `any` verarbeitet. Graph-JSON wird als unbekannt eingelesen und Fehler-/Nutzdaten werden vor Zugriff geprüft. Supabase-Client und Persistenzfunktionen sind typisiert.
+- `src/lib/social/comments/normalizer.ts`: Normalizer akzeptieren jetzt unbekannte Provider-Payloads und validieren Objektform, IDs, Text, Autor- und Postdaten vor der Normalisierung. Instagram-, Facebook- und LinkedIn-Feldsemantik sowie Rückgabeformat bleiben erhalten.
+- Ungültige oder unvollständige Kommentar-/Postobjekte werden sicher übersprungen statt unvollständige IDs wie `"undefined"` zu persistieren.
+- Keine Migration, Dependency, API-Änderung oder globale ESLint-Ausnahme.
+- CI-Ausgangslage vor diesem Paket: TypeScript erfolgreich; Lint meldet 67 Fehler / 32 Warnungen (gegenüber ursprünglich 110 / 31). Der Build-Schritt wird im Workflow wegen der noch vorhandenen Lint-Fehler übersprungen; Vercel Preview separat prüfen.
+- Nach Commit: TypeScript, Lint und Vercel-Build erneut prüfen. Meta-Graph-Sync selbst benötigt anschließend einen kontrollierten Funktionstest mit geeigneten Testkonten.
+
 ## 2026-12-20 – TypeScript-Korrektur im KI-Draft-Update
 
 - Der Vercel-Build nach dem RegEx-Fix kompilierte erfolgreich, stoppte aber in der TypeScript-Prüfung: In `src/app/api/ai/draft/route.ts` wurde im Update-Objekt ein nicht existentes Kurzname `canvas_document` als lokale Variable referenziert.
