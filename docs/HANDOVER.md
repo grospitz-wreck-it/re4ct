@@ -2746,3 +2746,11 @@
 - Publisher Hub erhält Locale-abhängige Status-/Datumsdarstellung und zentrale UI-Texte; Performance-Seite erhält Locale-abhängige Beschriftungen, Filter und Zahlenformatierung.
 - Social-Accounts-Dialog ist für zweisprachige Fehlercodes vorbereitet; sichtbare Dialogtexte werden im nächsten Audit-Schritt vervollständigt.
 - Build/Test noch ausstehend.
+
+
+## 2026-12-20 – i18n-Audit: Social Connector und Routing
+
+- Social Connector erhält die aktive Locale; zentrale Status-, Verbindungs-, Account- und Empty-State-Texte wurden zweisprachig ergänzt.
+- Landingpage-Links verwenden jetzt next-intl-Navigation; Login/Register-Text und Brand-Erstellung wurden nachgezogen.
+- Noch offen: vollständiger Content-Studio-/AI-Wizard-Audit, Performance-Detailtexte, Brand-Kit-Editor, Publisher-Detailtexte, Admin-Template-Editor sowie alle übrigen Randfälle.
+- Build und Browser-QA stehen noch aus; die folgenden Schritte müssen zunächst den Rest-Audit und anschließend einen gemeinsamen Production-Build umfassen.
