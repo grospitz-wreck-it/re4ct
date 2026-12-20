@@ -2863,3 +2863,6 @@
 - Ein zwischenzeitlicher TypeScript-Parserfehler aus einem fehlerhaft eingefügten Zeilenumbruch wurde korrigiert. Der aktuelle PR-Head besteht den Typecheck.
 - Supabase-Migrationshistorie bestätigt, dass sowohl `20261220090749` als auch `20261220091444` angewendet wurden. Die zweite Migration ersetzt die gleiche RPC-Definition erneut; sie ist redundant, aber idempotent und bleibt zur Übereinstimmung mit der bereits angewendeten Datenbankhistorie im Repository.
 - Weiterhin keine manuelle Browser-QA und keine Schreibtests gegen die produktiv genutzte Supabase-Instanz durchgeführt.
+
+
+- Dokumentationsabschluss nach dem letzten Commit: PR-Head `f7a29e916eeaba2202c6af56de0ff06d09efb92d`, insgesamt 7 Commits gegenüber `main`. Der zuletzt geprüfte App-Code-Stand `a729f58df9cfcbc128c880bfd34803252970d251` hat Typecheck bestanden, Vercel Preview war READY. Der abschließende Commit ändert nur Handover-Dokumentation und PR-Beschreibung, keinen Anwendungscode.
