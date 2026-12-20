@@ -2724,3 +2724,10 @@
 - Geänderte Dateien: src/components/locale-switcher.tsx, src/components/workspace/workspace-account-menu.tsx, docs/HANDOVER.md.
 - Build/Test: direkt auf main; Vercel-Production-Build nach Commit prüfen. Keine lokale Browser-QA verfügbar.
 - Nächster Schritt: Desktop-Sprachumschalter in DE und EN prüfen (DE/🇩🇪 → EN/🇺🇸 und EN/🇺🇸 → DE/🇩🇪) sowie das Account-Menü auf korrekte Zielsprachenanzeige testen.
+
+## 2026-12-20 – i18n-Audit: Planner und Workspace-Shell
+
+- Planner erhält die aktive Locale aus der Route; Status, Navigation, Wochentage, Monats-/Datumsformat, leere Zustände und Zeitzonenhinweis sind zweisprachig.
+- Workspace-Shell und Mobile-Navigation wurden weiter lokalisiert; Dashboard-Wochenübersicht berücksichtigt die Sprache bei Beschriftungen und Datumsausgabe.
+- Weitere Module und Landingpage-Texte bleiben im Audit und werden im nächsten Schritt ergänzt.
+- Build/Test noch ausstehend; nach Abschluss des Gesamt-Audits gemeinsam ausführen.

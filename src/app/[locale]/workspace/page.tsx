@@ -18,7 +18,8 @@ const platforms:Platform[]=[
  {key:'pinterest',label:'Pinterest',Icon:PinterestLogo,accountType:null}
 ];
 
-export default async function WorkspacePage({searchParams}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>}) {
+export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
+  const {locale}=await params;
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
   const {data: {user}} = await supabase.auth.getUser();
@@ -26,7 +27,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const {data: memberships, error} = await supabase.from('workspace_memberships').select('role, workspace:workspaces(id,name,slug)').eq('user_id', user.id).limit(1);
   if (error || !memberships?.length) {
     const params = await searchParams;
-    return <WorkspaceOnboarding error={params.error}/>;
+    return <WorkspaceOnboarding error={params.error} locale={locale}/>;
   }
   const membership = memberships[0] as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
   const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
@@ -45,7 +46,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
   const params = await searchParams;
   return <div className="relative isolate min-h-screen overflow-hidden bg-transparent text-[#171717]">
     <div className="relative mx-auto max-w-none px-5 pb-8 pt-5 sm:px-7 sm:pt-7">
-      <DashboardWeek items={(calendarItems||[]) as any}/>
+      <DashboardWeek language={locale==='en'?'en':'de'} items={(calendarItems||[]) as any}/>
       <section aria-label="Beitrag erstellen und Plattformen" className="comic-card relative isolate mt-4 overflow-hidden rounded-[30px] border-2 border-[#171717] bg-[#fffefa] p-4 shadow-[5px_5px_0_#171717] sm:rounded-[34px] sm:p-6">
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 -z-10 h-48 w-48 rounded-full bg-[#ffe500]/90 blur-[1px]"/>
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-12 -z-10 h-32 w-[55%] -rotate-6 rounded-[50%] bg-gradient-to-r from-[#f00078] to-[#ff1687]"/>
@@ -54,7 +55,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
           <span aria-hidden="true" className="h-9 w-px shrink-0 bg-[#30313b]/35 sm:h-11"/>
           <Link href="/workspace/studio" className="group inline-flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#ff1687] to-[#e60070] px-3 py-3 text-[14px] font-black tracking-[-.025em] text-white shadow-[0_5px_0_rgba(117,0,55,.16)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#e9167b] sm:min-h-[64px] sm:gap-3 sm:px-5 sm:text-lg">
             <Sparkle size={20} weight="fill" className="shrink-0 text-[#ffe500] sm:size-[23px]"/>
-            <span className="truncate">Beitrag erstellen</span>
+            <span className="truncate" >{locale==='en'?'Create post':'Beitrag erstellen'}</span>
             <ArrowRight size={20} weight="bold" className="shrink-0 transition-transform group-hover:translate-x-1 sm:size-[23px]"/>
           </Link>
         </div>
@@ -84,7 +85,7 @@ export default async function WorkspacePage({searchParams}: {searchParams: Promi
             </div>;
           })}
         </div>
-        {accountsError&&<p className="mt-2 text-xs text-red-600">Verbindungsstatus konnte gerade nicht geladen werden.</p>}
+        {accountsError&&<p className="mt-2 text-xs text-red-600">{locale==='en'?'Connection status could not be loaded.':'Verbindungsstatus konnte gerade nicht geladen werden.'}</p>}
       </section>
       <SocialAccountsDialog accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(params.open_social||params.social_status||params.social_error)} status={params.social_status} error={params.social_error} canManage={["owner","admin","editor"].includes(membership.role)} hideTrigger/>
     </div>
