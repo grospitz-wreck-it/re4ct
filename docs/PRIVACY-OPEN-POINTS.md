@@ -59,3 +59,12 @@ Die Entscheidung gilt **für jeden Workspace einzeln**. Ein Account darf nicht g
 Die erneute Autorisierung externer Meta-/LinkedIn-Berechtigungen durch den neuen Owner ist dessen Aufgabe. re4ct muss lediglich die sichere Neuverbindung ermöglichen und darf keine persönlichen Zugangsdaten/Berechtigungen des bisherigen Owners weitergeben.
 
 **Implementierungsanforderungen:** Transaktionale Owner-Übertragung; serverseitige Owner-/Mitgliedschaftsprüfung; getrennte Löschung persönlicher Social-Verbindungen; idempotenter, wiederholbarer Workspace-Löschprozess mit Storage-First-Bereinigung und Fehler-/Retry-Status; sichere Behandlung der bekannten FK-RESTRICT-Beziehungen; Session-/Token-Widerruf vor Auth-User-Löschung; keine Löschung von Publisher-Consent-Nachweisen ohne gesonderte Rechts-/Retention-Regel. Bis diese Schritte implementiert und getestet sind, ist der Self-Service-Accountlöschprozess weiterhin offen und darf nicht als fertig oder DSGVO-konform bezeichnet werden.
+
+
+### Umsetzungsschritt Account-/Workspace-Verwaltung (21.12.2026)
+
+- Im Account-Menü ist ein Link zu `/workspace/account` ergänzt. Die Seite listet eigene Workspaces und bietet pro Workspace Transfer an ein bestehendes Mitglied oder vollständige Löschung mit Workspace-Namensbestätigung.
+- Der Transfer ist durch die produktiv angewendete RPC `transfer_workspace_ownership` transaktional abgesichert. Vor der Rollenübertragung werden die persönlichen Meta-/LinkedIn-Social-Verbindungen des bisherigen Owners gelöscht; der neue Owner autorisiert seine eigenen Verbindungen.
+- Die Workspace-Löschung entfernt zuerst Workspace-bezogene Objekte aus Cloudflare R2 und den Supabase-Storage-Buckets `content-media` und `brand-assets`; erst danach wird der Workspace-Datensatz gelöscht. Fehler bei der externen Bereinigung brechen vor dem DB-Delete ab.
+- Die **Account-Löschung selbst bleibt deaktiviert**: Publisher-Consent-Nachweise und weitere FK-RESTRICT-Referenzen sind noch nicht vollständig rechtssicher aufbewahrungs-/pseudonymisierbar. Der Account-Bereich kommuniziert diese Einschränkung.
+- Build für Commit `b43e28dff2ad85040d1e728960f93f93e3d46ad3` in Vercel Production READY (19s). Manuelle Browser-QA und abschließende i18n-Message-Migration sind offen.
