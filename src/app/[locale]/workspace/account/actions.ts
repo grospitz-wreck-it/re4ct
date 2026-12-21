@@ -20,7 +20,7 @@ export async function transferWorkspaceOwnership(formData:FormData){
  // Revoke personal connectors first. If transfer later fails, the old owner remains owner but no personal token is left active.
  const {error:disconnect}=await admin.from('social_accounts').delete().eq('workspace_id',id).eq('connected_by',user.id);
  if(disconnect)throw new Error('Persönliche Social-Verbindungen konnten nicht getrennt werden: '+disconnect.message);
- const {error}=await supabase.rpc('transfer_workspace_ownership',{p_workspace_id:id,p_new_owner_id:target});
+ const {error}=await admin.rpc('transfer_workspace_ownership',{p_workspace_id:id,p_actor_id:user.id,p_new_owner_id:target});
  if(error)throw new Error('Verbindungen wurden getrennt; Workspace-Übertragung fehlgeschlagen: '+error.message);
  revalidatePath('/workspace');revalidatePath('/workspace/account');redirect('/workspace/account?transferred=1');
 }
