@@ -3241,3 +3241,10 @@
 - Neue server-only Auflösungsfunktion src/lib/billing/entitlements.ts: nimmt immer eine explizite Workspace-ID, wendet Workspace-Overrides vor Planwerten an und fällt bei nicht aktivem Abo auf Free zurück. Kein implizites erstes-Workspace-Verhalten.
 - Noch nicht enthalten: aktiver Workspace-Selector/Context, Admin-Konfigurationsoberfläche, Checkout/Zahlungsanbieter, Migration in der Live-Datenbank und Durchsetzung in allen Features. Team-Einladungen sind daher in dieser Stufe noch nicht gesperrt; erst nach Migration und Workspace-Context-Umstellung aktivieren.
 - Keine Produktionsdaten verändert und keine Live-Migration ausgeführt. Typecheck/Lint/Build und Browser-QA stehen nach Commit aus; nach jedem Build wird dieser Handover um das konkrete Ergebnis ergänzt.
+### Build-Verifikation – Commit e3b04c6 (21.12.2026)
+
+- Vercel Production Deployment dpl_Ab7ofTCUxRrAgC32xUtXzABK6Yjc: READY für Commit e3b04c6384a94d16b77d15f2cc373216379162d4 auf main.
+- Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript-Prüfung erfolgreich, 63/63 statische Seiten generiert; Build Completed in 11 Sekunden.
+- Nicht-blockierende npm-Warnungen: unbekannte Konfiguration cache-dir sowie nicht freigegebene Install-Skripte für @parcel/watcher und @swc/core.
+- Kein separater GitHub-Actions-Lauf in der Commit-Abfrage vorhanden. Kein Live-Supabase-Migrationslauf und keine Browser-/Mobile-QA durchgeführt.
+- Das Deployment enthält nur das Tarif-/Entitlement-Datenmodell und den serverseitigen Resolver; Tarifzugriffe werden noch nicht in der UI erzwungen.
