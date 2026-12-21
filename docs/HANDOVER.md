@@ -3017,3 +3017,25 @@
 - Vor dem Merge erfolgreich: GitHub Actions `npm install`, TypeScript, ESLint und Next.js Build; Lint meldete 0 Fehler und 9 bestehende Bildoptimierungswarnungen. Vercel Preview war READY.
 - Die manuelle Browser-QA der Studio-, OAuth-, Kalender-, Performance- und Template-Editor-Abläufe bleibt als nächster fachlicher Abnahmeschritt offen.
 - Der Merge hat eine Vercel Production Deployment für `main` ausgelöst; deren Status ist separat zu prüfen. Es wurde kein manueller Produktions-Promotion-/Rollback-Schritt ausgeführt.
+
+
+## 2026-12-20 – Desktop-Übersicht und Landingpage-Auth-Sidebar
+
+- Workspace-Übersicht auf Desktop in drei Spalten angeordnet: Redaktionskalender, Performance-Quick-View und Kommentar-Quick-View. Auf schmaleren Viewports bleibt das Grid responsiv untereinander.
+- Performance-Quick-View verwendet den neuesten verfügbaren Follower-Snapshot je verbundenem Social Account sowie die Anzahl veröffentlichter Content-Pieces. Bei fehlgeschlagenen Datenabfragen wird `—` statt eines erfundenen Nullwerts angezeigt.
+- Kommentar-Quick-View zeigt echte Zähler für ungelesene und offene Kommentare aus `social_comments`; bei nicht verfügbarer Tabelle/Abfrage ebenfalls `—`.
+- Login und Registrierung auf der Landingpage öffnen nun eine rechte, schließbare Sidebar. Die Landingpage bleibt darunter erhalten; Schließen über X, Klick auf den Hintergrund oder Escape. Der Moduswechsel Login/Registrierung bleibt innerhalb der Sidebar. Die direkten Routen `/login` und `/register` bleiben für Deep Links erhalten.
+- Auth verwendet denselben Supabase-Client und die vorhandenen Auth-Flows. Erfolgreicher Login bzw. bestätigte Registrierung führen weiterhin in den Workspace; E-Mail-Bestätigung wird in der Sidebar angezeigt.
+- Keine Datenbankmigrationen, neuen Dependencies oder neuen Umgebungsvariablen.
+- Erster CI-Lauf meldete einen React-Lintfehler durch redundante Modus-Synchronisierung im Effect. Der Effect wurde entfernt; der Sidebar-Modus wird direkt initialisiert. Zweiter Lauf: `npm run typecheck`, `npm run lint` und `npm run build` erfolgreich. Lint: 0 Fehler, 9 bestehende `no-img-element`-Warnungen.
+- Vercel Preview für Commit `f7d54f4`: READY – https://re4ct-c92rnfbc9-grospitz-wreck-its-projects.vercel.app
+- Cloudflare Workers Build Check für diesen Branch wurde als fehlgeschlagen gemeldet; der konkrete Fehler wurde in diesem Durchgang nicht verifiziert. Keine Worker-Konfiguration wurde verändert.
+- Noch offen: manuelle Browser-QA der drei Desktop-Spalten bei verschiedenen Breiten, Mobile-Stacking, Sidebar-Schließen (X/Backdrop/Escape), Login, Registrierung inklusive E-Mail-Bestätigung sowie Daten-Leer-/Fehlerzustände.
+- PR #18 bleibt Draft und ungemergt. Keine Produktionsfreigabe oder Produktionsdeployment durch diesen Arbeitsgang.
+
+
+## Workspace-Übersicht – i18n-Nachbesserung und Manifestregel (20.12.2026)
+- Die neuen Performance- und Kommentare-Kurzmodule verwenden jetzt den bestehenden `next-intl`-Namespace `workspaceOverview`; Übersetzungen liegen in `src/messages/de.json` und `src/messages/en.json`.
+- Localeabhängige Follower-Zahlenformatierung folgt der aktiven Locale. Sichtbare Modultexte und ARIA-Labels sind über die zentralen Message-Kataloge angebunden.
+- `docs/DEVELOPMENT-MANIFEST.md` um eine verbindliche Regel ergänzt: Jedes neue UI-Modul/Element muss ab dem ersten Commit das vorhandene i18n-System nutzen; keine hardcodierten Locale-Ternaries oder parallelen Übersetzungslösungen. Auch ARIA-Texte, Tooltips, Status- und Fehlermeldungen müssen lokalisiert werden.
+- Message-Dateien erfolgreich als JSON geparst. Vollständige Typecheck-, Lint- und Next-Build-Prüfung für den aktualisierten Branch steht nach diesen Änderungen noch aus; PR #18 bleibt Draft und ungemergt.
