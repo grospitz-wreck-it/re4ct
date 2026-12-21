@@ -1,3 +1,16 @@
+## 2026-12-21 – Privacy-Audit: R2-Retention und Social-Disconnect ergänzt
+
+- R2-Lifecycle live über Cloudflare API geprüft: Bucket `re4ct-media` hat ausschließlich eine Regel zum Abbruch unvollständiger Multipart-Uploads nach sieben Tagen. Für reguläre Objekte existiert keine automatische Ablaufregel.
+- Konsequenz: Workspace-/Account-Löschung muss R2-Objekte explizit löschen; zusätzlich können nicht fertig abgeschlossene Uploads als verwaiste Objekte bestehen bleiben. Ein DB-CASCADE allein genügt nicht.
+- Social-Disconnect-Code geprüft: `disconnectSocialAccount` und `disconnectMetaConnection` löschen die Social-Account-Zeilen; laut Live-FK-Regeln werden Tokens, Community-Tokens, Kommentare, Metrik-Snapshots und Sync-Status per CASCADE gelöscht. `is_enabled=false` ist dagegen nur Deaktivierung und keine Löschung.
+- RLS-Tabellen ohne Policies korrekt gezählt: 17 Tabellen. Diese besitzen keine authenticated DML-Grants; die geprüften backend-only Tabellen sind damit nicht direkt für normale Clientrollen freigegeben.
+- Vercel-Deployment für Commit `e98ffe8d98869cd6a2432ea072e61e9ee8708a28` ist READY: `dpl_BZe2NmFsPSXz9NSa5fRkwGGqLHU5`, Production-Aliase einschließlich re4ct.app, Build in iad1. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 61/61 statische Seiten generiert. Buildzeit 12s. Warnungen: unbekannte npm-Konfiguration `cache-dir`; Install-Scripts für `@parcel/watcher` und `@swc/core` nicht freigegeben. Kein separater ESLint- oder Browser-QA-Lauf.
+- Die beiden Sicherheitsmigrationen `20261221073415` und `20261221073430` sind produktiv angewendet und als SQL-Dateien im Repository versioniert. Live-Verifikation: 0/26 Public-Tabellen mit anon SELECT oder TRUNCATE; 0 anon EXECUTE-Rechte auf Public-Funktionen.
+- Verbleibender Rechte-Restpunkt: Default-ACL von `supabase_admin` enthält weiterhin anon-Rechte; Änderung aus aktuellem Migrationskontext nicht möglich. Die Default-ACL von postgres ist korrigiert.
+- Keine Nutzerdaten für den Audit verändert. Keine Account-/Workspace-Löschung durchgeführt.
+- Geänderte Dateien in diesem Commit: `docs/PRIVACY-OPEN-POINTS.md`, `docs/HANDOVER.md`.
+- Nächster Schritt: sicheren, wiederholbaren Workspace-/Account-Löschprozess inklusive R2-Orphan-Cleanup entwerfen; davor Owner-/Mehrworkspace-Semantik und Aufbewahrung gesetzlicher/Publisher-Consent-Nachweise klären.
+
 ## 2026-12-21 – Supabase-Anonymous-Rechte gehärtet
 
 - Nach Live-Prüfung der produktiven Grants wurden unnötige Rechte der Rolle `anon` auf dem Schema public festgestellt. Darunter waren Tabellenrechte einschließlich TRUNCATE; RLS schützt TRUNCATE nicht.
