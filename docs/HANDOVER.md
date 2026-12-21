@@ -3314,3 +3314,11 @@
 - Vercel Staging Deployment `dpl_5nyLdN9YdB49dWMFFgPs2gZLnZFZ`: **READY**, URL https://re4ct-fwf25l6ig-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile und TypeScript-Prüfung erfolgreich. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
 - Kein Production-Code-Deployment, keine Datenbankänderung und keine visuelle Browser-/Mobile-QA durchgeführt.
 - Nächster Schritt: Staging visuell und funktional prüfen, insbesondere Workspace-Wechsel und Publisher-Zugriff mit mehreren Memberships.
+
+
+## 2026-12-21 – Production-Hotfix: fehlende Workspace-Relation
+
+- Production-Logs für `GET /workspace` auf `re4ct.app` zeigten wiederholt `TypeError: Cannot read properties of null (reading 'id')`, Digest `3152913017`. Betroffene Production-Deployment-ID: `dpl_HrysTQYXZGrYzv3uj5fkLFk4Wf1A`, Commit `a55c294a1eedb215020c2b63f78963aa6f2b7d7d`.
+- Ursache: Die Workspace-Relation einer Membership kann zur Laufzeit `null` sein. Die Workspace-Startseite griff dennoch über `membership.workspace.id` auf die Relation zu. Die Workspace-ID liegt bereits zuverlässig als `membership.workspace_id` vor.
+- Hotfix: Workspace-Abfragen auf der Startseite verwenden direkt `membership.workspace_id`; Layout-Workspace-Auswahl behandelt eine fehlende Relation null-sicher. Keine DB-Änderung, keine Änderung an Rollen/Berechtigungen oder Inhalten.
+- Verifikation/Deployment folgen. Der Push auf `main` löst in diesem Repository automatisch Production aus; daher wird der Hotfix nach grünem CI unmittelbar auf Production laufen. Staging allein reicht hier nicht als Schutz, da Production bereits betroffen ist.

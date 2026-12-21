@@ -31,9 +31,10 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
     const queryParams = await searchParams;
     return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
   }
-  const workspaceMembership = membership as unknown as {role: string; workspace: {id: string; name: string; slug: string}};
+  const workspaceMembership = membership;
+  const activeWorkspaceId = membership.workspace_id;
   const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
-    supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',workspaceMembership.workspace.id).order('created_at',{ascending:false}),
+    supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',activeWorkspaceId).order('created_at',{ascending:false}),
     supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',workspaceMembership.workspace.id).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100)
   ]);
   const accountRows=accounts||[];
