@@ -1,8 +1,11 @@
-import {useTranslations} from 'next-intl';
+import {useLocale, useTranslations} from 'next-intl';
 import {Link} from '@/i18n/navigation';
 
 export default function PrivacyPage() {
   const t=useTranslations('privacy');
+  const legal=useTranslations('terms');
+  const locale=useLocale();
+  const en=locale==='en';
   const sections=['controller','account','content','ai','purpose','recipients','rights','contact'] as const;
   return <main className="min-h-screen bg-[#f7f5f0] px-5 py-12 text-[#171717] sm:px-8 lg:px-14">
     <div className="mx-auto max-w-3xl">
@@ -15,6 +18,7 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-black tracking-tight">{t(`${section}Title`)}</h2>
         <p className="mt-3 text-[15px] leading-7 text-black/65">{t(section)}</p>
       </section>)}</div>
+      <footer className="mt-14 flex flex-wrap gap-x-6 gap-y-3 border-t border-black/10 pt-6 text-xs font-bold text-black/45"><Link href={en?"/terms":"/agb"} className="hover:text-[#e9167b]">{legal("termsLink")}</Link><Link href="/datenschutz" className="hover:text-[#e9167b]">{legal("privacy")}</Link><Link href="/impressum" className="hover:text-[#e9167b]">{legal("imprintLink")}</Link></footer>
     </div>
   </main>;
 }

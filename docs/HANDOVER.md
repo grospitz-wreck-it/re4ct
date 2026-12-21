@@ -1,3 +1,12 @@
+## 2026-12-21 – Rechtliche Seiten im öffentlichen Footer verlinkt
+
+- Der öffentliche Landingpage-Footer verlinkt jetzt in Deutsch und Englisch auf Nutzungsbedingungen/Terms, Datenschutz/Privacy und Impressum/Legal notice. Die Kontaktmöglichkeit bleibt erhalten.
+- Die drei rechtlichen Seiten verlinken sich gegenseitig; die Datenschutzseite hat nun ebenfalls die gemeinsame Legal-Navigation am Seitenende.
+- Sprachabhängige Bezeichnungen und der passende Nutzungsbedingungen-Pfad (`/agb` bzw. `/terms`) werden über die bestehende Locale-Erkennung gesetzt. Keine neue Dependency, Migration oder Umgebungsvariable.
+- Geänderte Dateien: `src/components/marketing/landing-page.tsx`, `src/app/[locale]/datenschutz/page.tsx`, `docs/HANDOVER.md`.
+- Build/Typecheck/Lint/Browser-QA: über die GitHub-Dateioperationen nicht lokal ausführbar; nach dem Commit den Vercel-Production-Build prüfen und Footer auf DE/EN sowie Mobile/Desktop visuell abnehmen.
+- Datenschutz-Inhalt bleibt ausdrücklich noch nicht veröffentlichungsreif: tatsächliche Anbieter, Datenübermittlungen und Aufbewahrungsfristen müssen gegen die produktive Konfiguration final verifiziert werden.
+
 ## 2026-12-20 – Lint-Paket: Render-Ref-Zugriffe in den Canvas-Editoren
 
 - `src/components/admin/abyss-template-editor.tsx`: Der kurzlebige Pointer-Gesture-Zustand wird als React-State statt als während des Renderpfads ausgewerteter Ref gehalten. Start, Bewegung, Ende und Abbruch der Gruppen-/Layer-Transformation bleiben gleich; während Pointer-Move wird weiterhin nur das Dokument aktualisiert.
