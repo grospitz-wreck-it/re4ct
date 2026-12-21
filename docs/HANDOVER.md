@@ -1,3 +1,12 @@
+## 2026-12-21 – Handover nach Audit-Dokumentationsbuild aktualisiert
+
+- Letzter abgeschlossener Production-Build: Commit `4a554d5912879a1d89f594770b3c002c3823dfcd`, Deployment `dpl_HDZEU8RpQYKS1MUNDozZWJCK7wjy`, Status READY; Production-Aliase einschließlich re4ct.app, Region iad1.
+- Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript erfolgreich, 61/61 statische Seiten generiert, Build Completed in 12s.
+- Build-Warnungen unverändert: npm unbekannte Konfiguration `cache-dir`; Install-Scripts `@parcel/watcher` und `@swc/core` nicht freigegeben. Kein separater ESLint- oder Browser-/Mobile-QA-Lauf.
+- Audit-Dokumentation korrigiert: echte FK-Referenzen und ON DELETE-Regeln zu `auth.users` dokumentiert. RESTRICT-Beziehungen erfordern ein geplantes Lösch-/Pseudonymisierungskonzept; Publisher-Consent-Ereignisse nicht blind löschen.
+- Aktueller main-Commit vor diesem Handover-Update: `4a554d5912879a1d89f594770b3c002c3823dfcd`.
+- Nächster sinnvoller Implementierungsschritt: Löschmodell für Account und Workspace definieren. Erforderliche fachliche Entscheidung: Was soll bei Löschung eines Users mit Workspaces geschehen, in denen weitere Mitglieder arbeiten? Ohne diese Regel keine destruktive Implementierung.
+
 ## 2026-12-21 – Auth-User-FK-Löschregeln geprüft
 
 - Zusätzliche Live-Abfrage der Foreign Keys zu `auth.users` korrigiert die frühere Annahme: mehrere Tabellen besitzen explizite User-FKs. Die Löschregeln sind gemischt: CASCADE bei Memberships, Workspaces und Publisher-Daten; SET NULL bei optionalen Admin-/Erstellerverweisen; RESTRICT u. a. bei brands.created_by, content_media_assets.created_by, content_pieces.created_by, social_accounts.connected_by und publisher_source_consent_events.user_id.
