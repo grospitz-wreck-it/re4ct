@@ -3261,3 +3261,16 @@
 - Vercel Staging-Build `dpl_CzaR2qvW8XR64mp7SYCxfGSFWof1` ist READY: Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben nicht-blockierend.
 - Noch keine visuelle Desktop-/Mobile-Abnahme und kein echter Multi-Workspace-E2E-Test. Wichtig: Der aktive Kontext ist noch nicht auf sämtliche Workspace-Unterseiten und Serveraktionen ausgerollt. Insbesondere Social-Accounts, Publisher, Studio, Planner, Kommentare, Performance und Brandbook müssen auf denselben Resolver umgestellt werden, bevor die Multi-Workspace-Unterstützung als durchgängig gilt.
 - Kein Business-Checkout/Upgrade-Flow und noch keine Admin-Tarifkonfiguration umgesetzt. Individual-Overrides bleiben vorerst nur als Datenmodell vorbereitet.
+
+
+## 2026-12-21 – Aktiver Workspace in Content-Modulen (Fortsetzung)
+
+- Alle Workspace-gebundenen Content-Oberflächen im Umfang dieses Schritts verwenden jetzt `getActiveWorkspaceMembership` statt der ersten gefundenen Membership: Studio, Planner, Kommentare, Performance, Brandbook und Brand-Kit-Detailseite.
+- Die Studio-Serveraktionen (Speichern, Löschen, Archivieren, Wiederherstellen und zugehörige Aktionen) lösen den Workspace ebenfalls über den aktiven Cookie auf. Bestehende zusätzliche `workspace_id`-Prüfungen bei Content Pieces, Brands, Media Assets und Social Targets bleiben erhalten.
+- Social-Account-Serveraktionen prüfen Account-Zugehörigkeit und Änderungen gegen den aktiven Workspace. Die Legacy-Social-Accounts-Seite bleibt ein Redirect ins Dashboard.
+- Brand-Kit-Detailzugriff prüft jetzt zuerst die aktive Workspace-Mitgliedschaft und lädt die Brand ausschließlich mit passender `workspace_id`; fremde Brands liefern Not Found.
+- Publisher bleibt bewusst separat: Der aktuelle Publisher-Quellcode ist noch teilweise user-/plattformrollenbasiert und legt Quellen ohne konsistente Workspace-Zuordnung an. Das lässt sich nicht sicher durch bloßes Ersetzen der Membership-Abfrage lösen. Vor einer Umstellung sind Schema, RLS, Consent-Eigentümerschaft und die festgelegte Owner-/delegierte-Admin-Regel gemeinsam zu migrieren. N18T-Entitlement ist hier noch nicht vollständig erzwungen.
+- Code-Commit: `8b0c376b182d97bce49dabc1c635d81cb2b44d6e`.
+- Vercel Staging Deployment `dpl_Ci4ikc64HvMBYBPGFqh1nRSQwHN9`: **READY**, URL https://re4ct-hsnz8ldwg-grospitz-wreck-its-projects.vercel.app. Next.js Build wurde von Vercel als READY gemeldet.
+- Keine visuelle Browser-/Mobile-QA und kein echter Multi-Workspace-E2E-Test durchgeführt. Production wurde nicht deployed.
+- Noch offen: Publisher auf Workspace-Eigentümerschaft/Delegation umstellen; Admin-Tarifkonfiguration; durchgängige Entitlement-Durchsetzung über alle Module; Upgrade-/Checkout-Prozess; visuelle und funktionale Abnahme.
