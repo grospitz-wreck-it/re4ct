@@ -2,6 +2,7 @@
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
+import {cookies} from 'next/headers';
 
 export async function createWorkspace(formData: FormData) {
   const name = String(formData.get('name') ?? '').trim();
@@ -86,3 +87,5 @@ export async function saveBrandKit(formData: FormData) {
   revalidatePath('/workspace/brands/' + brandId);
   redirect('/workspace/brands/' + brandId + '?saved=1');
 }
+
+export async function setActiveWorkspace(formData:FormData){const id=String(formData.get('workspace_id')||'');const s=await createClient();if(!s)redirect('/login?error=supabase_config');const {data:{user}}=await s.auth.getUser();if(!user)redirect('/login');const {data:m,error}=await s.from('workspace_memberships').select('workspace_id').eq('workspace_id',id).eq('user_id',user.id).maybeSingle();if(error||!m)redirect('/workspace?error=workspace_access');const c=await cookies();c.set('re4ct_active_workspace',id,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:31536000});revalidatePath('/workspace','layout');redirect('/workspace');}

@@ -1,0 +1,3 @@
+import {cookies} from 'next/headers';
+export type WorkspaceMembership={workspace_id:string;role:string;workspace:{id:string;name:string;slug?:string}|null};
+export async function getActiveWorkspaceMembership(supabase:any,userId:string):Promise<WorkspaceMembership|null>{const [r,c]=await Promise.all([supabase.from('workspace_memberships').select('workspace_id,role,workspace:workspaces(id,name,slug)').eq('user_id',userId),cookies()]);if(r.error||!r.data?.length)return null;const id=c.get('re4ct_active_workspace')?.value;return (r.data.find((x:any)=>x.workspace_id===id)||r.data[0]) as WorkspaceMembership;}

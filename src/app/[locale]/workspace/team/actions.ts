@@ -6,21 +6,24 @@ import {redirect} from 'next/navigation';
 import {headers} from 'next/headers';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
+import {getWorkspaceEntitlements,hasWorkspaceFeature} from '@/lib/billing/entitlements';
 
 async function context() {
   const supabase = await createClient();
   if (!supabase) throw new Error('Supabase ist nicht konfiguriert.');
   const {data:{user}} = await supabase.auth.getUser();
   if (!user) redirect('/login');
-  const {data:membership,error} = await supabase.from('workspace_memberships')
-    .select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
-  if (error || !membership) throw new Error('Kein Workspace gefunden.');
+  const membership=await getActiveWorkspaceMembership(supabase,user.id);
+  if (!membership) throw new Error('Kein Workspace gefunden.');
   if (!['owner','admin'].includes(membership.role)) throw new Error('Du darfst das Team nicht verwalten.');
-  return {user,workspaceId:membership.workspace_id,role:membership.role};
+  return {user,workspaceId:membership.workspace_id,role:membership.role,supabase};
 }
 
 export async function createInvitation(formData: FormData) {
-  const {user,workspaceId,role:actorRole} = await context();
+  const {user,workspaceId,role:actorRole,supabase} = await context();
+  let entitlements;try{entitlements=await getWorkspaceEntitlements(supabase,workspaceId);}catch{throw new Error('Workspace-Tarif konnte nicht geprüft werden.');}
+  if(!hasWorkspaceFeature(entitlements,'team.invite'))throw new Error('Team-Einladungen sind im Free-Tarif nicht verfügbar. Upgrade auf Business, um Mitglieder einzuladen.');
   const email = String(formData.get('email') || '').trim().toLowerCase();
   const role = String(formData.get('role') || '');
   const inviteeName = String(formData.get('invitee_name') || '').trim().slice(0,120);

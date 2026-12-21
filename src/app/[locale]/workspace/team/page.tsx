@@ -2,6 +2,8 @@ import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {TeamManager} from '@/components/workspace/team-manager';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
+import {getWorkspaceEntitlements,hasWorkspaceFeature} from '@/lib/billing/entitlements';
 
 export default async function TeamPage({params}:{params:Promise<{locale:string}>}) {
   const {locale}=await params;
@@ -9,11 +11,10 @@ export default async function TeamPage({params}:{params:Promise<{locale:string}>
   if(!supabase) redirect('/login');
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect('/login');
-  const {data:membership}=await supabase.from('workspace_memberships')
-    .select('workspace_id,role,workspace:workspaces(name)')
-    .eq('user_id',user.id).limit(1).maybeSingle();
+  const membership=await getActiveWorkspaceMembership(supabase,user.id);
   if(!membership) redirect('/workspace');
   if(!['owner','admin'].includes(membership.role)) redirect('/workspace');
+  let canInvite=false; try{const e=await getWorkspaceEntitlements(supabase,membership.workspace_id);canInvite=hasWorkspaceFeature(e,'team.invite');}catch{canInvite=false;}
   const workspaceId=membership.workspace_id;
   const admin=createAdminClient();
   const [{data:members},{data:invitations},{data:{users}}]=await Promise.all([
@@ -32,5 +33,5 @@ export default async function TeamPage({params}:{params:Promise<{locale:string}>
   const language=locale==='en'?'en':'de';
   return <TeamManager language={language} role={membership.role}
     workspaceName={(membership.workspace as unknown as {name:string}|null)?.name||'Workspace'}
-    members={memberRows} invitations={invitations||[]} currentUserId={user.id}/>;
+    members={memberRows} invitations={invitations||[]} currentUserId={user.id} canInvite={canInvite}/>;
 }
