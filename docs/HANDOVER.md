@@ -3163,3 +3163,18 @@
 - Entscheidung und Implementierungsanforderungen in `docs/PRIVACY-OPEN-POINTS.md` dokumentiert.
 - **Status:** Fachentscheidung und Spezifikation dokumentiert; die ausführbare Account-/Workspace-Löschfunktion ist noch nicht implementiert. Keine produktiven Nutzerdaten gelöscht, keine Migration angewendet, kein Build ausgeführt (Dokumentationsänderung).
 - Nächster Schritt: tatsächliche Account-/Workspace-Einstiegspunkte und Datenbeziehungen im Repository vollständig inventarisieren; anschließend sichere serverseitige Transfer- und Löschaktionen samt UI, R2-Bereinigung, FK-RESTRICT-Behandlung und Tests implementieren. Keine pauschale DB-CASCADE-Löschung.
+
+
+## 2026-12-21 – Account-Bereich: Workspace-Transfer und vollständige Workspace-Löschung
+
+- Account-Einstellungen sind über das Account-Menü im Workspace erreichbar: `/workspace/account`.
+- Die Seite listet alle Workspaces, in denen der angemeldete Nutzer Owner ist. Pro Workspace stehen zwei getrennte Aktionen zur Verfügung: Übertragung an ein bereits bestehendes Mitglied oder vollständige Workspace-Löschung mit zusätzlicher Bestätigung durch Eingabe des Workspace-Namens.
+- Owner-Transfer erfolgt über die neue SECURITY DEFINER RPC `transfer_workspace_ownership` transaktional: Der bisherige Owner wird Admin, das ausgewählte bestehende Mitglied wird Owner. Die Funktion prüft Actor-Rolle und Mitgliedschaft serverseitig.
+- Vor dem Transfer werden persönliche Social-Verbindungen des ausscheidenden Owners in diesem Workspace gelöscht; OAuth-Tokens und abhängige Social-Daten hängen per CASCADE an den Social-Account-Datensätzen. Der neue Owner muss eigene Konten verbinden.
+- Workspace-Löschung bereinigt vor dem Datenbank-Delete alle R2-Objekte mit Workspace-Prefix sowie Supabase-Storage-Objekte in `content-media` und `brand-assets`. Erst danach wird der Workspace-Datensatz gelöscht. Bei Storage-Fehlern bleibt die Datenbank erhalten, damit die Aktion wiederholt werden kann.
+- Neue Migration `20261221100000_transfer_workspace_ownership.sql`; RPC wurde live im produktiven Supabase-Projekt angewendet (apply_migration success). Keine Workspace-/Account-Daten wurden dabei gelöscht.
+- Neue/angepasste Dateien: `src/app/[locale]/workspace/account/page.tsx`, `src/app/[locale]/workspace/account/actions.ts`, `src/components/workspace/workspace-account-menu.tsx`, `src/lib/r2.ts`, SQL-Migration und Privacy-Open-Points.
+- Vercel Production Build für Commit `b43e28dff2ad85040d1e728960f93f93e3d46ad3`: **READY**, Deployment `dpl_91zArysQTYzEDtNfCtVt4iEn9qzj`, Build Completed in 19s. Route-Output enthält dynamische server-rendered Seiten. Frühere Zwischen-Commits hatten TypeScript-Fehler (Form-Parameter); im finalen Commit korrigiert und Build erfolgreich.
+- GitHub Actions CI für den finalen Commit war zum Zeitpunkt des Handover-Updates noch in Bearbeitung; Vercel-Production-Build ist erfolgreich. Keine manuelle Browser-/Mobile-QA.
+- **Bewusste Einschränkung:** Die endgültige Account-Löschung ist noch nicht freigeschaltet. Bekannte FK-RESTRICT-Referenzen, insbesondere Publisher-Consent-Nachweise und weitere Creator-Referenzen, benötigen ein vollständiges Pseudonymisierungs-/Retention-Konzept. Die Seite weist darauf hin. Nicht als vollständigen Account-Löschprozess oder DSGVO-Abschluss bezeichnen.
+- **Nächster Schritt:** i18n-Message-Katalog für die neue Account-Seite ergänzen (aktuell DE/EN-Texte direkt nach Locale gerendert); anschließend Browser-QA der Transfer-/Löschpfade in Test-Workspaces, insbesondere R2- und Supabase-Storage-Bereinigung sowie Verhalten bei Storage-Fehlern. Erst danach vollständigen Account-Delete implementieren.
