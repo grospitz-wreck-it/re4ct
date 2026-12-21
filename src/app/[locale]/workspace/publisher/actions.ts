@@ -28,7 +28,7 @@ async function requirePublisher(){
   if(error||!delegation) throw new Error('Für Publisher-Verwaltung fehlt die ausdrückliche Delegation des Workspace-Owners.');
  }
  const entitlements=await getWorkspaceEntitlements(supabase,membership.workspace_id);
- if(!hasWorkspaceFeature(entitlements,'publisher.n18t')) throw new Error('N18T/Publisher ist für diesen Workspace nicht freigeschaltet. Bitte Business aktivieren.');
+ if(!hasWorkspaceFeature(entitlements,'publisher.access')) throw new Error('Publisher ist für diesen Workspace nicht freigeschaltet. Bitte Business aktivieren.');
  return {user,admin,workspaceId:membership.workspace_id};
 }
 function normalizeWebsite(input:string){
