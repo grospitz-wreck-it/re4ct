@@ -1,3 +1,16 @@
+## 2026-12-21 – KI-Datenflüsse routeweise inventarisiert
+
+- `/api/ai/generate`: Nutzereingabe, strukturierter Kontext (Sprache, Plattformen, Brand Voice, Zielgruppe, Ziel) und optional bis zu zehn ausgewählte R2-Bilder (gemeinsam max. 10 MB) werden an den konfigurierten Textprovider gesendet.
+- `/api/ai/adapt-layout`: Format-/Layout-Layer, ausgewählte Markendaten (Name, Farben, Fonts), Caption und Hashtags werden an den konfigurierten Textprovider gesendet.
+- `/api/ai/image`: Bildprompt wird sowohl an Cloudflare Llama Guard zur Sicherheitsklassifizierung als auch an das Cloudflare-Bildmodell gesendet.
+- `/api/ai/transcribe`: Audioaufnahme bis 8 MB wird an Cloudflare Whisper gesendet.
+- `/api/ai/draft` persistiert Entwürfe und ruft selbst keinen KI-Provider auf.
+- Vercel-Env-Abfrage konnte den Wert von `AI_PROVIDER` trotz Decrypt-Option nicht lesbar liefern; der aktive Textprovider bleibt unbekannt. Keine Secret-Werte dokumentiert.
+- Offener Punkt: R2-Upload-URL wird vor dem DB-Metadatensatz erzeugt. Wenn ein Upload nicht abgeschlossen wird, kann ein R2-Objekt ohne DB-Referenz verbleiben. Da die Lifecycle-Konfiguration keine Ablaufregel für normale Objekte enthält, ist ein periodischer Orphan-Abgleich erforderlich.
+- Letzter abgeschlossener Vercel-Production-Build: Commit `7e35cc0b99c56dc8248746ed0aaa14bfaab1c623`, Deployment `dpl_9J4Ua4tmXKxaBHycJ3rpmVHJaRbi`, Status READY; Production-Aliase einschließlich re4ct.app, Region iad1. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 61/61 statische Seiten generiert. Buildzeit ca. 12s. Warnungen: unbekannte npm-Konfiguration `cache-dir`; Install-Scripts für `@parcel/watcher` und `@swc/core` nicht freigegeben. Kein separater ESLint- oder Browser-QA-Lauf.
+- Geänderte Dateien in diesem Commit: `docs/PRIVACY-OPEN-POINTS.md`, `docs/HANDOVER.md`.
+- Nächster Schritt: sicherer Workspace-/Account-Löschprozess und R2-Orphan-Cleanup; zuerst Eigentümer-/Mehrworkspace-Semantik und Aufbewahrung von Publisher-Consent-Auditdaten festlegen.
+
 ## 2026-12-21 – Privacy-Audit: R2-Retention und Social-Disconnect ergänzt
 
 - R2-Lifecycle live über Cloudflare API geprüft: Bucket `re4ct-media` hat ausschließlich eine Regel zum Abbruch unvollständiger Multipart-Uploads nach sieben Tagen. Für reguläre Objekte existiert keine automatische Ablaufregel.
