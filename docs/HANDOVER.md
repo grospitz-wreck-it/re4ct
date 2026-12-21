@@ -1,3 +1,11 @@
+## 2026-12-21 – Auth-User-FK-Löschregeln geprüft
+
+- Zusätzliche Live-Abfrage der Foreign Keys zu `auth.users` korrigiert die frühere Annahme: mehrere Tabellen besitzen explizite User-FKs. Die Löschregeln sind gemischt: CASCADE bei Memberships, Workspaces und Publisher-Daten; SET NULL bei optionalen Admin-/Erstellerverweisen; RESTRICT u. a. bei brands.created_by, content_media_assets.created_by, content_pieces.created_by, social_accounts.connected_by und publisher_source_consent_events.user_id.
+- Konsequenz: Ein direkter Auth-User-Delete ist nicht ohne Vorbereitung zuverlässig. Shared Workspace-Daten müssen ggf. einem verbleibenden Owner zugeordnet werden; Publisher-Consent-Ereignisse dürfen nicht unbedacht gelöscht werden, da sie Nachweise enthalten können.
+- Dokumentation korrigiert: Die frühere Formulierung, es gebe keine nachgewiesenen FK-Kaskaden, wurde durch die tatsächlichen FK-Löschregeln ersetzt. Ebenfalls korrigiert: Zwei Sicherheitsmigrationen wurden produktiv angewendet; es wurden keine Nutzerdaten/Content-Datensätze verändert.
+- Letzter abgeschlossener Vercel-Production-Build: Commit `be2f1e70b53836890e6c895a057445181113aa0f`, Deployment `dpl_71n9dBfG6Y94hGHNYQkuQ7F1zqFf`, Status READY; Production-Aliase einschließlich re4ct.app, Region iad1. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 61/61 statische Seiten generiert. Buildzeit ca. 12s. Warnungen: npm-Konfiguration `cache-dir` unbekannt; Install-Scripts `@parcel/watcher` und `@swc/core` nicht freigegeben. Kein separater ESLint- oder Browser-QA-Lauf.
+- Nächster Schritt: Löschmodell mit Shared-Workspace-Regeln, Owner-Transfer, R2-Storage-Bereinigung und dokumentierter Behandlung der Publisher-Consent-Nachweise spezifizieren. Keine produktive Löschung durchführen, bevor diese Regeln feststehen.
+
 ## 2026-12-21 – KI-Datenflüsse routeweise inventarisiert
 
 - `/api/ai/generate`: Nutzereingabe, strukturierter Kontext (Sprache, Plattformen, Brand Voice, Zielgruppe, Ziel) und optional bis zu zehn ausgewählte R2-Bilder (gemeinsam max. 10 MB) werden an den konfigurierten Textprovider gesendet.
