@@ -14,7 +14,7 @@ async function ownerContext(id:string){
  const {data:w}=await admin.from('workspaces').select('id,name').eq('id',id).maybeSingle();if(!w)throw new Error('Workspace nicht gefunden.');
  return {user,admin,w,supabase};
 }
-export async function transferWorkspaceOwnership(form:FormData){
+export async function transferWorkspaceOwnership(formData:FormData){
  const id=String(formData.get('workspace_id')||''),target=String(formData.get('new_owner_id')||'');if(!id||!target)throw new Error('Bitte ein Mitglied auswählen.');
  const {user,supabase,admin}=await ownerContext(id);
  // Revoke personal connectors first. If transfer later fails, the old owner remains owner but no personal token is left active.
