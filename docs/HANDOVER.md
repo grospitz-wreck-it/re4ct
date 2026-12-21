@@ -3274,3 +3274,17 @@
 - Vercel Staging Deployment `dpl_Ci4ikc64HvMBYBPGFqh1nRSQwHN9`: **READY**, URL https://re4ct-hsnz8ldwg-grospitz-wreck-its-projects.vercel.app. Next.js Build wurde von Vercel als READY gemeldet.
 - Keine visuelle Browser-/Mobile-QA und kein echter Multi-Workspace-E2E-Test durchgeführt. Production wurde nicht deployed.
 - Noch offen: Publisher auf Workspace-Eigentümerschaft/Delegation umstellen; Admin-Tarifkonfiguration; durchgängige Entitlement-Durchsetzung über alle Module; Upgrade-/Checkout-Prozess; visuelle und funktionale Abnahme.
+
+
+## 2026-12-21 – Publisher Workspace-Scope und zentrale Tarifverwaltung
+
+- Publisher-Verwaltung verwendet jetzt den aktiven Workspace und verlangt zusätzlich zur globalen Plattformrolle `publisher`/`platform_admin` die Workspace-Rolle Owner oder ausdrücklich delegierten Admin.
+- Business-Entitlement `publisher.n18t` wird sowohl in der Publisher-Seite und Server Actions als auch in den Wiki-Import-API-Routen geprüft. Rollen und Tarif bleiben getrennte Entscheidungsebenen.
+- Neue Tabelle `workspace_publisher_admins` für explizite Admin-Delegationen; RLS aktiv, Zugriff ausschließlich über Service Role. Die Delegationsverwaltung ist noch nicht in der UI verfügbar.
+- Neue Migration `20261221081000_workspace_publisher_scope.sql` wurde auf Supabase Production angewendet. Drei vorhandene Publisher-Quellen ohne Workspace-Zuordnung wurden nur dann zurückgeführt, wenn der jeweilige Eigentümer genau eine Membership hatte. Verifikation danach: 3 Quellen insgesamt, 0 ohne Workspace. Keine Consent-Audit-Ereignisse gelöscht oder verändert.
+- Publisher-Quellen, Feld-Mappings, Crawl-Seiten und Consent-Ereignisse werden im Publisher Hub anhand der Workspace-Quellen angezeigt; Aktionen prüfen Workspace-Zugehörigkeit. Historische Consent-Nachweise bleiben über `source_id` mit der Quelle verknüpft.
+- Abyss enthält jetzt „Tarife & Berechtigungen“: bestehende Feature-Entitlements für Free und Business lassen sich zentral aktivieren/deaktivieren und mit optionalem JSON-Limit versehen. Neue Feature-Keys müssen weiterhin zuerst fachlich/technisch definiert werden. Workspace-Overrides sind im Datenmodell vorhanden, aber nicht Teil dieser UI.
+- Code-Commit für die Admin-Tarifverwaltung: `f48c149231703bf9c39a121c52125cccd865d87b`; Publisher-Scope und Fixes davor: `b688f1fdfc368b124cc6f0569aec82b5477b449d`, `e2913bce6fb00d7b6a358552cf492b00534bd4a0`, `1fd6d78acb5b9bb701cdf41d4f680c297b27a730`.
+- Vercel Staging Deployment `dpl_6qUWrBWfiXk42j6ZmJ6ruujjosqg`: **READY**, URL https://re4ct-2bgu6m672-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 63/63 statische Seiten generiert, Build Completed in 13s. Vorhandene npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
+- Keine visuelle Browser-/Mobile-QA, keine echten Multi-Workspace-Tests und keine Checkout-/Payment-Integration durchgeführt. Production-Code wurde nicht deployed; die Supabase-Migration wurde allerdings in Production angewendet.
+- Nächste Schritte: Admin-UI für Workspace-Publisher-Delegation; Admin-UI für Workspace-Overrides (falls gewünscht); Audit sämtlicher übriger Server Actions/API-Routen auf aktive Workspace-ID und serverseitige Feature-Prüfung; Upgrade-/Checkout-Konzept; echte Desktop-/Mobile- und Multi-Workspace-Abnahme.
