@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {useLocale} from 'next-intl';
 import {usePathname,useRouter} from '@/i18n/navigation';
 import {createClient} from '@/lib/supabase/client';
-import {CaretDown,Globe,SignOut} from '@phosphor-icons/react';
+import {CaretDown,Globe,SignOut,UserCircle} from '@phosphor-icons/react';
 
 function Flag({locale}:{locale:string}) {
   if(locale==='de') return <svg aria-hidden="true" viewBox="0 0 24 16" className="h-4 w-6 rounded-[2px] shadow-[0_0_0_1px_rgba(0,0,0,.14)]"><path fill="#171717" d="M0 0h24v5.34H0z"/><path fill="#DD0000" d="M0 5.33h24v5.34H0z"/><path fill="#FFCE00" d="M0 10.67h24V16H0z"/></svg>;
@@ -35,6 +35,7 @@ export function WorkspaceAccountMenu({fullName,email,inline=false}:{fullName:str
     {open&&<div className={inline?'absolute bottom-[calc(100%+10px)] right-0 z-[70] w-full overflow-hidden rounded-[18px] border-2 border-[#171717] bg-[#fffefa] shadow-[3px_3px_0_#171717]':'absolute bottom-[calc(100%+12px)] left-0 z-[70] w-[min(280px,calc(100vw-32px))] overflow-hidden rounded-[20px] border-2 border-[#171717] bg-[#fffefa] shadow-[5px_5px_0_#171717]'}>
       <div className="border-b border-black/[.08] bg-[#ffe500] px-4 py-3"><p className="text-[9px] font-black tracking-[.18em] text-[#e9167b]" >{en?'YOUR ACCOUNT':'DEIN ACCOUNT'}</p><p className="mt-1 truncate text-sm font-black text-[#171717]">{fullName}</p><p className="truncate text-[10px] font-medium text-black/55">{email}</p></div>
       <div className="p-2"><p className="px-2 pb-1 pt-1 text-[9px] font-black tracking-[.16em] text-black/35" >{en?'PREFERENCES':'EINSTELLUNGEN'}</p>
+        <button type="button" onClick={()=>{router.push('/workspace/account');setOpen(false);}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold text-black/75 transition hover:bg-[#fff3bf]"><UserCircle size={17} weight="bold"/><span className="flex-1">{en?'Account settings':'Account-Einstellungen'}</span></button>
         <button type="button" onClick={()=>{router.replace(pathname,{locale:nextLocale});setOpen(false);}} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold text-black/75 transition hover:bg-[#fff3bf]"><Globe size={17} weight="bold"/><span className="flex-1" >{en?'Language':'Sprache'}</span><Flag locale={nextLocale}/><span className="text-[10px] font-black uppercase">{nextLocale}</span></button>
       </div>
       <div className="border-t border-black/[.08] p-2"><button type="button" onClick={signOut} disabled={signingOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-extrabold text-[#d11b64] transition hover:bg-[#fff0f6] disabled:opacity-50"><SignOut size={17} weight="bold"/>{signingOut?(en?'Signing out…':'Abmelden…'):(en?'Sign out':'Abmelden')}</button></div>
