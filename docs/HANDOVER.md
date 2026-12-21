@@ -1,3 +1,19 @@
+## 2026-12-21 – Vertiefte technische Datenschutzprüfung
+
+- Erneute Bestandsaufnahme auf dem aktuellen main-Stand `d7550274f42ae6ac41ec1445a80e84db9e219f22`; Manifest `re4ct-development-manifest.md` als verbindliche Arbeitsgrundlage gelesen.
+- Produktives Supabase-Projekt live abgefragt: Region eu-west-1, Status ACTIVE_HEALTHY; Migrationen bis `20261220091444` registriert.
+- Live-SQL zu RLS: bei allen 26 geprüften Public-Tabellen RLS aktiviert. 11 Tabellen haben keine Policy. Das ist für normale Rollen zunächst deny-by-default, muss aber gegen Grants und Service-Role-Zugriffe weiter geprüft werden.
+- Live-SQL zu Foreign Keys: Workspace-/Content-Beziehungen nutzen vielfach CASCADE; Social Account Tokens, Community Tokens, Kommentare, Metrik-Snapshots und Sync-Status werden beim Löschen des Social Accounts per CASCADE entfernt. R2-Objekte werden durch DB-CASCADE nicht gelöscht.
+- Kritischer offener Befund: Ein vollständiger Workspace-/Account-Löschpfad ist nicht nachgewiesen. Eine reine DB-Kaskade würde externe R2-Medien als verwaiste Objekte zurücklassen. Mehrere user_id-Referenzen besitzen keine nachgewiesene FK-Kaskade zu auth.users.
+- Social-Kommentare enthalten in der Live-Schemadefinition u. a. Autorennamen/-IDs, Kommentar- und Posttexte sowie Permalinks. Metrik-Snapshots sind datumsbezogen; keine allgemeine Retention implementiert/nachgewiesen.
+- Supabase-Logs: Quellen auth_logs, auth_audit_logs, edge_logs, postgres_logs und weitere. Die abgefragte Stichprobe deckt nur ca. 24 Stunden ab; Retention bleibt unbekannt.
+- Vercel-Env-Metadaten ohne Entschlüsselung geprüft. Cloudflare/OpenAI/Gemini-Variablen sind konfiguriert; der aktive AI_PROVIDER wurde nicht festgestellt. Keine Secret-Werte in die Dokumentation übernommen.
+- Resend: re4ct.app verifiziert, Region eu-west-1, Versand aktiv; Open-/Click-Tracking deaktiviert. Im Code wird Resend für Workspace-Einladungen genutzt.
+- Cloudflare-Account-API liefert keine nachweisbare DPA-Akzeptanzhistorie. Keine produktiven Daten verändert, keine Migration ausgeführt.
+- Geänderte Dateien: `docs/PRIVACY-OPEN-POINTS.md`, `docs/HANDOVER.md`.
+- Tests/Build: Kein Code geändert; kein Build ausgeführt. Dokumentationsänderung ist noch nicht committed.
+- Nächster Schritt: tatsächliche Grants und Admin-/Service-Role-Pfade prüfen; Social-Disconnect-Implementierung und R2-Lifecycle untersuchen; danach einen sicheren, zweistufigen Löschpfad für Workspace/Account entwerfen (Storage-Bereinigung vor DB-CASCADE, Fehler-/Retry-Handling).
+
 ## 2026-12-21 – Production-Build Datenschutzseite erfolgreich
 
 - Vercel-Production-Deployment für Commit 065d18ccca762a4753a3df9ad4c908437a7b1cfd ist READY.
