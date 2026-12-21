@@ -3039,3 +3039,14 @@
 - Localeabhängige Follower-Zahlenformatierung folgt der aktiven Locale. Sichtbare Modultexte und ARIA-Labels sind über die zentralen Message-Kataloge angebunden.
 - `docs/DEVELOPMENT-MANIFEST.md` um eine verbindliche Regel ergänzt: Jedes neue UI-Modul/Element muss ab dem ersten Commit das vorhandene i18n-System nutzen; keine hardcodierten Locale-Ternaries oder parallelen Übersetzungslösungen. Auch ARIA-Texte, Tooltips, Status- und Fehlermeldungen müssen lokalisiert werden.
 - Message-Dateien erfolgreich als JSON geparst. Vollständige Typecheck-, Lint- und Next-Build-Prüfung für den aktualisierten Branch steht nach diesen Änderungen noch aus; PR #18 bleibt Draft und ungemergt.
+
+
+## 2026-12-21 – Terms of Service, Nutzungsbedingungen und Impressum
+
+- Neue Dokumentseiten im re4ct-Look: deutsche Nutzungsbedingungen unter /agb, englische Terms of Service unter /en/terms sowie Impressum unter /impressum und /en/impressum.
+- Beide Sprachfassungen verwenden die zentralen next-intl-Kataloge. Die Bedingungen sind ein fortlaufendes Dokument mit nummerierten Abschnitten, keine Sammlung von Unterseiten oder Akkordeons.
+- Firmenangaben ergänzt: pxxl productions UG (haftungsbeschränkt), Lönsweg 12, 32278 Kirchlengern, Deutschland; Vertretung Christian Grospitz; Amtsgericht Bad Oeynhausen, HRB 21071; redaktionell verantwortlich gemäß § 18 Abs. 2 MStV: Christian Grospitz, gleiche Anschrift; Kontakt info@pxxl.com.
+- Datenschutzhinweise um Anbieter- und Kontaktangaben ergänzt. Die Seite enthält weiterhin den Hinweis auf ausstehende Prüfung und Vervollständigung der tatsächlichen Dienstleister, Datenflüsse und Speicherfristen.
+- Inhaltlich enthalten: Account/Workspace, Inhalte und Nutzungsrechte, KI-Ausgaben, Social-OAuth, Veröffentlichung, N18T-Rechte-/Einwilligungsmodell, Preise/Abos, Laufzeit/Kündigung, Verfügbarkeit, Haftung, Verbraucherrechte/Widerruf und Schlussbestimmungen.
+- Arbeitsentwurf, keine anwaltlich geprüfte Endfassung. Vor Veröffentlichung Checkout-/Tarifmodell, Kündigungs- und Widerrufsprozesse, tatsächlichen Funktionsumfang und rechtliche Wirksamkeit prüfen.
+- Typecheck, Lint, Build und Browser-QA nach Commit noch ausstehend.
