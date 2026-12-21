@@ -2,7 +2,7 @@ import {redirect} from 'next/navigation';
 import {getLocale} from 'next-intl/server';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
-import {transferWorkspaceOwnership,deleteWorkspaceForAccount} from './actions';
+import {transferWorkspaceOwnership,deleteWorkspaceForAccount,deleteAccount} from './actions';
 export default async function AccountPage(){
  const locale=await getLocale(),en=locale==='en',supabase=await createClient();if(!supabase)redirect('/login');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
@@ -10,6 +10,11 @@ export default async function AccountPage(){
  const {data:owned,error}=await admin.from('workspace_memberships').select('workspace_id,workspace:workspaces(id,name)').eq('user_id',user.id).eq('role','owner');
  if(error)throw new Error('Workspaces konnten nicht geladen werden.');
  const usersResult=await admin.auth.admin.listUsers({perPage:1000});
+ const {data:publisherSources}=await admin.from('publisher_sources').select('id').or(`user_id.eq.${user.id},crawl_authorized_by.eq.${user.id}`);
+ const publisherSourceIds=(publisherSources||[]).map(x=>x.id);
+ const {count:signedConsentCount}=publisherSourceIds.length
+  ? await admin.from('publisher_source_consent_events').select('id',{count:'exact',head:true}).in('source_id',publisherSourceIds).not('signed_document_path','is',null)
+  : {count:0};
  const workspaces=await Promise.all((owned||[]).map(async item=>{
   const w=item.workspace as unknown as {id:string;name:string}|null;if(!w)return null;
   const {data:members}=await admin.from('workspace_memberships').select('user_id,role').eq('workspace_id',w.id).neq('user_id',user.id);
@@ -23,5 +28,17 @@ export default async function AccountPage(){
  <h3 className="font-black">{w.name}</h3>
  {w.members.length>0?<form action={transferWorkspaceOwnership} className="mt-4 space-y-3 rounded-xl bg-[#f7f5f0] p-4"><input type="hidden" name="workspace_id" value={w.id}/><label className="block text-xs font-extrabold">{en?'Transfer to member':'An Mitglied übertragen'}<select required name="new_owner_id" defaultValue="" className="mt-2 min-h-11 w-full rounded-lg border border-black/15 bg-white px-3 text-sm"><option value="" disabled>{en?'Select member':'Mitglied auswählen'}</option>{w.members.map(m=><option key={m.id} value={m.id}>{m.email} · {m.role}</option>)}</select></label><p className="text-xs leading-5 text-black/55">{en?'Your personal Meta/LinkedIn connections are disconnected, not transferred. The new owner must authorize their own accounts.':'Deine persönlichen Meta-/LinkedIn-Verbindungen werden getrennt, nicht übertragen. Der neue Owner autorisiert eigene Konten.'}</p><button className="min-h-11 rounded-full bg-[#171717] px-5 text-xs font-extrabold text-white">{en?'Transfer workspace':'Workspace übertragen'}</button></form>:<p className="mt-4 rounded-xl bg-[#f7f5f0] p-4 text-xs text-black/55">{en?'No other members are available for transfer.':'Es gibt keine weiteren Mitglieder für eine Übertragung.'}</p>}
  <form action={deleteWorkspaceForAccount} className="mt-4 space-y-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4"><input type="hidden" name="workspace_id" value={w.id}/><div className="text-xs font-extrabold text-rose-900">{en?'Or permanently delete this workspace':'Oder Workspace vollständig löschen'}</div><p className="text-xs leading-5 text-rose-900/75">{en?'Workspace content, members, media and social connections will be deleted. Publisher consent evidence is handled separately.':'Inhalte, Mitglieder, Medien und Social-Verbindungen werden gelöscht. Publisher-Nachweise werden gesondert behandelt.'}</p><input required name="confirm_name" placeholder={en?'Type workspace name to confirm':'Workspace-Namen zur Bestätigung eingeben'} className="min-h-11 w-full rounded-lg border border-rose-200 bg-white px-3 text-sm"/><button className="min-h-11 rounded-full border border-rose-300 bg-white px-5 text-xs font-extrabold text-rose-700">{en?'Delete workspace permanently':'Workspace unwiderruflich löschen'}</button></form>
- </article>)}</section></main>;
+ </article>)}</section>
+ <section className="mt-8 rounded-2xl border-2 border-rose-300 bg-white p-5 shadow-[4px_4px_0_#171717]">
+  <h2 className="text-xl font-black text-rose-800">{en?'Delete your re4ct account':'re4ct-Account löschen'}</h2>
+  <p className="mt-2 text-sm leading-6 text-black/65">{en?'After deletion you lose access and your personal social connections are removed. Shared workspace content is kept; creator references are anonymized. Publisher consent history is retained without your account link and affected sources are revoked.':'Nach der Löschung verlierst du den Zugang und deine persönlichen Social-Verbindungen werden entfernt. Geteilte Workspace-Inhalte bleiben erhalten; Ersteller-Referenzen werden anonymisiert. Publisher-Einwilligungsnachweise bleiben ohne Verknüpfung zu deinem Account erhalten und betroffene Quellen werden widerrufen.'}</p>
+  {workspaces.some(Boolean)?<p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{en?'Resolve every workspace you still own above before deleting your account.':'Übertrage oder lösche zuerst alle Workspaces, die dir noch gehören.'}</p>
+  :signedConsentCount&&signedConsentCount>0?<p className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{en?'A signed publisher consent document is attached to your account. Manual retention review is required before account deletion.':'Zu deinem Account gehört ein unterschriebenes Publisher-Einwilligungsdokument. Vor der Account-Löschung ist eine manuelle Prüfung der Aufbewahrung erforderlich.'}</p>
+  :<form action={deleteAccount} className="mt-5 space-y-3 rounded-xl border border-rose-200 bg-rose-50/60 p-4">
+    <p className="text-xs leading-5 text-rose-900">{en?'To confirm, enter your account email and type DELETE. This action cannot be undone.':'Zur Bestätigung gib deine Account-E-Mail-Adresse ein und tippe DELETE. Dieser Vorgang kann nicht rückgängig gemacht werden.'}</p>
+    <label className="block text-xs font-extrabold text-rose-900">{en?'Account email':'Account-E-Mail'}<input required type="email" name="confirm_email" autoComplete="email" className="mt-2 min-h-11 w-full rounded-lg border border-rose-200 bg-white px-3 text-sm text-black"/></label>
+    <label className="block text-xs font-extrabold text-rose-900">{en?'Type DELETE':'DELETE eingeben'}<input required name="confirm_word" autoComplete="off" className="mt-2 min-h-11 w-full rounded-lg border border-rose-200 bg-white px-3 text-sm text-black"/></label>
+    <button className="min-h-11 rounded-full bg-rose-700 px-5 text-xs font-extrabold text-white hover:bg-rose-800">{en?'Permanently delete account':'Account unwiderruflich löschen'}</button>
+   </form>}
+ </section></main>;
 }

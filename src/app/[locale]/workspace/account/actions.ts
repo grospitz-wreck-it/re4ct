@@ -42,3 +42,29 @@ export async function deleteWorkspaceForAccount(formData:FormData){
  const {error}=await admin.from('workspaces').delete().eq('id',id);if(error)throw new Error('Workspace-Daten konnten nicht vollständig gelöscht werden: '+error.message);
  revalidatePath('/workspace');revalidatePath('/workspace/account');redirect('/workspace/account?deleted=1');
 }
+
+ 
+export async function deleteAccount(formData:FormData){
+ const confirmEmail=String(formData.get('confirm_email')||'').trim().toLowerCase();
+ const confirmWord=String(formData.get('confirm_word')||'').trim();
+ const supabase=await createClient();if(!supabase)redirect('/login');
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user?.email)redirect('/login');
+ if(confirmEmail!==user.email.toLowerCase()||confirmWord!=='DELETE')
+  throw new Error('Bestätigung stimmt nicht. Bitte E-Mail-Adresse und DELETE exakt eingeben.');
+ const admin=createAdminClient();
+ const {count:ownedCount,error:ownedError}=await admin.from('workspace_memberships').select('id',{count:'exact',head:true}).eq('user_id',user.id).eq('role','owner');
+ if(ownedError)throw new Error('Eigene Workspaces konnten nicht geprüft werden.');
+ if((ownedCount||0)>0)throw new Error('Bitte übertrage oder lösche zuerst alle Workspaces, die dir gehören.');
+ const {error:prepareError}=await admin.rpc('prepare_account_deletion',{p_user_id:user.id});
+ if(prepareError){
+  if(prepareError.message.includes('Signed publisher consent documents'))
+   throw new Error('Ein unterschriebenes Publisher-Einwilligungsdokument muss vor der Account-Löschung manuell geprüft werden.');
+  throw new Error('Die Account-Daten konnten nicht sicher vorbereitet werden: '+prepareError.message);
+ }
+ const {error:signOutError}=await supabase.auth.signOut({scope:'global'});
+ if(signOutError)throw new Error('Aktive Sitzungen konnten nicht widerrufen werden. Account-Löschung wurde abgebrochen.');
+ const {error:deleteError}=await admin.auth.admin.deleteUser(user.id);
+ if(deleteError)throw new Error('Daten wurden vorbereitet, der Auth-Account konnte aber nicht gelöscht werden. Bitte erneut anmelden und den Vorgang wiederholen.');
+ redirect('/login?account_deleted=1');
+}
