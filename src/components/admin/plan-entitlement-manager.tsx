@@ -5,7 +5,7 @@ type Plan={id:string;name:string;description:string|null;is_active:boolean;sort_
 type Entitlement={plan_id:string;feature_key:string;enabled:boolean;limit_value:unknown};
 export function PlanEntitlementManager({language,plans,entitlements}:{language:'de'|'en';plans:Plan[];entitlements:Entitlement[]}){
  const en=language==='en';const [error,setError]=useState('');const [pending,startTransition]=useTransition();
- const labels:Record<string,string>={'content.create':en?'Create content':'Content erstellen','content.schedule':en?'Schedule content':'Content planen','team.collaboration':en?'Team collaboration':'Team-Zusammenarbeit','team.invite':en?'Invite members':'Mitglieder einladen','publisher.n18t':'N18T / Publisher'};
+ const labels:Record<string,string>={'content.create':en?'Create content':'Content erstellen','content.schedule':en?'Schedule content':'Content planen','team.collaboration':en?'Team collaboration':'Team-Zusammenarbeit','team.invite':en?'Invite members':'Mitglieder einladen','publisher.access':en?'Publisher access':'Publisher-Zugriff'};
  function save(planId:string,featureKey:string,enabled:boolean,limitValue:string){
   setError('');startTransition(async()=>{try{const data=new FormData();data.set('planId',planId);data.set('featureKey',featureKey);data.set('enabled',String(enabled));data.set('limitValue',limitValue);await updatePlanEntitlement(data);}catch(e){setError(e instanceof Error?e.message:'Save failed.');}});
  }
