@@ -282,8 +282,8 @@
     "mobileLoginEyebrow": "WELCOME BACK.",
     "mobileRegister": "Ein klarer Flow für alles, was du auf Social Media bewegst.",
     "mobileLogin": "Dein Content Studio wartet auf dich."
-  }
-  ,"workspaceOverview": {
+  },
+  "workspaceOverview": {
     "performanceEyebrow": "QUICK INSIGHT",
     "performanceTitle": "Performance",
     "followers": "Follower",
@@ -300,5 +300,106 @@
     "openInbox": "Inbox öffnen",
     "openPerformance": "Performance öffnen",
     "openComments": "Kommentare öffnen"
+  },
+  "terms": {
+    "title": "Nutzungsbedingungen",
+    "eyebrow": "RE4CT / TERMS",
+    "intro": "Diese Nutzungsbedingungen regeln den Zugang zu und die Nutzung von re4ct durch Verbraucher, Unternehmen und sonstige Organisationen.",
+    "updated": "Stand: 21. Dezember 2026",
+    "notice": "Arbeitsentwurf – keine anwaltlich geprüfte Endfassung. Vor Veröffentlichung müssen insbesondere Preis- und Vertragsmodell, Kündigungsabläufe, Widerrufsbelehrung und tatsächlicher Funktionsumfang rechtlich und operativ abgeglichen werden.",
+    "sections": [
+      {
+        "title": "1. Anbieter und Geltungsbereich",
+        "body": "Anbieter ist die pxxl productions UG (haftungsbeschränkt), Lönsweg 12, 32278 Kirchlengern, Deutschland, vertreten durch Christian Grospitz. Diese Bedingungen gelten für alle Verträge über re4ct. Abweichende Bedingungen von Unternehmen gelten nur nach ausdrücklicher Zustimmung in Textform. Zwingende Verbraucherrechte bleiben unberührt."
+      },
+      {
+        "title": "2. Leistungsbeschreibung",
+        "body": "re4ct ist eine digitale Plattform zur Planung, Erstellung, Organisation, Bearbeitung, Veröffentlichung und Auswertung von Social-Media-Inhalten. Je nach Angebot und technischer Verfügbarkeit können Workspaces, Teamfunktionen, KI-gestützte Erstellung, Redaktionsplanung, Social-Media-Verbindungen, Community-Management und Performance-Auswertung bereitstehen. Der konkrete Funktionsumfang kann je nach Tarif, Plattformfreigabe und verbundenem Dienst variieren."
+      },
+      {
+        "title": "3. Registrierung und Nutzerkonto",
+        "body": "Für bestimmte Funktionen ist ein Nutzerkonto erforderlich. Du musst zutreffende Angaben machen, Zugangsdaten vertraulich behandeln und uns Sicherheitsvorfälle unverzüglich mitteilen. Für Aktivitäten über dein Konto bist du verantwortlich, soweit du die missbräuchliche Nutzung zu vertreten hast. Ein Anspruch auf Registrierung oder bestimmte Funktionen besteht nicht."
+      },
+      {
+        "title": "4. Workspaces und Rollen",
+        "body": "Workspaces können von mehreren Personen mit unterschiedlichen Rollen genutzt werden. Workspace-Administratoren müssen Einladungen und Berechtigungen angemessen verwalten und ausscheidende Teammitglieder zeitnah entfernen. Nutzer dürfen nur auf Daten und Funktionen zugreifen, für die sie berechtigt sind."
+      },
+      {
+        "title": "5. Inhalte und Nutzungsrechte",
+        "body": "Du behältst die Rechte an Inhalten, die du hochlädst oder erstellst. Du sicherst zu, dass du alle erforderlichen Rechte und Einwilligungen besitzt und keine Rechte Dritter verletzt. Du räumst uns für die Dauer der Nutzung ein einfaches, nicht ausschließliches, weltweites Recht ein, Inhalte technisch zu speichern, zu vervielfältigen, zu bearbeiten und zu übertragen, soweit dies zur Bereitstellung der von dir angeforderten Funktionen erforderlich ist, etwa für Vorschau, Formatumwandlung, Planung und Veröffentlichung. Eine darüber hinausgehende Verwertung erfolgt nicht ohne gesonderte Rechtsgrundlage oder Vereinbarung."
+      },
+      {
+        "title": "6. KI-Funktionen",
+        "body": "KI-Funktionen können Vorschläge, Texte, Bildideen, Layouts oder andere Ergebnisse erzeugen. Ergebnisse können fehlerhaft, unvollständig, ungeeignet oder nicht exklusiv sein. Du musst sie vor Veröffentlichung prüfen und bist für ihre Verwendung verantwortlich. Prüfe insbesondere Tatsachenbehauptungen, Rechte Dritter, Marken, Persönlichkeitsrechte und Plattformregeln. Wir garantieren weder Einzigartigkeit noch Schutzfähigkeit oder rechtliche Zulässigkeit."
+      },
+      {
+        "title": "7. Externe Social-Media-Dienste",
+        "body": "Beim Verbinden externer Konten autorisierst du re4ct zu den im jeweiligen OAuth- oder Plattformdialog angezeigten Berechtigungen. Zusätzlich gelten die Bedingungen des Plattformbetreibers. Änderungen, Einschränkungen oder Ausfälle externer Dienste können Funktionen beeinträchtigen. Verbindungen können grundsätzlich in re4ct oder beim Plattformanbieter widerrufen werden; danach können verbundene Funktionen entfallen."
+      },
+      {
+        "title": "8. Veröffentlichung und Freigabe",
+        "body": "Du entscheidest, welche Inhalte über verbundene Konten veröffentlicht werden. Du bist verantwortlich, Inhalte zu prüfen, Freigaben einzuholen und Rechtmäßigkeit, Kennzeichnung, Zielgruppe und Zeitpunkt sicherzustellen. Eine Planung garantiert keine erfolgreiche Veröffentlichung. Externe Plattformen können Beiträge ablehnen, verzögern oder entfernen."
+      },
+      {
+        "title": "9. N18T: Publisher-, Creator- und Partnerinhalte",
+        "body": "Soweit re4ct Funktionen zur Recherche, Erfassung oder Nutzung von Publisher-, Creator- oder Partnerinhalten (N18T) bereitstellt, dürfen Inhalte nur über freigegebene Schnittstellen, ausdrücklich autorisierte Abrufe oder andere rechtmäßige Quellen verarbeitet werden. Domain-Verifizierung oder technische Abrufbarkeit ist keine Lizenz zur beliebigen Nutzung. Berechtigungen müssen Rechteinhaber, Quelle/Domain, Zweck, Inhalte, Umfang und Dauer konkret benennen. Einwilligungen dürfen nicht vorausgewählt oder als unklare Sammelzustimmung eingeholt werden. Freigaben werden mit Version, Zeitpunkt und Umfang dokumentiert und können für die Zukunft widerrufen werden. Rechte an Drittinhalten verbleiben bei den jeweiligen Rechteinhabern."
+      },
+      {
+        "title": "10. Zulässige Nutzung",
+        "body": "Untersagt sind rechtswidrige oder missbräuchliche Nutzung, das Umgehen von Sicherheitsmaßnahmen, unbefugte Zugriffe, automatisierte Massenzugriffe außerhalb freigegebener Schnittstellen, Schadsoftware, rechtsverletzende oder täuschende Inhalte sowie Störungen der Plattform. Du darfst keine Zugangsdaten oder Plattformverbindungen ohne Berechtigung verwenden."
+      },
+      {
+        "title": "11. Preise und Abonnements",
+        "body": "Kostenpflichtige Funktionen, Preise, Abrechnungszeiträume, Kontingente und Zahlungsbedingungen werden vor Vertragsschluss im Bestellprozess angezeigt. Laufzeit, Verlängerung und Kündigungsfrist eines angebotenen Abonnements ergeben sich aus den dort bestätigten Konditionen. Ohne ausdrückliche Preisangabe ist eine Funktion nicht kostenpflichtig vereinbart."
+      },
+      {
+        "title": "12. Laufzeit und Beendigung",
+        "body": "Kostenfreie Konten können jederzeit beendet werden, soweit keine Abwicklungs- oder Aufbewahrungspflichten entgegenstehen. Kostenpflichtige Verträge können nach den im Bestellprozess vereinbarten Fristen und gesetzlichen Vorgaben gekündigt werden. Das Recht zur außerordentlichen Kündigung bleibt unberührt. Daten können nach Vertragsende im gesetzlich erforderlichen Umfang oder zur Rechtsverteidigung gespeichert bleiben; im Übrigen gelten die Datenschutzhinweise."
+      },
+      {
+        "title": "13. Verfügbarkeit und Änderungen",
+        "body": "Wir bemühen uns um zuverlässigen Betrieb, schulden aber keine unterbrechungsfreie Verfügbarkeit, sofern nicht ausdrücklich vereinbart. Wartung, Sicherheitsmaßnahmen, Kapazitätsgrenzen und Ausfälle externer Dienste können Einschränkungen verursachen. Wir dürfen Funktionen aus sachlichem Grund weiterentwickeln oder ändern, sofern wesentliche Vertragspflichten und zwingende Rechte gewahrt bleiben."
+      },
+      {
+        "title": "14. Sperrung",
+        "body": "Bei konkreten Anhaltspunkten für erhebliche Vertrags- oder Rechtsverstöße, Sicherheitsrisiken oder Gefährdungen dürfen wir Zugänge vorübergehend beschränken oder Konten sperren. Soweit zumutbar, informieren wir über den Grund und ermöglichen Stellungnahme oder Abhilfe."
+      },
+      {
+        "title": "15. Datenschutz",
+        "body": "Informationen zur Verarbeitung personenbezogener Daten enthält unsere Datenschutzerklärung. Sie erläutert insbesondere die Verarbeitung bei Konto-, Workspace-, KI- und Plattformfunktionen sowie die Rechte betroffener Personen."
+      },
+      {
+        "title": "16. Haftung",
+        "body": "Wir haften unbeschränkt für Vorsatz und grobe Fahrlässigkeit, Verletzung von Leben, Körper oder Gesundheit sowie zwingende gesetzliche Haftung. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leicht fahrlässig verursachte Schäden ausgeschlossen. Zwingende Verbraucherrechte bleiben unberührt."
+      },
+      {
+        "title": "17. Verbraucherrechte und Widerruf",
+        "body": "Bei Fernabsatzverträgen mit Verbrauchern gelten die gesetzlichen Informations- und Widerrufsrechte. Ob ein Widerrufsrecht besteht, wann die Frist beginnt und ob sie bei digitalen Leistungen vorzeitig erlöschen kann, richtet sich nach dem konkreten Vertrag und den gesetzlichen Voraussetzungen. Die jeweils geltende Widerrufsbelehrung und erforderliche Erklärungen werden vor Vertragsschluss gesondert bereitgestellt."
+      },
+      {
+        "title": "18. Änderungen der Bedingungen",
+        "body": "Wir können diese Bedingungen bei sachlichem Grund für die Zukunft ändern, etwa wegen Rechtsänderungen, neuer Funktionen oder Sicherheitsanforderungen. Über wesentliche Änderungen informieren wir rechtzeitig. Soweit Zustimmung erforderlich ist, holen wir sie ausdrücklich ein; Schweigen gilt nicht als Zustimmung, soweit gesetzlich nicht zulässig."
+      },
+      {
+        "title": "19. Schlussbestimmungen",
+        "body": "Es gilt deutsches Recht unter Wahrung zwingender Verbraucherschutzvorschriften des Staates des gewöhnlichen Aufenthalts. Für Verbraucher gelten die gesetzlichen Gerichtsstände. Für Kaufleute, juristische Personen des öffentlichen Rechts und öffentlich-rechtliche Sondervermögen ist – soweit zulässig – Kirchlengern bzw. der Sitz des Anbieters Gerichtsstand. Im Übrigen gelten die gesetzlichen Vorschriften."
+      }
+    ],
+    "imprintTitle": "Impressum",
+    "imprintIntro": "Angaben gemäß § 5 DDG",
+    "legalName": "pxxl productions UG (haftungsbeschränkt)",
+    "address": "Lönsweg 12, 32278 Kirchlengern, Deutschland",
+    "representedTitle": "Vertreten durch",
+    "represented": "Christian Grospitz",
+    "contactTitle": "Kontakt",
+    "email": "info@pxxl.com",
+    "registerTitle": "Handelsregister",
+    "register": "Amtsgericht Bad Oeynhausen · HRB 21071",
+    "editorialTitle": "Verantwortlich für den Inhalt gemäß § 18 Abs. 2 MStV",
+    "editorial": "Christian Grospitz, Lönsweg 12, 32278 Kirchlengern, Deutschland",
+    "back": "Zurück zu re4ct",
+    "privacy": "Datenschutz",
+    "termsLink": "Nutzungsbedingungen",
+    "imprintLink": "Impressum"
   }
 }
