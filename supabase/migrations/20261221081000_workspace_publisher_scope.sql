@@ -12,7 +12,7 @@ grant all on public.workspace_publisher_admins to service_role;
 -- Legacy sources were created before workspace scoping. Backfill only where
 -- the source owner has exactly one workspace; never guess for ambiguous users.
 with unique_membership as (
-  select user_id,min(workspace_id) as workspace_id
+  select user_id,min(workspace_id::text)::uuid as workspace_id
   from public.workspace_memberships
   group by user_id
   having count(*)=1
