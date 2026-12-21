@@ -3232,3 +3232,12 @@
 - Der Account-Bereich zeigt jetzt korrekt, dass Account-Löschung nach Auflösung aller Owner-Workspaces verfügbar ist. Der alte Hinweis „noch nicht freigeschaltet“ wurde entfernt.
 - Production Build für Commit `bf3a1f5a75c7af6f237c51a236537883bd8f82fc`: Vercel **READY**, Deployment `dpl_6Z5g1q1gz11H3moij3FYteGvTyVz`, Next.js compile + TypeScript erfolgreich, Build Completed in 14s.
 - Dieser Commit enthält nur eine Klarstellung der Account-Seiten-Texte; der zuvor dokumentierte Code-Commit `a91a7c5` enthält den atomaren Transfer-/Connector-Widerruf.
+## 2026-12-21 – Tarif-/Entitlement-Fundament (Free / Business)
+
+- Produktentscheidung als Datenmodell umgesetzt: Tarife hängen am Workspace, nicht am Nutzerkonto. Standardtarife Free und Business; Workspace-Overrides sind als spätere Ebene vorbereitet und überschreiben Standardwerte.
+- Neue Migration 20261221080000_workspace_plans_and_entitlements.sql: Tarifkatalog, Feature-Entitlements, Workspace-Subscription und optionale Workspace-Overrides. Bestehende Workspaces werden ohne Inhaltsänderung auf Free zurückgeführt; neue Workspaces erhalten per Trigger Free.
+- Seed-Featurekeys: Content erstellen/planen, Team-Zusammenarbeit/Einladungen, mehrere Brands, AI Assistant, Publisher/N18T, Social-Account-Limit und Media-Speicherlimit. Free hat keine Team-Einladungen; Business schaltet Teamzusammenarbeit und Publisher-Entitlement frei.
+- RLS erlaubt Mitgliedern nur das Lesen der Tarif-/Berechtigungsdaten ihres Workspaces. Tarifänderungen und Overrides bleiben serverseitig/service_role; Client kann sich keine Features freischalten.
+- Neue server-only Auflösungsfunktion src/lib/billing/entitlements.ts: nimmt immer eine explizite Workspace-ID, wendet Workspace-Overrides vor Planwerten an und fällt bei nicht aktivem Abo auf Free zurück. Kein implizites erstes-Workspace-Verhalten.
+- Noch nicht enthalten: aktiver Workspace-Selector/Context, Admin-Konfigurationsoberfläche, Checkout/Zahlungsanbieter, Migration in der Live-Datenbank und Durchsetzung in allen Features. Team-Einladungen sind daher in dieser Stufe noch nicht gesperrt; erst nach Migration und Workspace-Context-Umstellung aktivieren.
+- Keine Produktionsdaten verändert und keine Live-Migration ausgeführt. Typecheck/Lint/Build und Browser-QA stehen nach Commit aus; nach jedem Build wird dieser Handover um das konkrete Ergebnis ergänzt.
