@@ -282,8 +282,8 @@
     "mobileLoginEyebrow": "WELCOME BACK.",
     "mobileRegister": "A clear flow for everything you create on social media.",
     "mobileLogin": "Your content studio is waiting."
-  }
-  ,"workspaceOverview": {
+  },
+  "workspaceOverview": {
     "performanceEyebrow": "QUICK INSIGHT",
     "performanceTitle": "Performance",
     "followers": "Followers",
@@ -300,5 +300,106 @@
     "openInbox": "Open inbox",
     "openPerformance": "Open performance",
     "openComments": "Open comments"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "eyebrow": "RE4CT / TERMS",
+    "intro": "These Terms govern access to and use of re4ct by consumers, businesses and other organisations.",
+    "updated": "Last updated: 21 December 2026",
+    "notice": "Working draft – not a legally reviewed final version. Before publication, the pricing and contract model, cancellation flows, withdrawal notice and actual feature set must be checked legally and operationally.",
+    "sections": [
+      {
+        "title": "1. Provider and scope",
+        "body": "re4ct is provided by pxxl productions UG (haftungsbeschränkt), Lönsweg 12, 32278 Kirchlengern, Germany, represented by Christian Grospitz. These Terms apply to contracts for use of re4ct. Conflicting business terms apply only if expressly accepted by us in text form. Mandatory consumer rights remain unaffected."
+      },
+      {
+        "title": "2. Service description",
+        "body": "re4ct is a digital platform for planning, creating, organising, editing, publishing and analysing social media content. Depending on the offer and technical availability, features may include workspaces, team collaboration, AI-assisted creation, editorial planning, social account connections, community management and performance analytics. Features may vary by plan, platform approval and connected service."
+      },
+      {
+        "title": "3. Registration and account",
+        "body": "Certain features require an account. You must provide accurate information, keep credentials confidential and promptly notify us of security incidents. You are responsible for activity through your account to the extent you are responsible for misuse. We do not guarantee registration or any particular feature."
+      },
+      {
+        "title": "4. Workspaces and roles",
+        "body": "Workspaces may be used by multiple people with different roles. Workspace administrators must manage invitations and permissions appropriately and promptly remove departing team members. Users may access only data and features for which they are authorised."
+      },
+      {
+        "title": "5. Content and licence",
+        "body": "You retain rights to content you upload or create. You warrant that you hold all necessary rights and permissions and do not infringe third-party rights. For the duration of use, you grant us a non-exclusive, worldwide licence to store, reproduce, process and transmit content only as necessary to provide requested features, such as previews, format conversion, scheduling and publishing. We will not otherwise exploit your content without a separate legal basis or agreement."
+      },
+      {
+        "title": "6. AI features",
+        "body": "AI features may generate suggestions, text, image concepts, layouts or other output. Output may be inaccurate, incomplete, unsuitable or non-exclusive. You must review it before publication and remain responsible for its use, including checking factual claims, third-party rights, trademarks, personality rights and platform rules. We do not guarantee uniqueness, protectability or legal compliance."
+      },
+      {
+        "title": "7. Third-party social media services",
+        "body": "When connecting external accounts, you authorise re4ct to the permissions displayed in the relevant OAuth or platform consent flow. The platform operator's terms also apply. Changes, restrictions or outages may affect features. Connections can generally be revoked in re4ct or with the platform provider; connected features may then become unavailable."
+      },
+      {
+        "title": "8. Publishing and approval",
+        "body": "You decide which content is published through connected accounts. You are responsible for reviewing content, obtaining approvals and ensuring lawful content, disclosures, audience and timing. Scheduling does not guarantee successful publication. Platforms may reject, delay or remove posts."
+      },
+      {
+        "title": "9. N18T: publisher, creator and partner content",
+        "body": "Where re4ct provides features to discover, collect or use publisher, creator or partner content (N18T), content may be processed only through approved interfaces, expressly authorised retrieval or other lawful sources. Domain verification or technical access does not itself grant an unrestricted content licence. Permissions must identify the rights holder, source/domain, purpose, content, scope and duration. Consent must not be preselected or obtained through unclear blanket approval. Permissions are recorded with version, timestamp and scope and may be revoked prospectively. Third-party content rights remain with their respective holders."
+      },
+      {
+        "title": "10. Acceptable use",
+        "body": "Prohibited conduct includes unlawful or abusive use, circumventing security, unauthorised access, automated bulk access outside approved interfaces, malware, infringing or deceptive content, and disruption of the platform. You must not use credentials or platform connections without authorisation."
+      },
+      {
+        "title": "11. Prices and subscriptions",
+        "body": "Paid features, prices, billing periods, quotas and payment terms are displayed before contract conclusion. The term, renewal and cancellation notice period of any subscription are specified in the checkout terms confirmed by you. A feature is not paid unless a price is expressly shown."
+      },
+      {
+        "title": "12. Term and termination",
+        "body": "Free accounts may be closed at any time, subject to statutory retention or processing obligations. Paid contracts may be terminated in accordance with checkout terms and applicable law. The right to terminate for cause remains unaffected. Data may be retained after termination where required by law or necessary for legal claims; otherwise the Privacy Notice applies."
+      },
+      {
+        "title": "13. Availability and changes",
+        "body": "We aim to operate reliably but do not promise uninterrupted availability unless expressly agreed. Maintenance, security measures, capacity limits and third-party outages may cause restrictions. We may change features for legitimate reasons while preserving essential contractual duties and mandatory rights."
+      },
+      {
+        "title": "14. Suspension",
+        "body": "Where there are concrete indications of serious breaches, unlawful conduct, security risks or risks to others, we may temporarily restrict access or suspend accounts. Where reasonable, we will explain the reason and allow a response or remedy."
+      },
+      {
+        "title": "15. Privacy",
+        "body": "Information about personal data processing is provided in our Privacy Notice, including processing for account, workspace, AI and platform features and the rights of data subjects."
+      },
+      {
+        "title": "16. Liability",
+        "body": "We are fully liable for intent and gross negligence, injury to life, body or health, and mandatory statutory liability. For slightly negligent breach of an essential contractual duty, liability is limited to foreseeable loss typical for the contract. Otherwise liability for slight negligence is excluded. Mandatory consumer rights remain unaffected."
+      },
+      {
+        "title": "17. Consumer rights and withdrawal",
+        "body": "Distance contracts with consumers are subject to statutory information and withdrawal rights. Whether a right applies, when the period begins and whether it may expire early for digital services depends on the specific contract and statutory requirements. The applicable withdrawal notice and required declarations will be provided separately before contract conclusion."
+      },
+      {
+        "title": "18. Changes to these Terms",
+        "body": "We may amend these Terms for the future where there is a legitimate reason, such as changes in law, features or security requirements. We will notify you of material changes in good time. Where consent is required, we will expressly obtain it; silence does not constitute consent unless permitted by law."
+      },
+      {
+        "title": "19. Final provisions",
+        "body": "German law applies, subject to mandatory consumer protection rules of the country of your habitual residence. Statutory places of jurisdiction apply to consumers. For merchants, public-law entities and special public-law funds, the provider's registered office shall be the place of jurisdiction to the extent permitted by law. Otherwise statutory law applies."
+      }
+    ],
+    "imprintTitle": "Legal notice",
+    "imprintIntro": "Information pursuant to Section 5 DDG (German Digital Services Act)",
+    "legalName": "pxxl productions UG (haftungsbeschränkt)",
+    "address": "Lönsweg 12, 32278 Kirchlengern, Germany",
+    "representedTitle": "Represented by",
+    "represented": "Christian Grospitz",
+    "contactTitle": "Contact",
+    "email": "info@pxxl.com",
+    "registerTitle": "Commercial register",
+    "register": "Local Court of Bad Oeynhausen · HRB 21071",
+    "editorialTitle": "Responsible for editorial content pursuant to Section 18(2) MStV",
+    "editorial": "Christian Grospitz, Lönsweg 12, 32278 Kirchlengern, Germany",
+    "back": "Back to re4ct",
+    "privacy": "Privacy",
+    "termsLink": "Terms of Service",
+    "imprintLink": "Legal notice"
   }
 }
