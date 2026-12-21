@@ -3308,5 +3308,9 @@
 - ESLint meldete `@typescript-eslint/no-explicit-any` in `src/lib/workspaces/active.ts`, `src/app/[locale]/workspace/publisher/page.tsx` und `src/app/[locale]/workspace/layout.tsx`.
 - Korrektur: aktiven Workspace-Resolver mit dem aus `createClient` abgeleiteten Server-Client-Typ versehen; Query-Ergebnis und Workspace-Optionen an den tatsächlich verwendeten Feldern typisieren; unnötige explizite `any`-Annotationen entfernt. ESLint-Regeln bleiben unverändert.
 - Geänderte Dateien: die drei oben genannten TypeScript-Dateien. Keine Datenbankmigration, keine Änderung an produktiven Daten oder Berechtigungslogik.
-- Erster Verifikationslauf nach dem Fix: Next.js-Compile erfolgreich, TypeScript meldete jedoch, dass die verschachtelte Supabase-Relation `workspace` als Array geliefert wird. Der Resolver normalisiert diese Relation nun auf das einzelne Workspace-Objekt; das Layout liest den Workspace-Namen ebenfalls aus dem ersten Relationseintrag. Kein Cast auf `unknown`, keine Änderung der Datenabfrage oder Berechtigungsregeln.
-- Zwischenstand: Korrektur der Relationstypen committed; abschließender CI- und Staging-Lauf folgt. Keine Production-Code-Deployment-Aktion.
+- Erster Staging-Lauf nach dem Lint-Fix: Compile erfolgreich, TypeScript schlug wegen der als Array gelieferten Supabase-Relation fehl. Korrigiert durch Normalisierung der Relation im Resolver und Zugriff auf den ersten Relationseintrag im Layout; kein Cast auf `unknown`.
+- Finaler Code-Commit: `4024ba24bde4fc10b3e732c42c544240744c5a37` (`fix: normalize workspace relation typing`).
+- GitHub Actions CI Run [#50775312421](https://github.com/grospitz-wreck-it/re4ct/actions/runs/50775312421): **success**. `npm install`, `npm run typecheck`, `npm run lint` und `npm run build` erfolgreich.
+- Vercel Staging Deployment `dpl_5nyLdN9YdB49dWMFFgPs2gZLnZFZ`: **READY**, URL https://re4ct-fwf25l6ig-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile und TypeScript-Prüfung erfolgreich. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Kein Production-Code-Deployment, keine Datenbankänderung und keine visuelle Browser-/Mobile-QA durchgeführt.
+- Nächster Schritt: Staging visuell und funktional prüfen, insbesondere Workspace-Wechsel und Publisher-Zugriff mit mehreren Memberships.
