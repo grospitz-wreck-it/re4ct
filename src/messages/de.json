@@ -306,7 +306,7 @@
     "eyebrow": "RE4CT / TERMS",
     "intro": "Diese Nutzungsbedingungen regeln den Zugang zu und die Nutzung von re4ct durch Verbraucher, Unternehmen und sonstige Organisationen.",
     "updated": "Stand: 21. Dezember 2026",
-    "notice": "Arbeitsentwurf – keine anwaltlich geprüfte Endfassung. Vor Veröffentlichung müssen insbesondere Preis- und Vertragsmodell, Kündigungsabläufe, Widerrufsbelehrung und tatsächlicher Funktionsumfang rechtlich und operativ abgeglichen werden.",
+    "notice": "Arbeitsentwurf – keine anwaltlich geprüfte Endfassung. Vor Veröffentlichung müssen insbesondere Preise und Kontingente, Checkout- und Kündigungsabläufe, Widerrufsbelehrung, Publisher-Berechtigungen und tatsächlicher Funktionsumfang rechtlich und operativ abgeglichen werden.",
     "sections": [
       {
         "title": "1. Anbieter und Geltungsbereich",
@@ -322,7 +322,7 @@
       },
       {
         "title": "4. Workspaces und Rollen",
-        "body": "Workspaces können von mehreren Personen mit unterschiedlichen Rollen genutzt werden. Workspace-Administratoren müssen Einladungen und Berechtigungen angemessen verwalten und ausscheidende Teammitglieder zeitnah entfernen. Nutzer dürfen nur auf Daten und Funktionen zugreifen, für die sie berechtigt sind."
+        "body": "Workspaces können von mehreren Personen mit unterschiedlichen Rollen genutzt werden. Für jeden Workspace gilt ein eigener Tarif. Der Workspace-Owner schließt kostenpflichtige Workspace-Abonnements im eigenen Namen ab und ist Vertragspartner sowie für die Zahlung verantwortlich. Ein gebuchter Business-Tarif gilt für den gesamten betreffenden Workspace und kann von dessen Mitgliedern im Rahmen ihrer jeweiligen Rollen genutzt werden; Mitglieder müssen dafür kein eigenes Business-Abonnement abschließen. Ein Nutzer, der mehreren Workspaces angehört, nutzt die Funktionen und Tarifleistungen des jeweils aktiven Workspaces. Ein Business-Tarif eines Workspaces erstreckt sich nicht auf andere Workspaces. Workspace-Administratoren müssen Einladungen und Berechtigungen angemessen verwalten und ausscheidende Teammitglieder zeitnah entfernen. Nutzer dürfen nur auf Daten und Funktionen zugreifen, für die sie berechtigt sind."
       },
       {
         "title": "5. Inhalte und Nutzungsrechte",
@@ -342,7 +342,7 @@
       },
       {
         "title": "9. N18T: Publisher-, Creator- und Partnerinhalte",
-        "body": "Soweit re4ct Funktionen zur Recherche, Erfassung oder Nutzung von Publisher-, Creator- oder Partnerinhalten (N18T) bereitstellt, dürfen Inhalte nur über freigegebene Schnittstellen, ausdrücklich autorisierte Abrufe oder andere rechtmäßige Quellen verarbeitet werden. Domain-Verifizierung oder technische Abrufbarkeit ist keine Lizenz zur beliebigen Nutzung. Berechtigungen müssen Rechteinhaber, Quelle/Domain, Zweck, Inhalte, Umfang und Dauer konkret benennen. Einwilligungen dürfen nicht vorausgewählt oder als unklare Sammelzustimmung eingeholt werden. Freigaben werden mit Version, Zeitpunkt und Umfang dokumentiert und können für die Zukunft widerrufen werden. Rechte an Drittinhalten verbleiben bei den jeweiligen Rechteinhabern."
+        "body": "Publisher-, Creator- und Partnerfunktionen (N18T) sind Business-Funktionen und stehen nur für Workspaces zur Verfügung, für die der Business-Tarif gebucht und die jeweilige Publisher-Funktion im Produkt freigeschaltet ist. Soweit re4ct solche Funktionen bereitstellt, dürfen Inhalte nur über freigegebene Schnittstellen, ausdrücklich autorisierte Abrufe oder andere rechtmäßige Quellen verarbeitet werden. Der Workspace-Owner bzw. ein hierzu berechtigtes Mitglied muss die erforderlichen Rechte und Berechtigungen für den Workspace nachweisen und die jeweilige Quelle/Domain ausdrücklich autorisieren. Domain-Verifizierung oder technische Abrufbarkeit ist keine Lizenz zur beliebigen Nutzung. Berechtigungen müssen Rechteinhaber, Quelle/Domain, Zweck, Inhalte, Umfang und Dauer konkret benennen. Einwilligungen dürfen nicht vorausgewählt oder als unklare Sammelzustimmung eingeholt werden. Freigaben werden mit Version, Zeitpunkt und Umfang dokumentiert und können für die Zukunft widerrufen werden. Rechte an Drittinhalten verbleiben bei den jeweiligen Rechteinhabern. Der Business-Tarif ersetzt keine erforderliche Rechteklärung oder Quellenautorisierung."
       },
       {
         "title": "10. Zulässige Nutzung",
@@ -350,7 +350,7 @@
       },
       {
         "title": "11. Preise und Abonnements",
-        "body": "Kostenpflichtige Funktionen, Preise, Abrechnungszeiträume, Kontingente und Zahlungsbedingungen werden vor Vertragsschluss im Bestellprozess angezeigt. Laufzeit, Verlängerung und Kündigungsfrist eines angebotenen Abonnements ergeben sich aus den dort bestätigten Konditionen. Ohne ausdrückliche Preisangabe ist eine Funktion nicht kostenpflichtig vereinbart."
+        "body": "re4ct kann insbesondere einen kostenfreien Free-Tarif und einen kostenpflichtigen Business-Tarif anbieten. Der Tarif wird workspacebezogen geführt; ein Business-Abonnement gilt für den gesamten Workspace einschließlich seiner Mitglieder und nicht automatisch für weitere Workspaces desselben Nutzers. Vertragspartner des kostenpflichtigen Workspace-Abonnements ist der Workspace-Owner, der es abschließt. Preise, enthaltene Funktionen, Kontingente, Abrechnungszeiträume und Zahlungsbedingungen werden vor Vertragsschluss im Bestellprozess angezeigt. Publisher-Funktionen sind dem Business-Tarif zugeordnet, können aber eine gesonderte Freischaltung und jeweils erforderliche Quellen- und Rechteautorisierungen voraussetzen. Der konkrete Funktionsumfang richtet sich nach der im Bestellprozess angezeigten Leistungsbeschreibung. Laufzeit, Verlängerung und Kündigungsfrist ergeben sich aus den dort bestätigten Konditionen. Die Bezeichnung „Business“ entscheidet nicht darüber, ob der Workspace-Owner rechtlich als Verbraucher oder Unternehmer handelt; maßgeblich sind die gesetzlichen Kriterien und der tatsächliche Vertragszweck. Ohne ausdrückliche Preisangabe ist eine Funktion nicht kostenpflichtig vereinbart."
       },
       {
         "title": "12. Laufzeit und Beendigung",
