@@ -80,7 +80,7 @@ export async function createPublisherSource(formData:FormData){
 }
 
 export async function runPublisherPreflight(formData:FormData){
- const {user,admin}=await requirePublisher();
+ const {user,admin,workspaceId}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
  if(!sourceId) throw new Error('Quelle nicht gefunden.');
  const {data:source,error}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,status,verification_token,verified_at').eq('id',sourceId).eq('workspace_id',workspaceId).eq('source_mode','crawl').maybeSingle();
@@ -105,7 +105,7 @@ export async function runPublisherPreflight(formData:FormData){
   return {ok:true,message:pages.length?'Domain verifiziert: begrenzter Test-Crawl erfolgreich.':'Domain verifiziert, aber es wurden keine geeigneten HTML-Seiten gefunden.',result};
  }catch(e){
   const message=e instanceof Error?e.message:'Preflight fehlgeschlagen.';
-  await admin.from('publisher_sources').update({preflight_checked_at:new Date().toISOString(),last_crawl_error:message}).eq('id',source.id).eq('user_id',user.id);
+  await admin.from('publisher_sources').update({preflight_checked_at:new Date().toISOString(),last_crawl_error:message}).eq('id',source.id).eq('workspace_id',workspaceId);
   throw new Error(message);
  }
 }
@@ -125,7 +125,7 @@ function validateFieldMap(value:unknown):Record<string,string|string[]>{
  return result;
 }
 export async function savePublisherFieldMapping(formData:FormData){
- const {user,admin}=await requirePublisher();
+ const {user,admin,workspaceId}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
  const sourceFormat=String(formData.get('sourceFormat')||'auto');
  if(!sourceId)throw new Error('Quelle nicht gefunden.');
@@ -146,7 +146,7 @@ export async function savePublisherFieldMapping(formData:FormData){
 }
 
 export async function revokePublisherSource(formData:FormData){
- const {user,admin}=await requirePublisher();
+ const {user,admin,workspaceId}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
  if(!sourceId) throw new Error('Quelle nicht gefunden.');
  const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,crawl_scope,status').eq('id',sourceId).eq('workspace_id',workspaceId).eq('source_mode','crawl').maybeSingle();
