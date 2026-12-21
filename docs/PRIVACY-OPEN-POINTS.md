@@ -68,3 +68,12 @@ Die erneute Autorisierung externer Meta-/LinkedIn-Berechtigungen durch den neuen
 - Die Workspace-Löschung entfernt zuerst Workspace-bezogene Objekte aus Cloudflare R2 und den Supabase-Storage-Buckets `content-media` und `brand-assets`; erst danach wird der Workspace-Datensatz gelöscht. Fehler bei der externen Bereinigung brechen vor dem DB-Delete ab.
 - Die **Account-Löschung selbst bleibt deaktiviert**: Publisher-Consent-Nachweise und weitere FK-RESTRICT-Referenzen sind noch nicht vollständig rechtssicher aufbewahrungs-/pseudonymisierbar. Der Account-Bereich kommuniziert diese Einschränkung.
 - Build für Commit `b43e28dff2ad85040d1e728960f93f93e3d46ad3` in Vercel Production READY (19s). Manuelle Browser-QA und abschließende i18n-Message-Migration sind offen.
+
+
+### Account-Löschung – technische Umsetzung (21.12.2026)
+
+- Die Account-Löschung ist im Account-Bereich implementiert. Voraussetzung: alle selbst besessenen Workspaces müssen zuvor je Workspace übertragen oder gelöscht werden.
+- Die Account-Preparation-Funktion ist ausschließlich über den Server mit Supabase `service_role` ausführbar. Sie blockiert bei signierten Publisher-Einwilligungs-PDFs, widerruft Publisher-Quellen, pseudonymisiert Consent-Events durch Entfernen der Auth-User-ID, entfernt persönliche Social-Verbindungen und bereinigt Creator-Referenzen, ohne geteilte Inhalte zu löschen.
+- `created_by`-Referenzen werden bei Auth-Delete auf NULL gesetzt; sie werden nicht auf einen anderen Nutzer umgeschrieben. Workspaces werden dadurch nicht mehr durch die Löschung des ursprünglichen Erstellers kaskadierend gelöscht.
+- Publisher Consent Events bleiben erhalten; signierte Dokumente erfordern manuelle Retention-Prüfung. Aufbewahrungsfrist und Rechtsgrundlage der pseudonymisierten Audit-Daten bleiben ein offener juristischer Punkt.
+- Live-Schemaänderungen verifiziert; keine produktiven Nutzer-/Workspace-Datensätze gelöscht. Account-Delete wurde nicht an einem echten Nutzer ausgeführt.
