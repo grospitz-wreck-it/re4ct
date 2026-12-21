@@ -3195,3 +3195,12 @@
 - Production Build für Code-Commit `1f70524e1d7d178ccb1c63afa818fd428e68a54b`: Vercel **READY**, Deployment `dpl_ARo4qMQx991EdN5gQcSR5jE6y7P6`, Next.js compile + TypeScript erfolgreich, Build Completed in 11s. GitHub Actions CI lief bei letzter Abfrage noch.
 - Keine echte Account-Löschung und keine Workspace-Löschung an produktiven Nutzerkonten ausgeführt. Kein Browser-/Mobile-E2E-Test. Die DB-RPC wurde nur mit einer nicht existierenden UUID als nicht-destruktiver Dry-Run aufgerufen.
 - Nächste Schritte: E2E-Test mit separatem Testnutzer/Test-Workspace (Transfer, R2/Storage-Löschung, Account-Löschung und signiertes Consent-PDF als Blocker); anschließend visuelle Browser-/Mobile-QA. Retention-Frist und Rechtsgrundlage für pseudonymisierte Publisher-Consent-Ereignisse sind fachlich/juristisch festzulegen.
+
+
+## 2026-12-21 – Atomarer Workspace-Transfer und Account-Löschung (Nachtrag)
+
+- Workspace-Transfer und Widerruf persönlicher Social-Verbindungen laufen jetzt in EINER DB-Transaktion: Die RPC löscht `social_accounts` des bisherigen Owners im Workspace (Token-/Kommentar-/Metrik-Cascades) und wechselt erst danach die Rollen. Bei Fehlern wird beides zurückgerollt.
+- Die Transfer-RPC ist ausschließlich für `service_role` ausführbar. Die Server Action authentifiziert den Aufrufer über die aktuelle Supabase-Session und übergibt die Actor-ID; die DB-Funktion validiert Owner- und Zielmitgliedschaft erneut. Geprüft: anon=false, authenticated=false, service_role=true.
+- Migration live angewendet als Version `20261221075544`; Datei im Repository entsprechend versioniert.
+- Finaler Code-Commit `a91a7c538d315d4002fe19f1adae5e5e84ec567b`: Vercel Production **READY**, Deployment `dpl_2zqFJBbwqd4xpKJCVRzT62VaVYcd`, Next.js compile + TypeScript erfolgreich, Build Completed in 11s. GitHub Actions CI **success**.
+- Weiterhin keine destruktiven Aktionen an produktiven Accounts/Workspaces ausgeführt. Account-Löschung ist im Code verfügbar, aber vor realer Nutzung E2E-Test mit separatem Testnutzer/Test-Workspace erforderlich.

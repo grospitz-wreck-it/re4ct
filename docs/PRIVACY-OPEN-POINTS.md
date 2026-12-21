@@ -77,3 +77,9 @@ Die erneute Autorisierung externer Meta-/LinkedIn-Berechtigungen durch den neuen
 - `created_by`-Referenzen werden bei Auth-Delete auf NULL gesetzt; sie werden nicht auf einen anderen Nutzer umgeschrieben. Workspaces werden dadurch nicht mehr durch die Löschung des ursprünglichen Erstellers kaskadierend gelöscht.
 - Publisher Consent Events bleiben erhalten; signierte Dokumente erfordern manuelle Retention-Prüfung. Aufbewahrungsfrist und Rechtsgrundlage der pseudonymisierten Audit-Daten bleiben ein offener juristischer Punkt.
 - Live-Schemaänderungen verifiziert; keine produktiven Nutzer-/Workspace-Datensätze gelöscht. Account-Delete wurde nicht an einem echten Nutzer ausgeführt.
+
+
+### Nachtrag – atomare Übertragung (21.12.2026)
+
+- Persönliche Social-Verbindungen des bisherigen Owners werden jetzt innerhalb derselben Datenbanktransaktion wie der Owner-Wechsel gelöscht. Damit gibt es keinen Zwischenzustand, in dem der Workspace übertragen wurde, die persönlichen OAuth-Verbindungen aber noch aktiv sind.
+- Die Transfer-RPC ist nur über den vertrauenswürdigen Server mit `service_role` ausführbar; direkte Ausführung durch anon/authenticated ist entzogen.
