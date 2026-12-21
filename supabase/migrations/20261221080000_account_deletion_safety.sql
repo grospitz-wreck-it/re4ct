@@ -59,7 +59,7 @@ begin
     select 1
     from public.publisher_source_consent_events e
     left join public.publisher_sources s on s.id = e.source_id
-    where (e.user_id = p_user_id or s.user_id = p_user_id)
+    where (e.user_id = p_user_id or s.user_id = p_user_id or s.crawl_authorized_by = p_user_id)
       and e.signed_document_path is not null
   ) then
     raise exception 'Signed publisher consent documents require manual retention review';
@@ -68,7 +68,11 @@ begin
   -- Revoke sources but retain their consent/audit events in pseudonymized form.
   update public.publisher_sources
   set status = 'revoked', user_id = null, crawl_authorized_by = null, updated_at = now()
-  where user_id = p_user_id or crawl_authorized_by = p_user_id;
+  where user_id = p_user_id;
+
+  update public.publisher_sources
+  set status = 'revoked', crawl_authorized_by = null, updated_at = now()
+  where crawl_authorized_by = p_user_id and user_id <> p_user_id;
 
   update public.publisher_source_consent_events
   set user_id = null
