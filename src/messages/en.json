@@ -306,7 +306,7 @@
     "eyebrow": "RE4CT / TERMS",
     "intro": "These Terms govern access to and use of re4ct by consumers, businesses and other organisations.",
     "updated": "Last updated: 21 December 2026",
-    "notice": "Working draft – not a legally reviewed final version. Before publication, the pricing and contract model, cancellation flows, withdrawal notice and actual feature set must be checked legally and operationally.",
+    "notice": "Working draft – not a legally reviewed final version. Before publication, prices and quotas, checkout and cancellation flows, the withdrawal notice, Publisher entitlements and the actual feature set must be checked legally and operationally.",
     "sections": [
       {
         "title": "1. Provider and scope",
@@ -322,7 +322,7 @@
       },
       {
         "title": "4. Workspaces and roles",
-        "body": "Workspaces may be used by multiple people with different roles. Workspace administrators must manage invitations and permissions appropriately and promptly remove departing team members. Users may access only data and features for which they are authorised."
+        "body": "Workspaces may be used by multiple people with different roles. Each workspace has its own plan. The workspace owner enters into any paid workspace subscription in their own name and is the contracting party responsible for payment. A Business plan applies to the entire relevant workspace and may be used by its members according to their respective roles; members do not need a separate Business subscription for that workspace. A user who belongs to multiple workspaces receives the features and plan entitlements of the currently active workspace. A Business plan for one workspace does not extend to other workspaces. Workspace administrators must manage invitations and permissions appropriately and promptly remove departing team members. Users may access only data and features for which they are authorised."
       },
       {
         "title": "5. Content and licence",
@@ -342,7 +342,7 @@
       },
       {
         "title": "9. N18T: publisher, creator and partner content",
-        "body": "Where re4ct provides features to discover, collect or use publisher, creator or partner content (N18T), content may be processed only through approved interfaces, expressly authorised retrieval or other lawful sources. Domain verification or technical access does not itself grant an unrestricted content licence. Permissions must identify the rights holder, source/domain, purpose, content, scope and duration. Consent must not be preselected or obtained through unclear blanket approval. Permissions are recorded with version, timestamp and scope and may be revoked prospectively. Third-party content rights remain with their respective holders."
+        "body": "Publisher, creator and partner features (N18T) are Business features and are available only in workspaces subscribed to the Business plan where the relevant Publisher feature has been enabled in the product. Where re4ct provides such features, content may be processed only through approved interfaces, expressly authorised retrieval or other lawful sources. The workspace owner or an appropriately authorised member must establish the necessary rights and permissions for the workspace and expressly authorise each relevant source/domain. Domain verification or technical access does not itself grant an unrestricted content licence. Permissions must identify the rights holder, source/domain, purpose, content, scope and duration. Consent must not be preselected or obtained through unclear blanket approval. Permissions are recorded with version, timestamp and scope and may be revoked prospectively. Third-party content rights remain with their respective holders. The Business plan does not replace any required rights clearance or source authorisation."
       },
       {
         "title": "10. Acceptable use",
@@ -350,7 +350,7 @@
       },
       {
         "title": "11. Prices and subscriptions",
-        "body": "Paid features, prices, billing periods, quotas and payment terms are displayed before contract conclusion. The term, renewal and cancellation notice period of any subscription are specified in the checkout terms confirmed by you. A feature is not paid unless a price is expressly shown."
+        "body": "re4ct may offer, in particular, a free Free plan and a paid Business plan. Plans are assigned per workspace; a Business subscription applies to the entire workspace and its members, and does not automatically cover other workspaces belonging to the same user. The workspace owner who enters into the paid workspace subscription is the contracting party. Prices, included features, quotas, billing periods and payment terms are displayed before contract conclusion in checkout. Publisher features are assigned to the Business plan but may require separate enablement and the relevant source and rights authorisations. The actual feature scope is determined by the service description shown during checkout. The term, renewal and cancellation notice period are specified in the checkout terms confirmed by you. The label “Business” does not determine whether the workspace owner is legally a consumer or a business customer; the statutory criteria and actual purpose of the contract apply. A feature is not paid unless a price is expressly shown."
       },
       {
         "title": "12. Term and termination",
