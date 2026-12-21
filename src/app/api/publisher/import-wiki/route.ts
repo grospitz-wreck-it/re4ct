@@ -16,7 +16,7 @@ export async function POST(request:Request){
  const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))return NextResponse.json({error:'Editor permission required.'},{status:403});
  let entitlements;try{entitlements=await getWorkspaceEntitlements(supabase,membership.workspace_id);}catch{return NextResponse.json({error:'Workspace-Berechtigungen nicht verfügbar.'},{status:503});}
- if(!hasWorkspaceFeature(entitlements,'publisher.n18t'))return NextResponse.json({error:'Publisher ist für diesen Workspace nicht freigeschaltet.'},{status:403});
+ if(!hasWorkspaceFeature(entitlements,'publisher.access'))return NextResponse.json({error:'Publisher ist für diesen Workspace nicht freigeschaltet.'},{status:403});
  try{
   const allowed=await consumeApiRateLimit({userId:user.id,scope:'wiki-import',limit:8,windowSeconds:60});
   if(!allowed)return NextResponse.json({error:'Zu viele Wiki-Importe. Bitte kurz warten.'},{status:429});
