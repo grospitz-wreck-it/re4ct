@@ -1,4 +1,5 @@
 import {redirect} from 'next/navigation';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {PerformanceOverview} from '@/components/workspace/performance-overview';
@@ -7,7 +8,7 @@ export default async function PerformancePage({params}:{params:Promise<{locale:s
  const {locale}=await params;
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id').eq('user_id',user.id).limit(1).maybeSingle();if(!membership)redirect('/workspace');
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);if(!membership)redirect('/workspace');
  const admin=createAdminClient();
  const {data:accounts,error:accountError}=await admin.from('social_accounts').select('id,provider,account_type,name,username,is_enabled').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false});
  const ids=(accounts||[]).map(a=>a.id);

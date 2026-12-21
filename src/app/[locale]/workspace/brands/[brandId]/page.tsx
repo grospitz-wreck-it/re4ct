@@ -1,4 +1,5 @@
 import {notFound, redirect} from 'next/navigation';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {createClient} from '@/lib/supabase/server';
 import {BrandKitEditor} from '@/components/workspace/brand-kit-editor';
 

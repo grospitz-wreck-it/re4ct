@@ -1,4 +1,5 @@
 import {redirect} from 'next/navigation';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {Link} from '@/i18n/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {BrandCreateForm} from '@/components/workspace/brand-create-form';
@@ -8,8 +9,8 @@ export default async function BrandbookPage({params}:{params:Promise<{locale:str
  const {locale}=await params,en=locale==='en';
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('role,workspace:workspaces(id)').eq('user_id',user.id).limit(1).maybeSingle();
- const workspace=(membership?.workspace as unknown as {id:string}|null);
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
+ const workspace=membership?.workspace;
  if(!membership||!workspace||!['owner','admin'].includes(membership.role))redirect('/workspace');
  const {data:brands}=await supabase.from('brands').select('id,name,industry,primary_color,created_at').eq('workspace_id',workspace.id).order('created_at',{ascending:false});
  return <main id="brandbook" className="mx-auto max-w-6xl px-5 pb-12 pt-7 sm:px-7 sm:pt-10">

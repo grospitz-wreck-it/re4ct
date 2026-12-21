@@ -1,4 +1,5 @@
 import {redirect} from 'next/navigation';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {CommentsInbox} from '@/components/workspace/comments-inbox';
@@ -9,7 +10,7 @@ export default async function CommentsPage({params}:{params:Promise<{locale:stri
  const {locale}=await params,supabase=await createClient();
  if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership)redirect('/workspace');
  const admin=createAdminClient();
  const [{data:accounts,error:accountError},{data:comments,error:commentsError},{data:syncStates}]=await Promise.all([

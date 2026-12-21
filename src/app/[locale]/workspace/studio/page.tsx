@@ -1,4 +1,5 @@
 import {redirect,notFound} from 'next/navigation';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {createClient} from '@/lib/supabase/server';
 import {ContentStudio} from '@/components/workspace/content-studio';
 import {createR2ReadUrl} from '@/lib/r2';
@@ -19,7 +20,7 @@ export default async function ContentStudioPage({searchParams}:{searchParams:Pro
  const params=await searchParams,supabase=await createClient();
  if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role,workspace:workspaces(name)').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership)redirect('/workspace');
  const workspaceId=membership.workspace_id,canEdit=['owner','admin','editor'].includes(membership.role),admin=createAdminClient();
  const [{data:brands},{data:accounts},{data:recent},{data:trash},{data:platformTemplates},{data:templateAssignments},{data:platformRoles}]=await Promise.all([

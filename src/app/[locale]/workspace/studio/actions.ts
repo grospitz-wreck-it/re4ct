@@ -1,4 +1,5 @@
 'use server';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {revalidatePath} from 'next/cache';
 import {redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
@@ -53,7 +54,7 @@ export async function saveContentPiece(formData:FormData){
 
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership)redirect('/workspace');
  if(!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  let videoAsset=false,videoMimeType:string|null=null;
@@ -99,7 +100,7 @@ export async function deleteDraftContentPiece(formData:FormData){
  const id=String(formData.get('id')||'').trim();if(!id)redirect('/workspace/studio?error=delete_failed');
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  const {data,error}=await supabase.from('content_pieces').update({deleted_at:new Date().toISOString(),archived_at:null}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).select('id').maybeSingle();
  if(error||!data)redirect('/workspace/studio?error=delete_failed');
@@ -111,7 +112,7 @@ export async function archiveDraftContentPiece(formData:FormData){
  const id=String(formData.get('id')||'').trim();if(!id)redirect('/workspace/studio?error=archive_failed');
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  const {data,error}=await supabase.from('content_pieces').update({archived_at:new Date().toISOString()}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
  if(error||!data)redirect('/workspace/studio?error=archive_failed');
@@ -123,7 +124,7 @@ export async function restoreDraftContentPiece(formData:FormData){
  const id=String(formData.get('id')||'').trim();if(!id)redirect('/workspace/studio?error=restore_failed');
  const supabase=await createClient();if(!supabase)redirect('/login?error=supabase_config');
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))redirect('/workspace/studio?error=read_only');
  const {data,error}=await supabase.from('content_pieces').update({deleted_at:null,archived_at:null}).eq('id',id).eq('workspace_id',membership.workspace_id).eq('status','draft').not('deleted_at','is',null).select('id').maybeSingle();
  if(error||!data)redirect('/workspace/studio?error=restore_failed');
@@ -134,7 +135,7 @@ export async function deleteDraftContentPieceInline(id:string):Promise<{ok:boole
  const pieceId=String(id||'').trim();if(!pieceId)return {ok:false};
  const supabase=await createClient();if(!supabase)return {ok:false};
  const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false};
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))return {ok:false};
  const {data,error}=await supabase.from('content_pieces').update({deleted_at:new Date().toISOString(),archived_at:null}).eq('id',pieceId).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).select('id').maybeSingle();
  if(error||!data)return {ok:false};
@@ -146,7 +147,7 @@ export async function archiveDraftContentPieceInline(id:string):Promise<{ok:bool
  const pieceId=String(id||'').trim();if(!pieceId)return {ok:false};
  const supabase=await createClient();if(!supabase)return {ok:false};
  const {data:{user}}=await supabase.auth.getUser();if(!user)return {ok:false};
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))return {ok:false};
  const {data,error}=await supabase.from('content_pieces').update({archived_at:new Date().toISOString()}).eq('id',pieceId).eq('workspace_id',membership.workspace_id).eq('status','draft').is('deleted_at',null).is('archived_at',null).select('id').maybeSingle();
  if(error||!data)return {ok:false};
