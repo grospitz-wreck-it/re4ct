@@ -14,7 +14,7 @@ export default async function PublisherPage({params}:{params:Promise<{locale:str
  const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership) redirect('/workspace');
  const entitlements=await getWorkspaceEntitlements(supabase,membership.workspace_id).catch(()=>null);
- if(!entitlements||!hasWorkspaceFeature(entitlements,'publisher.n18t')) redirect('/workspace');
+ if(!entitlements||!hasWorkspaceFeature(entitlements,'publisher.access')) redirect('/workspace');
  if(!['owner','admin'].includes(membership.role)) redirect('/workspace');
  const admin=createAdminClient();
  const {data:roles,error:roleError}=await admin.from('platform_user_roles').select('role').eq('user_id',user.id).in('role',['publisher','platform_admin']);
