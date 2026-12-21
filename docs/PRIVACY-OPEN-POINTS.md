@@ -22,11 +22,18 @@ Diese Liste trennt im Code belegte Tatsachen von Nachweisen und Entscheidungen, 
 11. **Incident-/Datenpannenprozess.** Interne Erkennung, Eskalation, Dokumentation und 72-Stunden-Bewertung nach Art. 33 DSGVO festlegen; Provider-Meldewege und Ansprechpartner hinterlegen.
 12. **Auftragsverarbeiter-Verzeichnis und TOMs.** Anbieter, Zweck, Datenkategorien, Betroffenengruppen, Regionen, Löschregeln, Zugriffsschutz, Verschlüsselung, Backups und Supportzugriffe in einem internen Verzeichnis bündeln.
 
+## Technische Sicherheitskorrektur vom 21.12.2026
+
+- **Anonyme Tabellen-/Funktionsrechte auf bestehenden Public-Objekten entzogen.** Die Live-Prüfung hatte auf mehreren Tabellen unnötige Standardrechte für die Rolle `anon` gefunden, darunter auch TRUNCATE-Rechte, die nicht durch RLS geschützt werden. Die produktive Migration `20261221073415_revoke_anon_public_schema_privileges` hat sämtliche Tabellen-, Sequenz- und Funktionsrechte von `anon` im Schema public entzogen.
+- **Künftige Standardrechte für postgres korrigiert.** Migration `20261221073430_revoke_anon_default_public_privileges` entfernt anonyme Standardrechte für neue Tabellen, Sequenzen und Funktionen, die durch die Rolle postgres angelegt werden.
+- **Live-Verifikation nach Anwendung:** 0 von 26 Public-Tabellen gewähren anon SELECT oder TRUNCATE; anon hat keine EXECUTE-Rechte auf Public-Funktionen. Die bestehenden RLS-Policies für authenticated bleiben erhalten.
+- **Restpunkt:** Die Default-ACL des separaten Eigentümers `supabase_admin` enthält weiterhin anon-Rechte. Die Änderung dieser Default-ACL wurde vom Supabase-Migrationskontext mit „permission denied to change default privileges“ abgelehnt. Neue Objekte, die tatsächlich unter diesem Eigentümer angelegt werden, müssen daher gesondert geprüft bzw. nach Erstellung explizit bereinigt werden. Nicht als vollständig geschlossen markieren.
+
 ## Bereits im Code bzw. Konto nachvollzogen
 
 - Supabase für Auth und Datenbank; produktives Projekt `jdtiwgwnxoslrmzewwwn` in eu-west-1 (Irland), Status ACTIVE_HEALTHY.
-- Live-SQL: Für alle 26 geprüften Tabellen im Schema public ist Row Level Security aktiviert. 11 Tabellen haben derzeit keine Policy; das blockiert normale Rollen bei RLS-geschützten Zugriffen, muss aber im Zusammenspiel mit den tatsächlichen Grants und allen Service-Role-Zugriffen weiter geprüft werden. „RLS aktiviert“ allein ist kein vollständiger Berechtigungsnachweis.
-- Die produktiven Migrationen bis einschließlich `20261220091444` sind laut Supabase-Migrationsliste eingetragen.
+- Live-SQL: Für alle 26 geprüften Tabellen im Schema public ist Row Level Security aktiviert. 11 Tabellen haben keine Policy und sind für normale Rollen dadurch deny-by-default; mehrere dieser Tabellen sind explizit nur für service_role freigegeben. Die unnötigen anon-Rechte auf bestehenden Objekten wurden inzwischen entzogen und verifiziert. „RLS aktiviert“ allein ist kein vollständiger Berechtigungsnachweis.
+- Die produktiven Migrationen bis einschließlich `20261221073430` sind laut Supabase-Migrationsliste eingetragen.
 - Live-FK-Prüfung: Workspace- und Content-Beziehungen nutzen vielfach ON DELETE CASCADE; Media-Objekte liegen zusätzlich extern in R2. Social-Account-Tokens, Kommentare, Metrik-Snapshots und Sync-Status hängen per CASCADE am Social Account.
 - Supabase-Logs liefern derzeit Auth-, Auth-Audit-, Edge- und Postgres-Logs. Die abgefragte Live-Stichprobe umfasste nur ungefähr 24 Stunden; daraus lässt sich keine Retention-Frist ableiten.
 - Vercel für Hosting; Team/Projekt im Pro-Kontext. Deployment-/Buildregionen sind keine vollständige Aussage über alle Verarbeitungsorte.

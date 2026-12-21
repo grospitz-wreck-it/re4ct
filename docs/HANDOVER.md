@@ -1,3 +1,14 @@
+## 2026-12-21 – Supabase-Anonymous-Rechte gehärtet
+
+- Nach Live-Prüfung der produktiven Grants wurden unnötige Rechte der Rolle `anon` auf dem Schema public festgestellt. Darunter waren Tabellenrechte einschließlich TRUNCATE; RLS schützt TRUNCATE nicht.
+- Produktiv angewendet: `20261221073415_revoke_anon_public_schema_privileges` (alle bestehenden Tabellen-, Sequenz- und Funktionsrechte für anon entzogen) sowie `20261221073430_revoke_anon_default_public_privileges` (Default-Rechte für neue Objekte der Rolle postgres entzogen).
+- Verifikation nach Anwendung: 0/26 Public-Tabellen mit anon SELECT, 0/26 mit anon TRUNCATE; 0 anon EXECUTE-Rechte auf Public-Funktionen. Bestehende authenticated-Policies blieben unverändert.
+- Einschränkung: Default-ACL des Eigentümers supabase_admin enthält weiterhin anon-Rechte. Der Versuch, diese ACL im aktuellen Migrationskontext zu ändern, wurde mit „permission denied to change default privileges“ abgelehnt. Für Objekte, die unter diesem Eigentümer neu angelegt werden, bleibt explizite Rechteprüfung erforderlich.
+- Migrationen sind produktiv angewendet und müssen im Repository mit exakt denselben SQL-Inhalten versioniert bleiben.
+- Keine Nutzerdaten oder Content-Datensätze verändert. Keine App-Codeänderung.
+- Letzter abgeschlossener Vercel-Production-Build: Commit `443928f4f7b2a0add8668b312e8c46d9b553b15c`, Deployment `dpl_CA17rnARt3masbM9YFwfsTZvsRMX`, Status READY; Region iad1. Dieser Build enthielt die vorangegangene Dokumentationsaktualisierung, noch nicht die jetzt ergänzten SQL-Migrationsdateien.
+- Nächster Schritt: SQL-Migrationsdateien und aktualisierte Audit-/Handover-Dokumentation gemeinsam in main versionieren; danach Vercel-Build prüfen und Handover erneut aktualisieren.
+
 ## 2026-12-21 – Vertiefte technische Datenschutzprüfung
 
 - Erneute Bestandsaufnahme auf dem aktuellen main-Stand `d7550274f42ae6ac41ec1445a80e84db9e219f22`; Manifest `re4ct-development-manifest.md` als verbindliche Arbeitsgrundlage gelesen.
