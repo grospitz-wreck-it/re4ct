@@ -1,3 +1,14 @@
+## 2026-12-21 – Free-Tarif als persönlicher Workspace und Rollenmodell geprüft
+
+- Produktentscheidung ergänzt: Free ist ein persönlicher Workspace für eine Person; keine gemeinsamen Workspaces/Teammitglieder/Einladungen. Upgrade auf Business erfolgt im selben Workspace; bestehende Inhalte und Einstellungen sollen erhalten bleiben.
+- Nutzungsbedingungen DE/EN entsprechend präzisiert.
+- Rollenmodell im Ist-Code geprüft: `workspace_memberships.role` erlaubt in der DB `owner`, `admin`, `editor`, `viewer`. Die aktuelle Teamoberfläche stellt jedoch nur Owner, Admin und Editor dar; Viewer ist derzeit kein vollständig angebotener/konfigurierbarer UI-Rollentyp. Einladungen können Editor vergeben; Owner kann zusätzlich Admin vergeben. Admins dürfen keine Admin-Rolle vergeben oder andere Admins herabstufen/entfernen.
+- Separat existiert `platform_user_roles` mit globalen Plattformrollen `platform_admin`, `partner`, `publisher`, `creator`; das sind keine Workspace-Rollen und dürfen nicht mit Tarif-/Workspace-Berechtigungen vermischt werden.
+- Konsequenz: Grundgerüst für Workspace-Rollen ist vorhanden, aber noch kein vollständiges Rollen-/Berechtigungskonzept für Business. Vor allem Viewer-Rolle, konkrete Rechte-Matrix, aktiver Workspace-Kontext und serverseitige Tarif-Entitlements müssen sauber definiert werden.
+- Wichtiger technischer Befund: mehrere bestehende Team-/Workspace-Serveraktionen wählen per `.limit(1).maybeSingle()` einen Workspace des Nutzers statt einen explizit aktiven Workspace. Das passt nicht zuverlässig zum beschlossenen Modell mit mehreren Workspaces und unterschiedlichen Tarifen; muss bei der Entitlement-Implementierung mitbehoben werden.
+- Prüfungen: DE/EN JSON erneut nicht per Build, sondern inhaltlich bearbeitet; kein Build/Typecheck/E2E ausgeführt. Keine Migration und keine Deployment-Änderung.
+- Nächster Schritt: Workspace-Kontext zentralisieren und Rollen-/Rechte-Matrix definieren; anschließend Free-Einladungsblock und Business-Entitlements serverseitig durchsetzen.
+
 ## 2026-12-21 – Workspace-basierte Free-/Business-Tarife in Terms festgehalten
 
 - Produktentscheidung bestätigt: Tarif und Abonnement gelten pro Workspace, nicht accountweit. Der Workspace-Owner ist Vertragspartner und Zahlungspflichtiger; Business-Funktionen gelten für alle Workspace-Mitglieder entsprechend ihrer Rollen. Mehrere Workspaces eines Nutzers können unterschiedliche Tarife haben.
