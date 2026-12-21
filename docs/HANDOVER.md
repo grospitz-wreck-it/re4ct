@@ -1,3 +1,18 @@
+
+## 2026-12-21 – Datenschutzseite konkretisiert (DE/EN)
+
+- Die bisherige kurze Datenschutz-Draftseite wurde durch eine zweisprachige, funktionsbezogene Datenschutzerklärung mit 15 Abschnitten ersetzt. Der gelbe öffentliche Draft-Hinweis ist entfernt.
+- Inhalte beruhen auf geprüftem Anwendungscode und verfügbaren Kontoinformationen: Auth/Workspace, Supabase, Vercel, R2-Medien, KI-Provider, Meta/LinkedIn, Resend-Einladungen, notwendige Sitzungscookies, Rechte, Aufbewahrung und Löschung.
+- Belegte Frist: Entwürfe im Papierkorb werden nach zehn Tagen inklusive zugehöriger Medien gelöscht. Keine pauschale Retention für übrige Daten behauptet.
+- Social-Tokens werden als AES-256-GCM verschlüsselt gespeichert. Workspace-Einladungen laufen nach sieben Tagen ab. Resend wird im Code für Workspace-Einladungen genutzt; Auth-Mail-SMTP-Weg bleibt offen.
+- Supabase-Projektregion eu-west-1 und Resend-Kontoversandregion eu-west-1 benannt. Vercel-Region/Log-Retention sowie Provider-Backups bleiben ausdrücklich unbestätigt.
+- Cloudflare-DPA v3 ist als Dokument vorhanden; die Annahme ist über die verfügbare API nicht nachweisbar und wird nicht als erfolgt dargestellt.
+- Neue interne Liste docs/PRIVACY-OPEN-POINTS.md priorisiert die noch erforderlichen Nachweise und Betriebsentscheidungen.
+- Geänderte Dateien: src/app/[locale]/datenschutz/page.tsx, docs/PRIVACY-OPEN-POINTS.md, docs/HANDOVER.md.
+- Keine Migration, Dependency oder Env-Variable.
+- Build/Typecheck/Lint/Browser-QA: nicht lokal ausführbar über die GitHub-Dateioperationen; kein lokaler Build wurde ausgeführt. Vor Merge/Deployment müssen npm run typecheck, npm run lint und npm run build in einer Runtime ausgeführt und die DE/EN-Seite visuell geprüft werden. Daher ist dies noch kein als build-geprüft übergebener Zyklus.
+- Nächster Schritt: CI/Vercel-Build nach Übernahme prüfen, anschließend offene Vertrags-/Retention-/Löschpunkte gemäß docs/PRIVACY-OPEN-POINTS.md schließen.
+
 ## 2026-12-21 – Rechtliche Seiten im öffentlichen Footer verlinkt
 
 - Der öffentliche Landingpage-Footer verlinkt jetzt in Deutsch und Englisch auf Nutzungsbedingungen/Terms, Datenschutz/Privacy und Impressum/Legal notice. Die Kontaktmöglichkeit bleibt erhalten.
