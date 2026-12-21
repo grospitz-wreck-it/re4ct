@@ -2,6 +2,7 @@
 
 import {useMemo,useState,useTransition} from 'react';
 import {setPlatformRole} from '@/app/[locale]/abyss/actions';
+import {PlanEntitlementManager} from '@/components/admin/plan-entitlement-manager';
 import {UsersThree,Handshake,Newspaper,Palette,Globe,PlugsConnected,ShieldCheck,ArrowUpRight,MagnifyingGlass,ClockCounterClockwise,CheckCircle,WarningCircle} from '@phosphor-icons/react';
 
 type Role='partner'|'publisher'|'creator';
@@ -10,7 +11,7 @@ type SourceRow={id:string;user_id:string;source_mode:string;website_url:string;n
 type ConsentRow={id:string;user_id:string;source_id:string;event_type:string;terms_version:string;created_at:string;signed_document_path:string|null;normalized_domain:string;email:string;signedDocumentUrl:string|null};
 const roleMeta:Record<Role,{label:string;description:string;Icon:typeof Handshake;color:string;bg:string}> = {partner:{label:'Partner',description:'Partner-Funktionen und Kooperationen',Icon:Handshake,color:'#8b5cf6',bg:'#f3e8ff'},publisher:{label:'Publisher',description:'Website-Quellen und Publisher-Integrationen',Icon:Newspaper,color:'#0891b2',bg:'#cffafe'},creator:{label:'Creator',description:'Content Studio und Creator-Werkzeuge',Icon:Palette,color:'#e9167b',bg:'#fff0f7'}};
 const date=(value:string|null)=>value?new Date(value).toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'}):'Noch nie';
-export function AbyssAdmin({language,locale,users,sources,consents,currentUserId,loadError,now}:{language:'de'|'en';locale?:string;users:UserRow[];sources:SourceRow[];consents:ConsentRow[];currentUserId:string;loadError:boolean;now:number}){
+export function AbyssAdmin({language,locale,users,sources,consents,plans,entitlements,currentUserId,loadError,now}:{language:'de'|'en';locale?:string;users:UserRow[];sources:SourceRow[];consents:ConsentRow[];plans:{id:string;name:string;description:string|null;is_active:boolean;sort_order:number}[];entitlements:{plan_id:string;feature_key:string;enabled:boolean;limit_value:unknown}[];currentUserId:string;loadError:boolean;now:number}){
  const en=language==='en',t=(de:string,eng:string)=>en?eng:de;
  const [query,setQuery]=useState(''),[pending,startTransition]=useTransition(),[error,setError]=useState('');
  const filtered=useMemo(()=>users.filter(user=>(user.email+' '+user.name+' '+user.workspaces.map(w=>w.workspace).join(' ')).toLowerCase().includes(query.toLowerCase())),[users,query]);
@@ -29,6 +30,7 @@ export function AbyssAdmin({language,locale,users,sources,consents,currentUserId
    <div className={card+' p-4 sm:p-5'}><div className="flex items-center justify-between"><span className="text-[11px] font-bold text-black/45">Publisher</span><Newspaper size={22} weight="fill" className="text-[#0891b2]"/></div><p className="mt-3 text-3xl font-black tabular-nums">{count('publisher')}</p><p className="mt-1 text-[10px] text-black/40">{t('Mit Plattformrolle','With platform role')}</p></div>
    <div className={card+' p-4 sm:p-5'}><div className="flex items-center justify-between"><span className="text-[11px] font-bold text-black/45">{t('Quellen verbunden','Sources connected')}</span><Globe size={22} weight="fill" className="text-[#8b5cf6]"/></div><p className="mt-3 text-3xl font-black tabular-nums">{sources.filter(source=>source.status==='active').length}</p><p className="mt-1 text-[10px] text-black/40">{t('API oder Website-Crawl','API or website crawl')}</p></div>
   </section>
+  <PlanEntitlementManager language={language} plans={plans} entitlements={entitlements}/>
   <section className={card+' mb-7 overflow-hidden'}>
    <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#171717] bg-[#ffe500] px-4 py-4 sm:px-6"><div><p className="text-[10px] font-black tracking-[.18em] text-black/45">USER MANAGEMENT</p><h2 className="mt-1 text-xl font-black">{t('Angemeldete Nutzer','Registered users')}</h2></div><span className="rounded-full border-2 border-[#171717] bg-white px-3 py-1 text-xs font-black">{filtered.length} / {users.length}</span></div>
    <div className="border-b border-black/10 p-4 sm:px-6"><label className="flex h-12 max-w-xl items-center gap-3 rounded-xl border-2 border-[#171717] bg-white px-4 shadow-[3px_3px_0_#171717]"><MagnifyingGlass size={20}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={t('Name, E-Mail oder Workspace suchen …','Search name, email or workspace …')} className="min-w-0 flex-1 bg-transparent text-sm font-semibold outline-none"/></label></div>

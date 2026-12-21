@@ -35,3 +35,21 @@ export async function setPlatformRole(formData:FormData){
   }
   revalidatePath('/abyss');
 }
+
+
+export async function updatePlanEntitlement(formData:FormData){
+  const {admin}=await requirePlatformAdmin();
+  const planId=String(formData.get('planId')||'');
+  const featureKey=String(formData.get('featureKey')||'');
+  const enabled=String(formData.get('enabled')||'')==='true';
+  const rawLimit=String(formData.get('limitValue')||'').trim();
+  if(!['free','business'].includes(planId)||!featureKey||featureKey.length>120) throw new Error('Ungültiger Tarif oder Feature-Key.');
+  let limitValue:unknown=null;
+  if(rawLimit){try{limitValue=JSON.parse(rawLimit);}catch{throw new Error('Limit muss gültiges JSON sein.');}}
+  const {data:existing,error:lookupError}=await admin.from('plan_entitlements').select('feature_key').eq('plan_id',planId).eq('feature_key',featureKey).maybeSingle();
+  if(lookupError||!existing) throw new Error('Unbekanntes Feature. Neue Feature-Keys müssen zuerst im Code definiert werden.');
+  const {error}=await admin.from('plan_entitlements').update({enabled,limit_value:limitValue,updated_at:new Date().toISOString()}).eq('plan_id',planId).eq('feature_key',featureKey);
+  if(error) throw new Error('Tarifberechtigung konnte nicht gespeichert werden.');
+  revalidatePath('/abyss');
+  revalidatePath('/workspace');
+}

@@ -16,12 +16,14 @@ export default async function AbyssPage({params}:{params:Promise<{locale:string}
     .select('id').eq('user_id',user.id).eq('role','platform_admin').maybeSingle();
   if(roleError||!adminRole) redirect('/workspace');
 
-  const [{data:{users},error:usersError},{data:roles,error:rolesError},{data:memberships,error:membersError},{data:sources,error:sourcesError},{data:consents,error:consentsError}] = await Promise.all([
+  const [{data:{users},error:usersError},{data:roles,error:rolesError},{data:memberships,error:membersError},{data:sources,error:sourcesError},{data:consents,error:consentsError},{data:plans,error:plansError},{data:entitlements,error:entitlementsError}] = await Promise.all([
     admin.auth.admin.listUsers({page:1,perPage:1000}),
     admin.from('platform_user_roles').select('user_id,role,created_at'),
     admin.from('workspace_memberships').select('user_id,role,workspace:workspaces(name,slug)'),
     admin.from('publisher_sources').select('id,user_id,source_mode,website_url,normalized_domain,status,created_at,last_crawled_at').order('created_at',{ascending:false}).limit(100),
-    admin.from('publisher_source_consent_events').select('id,user_id,source_id,event_type,terms_version,created_at,signed_document_path,normalized_domain').order('created_at',{ascending:false}).limit(100)
+    admin.from('publisher_source_consent_events').select('id,user_id,source_id,event_type,terms_version,created_at,signed_document_path,normalized_domain').order('created_at',{ascending:false}).limit(100),
+    admin.from('plan_catalog').select('id,name,description,is_active,sort_order').order('sort_order'),
+    admin.from('plan_entitlements').select('plan_id,feature_key,enabled,limit_value').order('plan_id').order('feature_key')
   ]);
   if(usersError||rolesError||membersError||sourcesError||consentsError) {
     console.error('[abyss] dashboard query failed',{users:usersError?.message,roles:rolesError?.message,members:membersError?.message,sources:sourcesError?.message,consents:consentsError?.message});
@@ -44,5 +46,5 @@ export default async function AbyssPage({params}:{params:Promise<{locale:string}
     if(item.signed_document_path){const {data}=await admin.storage.from('publisher-consents').createSignedUrl(item.signed_document_path,600);signedDocumentUrl=data?.signedUrl||null;}
     return {...item,email:rows.find(userRow=>userRow.id===item.user_id)?.email||'',signedDocumentUrl};
   }));
-  return <AbyssAdmin now={new Date().getTime()} locale={locale} language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} consents={consentRows} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError||consentsError)}/>;
+  return <AbyssAdmin now={new Date().getTime()} locale={locale} language={locale==='en'?'en':'de'} users={rows} sources={sourceRows} consents={consentRows} plans={plans||[]} entitlements={entitlements||[]} currentUserId={user.id} loadError={Boolean(usersError||rolesError||membersError||sourcesError||consentsError||plansError||entitlementsError)}/>;
 }
