@@ -17,9 +17,11 @@ async function ownerContext(id:string){
 export async function transferWorkspaceOwnership(form:FormData){
  const id=String(formData.get('workspace_id')||''),target=String(formData.get('new_owner_id')||'');if(!id||!target)throw new Error('Bitte ein Mitglied auswählen.');
  const {user,supabase,admin}=await ownerContext(id);
- const {error}=await supabase.rpc('transfer_workspace_ownership',{p_workspace_id:id,p_new_owner_id:target});if(error)throw new Error('Übertragung fehlgeschlagen: '+error.message);
+ // Revoke personal connectors first. If transfer later fails, the old owner remains owner but no personal token is left active.
  const {error:disconnect}=await admin.from('social_accounts').delete().eq('workspace_id',id).eq('connected_by',user.id);
- if(disconnect)throw new Error('Owner wurde übertragen; persönliche Social-Verbindungen konnten nicht vollständig getrennt werden. Bitte Support kontaktieren.');
+ if(disconnect)throw new Error('Persönliche Social-Verbindungen konnten nicht getrennt werden: '+disconnect.message);
+ const {error}=await supabase.rpc('transfer_workspace_ownership',{p_workspace_id:id,p_new_owner_id:target});
+ if(error)throw new Error('Verbindungen wurden getrennt; Workspace-Übertragung fehlgeschlagen: '+error.message);
  revalidatePath('/workspace');revalidatePath('/workspace/account');redirect('/workspace/account?transferred=1');
 }
 async function deleteStoragePrefix(admin:ReturnType<typeof createAdminClient>,bucket:string,prefix:string){
