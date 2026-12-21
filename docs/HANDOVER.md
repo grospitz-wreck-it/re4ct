@@ -3248,3 +3248,16 @@
 - Nicht-blockierende npm-Warnungen: unbekannte Konfiguration cache-dir sowie nicht freigegebene Install-Skripte für @parcel/watcher und @swc/core.
 - Kein separater GitHub-Actions-Lauf in der Commit-Abfrage vorhanden. Kein Live-Supabase-Migrationslauf und keine Browser-/Mobile-QA durchgeführt.
 - Das Deployment enthält nur das Tarif-/Entitlement-Datenmodell und den serverseitigen Resolver; Tarifzugriffe werden noch nicht in der UI erzwungen.
+
+
+## 2026-12-21 – Aktiver Workspace-Kontext: erste Umsetzung
+
+- Neue zentrale Auflösung `src/lib/workspaces/active.ts`: liest den serverseitig gespeicherten Workspace-Cookie `re4ct_active_workspace`, validiert die Auswahl immer gegen die tatsächlichen Memberships des angemeldeten Users und fällt bei ungültiger/fehlender Auswahl auf eine vorhandene Membership zurück.
+- Workspace-Auswahl im Desktop-Header und im mobilen Navigationsmenü ergänzt. Auswahl wird über eine authentifizierte Server Action gesetzt; fremde Workspace-IDs werden abgewiesen.
+- Dashboard, Workspace-Shell und Teamseite verwenden nun den expliziten aktiven Workspace statt pauschal der ersten Membership.
+- Teamverwaltung liest Business-Entitlements für den aktiven Workspace. Einladungen werden in Free serverseitig blockiert; UI zeigt stattdessen den Business-Hinweis. Rollenberechtigungen bleiben zusätzlich bestehen.
+- Supabase Production-Migration `20261221080000_workspace_plans_and_entitlements` wurde angewendet. Verifiziert: Free und Business enthalten die festgelegten Seeds für Content, Team-Einladungen/-Zusammenarbeit und Publisher/N18T. Bestehende Workspaces erhalten Free als Default; neue Workspaces erhalten Free per Trigger. Keine bestehenden Inhalte oder Memberships verändert.
+- Commit mit Umsetzung: `e3eb7ccbbf0f6621918decc4432479839bb4cdf1`.
+- Vercel Staging-Build `dpl_CzaR2qvW8XR64mp7SYCxfGSFWof1` ist READY: Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich. npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben nicht-blockierend.
+- Noch keine visuelle Desktop-/Mobile-Abnahme und kein echter Multi-Workspace-E2E-Test. Wichtig: Der aktive Kontext ist noch nicht auf sämtliche Workspace-Unterseiten und Serveraktionen ausgerollt. Insbesondere Social-Accounts, Publisher, Studio, Planner, Kommentare, Performance und Brandbook müssen auf denselben Resolver umgestellt werden, bevor die Multi-Workspace-Unterstützung als durchgängig gilt.
+- Kein Business-Checkout/Upgrade-Flow und noch keine Admin-Tarifkonfiguration umgesetzt. Individual-Overrides bleiben vorerst nur als Datenmodell vorbereitet.
