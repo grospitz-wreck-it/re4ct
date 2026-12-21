@@ -231,9 +231,9 @@
   "privacy": {
     "title": "Datenschutzhinweise",
     "intro": "Informationen zur Verarbeitung personenbezogener Daten bei der Nutzung von re4ct.",
-    "draft": "Diese Seite ist eine Arbeitsfassung. Verantwortliche Kontaktdaten, eingesetzte Dienstleister, konkrete Speicherdauern und technische Details müssen vor der Veröffentlichung geprüft und vervollständigt werden.",
+    "draft": "Diese Datenschutzhinweise sind noch nicht vollständig. Vor dem öffentlichen Einsatz müssen insbesondere alle tatsächlich eingesetzten Dienstleister und Unterauftragnehmer, Datenübermittlungen, konkreten Speicherdauern und technischen Abläufe geprüft und ergänzt werden.",
     "controllerTitle": "Verantwortlicher",
-    "controller": "PXXL Productions UG (haftungsbeschränkt) – Kontaktdaten und ladungsfähige Anschrift werden vor Veröffentlichung ergänzt.",
+    "controller": "pxxl productions UG (haftungsbeschränkt), Lönsweg 12, 32278 Kirchlengern, Deutschland, vertreten durch Christian Grospitz. Handelsregister: Amtsgericht Bad Oeynhausen, HRB 21071.",
     "accountTitle": "Konto und Workspace",
     "account": "Bei Registrierung und Nutzung verarbeiten wir Konto-, Workspace-, Rollen- und Nutzungsdaten, um den Dienst bereitzustellen und abzusichern.",
     "contentTitle": "Inhalte und verbundene Plattformen",
@@ -247,7 +247,7 @@
     "rightsTitle": "Deine Rechte",
     "rights": "Du hast im gesetzlichen Umfang insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch sowie das Recht, dich bei einer Datenschutzaufsichtsbehörde zu beschweren.",
     "contactTitle": "Kontakt",
-    "contact": "Datenschutzanfragen: Die verbindliche Kontaktadresse wird vor Veröffentlichung ergänzt."
+    "contact": "Datenschutzanfragen: info@pxxl.com."
   },
   "auth": {
     "back": "Zur Startseite",
