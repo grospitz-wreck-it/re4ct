@@ -3308,5 +3308,5 @@
 - ESLint meldete `@typescript-eslint/no-explicit-any` in `src/lib/workspaces/active.ts`, `src/app/[locale]/workspace/publisher/page.tsx` und `src/app/[locale]/workspace/layout.tsx`.
 - Korrektur: aktiven Workspace-Resolver mit dem aus `createClient` abgeleiteten Server-Client-Typ versehen; Query-Ergebnis und Workspace-Optionen an den tatsächlich verwendeten Feldern typisieren; unnötige explizite `any`-Annotationen entfernt. ESLint-Regeln bleiben unverändert.
 - Geänderte Dateien: die drei oben genannten TypeScript-Dateien. Keine Datenbankmigration, keine Änderung an produktiven Daten oder Berechtigungslogik.
-- Status vor Verifikation: Fix committed auf `main`; GitHub Actions und Vercel-Staging-Build müssen noch abgeschlossen und unten ergänzt werden.
-- Nächster Schritt: CI-Ergebnis prüfen, Staging-Build verifizieren und diesen Handover-Eintrag mit den tatsächlichen Ergebnissen vervollständigen. Keine Production-Code-Deployment-Aktion ohne gesonderte Freigabe.
+- Erster Verifikationslauf nach dem Fix: Next.js-Compile erfolgreich, TypeScript meldete jedoch, dass die verschachtelte Supabase-Relation `workspace` als Array geliefert wird. Der Resolver normalisiert diese Relation nun auf das einzelne Workspace-Objekt; das Layout liest den Workspace-Namen ebenfalls aus dem ersten Relationseintrag. Kein Cast auf `unknown`, keine Änderung der Datenabfrage oder Berechtigungsregeln.
+- Zwischenstand: Korrektur der Relationstypen committed; abschließender CI- und Staging-Lauf folgt. Keine Production-Code-Deployment-Aktion.
