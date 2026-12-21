@@ -2,6 +2,8 @@ import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
 import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 import {importMediaWikiArticle} from '@/lib/publisher/mediawiki';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
+import {getWorkspaceEntitlements,hasWorkspaceFeature} from '@/lib/billing/entitlements';
 
 export const runtime='nodejs';
 export const maxDuration=30;
@@ -11,8 +13,10 @@ export async function POST(request:Request){
  if(!supabase)return NextResponse.json({error:'Server configuration unavailable.'},{status:503});
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)return NextResponse.json({error:'Authentication required.'},{status:401});
- const {data:membership}=await supabase.from('workspace_memberships').select('workspace_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
  if(!membership||!['owner','admin','editor'].includes(membership.role))return NextResponse.json({error:'Editor permission required.'},{status:403});
+ let entitlements;try{entitlements=await getWorkspaceEntitlements(supabase,membership.workspace_id);}catch{return NextResponse.json({error:'Workspace-Berechtigungen nicht verfügbar.'},{status:503});}
+ if(!hasWorkspaceFeature(entitlements,'publisher.n18t'))return NextResponse.json({error:'Publisher ist für diesen Workspace nicht freigeschaltet.'},{status:403});
  try{
   const allowed=await consumeApiRateLimit({userId:user.id,scope:'wiki-import',limit:8,windowSeconds:60});
   if(!allowed)return NextResponse.json({error:'Zu viele Wiki-Importe. Bitte kurz warten.'},{status:429});

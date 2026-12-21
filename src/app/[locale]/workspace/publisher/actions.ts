@@ -5,6 +5,8 @@ import {revalidatePath} from 'next/cache';
 import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {inspectAndCrawl} from '@/lib/publisher/crawler';
+import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
+import {getWorkspaceEntitlements,hasWorkspaceFeature} from '@/lib/billing/entitlements';
 
 const TERMS_VERSION='publisher-crawl-v1-2026-12-17';
 const CONSENT_TEXT_EN='I confirm that I control this website or have explicit authorization from the rights holder to approve it for this purpose. I authorize re4ct to automatically retrieve and technically analyze publicly accessible content from the specified domain within the approved scope and make it available as source material in my re4ct workspace for creating and editing social media content in the Creation Studio. This authorization does not transfer copyright or any other rights to the content. I may revoke this authorization at any time with effect for the future. Retrieval will only begin after separate domain verification and technical checks by re4ct.';
@@ -15,10 +17,19 @@ async function requirePublisher(){
  if(!supabase) throw new Error('Supabase ist nicht konfiguriert.');
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) throw new Error('Bitte melde dich erneut an.');
+ const membership=await getActiveWorkspaceMembership(supabase,user.id);
+ if(!membership) throw new Error('Kein aktiver Workspace ausgewählt.');
+ if(!['owner','admin'].includes(membership.role)) throw new Error('Publisher-Quellen dürfen nur Owner oder ausdrücklich delegierte Admins verwalten.');
  const admin=createAdminClient();
- const {data:roles,error}=await admin.from('platform_user_roles').select('role').eq('user_id',user.id).in('role',['publisher','platform_admin']).limit(1);
- if(error||!roles?.length) throw new Error('Für den Publisher-Bereich ist eine Publisher- oder Plattform-Admin-Rolle erforderlich.');
- return {user,admin};
+ const {data:roles,error:roleError}=await admin.from('platform_user_roles').select('role').eq('user_id',user.id).in('role',['publisher','platform_admin']).limit(1);
+ if(roleError||!roles?.length) throw new Error('Für den Publisher-Bereich ist eine Publisher- oder Plattform-Admin-Rolle erforderlich.');
+ if(membership.role==='admin'){
+  const {data:delegation,error}=await admin.from('workspace_publisher_admins').select('user_id').eq('workspace_id',membership.workspace_id).eq('user_id',user.id).maybeSingle();
+  if(error||!delegation) throw new Error('Für Publisher-Verwaltung fehlt die ausdrückliche Delegation des Workspace-Owners.');
+ }
+ const entitlements=await getWorkspaceEntitlements(supabase,membership.workspace_id);
+ if(!hasWorkspaceFeature(entitlements,'publisher.n18t')) throw new Error('N18T/Publisher ist für diesen Workspace nicht freigeschaltet. Bitte Business aktivieren.');
+ return {user,admin,workspaceId:membership.workspace_id};
 }
 function normalizeWebsite(input:string){
  let url:URL;
@@ -29,7 +40,7 @@ function normalizeWebsite(input:string){
  return {url:url.toString(),host};
 }
 export async function createPublisherSource(formData:FormData){
- const {user,admin}=await requirePublisher();
+ const {user,admin,workspaceId}=await requirePublisher();
  const isEnglish=formData.get('locale')==='en';
  const termsVersion=TERMS_VERSION+(isEnglish?'-en':'-de');
  if(formData.get('crawlConsent')!=='on') throw new Error('Bitte bestätige zuerst ausdrücklich die Crawl-Freigabe.');
@@ -47,7 +58,7 @@ export async function createPublisherSource(formData:FormData){
  }
  const authorizedAt=new Date().toISOString();
  const {error:sourceError}=await admin.from('publisher_sources').insert({
-  id:sourceId,user_id:user.id,source_mode:'crawl',website_url:website.url,normalized_domain:website.host,
+  id:sourceId,user_id:user.id,workspace_id:workspaceId,source_mode:'crawl',website_url:website.url,normalized_domain:website.host,
   status:'pending',crawl_authorized_at:authorizedAt,crawl_authorized_by:user.id,crawl_scope:['/'],verification_token:randomUUID()
  });
  if(sourceError){
@@ -72,7 +83,7 @@ export async function runPublisherPreflight(formData:FormData){
  const {user,admin}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
  if(!sourceId) throw new Error('Quelle nicht gefunden.');
- const {data:source,error}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,status,verification_token,verified_at').eq('id',sourceId).eq('user_id',user.id).eq('source_mode','crawl').maybeSingle();
+ const {data:source,error}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,status,verification_token,verified_at').eq('id',sourceId).eq('workspace_id',workspaceId).eq('source_mode','crawl').maybeSingle();
  if(error||!source) throw new Error('Diese Quelle gehört nicht zu deinem Account.');
  if(source.status==='revoked') throw new Error('Eine widerrufene Quelle kann nicht geprüft werden.');
  if(!source.verification_token) throw new Error('Für diese Quelle fehlt der Verifizierungscode. Bitte lege sie erneut an.');
@@ -86,7 +97,7 @@ export async function runPublisherPreflight(formData:FormData){
   const update:Record<string,unknown>={preflight_checked_at:result.checkedAt,preflight_result:{dnsAddresses:result.dnsAddresses,robots:result.robots,sitemap:result.sitemap,verified:result.verified,crawlReady:result.crawlReady,pagesFetched:pages.length},last_crawl_error:null};
   if(result.verified) update.verified_at=source.verified_at||result.checkedAt;
   if(result.verified&&result.crawlReady&&pages.length){update.status='active';update.last_crawled_at=result.checkedAt;}
-  const {error:updateError}=await admin.from('publisher_sources').update(update).eq('id',source.id).eq('user_id',user.id);
+  const {error:updateError}=await admin.from('publisher_sources').update(update).eq('id',source.id).eq('workspace_id',workspaceId);
   if(updateError) throw new Error('Das Prüfergebnis konnte nicht gespeichert werden.');
   revalidatePath('/workspace/publisher');revalidatePath('/abyss');
   if(!result.verified) return {ok:true,message:'Technischer Preflight abgeschlossen. Für den Test-Crawl fehlt noch der DNS-Nachweis.',result:{...result,pages:[]}};
@@ -121,7 +132,7 @@ export async function savePublisherFieldMapping(formData:FormData){
  if(!MAPPING_FORMATS.includes(sourceFormat as typeof MAPPING_FORMATS[number]))throw new Error('Unbekanntes Quellformat.');
  let fieldMap:Record<string,string|string[]>;
  try{fieldMap=validateFieldMap(JSON.parse(String(formData.get('fieldMap')||'{}')));}catch(error){throw new Error(error instanceof Error?error.message:'Das Mapping ist kein gültiges JSON.');}
- const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,user_id,workspace_id,status').eq('id',sourceId).eq('user_id',user.id).maybeSingle();
+ const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,user_id,workspace_id,status').eq('id',sourceId).eq('workspace_id',workspaceId).maybeSingle();
  if(sourceError||!source)throw new Error('Diese Quelle gehört nicht zu deinem Account.');
  if(source.status==='revoked')throw new Error('Für eine widerrufene Quelle kann kein Mapping gespeichert werden.');
  const {data:existing}=await admin.from('publisher_field_mappings').select('id,mapping_version').eq('source_id',sourceId).maybeSingle();
@@ -138,10 +149,10 @@ export async function revokePublisherSource(formData:FormData){
  const {user,admin}=await requirePublisher();
  const sourceId=String(formData.get('sourceId')||'');
  if(!sourceId) throw new Error('Quelle nicht gefunden.');
- const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,crawl_scope,status').eq('id',sourceId).eq('user_id',user.id).eq('source_mode','crawl').maybeSingle();
+ const {data:source,error:sourceError}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,crawl_scope,status').eq('id',sourceId).eq('workspace_id',workspaceId).eq('source_mode','crawl').maybeSingle();
  if(sourceError||!source) throw new Error('Diese Quelle gehört nicht zu deinem Account.');
  if(source.status==='revoked') return {ok:true,message:'Diese Freigabe wurde bereits widerrufen.'};
- const {error:updateError}=await admin.from('publisher_sources').update({status:'revoked',updated_at:new Date().toISOString()}).eq('id',sourceId).eq('user_id',user.id);
+ const {error:updateError}=await admin.from('publisher_sources').update({status:'revoked',updated_at:new Date().toISOString()}).eq('id',sourceId).eq('workspace_id',workspaceId);
  if(updateError) throw new Error('Die Freigabe konnte nicht widerrufen werden.');
  const {error:eventError}=await admin.from('publisher_source_consent_events').insert({
   source_id:source.id,user_id:user.id,event_type:'revoked',terms_version:TERMS_VERSION,
