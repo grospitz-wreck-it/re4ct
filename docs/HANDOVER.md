@@ -1,3 +1,12 @@
+## 2026-12-21 – Production-Build Datenschutzseite erfolgreich
+
+- Vercel-Production-Deployment für Commit 065d18ccca762a4753a3df9ad4c908437a7b1cfd ist READY.
+- Next.js 16.5.1/Turbopack: optimierter Produktionsbuild abgeschlossen; TypeScript-Prüfung abgeschlossen; Build-Ausgabe erfolgreich bereitgestellt (11 Sekunden Buildzeit).
+- Vercel-Buildwarnungen: npm meldet unbekannte Konfiguration cache-dir sowie nicht freigegebene Install-Scripts für @swc/core und @parcel/watcher. Sie haben diesen Build nicht verhindert.
+- Kein separater ESLint-Lauf und keine lokale Browser-/Mobile-QA ausgeführt. Die Route wurde im Produktionsbuild erfasst; visuelle Live-Abnahme bleibt sinnvoll.
+- Production Deployment: https://re4ct-grospitz-wreck-its-projects.vercel.app (Deployment-ID dpl_EuA1iWDrX74ZrPV7hrCZgiiE9hcT).
+- Nächster Schritt: offene Punkte aus docs/PRIVACY-OPEN-POINTS.md nach Priorität schließen; insbesondere Cloudflare-DPA-Nachweis, Provider-Verträge/Regionen/Retention und vollständige Account-/Workspace-Löschung.
+
 
 ## 2026-12-21 – Datenschutzseite konkretisiert (DE/EN)
 
