@@ -45,3 +45,17 @@ Diese Liste trennt im Code belegte Tatsachen von Nachweisen und Entscheidungen, 
 - Kein separates Website-Analytics-/Werbe-SDK in den geprüften Abhängigkeiten bzw. relevanten Anwendungspfaden gefunden.
 - Cloudflare-DPA v3 liegt vor; die Annahme im Konto ist nicht nachweisbar.
 - Keine Nutzerdaten oder Content-Datensätze wurden für den Audit verändert. Zwei gezielte Sicherheitsmigrationen wurden produktiv angewendet: Entzug bestehender anon-Rechte sowie Anpassung der Default-Rechte für neue Objekte der Rolle postgres.
+
+
+### Verbindliche Produktentscheidung: Account- und Workspace-Löschung (21.12.2026)
+
+Wenn ein Nutzer seinen Account löscht und Owner eines Workspaces ist, wird pro betroffenem Workspace vor der Account-Löschung eine explizite Entscheidung verlangt:
+
+1. **Workspace übertragen:** Der bisherige Owner wählt ein bestehendes Mitglied als neuen Owner. Die Übertragung muss serverseitig autorisiert und atomar erfolgen. Workspace, Inhalte, Marken, Medien, Planungen und Mitgliedschaften bleiben bestehen. Die persönlichen Social-Media-Verbindungen des ausscheidenden Owners werden ausdrücklich **nicht** übertragen: Meta-/LinkedIn-OAuth-Verbindungen und die zugehörigen verschlüsselten Tokens sowie abhängige Verbindungsdaten werden getrennt und gelöscht. Der neue Owner verbindet seine eigenen Social-Konten anschließend selbst. Bis zur Neuautorisierung sind die betroffenen Kanäle nicht verfügbar.
+2. **Workspace vollständig löschen:** Der Nutzer bestätigt die vollständige Löschung des jeweiligen Workspace. Vor dem Entfernen der Datenbankzeilen müssen alle zugehörigen externen R2-Objekte inventarisiert und zuverlässig gelöscht werden. Danach werden Workspace-Daten, Mitgliedschaften, Inhalte, Medienmetadaten, Social-Verbindungen/Tokens, Kommentare, Metriken und Einladungen entfernt. Publisher-Consent-/Nachweisereignisse sind gesondert zu behandeln und dürfen nicht pauschal gelöscht werden; erforderliche Nachweise sind auf das notwendige Maß zu beschränken bzw. zu pseudonymisieren, soweit rechtlich zulässig.
+
+Die Entscheidung gilt **für jeden Workspace einzeln**. Ein Account darf nicht gelöscht werden, solange ein vom Nutzer besessener Workspace mit weiteren Mitgliedern weder übertragen noch vollständig gelöscht wurde. Bei Workspaces ohne weitere Mitglieder kann die vollständige Löschung angeboten werden; es gibt keinen stillschweigenden Transfer. Die Workspace-Löschung verlangt eine zusätzliche bewusste Bestätigung, z. B. durch Eingabe des Workspace-Namens.
+
+Die erneute Autorisierung externer Meta-/LinkedIn-Berechtigungen durch den neuen Owner ist dessen Aufgabe. re4ct muss lediglich die sichere Neuverbindung ermöglichen und darf keine persönlichen Zugangsdaten/Berechtigungen des bisherigen Owners weitergeben.
+
+**Implementierungsanforderungen:** Transaktionale Owner-Übertragung; serverseitige Owner-/Mitgliedschaftsprüfung; getrennte Löschung persönlicher Social-Verbindungen; idempotenter, wiederholbarer Workspace-Löschprozess mit Storage-First-Bereinigung und Fehler-/Retry-Status; sichere Behandlung der bekannten FK-RESTRICT-Beziehungen; Session-/Token-Widerruf vor Auth-User-Löschung; keine Löschung von Publisher-Consent-Nachweisen ohne gesonderte Rechts-/Retention-Regel. Bis diese Schritte implementiert und getestet sind, ist der Self-Service-Accountlöschprozess weiterhin offen und darf nicht als fertig oder DSGVO-konform bezeichnet werden.
