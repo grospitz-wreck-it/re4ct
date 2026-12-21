@@ -3153,3 +3153,13 @@
 - Inhaltlich enthalten: Account/Workspace, Inhalte und Nutzungsrechte, KI-Ausgaben, Social-OAuth, Veröffentlichung, N18T-Rechte-/Einwilligungsmodell, Preise/Abos, Laufzeit/Kündigung, Verfügbarkeit, Haftung, Verbraucherrechte/Widerruf und Schlussbestimmungen.
 - Arbeitsentwurf, keine anwaltlich geprüfte Endfassung. Vor Veröffentlichung Checkout-/Tarifmodell, Kündigungs- und Widerrufsprozesse, tatsächlichen Funktionsumfang und rechtliche Wirksamkeit prüfen.
 - Typecheck, Lint, Build und Browser-QA nach Commit noch ausstehend.
+
+
+## 2026-12-21 – Account-/Workspace-Löschregel fachlich festgelegt
+
+- Verbindliche Entscheidung: Bei Accountlöschung muss für jeden Workspace, dessen Owner der Nutzer ist, gewählt werden: (1) an ein bestehendes Mitglied übertragen oder (2) den gesamten Workspace löschen.
+- Bei Übertragung bleiben Workspace und gemeinsame Inhalte bestehen. Persönliche Meta-/LinkedIn-Verbindungen und OAuth-Tokens des ausscheidenden Owners werden ausdrücklich nicht übertragen, sondern getrennt; der neue Owner autorisiert seine eigenen Social Connectors.
+- Bei vollständiger Workspace-Löschung sind externe R2-Objekte vor den DB-Datensätzen zu bereinigen. Publisher-Consent-/Nachweisereignisse werden nicht pauschal gelöscht und benötigen eine gesonderte Retention-/Pseudonymisierungsregel.
+- Entscheidung und Implementierungsanforderungen in `docs/PRIVACY-OPEN-POINTS.md` dokumentiert.
+- **Status:** Fachentscheidung und Spezifikation dokumentiert; die ausführbare Account-/Workspace-Löschfunktion ist noch nicht implementiert. Keine produktiven Nutzerdaten gelöscht, keine Migration angewendet, kein Build ausgeführt (Dokumentationsänderung).
+- Nächster Schritt: tatsächliche Account-/Workspace-Einstiegspunkte und Datenbeziehungen im Repository vollständig inventarisieren; anschließend sichere serverseitige Transfer- und Löschaktionen samt UI, R2-Bereinigung, FK-RESTRICT-Behandlung und Tests implementieren. Keine pauschale DB-CASCADE-Löschung.
