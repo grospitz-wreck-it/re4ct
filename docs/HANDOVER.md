@@ -3288,3 +3288,15 @@
 - Vercel Staging Deployment `dpl_6qUWrBWfiXk42j6ZmJ6ruujjosqg`: **READY**, URL https://re4ct-2bgu6m672-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 63/63 statische Seiten generiert, Build Completed in 13s. Vorhandene npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
 - Keine visuelle Browser-/Mobile-QA, keine echten Multi-Workspace-Tests und keine Checkout-/Payment-Integration durchgeführt. Production-Code wurde nicht deployed; die Supabase-Migration wurde allerdings in Production angewendet.
 - Nächste Schritte: Admin-UI für Workspace-Publisher-Delegation; Admin-UI für Workspace-Overrides (falls gewünscht); Audit sämtlicher übriger Server Actions/API-Routen auf aktive Workspace-ID und serverseitige Feature-Prüfung; Upgrade-/Checkout-Konzept; echte Desktop-/Mobile- und Multi-Workspace-Abnahme.
+
+
+## 2026-12-21 – Publisher-Bezeichnung bereinigt (N18T entfernt)
+
+- Alle aktiven Laufzeitprüfungen verwenden nun den internen Feature-Key `publisher.access`: Publisher-Server-Actions, Publisher-Seite und beide Wiki-Import-API-Routen.
+- Die zentrale Tarifverwaltung bezeichnet die Funktion als „Publisher-Zugriff“ / „Publisher access“.
+- Deutsche und englische Vertrags-/Leistungsbeschreibung wurden von der alten N18T-Bezeichnung bereinigt. Rechteklärung, Quellenfreigaben, Consent und Widerruf bleiben fachlich unverändert.
+- Supabase Production Migration `20261221110000_rename_publisher_entitlement` angewendet. Verifiziert: Business `publisher.access=true`, Free `publisher.access=false`; alte Override-Keys: 0. Vorhandene Berechtigungen wurden beim Rename übernommen. Publisher-Daten und Consent-Nachweise unverändert.
+- Historische Migrationen und ältere Handover-Abschnitte behalten den früheren Namen ausschließlich als Änderungshistorie; es gibt keine beabsichtigte aktive Produktverwendung mehr.
+- Code-Commits: `60df7b2f77a7ae2f9b14321a135aabeafc0348a8`, `2958719c326fce9009a37d52de0f4d5a3208bc98`, `22fcf997697167a4c050a76aa613c6e7212f5ed1`, `77064973760cc1429bd8461484aee1d4ce49816a`, `d90baab09c14f5356d89e7ae82f06f600bab6e17`, `85a5b8ef9cc38fd724b40f72b93e9b0e61276975`, `7987296d6ea1fcb02513a8ec1ca5c84af3417395`, `e9f5dfe540864eb9d544eb474a3129bc3e48d7b2`, `9ddf3e6ec9a6e9dc9f9e04331e75957e8a56566e`.
+- Vercel Staging Deployment `dpl_EhJEk9HCLvso6BoRU394c6J4mAni`: **READY**, URL https://re4ct-uneake8wp-grospitz-wreck-its-projects.vercel.app. Build erfolgreich (Next.js 16.5.1/Turbopack); npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
+- Kein Production-Deployment und keine visuelle UI-/Browser-Abnahme durchgeführt.
