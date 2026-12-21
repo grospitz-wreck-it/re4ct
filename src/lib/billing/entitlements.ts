@@ -11,7 +11,9 @@ export type WorkspaceEntitlements = {
   limits: Record<string, unknown>;
 };
 
-type SupabaseReader = { from: (table: string) => any };
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+type SupabaseReader = SupabaseClient;
 
 /** Resolve entitlements for an explicit workspace; workspace overrides win over plan defaults. */
 export async function getWorkspaceEntitlements(

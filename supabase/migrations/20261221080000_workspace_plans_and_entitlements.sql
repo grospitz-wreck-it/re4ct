@@ -52,20 +52,12 @@ insert into public.plan_entitlements (plan_id,feature_key,enabled,limit_value) v
   ('free','content.schedule',true,null),
   ('free','team.collaboration',false,null),
   ('free','team.invite',false,'0'::jsonb),
-  ('free','brands.multiple',false,'1'::jsonb),
-  ('free','ai.assistant',true,null),
   ('free','publisher.n18t',false,null),
-  ('free','social.accounts',true,'2'::jsonb),
-  ('free','media.storage_mb',true,'1024'::jsonb),
   ('business','content.create',true,null),
   ('business','content.schedule',true,null),
   ('business','team.collaboration',true,null),
   ('business','team.invite',true,null),
-  ('business','brands.multiple',true,null),
-  ('business','ai.assistant',true,null),
-  ('business','publisher.n18t',true,null),
-  ('business','social.accounts',true,null),
-  ('business','media.storage_mb',true,'10240'::jsonb)
+  ('business','publisher.n18t',true,null)
 on conflict (plan_id,feature_key) do update set enabled=excluded.enabled,
   limit_value=excluded.limit_value, updated_at=now();
 
