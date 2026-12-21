@@ -3300,3 +3300,13 @@
 - Code-Commits: `60df7b2f77a7ae2f9b14321a135aabeafc0348a8`, `2958719c326fce9009a37d52de0f4d5a3208bc98`, `22fcf997697167a4c050a76aa613c6e7212f5ed1`, `77064973760cc1429bd8461484aee1d4ce49816a`, `d90baab09c14f5356d89e7ae82f06f600bab6e17`, `85a5b8ef9cc38fd724b40f72b93e9b0e61276975`, `7987296d6ea1fcb02513a8ec1ca5c84af3417395`, `e9f5dfe540864eb9d544eb474a3129bc3e48d7b2`, `9ddf3e6ec9a6e9dc9f9e04331e75957e8a56566e`.
 - Vercel Staging Deployment `dpl_EhJEk9HCLvso6BoRU394c6J4mAni`: **READY**, URL https://re4ct-uneake8wp-grospitz-wreck-its-projects.vercel.app. Build erfolgreich (Next.js 16.5.1/Turbopack); npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben nicht-blockierend.
 - Kein Production-Deployment und keine visuelle UI-/Browser-Abnahme durchgeführt.
+
+
+## 2026-12-21 – CI-Lint-Fix: Workspace-Typisierung
+
+- Ausgangspunkt: GitHub Actions Run [#50773594843](https://github.com/grospitz-wreck-it/re4ct/actions/runs/50773594843) auf Commit `c17be2a78922cdbdedf6315dde1a5533760db024` schlug ausschließlich im Schritt `npm run lint` fehl. `npm run typecheck` war erfolgreich; der Build wurde wegen des vorherigen Lint-Fehlers übersprungen.
+- ESLint meldete `@typescript-eslint/no-explicit-any` in `src/lib/workspaces/active.ts`, `src/app/[locale]/workspace/publisher/page.tsx` und `src/app/[locale]/workspace/layout.tsx`.
+- Korrektur: aktiven Workspace-Resolver mit dem aus `createClient` abgeleiteten Server-Client-Typ versehen; Query-Ergebnis und Workspace-Optionen an den tatsächlich verwendeten Feldern typisieren; unnötige explizite `any`-Annotationen entfernt. ESLint-Regeln bleiben unverändert.
+- Geänderte Dateien: die drei oben genannten TypeScript-Dateien. Keine Datenbankmigration, keine Änderung an produktiven Daten oder Berechtigungslogik.
+- Status vor Verifikation: Fix committed auf `main`; GitHub Actions und Vercel-Staging-Build müssen noch abgeschlossen und unten ergänzt werden.
+- Nächster Schritt: CI-Ergebnis prüfen, Staging-Build verifizieren und diesen Handover-Eintrag mit den tatsächlichen Ergebnissen vervollständigen. Keine Production-Code-Deployment-Aktion ohne gesonderte Freigabe.

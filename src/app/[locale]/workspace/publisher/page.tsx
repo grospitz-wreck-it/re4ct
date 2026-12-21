@@ -20,7 +20,7 @@ export default async function PublisherPage({params}:{params:Promise<{locale:str
  const {data:roles,error:roleError}=await admin.from('platform_user_roles').select('role').eq('user_id',user.id).in('role',['publisher','platform_admin']);
  if(roleError||!roles?.length) redirect('/workspace');
  const {data:sources,error:sourcesError}=await admin.from('publisher_sources').select('id,website_url,normalized_domain,status,created_at,source_mode,verification_token,verified_at,preflight_checked_at,preflight_result,last_crawl_error').eq('workspace_id',membership.workspace_id).order('created_at',{ascending:false});
- const sourceIds=(sources||[]).map((source:any)=>source.id);
+ const sourceIds=((sources||[]) as Array<{id:string}>).map((source)=>source.id);
  const [{data:events,error:eventsError},{data:pages,error:pagesError},{data:mappings,error:mappingsError}]=sourceIds.length?await Promise.all([
   admin.from('publisher_source_consent_events').select('id,source_id,event_type,terms_version,created_at,signed_document_path').in('source_id',sourceIds).order('created_at',{ascending:false}).limit(100),
   admin.from('publisher_crawl_pages').select('id,source_id,page_url,title,content_excerpt,fetched_at').in('source_id',sourceIds).order('fetched_at',{ascending:false}).limit(30),
