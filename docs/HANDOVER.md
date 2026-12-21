@@ -3204,3 +3204,10 @@
 - Migration live angewendet als Version `20261221075544`; Datei im Repository entsprechend versioniert.
 - Finaler Code-Commit `a91a7c538d315d4002fe19f1adae5e5e84ec567b`: Vercel Production **READY**, Deployment `dpl_2zqFJBbwqd4xpKJCVRzT62VaVYcd`, Next.js compile + TypeScript erfolgreich, Build Completed in 11s. GitHub Actions CI **success**.
 - Weiterhin keine destruktiven Aktionen an produktiven Accounts/Workspaces ausgeführt. Account-Löschung ist im Code verfügbar, aber vor realer Nutzung E2E-Test mit separatem Testnutzer/Test-Workspace erforderlich.
+
+
+## 2026-12-21 – Account-Löschhinweis korrigiert
+
+- Der Account-Bereich zeigt jetzt korrekt, dass Account-Löschung nach Auflösung aller Owner-Workspaces verfügbar ist. Der alte Hinweis „noch nicht freigeschaltet“ wurde entfernt.
+- Production Build für Commit `bf3a1f5a75c7af6f237c51a236537883bd8f82fc`: Vercel **READY**, Deployment `dpl_6Z5g1q1gz11H3moij3FYteGvTyVz`, Next.js compile + TypeScript erfolgreich, Build Completed in 14s.
+- Dieser Commit enthält nur eine Klarstellung der Account-Seiten-Texte; der zuvor dokumentierte Code-Commit `a91a7c5` enthält den atomaren Transfer-/Connector-Widerruf.
