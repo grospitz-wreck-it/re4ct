@@ -1,3 +1,13 @@
+## 2026-12-21 – Workspace-basierte Free-/Business-Tarife in Terms festgehalten
+
+- Produktentscheidung bestätigt: Tarif und Abonnement gelten pro Workspace, nicht accountweit. Der Workspace-Owner ist Vertragspartner und Zahlungspflichtiger; Business-Funktionen gelten für alle Workspace-Mitglieder entsprechend ihrer Rollen. Mehrere Workspaces eines Nutzers können unterschiedliche Tarife haben.
+- Nutzungsbedingungen DE/EN angepasst: Workspace-Vertragsmodell, Business-Nutzung durch Mitglieder, N18T/Publisher als Business-Funktion mit gesonderter Freischaltung und Quellen-/Rechteautorisierung, Checkout als maßgebliche Stelle für Preise, Kontingente und Kündigung.
+- Klarstellung aufgenommen: Die Bezeichnung „Business“ macht einen Owner nicht automatisch zum Unternehmer; die rechtliche Einordnung richtet sich nach dem tatsächlichen Vertragszweck.
+- Bewusste Grenze: Keine Preise, Limits, Downgrade-Fristen oder konkrete Feature-Matrix erfunden. Diese müssen vor Checkout/Veröffentlichung produktseitig festgelegt werden.
+- Technischer Ist-Stand: Im Code ist Publisher-Zugriff derzeit über platform_user_roles (publisher/platform_admin) geregelt, nicht über Workspace-Plan-Entitlements. Billing-/Entitlement-Implementierung ist daher noch offen; die neuen Terms sind weiterhin ein Arbeitsentwurf und dürfen nicht als bereits technisch durchgesetzte Tariflogik verstanden werden.
+- Prüfungen: Repository-Dateien und package.json gelesen. In dieser Änderung kein lokaler Build, Lint, Typecheck oder E2E-Test ausgeführt; keine Migration, keine produktive Datenänderung, kein Deployment verifiziert.
+- Nächster Schritt: Datenmodell und serverseitige Entitlement-Prüfung für Workspace-Pläne entwerfen; vor Implementierung die Free-/Business-Leistungsgrenzen und Publisher-Zugriff pro Workspace festlegen.
+
 ## 2026-12-21 – Handover nach Audit-Dokumentationsbuild aktualisiert
 
 - Letzter abgeschlossener Production-Build: Commit `4a554d5912879a1d89f594770b3c002c3823dfcd`, Deployment `dpl_HDZEU8RpQYKS1MUNDozZWJCK7wjy`, Status READY; Production-Aliase einschließlich re4ct.app, Region iad1.
