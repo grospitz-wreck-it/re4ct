@@ -1,6 +1,6 @@
 import {redirect,notFound} from 'next/navigation';
-import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
-import {createClient} from '@/lib/supabase/server';
+import {getWorkspaceRequestContext} from '@/lib/workspaces/request-context';
+
 import {ContentStudio} from '@/components/workspace/content-studio';
 import {createR2ReadUrl} from '@/lib/r2';
 import {createAdminClient} from '@/lib/supabase/admin';
@@ -17,10 +17,9 @@ function isImageAdjustments(value:unknown):value is ImageAdjustments{return isRe
 function canvasElements(value:unknown):CanvasElement[]{if(!isRecord(value)||!Array.isArray(value.elements))return [];return value.elements.flatMap((entry):CanvasElement[]=>{if(!isRecord(entry)||typeof entry.assetId!=='string')return [];const point=isRecord(entry.focalPoint)&&typeof entry.focalPoint.x==='number'&&typeof entry.focalPoint.y==='number'?{x:entry.focalPoint.x,y:entry.focalPoint.y}:undefined;return [{assetId:entry.assetId,...(typeof entry.scale==='number'?{scale:entry.scale}:{}),...(typeof entry.rotation==='number'?{rotation:entry.rotation}:{}),...(typeof entry.x==='number'?{x:entry.x}:{}),...(typeof entry.y==='number'?{y:entry.y}:{}),...(isImageAdjustments(entry.adjustments)?{adjustments:entry.adjustments}:{}),...(point?{focalPoint:point}:{})}];});}
 
 export default async function ContentStudioPage({searchParams}:{searchParams:Promise<{id?:string;saved?:string;deleted?:string;error?:string;scheduled_at?:string}>}){
- const params=await searchParams,supabase=await createClient();
+ const params=await searchParams,{supabase,user,membership}=await getWorkspaceRequestContext();
  if(!supabase)redirect('/login?error=supabase_config');
- const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- const membership=await getActiveWorkspaceMembership(supabase,user.id);
+ if(!user)redirect('/login');
  if(!membership)redirect('/workspace');
  const workspaceId=membership.workspace_id,canEdit=['owner','admin','editor'].includes(membership.role),admin=createAdminClient();
  const [{data:brands},{data:accounts},{data:recent},{data:trash},{data:platformTemplates},{data:templateAssignments},{data:platformRoles}]=await Promise.all([

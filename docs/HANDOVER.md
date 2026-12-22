@@ -3506,3 +3506,10 @@
 - Keine Datenbankmigration, keine Änderungen an Content-Daten, Rollen oder Publishing.
 - Vercel Staging Deployment `dpl_BctxNST39uE5Mr7vargsXTVXCBod`: **READY**, URL https://re4ct-pubnfd95j-grospitz-wreck-its-projects.vercel.app, Commit `18e8049521e1b6a9c97826bbd9a7a219fb466849`. Next.js 16.5.1/Turbopack Compile erfolgreich in 852 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build Completed in 13s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
 - Kein separater ESLint-Lauf und keine Browser-/Mobile-Ladezeitmessung durchgeführt. Production bleibt unverändert.
+
+
+## Performance-Optimierung – gemeinsame Workspace-Auflösung
+
+- Gemeinsamer serverseitig gecachter Request-Kontext für Workspace-Layout, Overview und Content Studio eingeführt (`getWorkspaceRequestContext`, React `cache`). Authentifizierung und Membership-Abfrage werden innerhalb eines Server-Render-Requests nur einmal aufgelöst und zwischen Layout und Page geteilt.
+- Active-Workspace-Cookie-Auswahl und Membership-Relation bleiben erhalten; Workspace-Switcher erhält weiterhin alle Memberships.
+- Keine Änderung an Datenbank, Rollenregeln, Publishing oder Content-Daten. Noch kein Build/Preview in diesem Commit; anschließend Build verifizieren. Production bleibt unverändert.

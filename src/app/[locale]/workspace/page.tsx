@@ -1,9 +1,9 @@
 import {redirect} from 'next/navigation';
 import Image from 'next/image';
 import {Link} from '@/i18n/navigation';
-import {createClient} from '@/lib/supabase/server';
+import {getWorkspaceRequestContext} from '@/lib/workspaces/request-context';
 import {createAdminClient} from '@/lib/supabase/admin';
-import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
+
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
 import {PerformanceQuickModule,CommentsQuickModule} from '@/components/workspace/workspace-quick-overview';
@@ -21,11 +21,9 @@ const platforms:Platform[]=[
 
 export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;social_error_detail?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
   const {locale}=await params;
-  const supabase = await createClient();
+  const {supabase,user,membership}=await getWorkspaceRequestContext();
   if (!supabase) redirect('/login?error=supabase_config');
-  const {data: {user}} = await supabase.auth.getUser();
   if (!user) redirect('/login');
-  const membership = await getActiveWorkspaceMembership(supabase,user.id);
   if (!membership) {
     const queryParams = await searchParams;
     return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
