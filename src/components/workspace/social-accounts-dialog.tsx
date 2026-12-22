@@ -175,7 +175,7 @@ export function SocialAccountsDialog({
                 const unlinkAccount=key==='linkedin'?platformAccounts[0]:null;
                 return <div
                   key={key}
-                  className={'flex min-h-[76px] items-center gap-3 px-3 py-3 sm:gap-4 sm:px-5 '+(index?'border-t border-black/[.07]':'')}
+                  className={'grid min-h-[76px] grid-cols-[44px_minmax(0,1fr)_132px] items-center gap-3 px-3 py-3 sm:grid-cols-[48px_minmax(0,1fr)_156px] sm:gap-4 sm:px-5 '+(index?'border-t border-black/[.07]':'')}
                 >
                   <div className={'grid size-11 shrink-0 place-items-center rounded-[15px] '+iconBg}>
                     <Icon size={25} weight="fill" className={iconClass}/>
@@ -192,49 +192,29 @@ export function SocialAccountsDialog({
                       {platformAccounts.length} {platformAccounts.length===1?'Konto':'Konten'} · {enabledCount} aktiv{pausedCount>0?' · '+pausedCount+' pausiert':''}
                     </p>}
                   </div>
-                  {connected
-                    ?key==='meta'&&canManage
-                      ?<div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
-                        <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
-                          <ClockCountdown size={14} weight="bold"/>Berechtigungen erneuern
-                        </a>
-                        <form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm(t('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?','Really disconnect the Meta connection and all associated Facebook and Instagram accounts in this workspace?')))event.preventDefault();}}>
-                          <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
-                            <LinkBreak size={14} weight="bold"/>Entkoppeln
-                          </button>
-                        </form>
-                      </div>
-                      :key==='linkedin'&&canManage&&unlinkAccount
-                        ?<div className="flex shrink-0 flex-col gap-1.5 sm:items-end">
-                          <div className="flex flex-wrap justify-end gap-1.5">
-                            <button type="button" onClick={()=>window.location.assign(new URL('/api/social/linkedin/community/connect',window.location.origin).toString())} className={'inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-[10px] font-black transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b] hover:bg-[#d9f8e9]':'bg-[#0a66c2] text-white shadow-[2px_2px_0_#ffe500] hover:bg-[#084f96]')}>
-                              <LinkedinLogo size={14} weight="fill"/>{linkedinCommunityConnected?'Analytics verbunden':'Analytics verbinden'}
-                            </button>
-                            <a href={connectHref} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
-                              <ClockCountdown size={14} weight="bold"/>Publishing erneuern
-                            </a>
-                          </div>
-                          <form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm('Das LinkedIn-Profil wirklich von diesem Workspace trennen?'))event.preventDefault();}}>
-                            <input type="hidden" name="account_id" value={unlinkAccount.id}/>
-                            <button type="submit" className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#f00078] px-3 text-[10px] font-black text-white transition hover:bg-[#d9006c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f00078]">
-                              <LinkBreak size={14} weight="bold"/>Entkoppeln
-                            </button>
-                          </form>
-                        </div>
-                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#f00078]/10 px-3 text-[10px] font-black text-[#d9006c]">
-                          <CheckCircle size={15} weight="fill"/>{t('Verknüpft','Connected')}
-                        </span>
-                    :available&&canManage
-                      ?<a href={connectHref} className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#ffe500] px-3 text-[10px] font-black text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]">
-                        <LinkSimple size={15} weight="bold"/>{t('Verknüpfen','Connect')}
-                      </a>
-                      :!available
-                        ?<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#171717] px-3 text-[10px] font-black text-white">
-                          <ClockCountdown size={15} weight="bold"/>{t('Demnächst','Coming soon')}
-                        </span>
-                        :<span className="inline-flex h-10 w-[132px] shrink-0 items-center justify-center gap-2 rounded-full bg-black/[.06] px-3 text-[10px] font-bold text-black/40">
-                          <XCircle size={15}/>Keine Rechte
-                        </span>}
+                  <div className="grid grid-cols-3 items-center justify-items-center gap-1">
+                    {connected&&key==='meta'&&canManage?<>
+                      <a href={connectHref} title={t('Meta-Berechtigungen erneuern','Renew Meta permissions')} aria-label={t('Meta-Berechtigungen erneuern','Renew Meta permissions')} className="grid size-10 place-items-center rounded-xl bg-[#ffe500] text-black transition hover:bg-[#ffed36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4bd00]"><ClockCountdown size={19} weight="bold"/></a>
+                      <form action={disconnectMetaConnection} onSubmit={event=>{if(!window.confirm(t('Die Meta-Verbindung und alle zugehörigen Facebook- und Instagram-Konten in diesem Workspace wirklich trennen?','Really disconnect the Meta connection and all associated Facebook and Instagram accounts in this workspace?')))event.preventDefault();}}>
+                        <button type="submit" title={t('Meta entkoppeln','Disconnect Meta')} aria-label={t('Meta entkoppeln','Disconnect Meta')} className="grid size-10 place-items-center rounded-xl bg-[#fff0f6] text-[#e00070] transition hover:bg-[#f00078] hover:text-white"><LinkBreak size={19} weight="bold"/></button>
+                      </form>
+                    </>:connected&&key==='linkedin'&&canManage&&unlinkAccount?<>
+                      <button type="button" onClick={()=>window.location.assign('/api/social/linkedin/community/connect')} title={linkedinCommunityConnected?t('Analytics verbunden','Analytics connected'):t('Analytics verbinden','Connect analytics')} aria-label={linkedinCommunityConnected?t('Analytics verbunden','Analytics connected'):t('Analytics verbinden','Connect analytics')} className={'grid size-10 place-items-center rounded-xl transition '+(linkedinCommunityConnected?'bg-[#e9fff5] text-[#087a4b]':'bg-[#e8f3ff] text-[#0a66c2] hover:bg-[#d7eaff]')}><LinkedinLogo size={19} weight="fill"/></button>
+                      <a href={connectHref} title={t('Publishing-Berechtigungen erneuern','Renew publishing permissions')} aria-label={t('Publishing-Berechtigungen erneuern','Renew publishing permissions')} className="grid size-10 place-items-center rounded-xl bg-[#ffe500] text-black transition hover:bg-[#ffed36]"><ClockCountdown size={19} weight="bold"/></a>
+                      <form action={disconnectSocialAccount} onSubmit={event=>{if(!window.confirm(t('Das LinkedIn-Profil wirklich von diesem Workspace trennen?','Really disconnect this LinkedIn profile from this workspace?')))event.preventDefault();}}>
+                        <input type="hidden" name="account_id" value={unlinkAccount.id}/>
+                        <button type="submit" title={t('LinkedIn entkoppeln','Disconnect LinkedIn')} aria-label={t('LinkedIn entkoppeln','Disconnect LinkedIn')} className="grid size-10 place-items-center rounded-xl bg-[#fff0f6] text-[#e00070] transition hover:bg-[#f00078] hover:text-white"><LinkBreak size={19} weight="bold"/></button>
+                      </form>
+                    </>:connected?(
+                      <span title={t('Verknüpft','Connected')} className="col-span-3 grid size-10 place-items-center rounded-xl bg-[#e9fff5] text-[#087a4b]"><CheckCircle size={20} weight="fill"/></span>
+                    ):available&&canManage?(
+                      <a href={connectHref} title={t('Plattform verbinden','Connect platform')} aria-label={t('Plattform verbinden','Connect platform')} className="col-span-3 grid size-10 place-items-center rounded-xl bg-[#ffe500] text-black transition hover:bg-[#ffed36]"><LinkSimple size={19} weight="bold"/></a>
+                    ):!available?(
+                      <span title={t('Demnächst verfügbar','Coming soon')} className="col-span-3 grid size-10 place-items-center rounded-xl bg-black/[.06] text-black/50"><ClockCountdown size={19}/></span>
+                    ):(
+                      <span title={t('Keine Rechte','No permission')} className="col-span-3 grid size-10 place-items-center rounded-xl bg-black/[.06] text-black/40"><XCircle size={19}/></span>
+                    )}
+                  </div>
                 </div>;
               })}
             </div>
