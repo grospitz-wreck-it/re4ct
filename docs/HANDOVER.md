@@ -2,14 +2,14 @@
 
 - Vercel meldete einen JSX-Parserfehler in `social-accounts-dialog.tsx`: Account-Zeile und inline Bestätigungsbox waren nicht durch ein Fragment gruppiert. Die Map-Ausgabe ist jetzt korrekt mit `<>...</>` umschlossen.
 - `LinkSimple` wurde beim Icon-Aufräumen aus dem Import entfernt, war im „Demnächst“-Fallback aber noch referenziert. Import wieder ergänzt.
-- Build erneut auslösen; Ergebnis/Preview-URL nach erfolgreichem Build ergänzen. Production unverändert.
+- Korrektur-Build für Commit `f9023dc89ec434a9fb608107a75f5802a9406e0a` erfolgreich (`READY`). PR #21 anschließend als Squash-Merge nach `main` übernommen; Main-Merge-Commit: `c821ec3f881f69421acdc97dc5c14f13b3d0f8e7`.
 
 ## 2026-12-22 – Social Connector: Icon-Zustände und In-App-Bestätigung
 
 - Plattform-Connectoren nutzen durchgehend dieselbe Symbolfamilie: geschlossen = `PlugsConnected`, offen/getrennt = `LinkBreak`. Verfügbare, noch nicht verbundene Plattformen zeigen ebenfalls das offene Symbol.
 - Sanduhr ist als echter Button mit sichtbarer Kontur/Fläche gestaltet; sie dreht sich beim Hover um 180 Grad. Die Aktion startet die jeweilige OAuth-Berechtigungserneuerung.
 - Einzelne verbundene Accounts zeigen geschlossenes Connector-Icon und wechseln beim Hover auf offen. Klick öffnet eine kleine Bestätigungsbox im re4ct-Stil innerhalb der Liste; kein nativer Browser-Dialog. Abbrechen schließt die Box, Bestätigen nutzt die bestehende Server Action.
-- Keine DB-/OAuth-Scope-Änderung. Kein Production-Deployment. Build/Preview-Abnahme ausstehend.
+- Keine DB-/OAuth-Scope-Änderung. Kein Production-Deployment. Preview-Build für Commit `f9023dc89ec434a9fb608107a75f5802a9406e0a` erfolgreich (`READY`). Anschließend per PR #21 als Squash-Merge nach `main` übernommen; Main-Merge-Commit: `c821ec3f881f69421acdc97dc5c14f13b3d0f8e7`.
 - Geänderte Datei: `src/components/workspace/social-accounts-dialog.tsx`.
 - Code-Commit: nach Build ergänzen.
 
