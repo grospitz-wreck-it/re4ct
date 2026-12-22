@@ -1,3 +1,17 @@
+
+## 2026-12-22 – Content Studio: spielerischer Add-Fächer
+
+- Die bisherige mobile Fünf-Punkte-Werkzeugleiste und der dauerhaft breite „Entwurf speichern“-Button wurden durch einen einzelnen zentralen Plus-Button ersetzt.
+- Tippen auf Plus öffnet einen asymmetrischen Fächer nach oben. Aktionen: Templates, Medien, Text, Layer und Ebenen sowie Entwurf speichern (Disketten-Icon) als rechte Fächeraktion. Speichern bleibt ein normaler Formular-Submit und verwendet weiterhin die vorhandene Draft-/Schedule-Logik.
+- „Text“ erzeugt direkt eine neue Textebene und öffnet deren Bearbeitung. „Layer“ erzeugt eine editierbare Sticker-Ebene; „Ebenen“ öffnet die Verwaltung. Templates und Medien öffnen die bestehenden Panels.
+- Re4ct-Styling: kräftiges Pink für Plus, gelbe Speicher-Kachel, schwarze Konturen und Offset-Schatten. Die Aktionen fächern mit gestaffelter elastischer CSS-Kurve auf; Plus dreht beim Öffnen in ein X. Kein zusätzliches Paket/keine Animationsbibliothek.
+- Das Menü berücksichtigt reduzierte Bewegung (prefers-reduced-motion) und wird für Tastaturfokus im geschlossenen Zustand inert gehalten. Die Fächerpositionen werden für schmale Geräte angepasst.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Code-Commits: 110e046908d5b2659813be9cddfd7b861ad88757, 4c73063bafeb8a427935a223449028054452c148.
+- Vercel Preview Deployment dpl_Ccy7RL5paHNQGPjX17gVYnh38f6i: READY, URL https://re4ct-7b6re4jbc-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 909 ms, TypeScript-Prüfung erfolgreich in 5.2 s, Build erreichte READY. Nicht-blockierende npm-Warnungen zu cache-dir und Install-Scripts für @parcel/watcher/@swc/core bleiben bestehen.
+- Keine manuelle Browser-/iPhone-QA. Vor Abnahme insbesondere Fächer-Abstände bei 320/375/390px, Overlay-Kollision mit Vorschau, Save-/Schedule-Submit, disabled/read-only Zustand, Öffnen/Schließen per Tastatur und Screenreader-Verhalten testen. Desktop-Speicherbutton bleibt unverändert.
+- Nächster Schritt: Nutzer testet den Fächer auf iPhone und Desktop; danach ggf. Winkel/Abstände/Animation feinjustieren. Kein Merge nach main ohne Abnahme.
+
 ## 2026-12-22 – Content Studio: Live-Preview, Templates, Layer und Textoptimierung
 
 - Arbeit auf Feature-Branch `feature/content-studio-live-preview-layer-editor`; `main` bleibt unverändert.
