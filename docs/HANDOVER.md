@@ -1,4 +1,12 @@
 
+## 2026-12-22 – Content Studio: Add-Fächer präzisiert
+
+- Mobile Dock-Fläche/weiße Leiste und Blur entfernt; nur der zentrale Plus-Button bleibt am unteren Rand.
+- Fächer ohne Beschriftungen: sechs gleich große Icon-Kacheln, gleiche Kontur, Schatten und Farbgebung inklusive Speichern (Disketten-Icon ohne Text).
+- Positionen als symmetrischer Halbkreis mit abgestuften X/Y-Koordinaten und engerem Radius; Kacheln kompakter und optisch näher am Plus. Öffnungsanimation reduziert auf kurze, gleichmäßige Staffelung ohne starke Rotation.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Noch kein Build/Deployment in diesem Eintrag; danach Buildstatus ergänzen.
+
 ## 2026-12-22 – Content Studio: spielerischer Add-Fächer
 
 - Die bisherige mobile Fünf-Punkte-Werkzeugleiste und der dauerhaft breite „Entwurf speichern“-Button wurden durch einen einzelnen zentralen Plus-Button ersetzt.
