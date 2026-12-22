@@ -1,3 +1,9 @@
+## 2026-12-22 – Preview-Buildfehler Social Connector behoben
+
+- Vercel meldete einen JSX-Parserfehler in `social-accounts-dialog.tsx`: Account-Zeile und inline Bestätigungsbox waren nicht durch ein Fragment gruppiert. Die Map-Ausgabe ist jetzt korrekt mit `<>...</>` umschlossen.
+- `LinkSimple` wurde beim Icon-Aufräumen aus dem Import entfernt, war im „Demnächst“-Fallback aber noch referenziert. Import wieder ergänzt.
+- Build erneut auslösen; Ergebnis/Preview-URL nach erfolgreichem Build ergänzen. Production unverändert.
+
 ## 2026-12-22 – Social Connector: Icon-Zustände und In-App-Bestätigung
 
 - Plattform-Connectoren nutzen durchgehend dieselbe Symbolfamilie: geschlossen = `PlugsConnected`, offen/getrennt = `LinkBreak`. Verfügbare, noch nicht verbundene Plattformen zeigen ebenfalls das offene Symbol.
