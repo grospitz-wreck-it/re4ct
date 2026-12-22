@@ -5,7 +5,6 @@ import {createClient} from '@/lib/supabase/server';
 import {createAdminClient} from '@/lib/supabase/admin';
 import {getActiveWorkspaceMembership} from '@/lib/workspaces/active';
 import {WorkspaceOnboarding} from '@/components/workspace/workspace-onboarding';
-import {SocialAccountsDialog} from '@/components/workspace/social-accounts-dialog';
 import {DashboardWeek} from '@/components/workspace/dashboard-week';
 import {PerformanceQuickModule,CommentsQuickModule} from '@/components/workspace/workspace-quick-overview';
 import {ArrowRight,Check,Pause,FacebookLogo,InstagramLogo,LinkedinLogo,TiktokLogo,YoutubeLogo,PinterestLogo,Sparkle} from '@phosphor-icons/react/dist/ssr';
@@ -32,7 +31,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
     return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
   }
   const queryParams = await searchParams;
-  const connectorOnly=Boolean(queryParams.open_social||queryParams.social_status||queryParams.social_error);
+  const connectorOnly=false;
   const workspaceMembership = membership;
   const activeWorkspaceId = membership.workspace_id;
   const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
@@ -104,7 +103,6 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
         {accountsError&&<p className="mt-2 text-xs text-red-600">{locale==='en'?'Connection status could not be loaded.':'Verbindungsstatus konnte gerade nicht geladen werden.'}</p>}
       </section>
       }
-      <SocialAccountsDialog locale={locale} accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(queryParams.open_social||queryParams.social_status||queryParams.social_error)} status={queryParams.social_status} error={queryParams.social_error} errorDetail={queryParams.social_error_detail} canManage={["owner","admin","editor"].includes(workspaceMembership.role)} hideTrigger/>
     </div>
   </div>;
 }
