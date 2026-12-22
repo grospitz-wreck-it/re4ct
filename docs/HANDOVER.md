@@ -1,3 +1,16 @@
+## 2026-12-22 – Content Studio: Bildwerkzeuge, Ebenenliste und Swipe-Feedback
+
+- Panel **Bild** ist jetzt befüllt: Bildposition/-größe, 90°-Drehung, Zurücksetzen, Presets (Original/Warm/Pop/Mono/Film), Regler für Helligkeit, Kontrast, Sättigung, Wärme und Vignette sowie Undo/Redo.
+- Panel **Ebenen** am Mockup orientiert: drei große Add-Actions (Text, Sticker, Pixel), danach kompakte Elementliste mit typbezogenen Icons, Name/Typ, Ebenenreihenfolge hoch/runter, Mehrfachauswahl, Sichtbarkeit, Sperren und Löschen. Auswahl klappt die Bearbeitungsfelder direkt unter dem Element auf; Gruppieren/Lösen sind in einer sekundären Fußzeile.
+- Swipe-Verhalten: horizontale Drag-Vorschau folgt dem Finger/Pointer während der Bewegung, Schwelle wurde gesenkt und schnelle kurze Swipes werden über Velocity erkannt. Panelwechsel animiert in Swipe-Richtung. Interaktive Felder und Links starten keinen Panel-Swipe; Buttons bleiben anklickbar.
+- Upload-Preview: Ursache war fehlender CORS-Origin für den stabilen Vercel-Branch-Alias. CORS-Regel am R2-Bucket `re4ct-media` um `https://re4ct-git-feature-content-st-d3a45c-grospitz-wreck-its-projects.vercel.app` ergänzt; vorhandene Origins/Methoden/Headers unverändert beibehalten. Die Upload-Route nutzt signierte R2-PUT-URLs. Upload im Browser noch nicht manuell end-to-end getestet.
+- Geänderte Dateien: `src/components/workspace/canvas-effects-panel.tsx`, `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `0442f98639bfa7687cd0a111415ae1372363eaba`, `fff4ae36c7c46cc73aa6f4f2a0d678b23c3ac2d3`, `035a25b94d0933f5987027e513235be5f5ec7966`, `6f05ef4c65f60d02fe56064404be5ef2bfa0f08f`, `ef24922605bb1b0ef9df090783721c991c4101db`.
+- Build: Preview `dpl_Cz9tHkUK1Ch6xYtzPjPX1PFMPxMR` **READY** für `ef24922`; Next.js 16.5.1/Turbopack compile erfolgreich in 1.05s, TypeScript-Prüfung bestanden (Deployment READY). Bekannte nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Preview: https://re4ct-645hndhe3-grospitz-wreck-its-projects.vercel.app
+- Keine visuelle Browser-/Mobile-QA. Upload-CORS-Origin ergänzt, tatsächlicher Foto-Upload noch durch Nutzer zu testen.
+- Nächster Schritt: Feature-Branch nach `main` mergen wie angefordert; danach Production-Buildstatus prüfen. Teste insbesondere Bild-Regler, Ebenen hinzufügen/auswählen/mehrfach auswählen/hoch-runter/sichtbar/sperren/löschen sowie Swipe mit Finger und Desktop-Maus.
+
 ## 2026-12-22 – Content Studio: Planung kompakt und Icon-Navigation
 
 - Planungskarte mobil und Desktop kompakter: Datum, Uhrzeit und Planner-Link stehen in einer gemeinsamen Zeile. Der Planner-Button ist gleich hoch wie die Eingabefelder; die Termin-Löschaktion sitzt bei gesetztem Termin in der Kartenkopfzeile. Der Entwurfshinweis bleibt darunter.
