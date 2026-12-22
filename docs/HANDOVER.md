@@ -3551,4 +3551,5 @@
 - Das Direkt-Löschen-Icon auf der Canvas verwendet jetzt das Re4ct-Pink `#ff2e93`.
 - Der Drehgriff verwendet jetzt das Re4ct-Gelb `#ffe500` mit dunklem Icon. Der Größen-Griff bleibt pink, damit die beiden Aktionen unterscheidbar bleiben.
 - Code-Commit: `020566ff66afcc4c2833b3941f66eec6a4c5f729`.
-- Build/Deployment und manuelle Sichtprüfung stehen noch aus; Production-Alias bleibt bis zur erfolgreichen Verifikation unverändert.
+- Vercel Production Deployment `dpl_2UMY93MUL6agetYRUUwKocMJPQik` für Commit `d6324caef43cb226d91773f845345d806e5afe82`: **READY**, URL https://re4ct-bcw89s1ie-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Build erfolgreich; `Compiled successfully`, TypeScript-Prüfung abgeschlossen, Build Completed in 16s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Production-Alias `https://re4ct.app` gehört zum Production-Projekt; visuelle Browser-/Mobile-QA für diese Stylingkorrektur wurde noch nicht durchgeführt.
