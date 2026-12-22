@@ -1,3 +1,14 @@
+## 2026-12-22 – Social Connector als reguläre Workspace-Seite
+
+- Modal/Portal entfernt. Social Connector ist jetzt eine eigenständige Seite unter `/workspace/social-accounts` im normalen Workspace-Layout. Sidebar-Navigation und OAuth-Callbacks führen auf diese Seite; der alte Pfad wird dorthin umgeleitet.
+- Plattformzeilen sind vereinheitlicht. Der zusätzliche LinkedIn-Analytics-Aktionsbutton verwendet ein neutrales Analytics-Icon statt des LinkedIn-Logos; das LinkedIn-Logo bleibt nur als Plattformmarke links.
+- Connector-Aktion: kommende Plattformen zeigen ein sehr helles offenes Connector-Symbol; verfügbare, nicht verbundene Plattformen ein graues offenes Symbol. Verbundene Plattformen zeigen gelb den geschlossenen Connector; Hover wechselt auf Pink/Rot und ein offenes Trennsymbol. Beim Klick wird die bestehende serverseitige Disconnect-Aktion genutzt.
+- Links neben dem Connector-Aktionsbereich erscheint bei verbundenen Plattformen eine pinke Sanduhr. Sie dreht sich alle 20 Sekunden einmal um 180 Grad (CSS-Animation, ohne Timer oder Client-Polling).
+- Verbundstatus wird nicht doppelt in der Plattformzeile wiederholt. Account-Zustand bleibt im Abschnitt „Verbundene Konten“ sichtbar.
+- Keine DB-Migration, keine Änderung an LinkedIn OAuth-Scopes oder Tokens, keine Production-Änderung. Preview-Build/visuelle Abnahme steht aus.
+- Geänderte Dateien: Social-Connector-Komponente und -Route, Workspace-Startseite (Dialog entfernt), Workspace-Navigation, Meta-/LinkedIn-OAuth-Callbacks.
+- Code-Commit: noch ausstehend; nach erfolgreichem Preview-Build hier ergänzen.
+
 ## 2026-12-22 – Social Connector: Ladepfad und Zeilenraster
 
 - Beim direkten Öffnen des Social Connectors über `open_social` bzw. OAuth-Statusparameter wird das Workspace-Dashboard nicht mehr mitgeladen: Kalender-/Content-Abfrage, Metrik-Snapshots und die drei Dashboard-Zähler werden für diesen Request übersprungen. Die Kontenliste und der LinkedIn-Analytics-Verbindungsstatus werden weiterhin geladen, da der Dialog sie benötigt.

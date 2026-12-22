@@ -20,7 +20,7 @@ async function readFollowerCount(token:string){
 
 export async function GET(request:NextRequest) {
   const origin=request.nextUrl.origin;
-  const fail=(reason:string,detail?:string)=>{const url=new URL('/workspace',origin);url.searchParams.set('social_error',reason);url.searchParams.set('open_social','1');if(detail)url.searchParams.set('social_error_detail',detail.slice(0,320));return NextResponse.redirect(url);};
+  const fail=(reason:string,detail?:string)=>{const url=new URL('/workspace/social-accounts',origin);url.searchParams.set('social_error',reason);if(detail)url.searchParams.set('social_error_detail',detail.slice(0,320));return NextResponse.redirect(url);};
   const oauthError=request.nextUrl.searchParams.get('error');
   if(oauthError){
     const description=request.nextUrl.searchParams.get('error_description')||'';
@@ -86,7 +86,7 @@ export async function GET(request:NextRequest) {
     },{onConflict:'social_account_id,snapshot_date'});
     if(snapshotError)console.error('Initial LinkedIn follower snapshot storage failed:',snapshotError.message);
 
-    const target=new URL('/workspace',origin);target.searchParams.set('open_social','1');
+    const target=new URL('/workspace/social-accounts',origin);target.searchParams.set('open_social','1');
     target.searchParams.set('social_status','linkedin_community_connected');
     if(syncStatus!=='ok')target.searchParams.set('social_sync','pending');
     return NextResponse.redirect(target);

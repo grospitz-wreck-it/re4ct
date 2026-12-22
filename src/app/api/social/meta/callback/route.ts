@@ -28,7 +28,7 @@ async function graph<T>(url: URL): Promise<T> {
 export async function GET(request: NextRequest) {
   const origin = request.nextUrl.origin;
   const fail = (reason:string) => {
-    const target = new URL('/workspace',origin);
+    const target = new URL('/workspace/social-accounts',origin);
     target.searchParams.set('social_error',reason);
     return NextResponse.redirect(target);
   };
@@ -136,7 +136,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const target = new URL('/workspace',origin);
+    const target = new URL('/workspace/social-accounts',origin);
     target.searchParams.set('social_status',missingCommentPermissions.length?'connected_comment_permissions_missing':'connected');
     return NextResponse.redirect(target);
   } catch (error) {
