@@ -251,4 +251,3 @@
 @keyframes studio-fan-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 @media(max-width:390px){.studio-add-fan-connectors{left:-158px;width:316px}.studio-add-fan-item{width:50px!important;height:50px!important}.studio-add-fan-item:nth-of-type(1){--fan-x:-80px}.studio-add-fan-item:nth-of-type(2){--fan-x:-52px}.studio-add-fan-item:nth-of-type(3){--fan-x:-18px}.studio-add-fan-item:nth-of-type(4){--fan-x:18px}.studio-add-fan-item:nth-of-type(5){--fan-x:52px}.studio-add-fan-item:nth-of-type(6){--fan-x:80px}}
 @media(prefers-reduced-motion:reduce){.studio-add-main,.studio-add-fan-item,.studio-add-fan-connectors{transition:none!important}.studio-add-fan-item:hover svg{animation:none!important}}
-.studio-add-fan-item:hover svg{animation:none!important}}
