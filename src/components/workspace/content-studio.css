@@ -137,3 +137,10 @@
 .studio-module-content .studio-time-input::-webkit-calendar-picker-indicator {
   margin-left: 4px;
 }
+
+
+/* Full-screen mobile editor navigation with a persistent live mini preview. */
+.studio-editor-panel { animation: studio-panel-in .18s ease-out both; }
+@keyframes studio-panel-in { from { transform: translateX(18px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+@media (min-width: 640px) { .studio-editor-panel { animation: studio-panel-in .18s ease-out both; } }
+@media (prefers-reduced-motion: reduce) { .studio-editor-panel { animation: none; } }
