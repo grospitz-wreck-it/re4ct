@@ -224,40 +224,31 @@
 .studio-text-format-row span{flex:1}
 @media(max-width:639px){.studio-layer-add-grid-compact button{min-height:74px}.studio-text-content-field textarea{min-height:124px;font-size:18px}}
 
-/* Re4ct add-fan – mathematically spaced radial half-circle */
+/* Re4ct add-fan – six connected radial blades, opening from one shared hub */
 .studio-mobile-dock{border:0!important;min-height:76px;background:transparent!important;padding-top:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .studio-add-menu{isolation:isolate;height:76px!important;overflow:visible}
-.studio-add-main{position:relative;z-index:6;display:grid;width:68px;height:68px;place-items:center;border:3px solid #171717;border-radius:24px;background:#ffe500;color:#171717;box-shadow:4px 4px 0 #171717,0 0 0 5px rgba(255,46,147,.22);transition:transform .24s ease,box-shadow .2s ease}
+.studio-add-main{position:relative;z-index:8;display:grid;width:68px;height:68px;place-items:center;border:3px solid #171717;border-radius:24px;background:#ffe500;color:#171717;box-shadow:4px 4px 0 #171717,0 0 0 5px rgba(255,46,147,.22);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
 .studio-add-main:active{transform:scale(.97)}
 .studio-add-main.is-open{transform:rotate(45deg);box-shadow:4px 4px 0 #171717,0 0 0 5px rgba(255,46,147,.22)}
 .studio-add-fan{position:absolute;z-index:3;left:50%;bottom:34px;width:0;height:0;pointer-events:none}
-.studio-add-fan-connectors{position:absolute;left:-150px;bottom:0;width:300px;height:160px;overflow:visible;opacity:0;transition:opacity .16s ease;pointer-events:none}
-.studio-add-fan-connectors path{fill:none;stroke:#171717;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.studio-add-fan-connectors path+path{stroke:#ed1685;stroke-width:3}
-.studio-add-fan.is-open .studio-add-fan-connectors{opacity:1}
-.studio-add-fan-item{--fan-x:0px;--fan-y:-100px;position:absolute;left:0;top:0;display:grid!important;place-items:center!important;width:58px!important;height:58px!important;min-width:0!important;min-height:0!important;padding:0!important;border:3px solid #171717!important;border-radius:19px!important;background:#fffefa!important;color:#ed1685!important;box-shadow:3px 4px 0 #171717!important;opacity:0;pointer-events:none;transform:translate(calc(-50% + var(--fan-x)),calc(var(--fan-y) + 10px)) scale(.94);transition:opacity .14s ease,transform .24s cubic-bezier(.2,.8,.2,1),background .14s ease!important;transition-delay:0ms!important}
-.studio-add-fan-item svg{display:block;width:28px;height:28px;flex:none;color:#ed1685;transition:transform .18s ease}
+.studio-add-fan-connectors{position:absolute;left:-170px;bottom:0;width:340px;height:190px;overflow:visible;opacity:0;transform:scale(.82);transform-origin:50% 100%;transition:opacity .12s ease,transform .34s cubic-bezier(.18,.85,.25,1);pointer-events:none;filter:drop-shadow(0 5px 0 rgba(23,23,23,.12))}
+.studio-add-fan-blade{stroke:#171717;stroke-width:5;stroke-linejoin:round}
+.studio-add-fan-hub{fill:#ffe500;stroke:#171717;stroke-width:5;stroke-linejoin:round}
+.studio-add-fan.is-open .studio-add-fan-connectors{opacity:1;transform:scale(1)}
+.studio-add-fan-item{--fan-x:0px;--fan-y:-90px;position:absolute;left:0;top:0;display:grid!important;place-items:center!important;width:54px!important;height:54px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:16px!important;background:transparent!important;color:#ed1685!important;box-shadow:none!important;opacity:0;pointer-events:none;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) scale(.72);transform-origin:50% 100%;transition:opacity .12s ease,transform .34s cubic-bezier(.18,.85,.25,1)!important;transition-delay:0ms!important}
+.studio-add-fan-item svg{display:block;width:29px;height:29px;flex:none;color:#ed1685;filter:drop-shadow(0 1px 0 #fffefa);transition:transform .18s ease}
 .studio-add-fan.is-open{pointer-events:auto}
-.studio-add-fan.is-open .studio-add-fan-item{opacity:1;pointer-events:auto;transform:translate(calc(-50% + var(--fan-x)),var(--fan-y)) scale(1)}
-.studio-add-fan-item:nth-of-type(1){--fan-x:-125px;--fan-y:-72.5px}
-.studio-add-fan-item:nth-of-type(2){--fan-x:-101px;--fan-y:-117.6px}
-.studio-add-fan-item:nth-of-type(3){--fan-x:-38px;--fan-y:-139.9px}
-.studio-add-fan-item:nth-of-type(4){--fan-x:38px;--fan-y:-139.9px}
-.studio-add-fan-item:nth-of-type(5){--fan-x:101px;--fan-y:-117.6px}
-.studio-add-fan-item:nth-of-type(6){--fan-x:125px;--fan-y:-72.5px}
-.studio-add-fan-item:hover{transform:translate(calc(-50% + var(--fan-x)),var(--fan-y)) scale(1)!important;background:#fff0f7!important}
-@media(hover:hover) and (pointer:fine){.studio-add-fan-item:hover svg{animation:studio-fan-wiggle .28s ease-in-out 1}}
-@keyframes studio-fan-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
-.studio-add-fan-item:active{transform:translate(calc(-50% + var(--fan-x)),var(--fan-y)) scale(.97)!important}
-.studio-add-fan-save{background:#fffefa!important;color:#ed1685!important}
-.studio-add-fan-save svg{color:#ed1685!important}
-@media(max-width:390px){
- .studio-add-fan-item{width:53px!important;height:53px!important}
- .studio-add-fan-item:nth-of-type(1){--fan-x:-112px}
- .studio-add-fan-item:nth-of-type(2){--fan-x:-90px}
- .studio-add-fan-item:nth-of-type(3){--fan-x:-34px}
- .studio-add-fan-item:nth-of-type(4){--fan-x:34px}
- .studio-add-fan-item:nth-of-type(5){--fan-x:90px}
- .studio-add-fan-item:nth-of-type(6){--fan-x:112px}
-}
+.studio-add-fan.is-open .studio-add-fan-item{opacity:1;pointer-events:auto;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) scale(1)}
+.studio-add-fan-item:nth-of-type(1){--fan-x:-88.5px;--fan-y:-74.2px;transition-delay:15ms!important}
+.studio-add-fan-item:nth-of-type(2){--fan-x:-57.8px;--fan-y:-92.9px;transition-delay:35ms!important}
+.studio-add-fan-item:nth-of-type(3){--fan-x:-20.1px;--fan-y:-109.2px;transition-delay:55ms!important}
+.studio-add-fan-item:nth-of-type(4){--fan-x:20.1px;--fan-y:-109.2px;transition-delay:75ms!important}
+.studio-add-fan-item:nth-of-type(5){--fan-x:57.8px;--fan-y:-92.9px;transition-delay:95ms!important}
+.studio-add-fan-item:nth-of-type(6){--fan-x:88.5px;--fan-y:-74.2px;transition-delay:115ms!important}
+.studio-add-fan-item:hover svg{animation:studio-fan-wiggle .28s ease-in-out 1}
+.studio-add-fan-item:active svg{transform:scale(.94)}
+.studio-add-fan-save{color:#ed1685!important}
+@keyframes studio-fan-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@media(max-width:390px){.studio-add-fan-connectors{left:-158px;width:316px}.studio-add-fan-item{width:50px!important;height:50px!important}.studio-add-fan-item:nth-of-type(1){--fan-x:-80px}.studio-add-fan-item:nth-of-type(2){--fan-x:-52px}.studio-add-fan-item:nth-of-type(3){--fan-x:-18px}.studio-add-fan-item:nth-of-type(4){--fan-x:18px}.studio-add-fan-item:nth-of-type(5){--fan-x:52px}.studio-add-fan-item:nth-of-type(6){--fan-x:80px}}
 @media(prefers-reduced-motion:reduce){.studio-add-main,.studio-add-fan-item,.studio-add-fan-connectors{transition:none!important}.studio-add-fan-item:hover svg{animation:none!important}}
+.studio-add-fan-item:hover svg{animation:none!important}}
