@@ -3729,3 +3729,13 @@
 - Icons deutlich vergrößert (43 px, auf schmalen Geräten 40 px).
 - Öffnungsanimation läuft gestaffelt von links nach rechts: Segmentflächen wachsen vom gemeinsamen unteren Mittelpunkt auf, der Außenbogen zeichnet sich anschließend auf. Schließen läuft über dieselben Übergänge rückwärts.
 - Änderungen bleiben im Feature-Branch; visuelle Geräte-QA steht nach dem Preview-Build noch aus.
+
+
+## 2026-12-22 – Content Studio: Add-Menü auf flachen Halbkreis umgestellt
+
+- Nutzer hat das reduzierte Mockup ausdrücklich freigegeben: sechs gleich große Segmente als geometrischer Halbkreis, keine einzelnen Fächer-Karten.
+- SVG-Geometrie mit gemeinsamem Mittelpunkt, Innen-/Außenradius und gleichmäßigen 30°-Segmenten. Cremefarbene Flächen, feine graue Segmentlinien, schwarze Außenkontur/Basislinie sowie dezente pinke und gelbe Randakzente.
+- Icons groß und flach in den Segmenten; zentraler gelber Button wechselt beim Öffnen sichtbar von Plus auf Minus. Keine 3D-Kacheln, starken Schatten oder bunten Flächenverläufe.
+- Segmente skalieren zeitversetzt von links nach rechts aus dem gemeinsamen Mittelpunkt auf; Außenbogen und Akzentlinien folgen.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Build/Deployment wird nach dem Commit ergänzt. Keine manuelle Browser-/iPhone-QA.
