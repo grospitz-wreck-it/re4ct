@@ -3764,3 +3764,15 @@
 
 - Finaler Preview-Build nach CSS-Korrektur: Deployment `dpl_8WRoqrbjrRvp5u7qW3howYdvw9uD` **READY** für Commit `e42da01848939c19476a6ecaba0eaaf64a2a574a`, URL https://re4ct-3f8ngq8b0-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack-Compile erfolgreich; TypeScript-Prüfung abgeschlossen; Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
 - Keine manuelle Browser-/iPhone-QA. `main` und Production unverändert. Nutzer soll insbesondere Touch auf den Segment-Icons testen; erst nach Bestätigung wieder Inhalte/weitere Editor-Funktionen bearbeiten.
+
+
+## 2026-12-22 – Content Studio: Add-Menü Feinschliff und Touch-Scroll
+
+- Nutzerfeedback: Templates-/Medien-Icons waren zu ähnlich; bei geöffnetem Add-Menü ließ sich die Seite nicht mehr zuverlässig vertikal scrollen; Halbkreis wirkte zu blass.
+- Templates-Icon ersetzt durch ein eigenständiges Layout-/Raster-Symbol (keine Bildmetapher mehr). Medien behält ein einzelnes Bildsymbol; beide Funktionen sind optisch klar unterscheidbar.
+- Segmentflächen des Halbkreises von 20% auf 43% Gelb-Deckkraft erhöht; Hover/Active hebt auf 78% an. Kontur bleibt dezent grau.
+- Dekoratives SVG-Segment-Overlay nimmt keine Pointer-Events mehr entgegen. Die einzelnen Aktionsbuttons erlauben jetzt ausdrücklich vertikales Pan/Pinch-Zoom (`touch-action: pan-y pinch-zoom`), damit Touch auf einem Icon nicht die Seitenscroll-Geste blockiert.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `e502ed3ffead8e3f126e2dfd5bb346fbd1faf86b`.
+- Preview-Build `dpl_DRm8pgyncdifNtPH3Z2WW8r5fpF3`: **READY**, URL https://re4ct-3ie4x5wyk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.078s, TypeScript-Prüfung abgeschlossen, Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`) bestehen weiter.
+- Keine manuelle iPhone-/Browser-QA. `main` und Production unverändert. Nutzer soll prüfen: neue Unterscheidung Templates/Medien, vertikales Scrollen bei offenem Halbkreis und stärkere gelbe Segmentflächen. Danach wieder Content-Funktionen bearbeiten.
