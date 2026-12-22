@@ -26,42 +26,6 @@ type AbyssTemplate={id:string;name:string;format:PostFormat;document:unknown};
 const FORMAT_CONFIG:Record<PostFormat,{label:string;sub:string;width:number;height:number;ratio:string}>={portrait:{label:'4:5',sub:'Feed',width:1080,height:1350,ratio:'4 / 5'},square:{label:'1:1',sub:'Quadrat',width:1080,height:1080,ratio:'1 / 1'},landscape:{label:'16:9',sub:'Quer',width:1920,height:1080,ratio:'16 / 9'},story:{label:'9:16',sub:'Story',width:1080,height:1920,ratio:'9 / 16'}};
 type Recent={id:string;title:string;status:string;updated_at:string;caption:string;deleted_at?:string};
 
-function FormatWheel({value,onChange,disabled}:{value:PostFormat;onChange:(format:PostFormat)=>void;disabled:boolean}){
- const ref=useRef<HTMLDivElement>(null);
- const settleTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- const formats:PostFormat[]=['portrait','square','landscape','story'];
- const current=formats.indexOf(value);
- const rowHeight=48;
- useEffect(()=>{
-  const el=ref.current;
-  if(!el)return;
-  const target=current*rowHeight;
-  if(Math.abs(el.scrollTop-target)>2)el.scrollTo({top:target,behavior:'smooth'});
- },[current]);
- useEffect(()=>()=>{if(settleTimer.current)clearTimeout(settleTimer.current);},[]);
- function settleSelection(){
-  if(settleTimer.current)clearTimeout(settleTimer.current);
-  settleTimer.current=setTimeout(()=>{
-   const el=ref.current;
-   if(!el)return;
-   const index=Math.max(0,Math.min(formats.length-1,Math.round(el.scrollTop/rowHeight)));
-   if(formats[index]!==value)onChange(formats[index]);
-  },150);
- }
- return <div className="studio-wheel relative isolate z-0 h-[104px] min-w-0 max-w-[220px] flex-1 overflow-hidden rounded-xl border-[3px] border-[#171717] bg-white shadow-[3px_3px_0_#171717]" aria-label="Format auswählen">
-  <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-5 bg-gradient-to-b from-white to-transparent"/>
-  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-5 bg-gradient-to-t from-white to-transparent"/>
-  <div ref={ref} onScroll={settleSelection} className="relative z-0 h-full touch-pan-y snap-y snap-mandatory overflow-y-auto overscroll-y-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{paddingTop:28,paddingBottom:28,WebkitOverflowScrolling:'touch'}}>
-   {formats.map((key,index)=><button key={key} type="button" disabled={disabled} onClick={()=>{onChange(key);ref.current?.scrollTo({top:index*rowHeight,behavior:'smooth'});}} className={'relative grid h-12 w-full snap-center grid-cols-[36px_1fr_28px] items-center gap-1 px-2 transition-colors '+(key===value?'rounded-lg bg-[#ffe500] font-black text-[#171717]':'font-bold text-black/55 hover:bg-[#fff9c9] hover:text-black/90')} aria-pressed={key===value}>
-    <span className="flex items-center justify-center text-[#171717]">{key==='portrait'?<ImageIcon size={30} weight="fill"/>:key==='square'?<CheckCircle size={30} weight="fill"/>:key==='landscape'?<SlidersHorizontal size={30} weight="bold"/>:<DeviceMobile size={30} weight="fill"/>}</span>
-    <span className="whitespace-nowrap text-center text-[21px] leading-none">{FORMAT_CONFIG[key].label} <span className="text-[16px] font-semibold opacity-70">· {FORMAT_CONFIG[key].sub}</span></span>
-    {key===value?<Check size={27} weight="bold" className="justify-self-center text-[#ff2e93]"/>:<span aria-hidden="true"/>}
-    {index<formats.length-1&&<span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[23%] right-[23%] border-b border-dotted border-black/25"/>}
-   </button>)}
-  </div>
- </div>;
-}
-
 const field='w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-[#171717] outline-none transition placeholder:text-black/25 focus:border-[#ff2e93] focus:ring-4 focus:ring-[#ff2e93]/10 disabled:opacity-50';
 const label='mb-2 block text-[13px] font-bold text-black/55';
 function localDateValue(value:string){const d=new Date(value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
