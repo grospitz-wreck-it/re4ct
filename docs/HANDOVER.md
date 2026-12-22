@@ -1,3 +1,13 @@
+## 2026-12-22 – Brandbook-Redirect bei Workspace-Relation
+
+- Fehlerbild laut Nutzer: Brandbook zeigt kurz einen leeren Inhaltsbereich und lädt anschließend wieder die Workspace-Übersicht. Workspace-Shell/Header bleiben sichtbar.
+- Eingrenzung: Die Brandbook-Route verlangte bisher neben einer gültigen Owner-/Admin-Membership zwingend `membership.workspace` und leitete bei fehlender Relation nach `/workspace` um. Für die Abfrage der Brands ist die Relation nicht nötig; die Membership enthält bereits die maßgebliche `workspace_id`.
+- Korrektur: Brandbook-Berechtigung bleibt an die aktive Membership und Owner/Admin-Rolle gebunden; Brands werden direkt über `membership.workspace_id` abgefragt. Der zentrale Resolver normalisiert die Supabase-Relation zusätzlich robust, unabhängig davon, ob sie als Objekt, Array oder null geliefert wird.
+- Keine Änderung an Datenbank, Rollen, Memberships oder bestehenden Inhalten. Kein Commit auf main, kein Merge und kein Production-Deployment.
+- Feature-Branch: `fix/brandbook-workspace-resolution`. Code-Commits auf diesem Branch: `0fd30dc` (Relation normalisieren), `09cae5c` (Brandbook auf workspace_id umstellen).
+- Build-/Preview-Verifikation: **noch ausstehend**. Erst nach erfolgreichem Preview-Build und Prüfung der betroffenen Route als bereit markieren. Authentifizierter Browser-E2E-Test mit dem betroffenen Konto ist weiterhin erforderlich.
+- Nächster Schritt: Vercel Preview für den Feature-Branch prüfen; TypeScript-/Lint-/Build-Ergebnis dokumentieren. Danach Brandbook über Preview mit aktiver Session testen. Production unangetastet lassen.
+
 ## 2026-12-22 – Production-Rollout und Brand-Storage-Abschluss
 
 - PR #19 wurde squash-gemerged: https://github.com/grospitz-wreck-it/re4ct/pull/19. Main-Commit: `af7005f31397c145736b4a6f1c8b22c92f5b05c8`.
