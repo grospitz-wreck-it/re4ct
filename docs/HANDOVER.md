@@ -1,3 +1,15 @@
+## 2026-12-22 – Content Studio: Swipe-Navigation und vereinheitlichte Formatleiste
+
+- Nutzerwunsch anhand zweier Screenshots: redundante Panel-Ausstiege entfernen (Zurück-Pfeil, X, Preview-Pfeil) und ausschließlich X oben rechts als Exit behalten. Bearbeitungsbereiche sollen im selben Editor unterhalb einer fixierten Mini-Preview per horizontalem Swipe wechseln (Tinder-artig), während der jeweilige Bereich vertikal scrollbar bleibt.
+- Panel umgesetzt: Header zeigt nur Titel und gelbes X; die Mini-Preview bleibt darunter fixiert. Linke Icon-Sidebar und der Preview-Exit-Pfeil sind entfernt. Swipe-Reihenfolge: Medien → Templates → Bildbearbeitung → Elemente. Ein kleiner Fortschrittsindikator mit Bereichslabel zeigt die aktuelle Position; Wischen nach links/rechts wechselt die Ansicht. Noch kein Video-/Effekte-Panel ergänzt; Architektur ist auf spätere Erweiterung ausgelegt.
+- Bild/Carousel-Auswahl und Formatwahl sind jetzt eine gemeinsame horizontale Leiste: sechs gleich hohe, zusammenhängende Segmente (Bild, Carousel, 4:5, 1:1, 16:9, 9:16) statt unterschiedlich hoher Kacheln plus separatem Format-Wheel. Bei schmalen Viewports horizontal scrollbar.
+- Der bisherige FormatWheel wurde entfernt; Formatwechsel nutzt weiterhin changeFormat inklusive bestehender Template-Anpassung.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `9e0b8cf3874262e58ea3e1b27276723d725d8ec9` (Swipe-Panel/Formatbar), `c100dbc49562d6269fdd8f15e0cbd3dbe056092f` (altes Format-Wheel entfernt), `44ffae3fdc810cb6e8e368a6eb64ede21fc04594` (JSX-Schließstruktur korrigiert).
+- Build-Historie: Build für `c100dbc` schlug zunächst wegen eines überzähligen JSX-`</div>` fehl. Nach Korrektur erfolgreicher Preview-Build für `44ffae3`: **READY**, Deployment `dpl_2rPr4ezis1bMwaHT9J41wK5iK7hJ`, URL https://re4ct-r1pvstkdy-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 869 ms, TypeScript erfolgreich in 4,7 s, 70/70 statische Seiten generiert. Nur nicht-blockierende npm-Warnungen (`cache-dir`, install-scripts für `@parcel/watcher` und `@swc/core`).
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte prüfen: X ist einziger Ausstieg; horizontales Wischen in beiden Richtungen funktioniert ohne vertikales Scrollen zu blockieren; Mini-Preview bleibt stehen; die Formatleiste hat auf iPhone eine gute Touchgröße und lässt sich horizontal scrollen. Weiter auf diesem Feature-Branch arbeiten, kein Merge ohne Nutzerabnahme.
+
 ## 2026-12-22 – Content Studio: Mockup-konforme Mobile-Dock-Navigation
 
 - Korrektur nach Nutzerfeedback: Die zuvor fälschlich eingefügte „POST +“-Einstiegskachel ist vollständig entfernt. Der Nutzer meinte die Hauptnavigation des Content Studios selbst, nicht einen CTA vor dem Editor.
