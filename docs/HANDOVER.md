@@ -3535,3 +3535,10 @@
 - Build: Vercel Production Deployment für Commit `69ccb8ef8a16e27102789ee3dc7452b09437b58d` ist **READY** (`dpl_2tsgpnjrwefcjNmiRPcX4XzAS2p3`, https://re4ct-617j2nb3z-grospitz-wreck-its-projects.vercel.app). Build meldet `Compiled successfully`, TypeScript-Prüfung abgeschlossen und alle 70 statischen Seiten generiert. Kein separater ESLint-Lauf und keine automatisierten Canvas-Interaktionstests ausgeführt.
 - Noch manuell zu testen: Bild-Drag und Pinch/Rotation, Layer-Drag, Resize, Rotation, Gruppenbewegung sowie Undo/Redo. Der erfolgreiche Build beweist Kompilierung/TypeScript, nicht die Browser-Gesten.
 - Nächster Schritt: Nutzer testet die Gesten in Production; erst nach Rückmeldung weitere Änderungen. Mobile UI-Überarbeitung bleibt danach ein eigener Arbeitsblock.
+
+## 2026-12-22 – Content Studio: Text ohne Rahmen und Direkt-Löschen
+
+- Neue Text-/CTA-Ebenen starten mit `shape: 'none'` statt einer dekorativen Form. Die Shape-Auswahl enthält jetzt explizit „Kein Rahmen“; bestehende Ebenen behalten ihre gespeicherte Form.
+- Die Canvas-Vorschau zeigt bei einer ausgewählten, entsperrten Ebene ein kleines rotes Papierkorb-Icon. Löschen läuft über dieselbe `removeLayer`-Funktion wie in der Ebenenliste und entfernt die Ebene zugleich aus der Mehrfachauswahl.
+- Die mobile/desktop Menüführung wird bewusst nicht in diesem Commit verändert. Nächster Arbeitsblock nach Funktionsprüfung: vollständige UX-/Menüführungsanalyse, mobile-first.
+- Build/Browser-Test nach Commit dokumentieren.
