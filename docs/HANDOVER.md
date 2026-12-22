@@ -1,3 +1,11 @@
+## 2026-12-22 – Production-Release Content Studio
+
+- PR #22 gemerged (Squash) nach `main`; Merge-Commit `26b6a9e2af69aa89172c8b059511e1b99df756ef`.
+- Production-Deployment `dpl_3N75AbrQfTUxcmQmypnb4BFYB9D4`: **READY**, Next.js 16.5.1/Turbopack Compile und TypeScript-Prüfung erfolgreich. Deployment-URL: https://re4ct-2iw3dyyo1-grospitz-wreck-its-projects.vercel.app. Production Alias `re4ct.app`.
+- R2-CORS am Bucket `re4ct-media`: stabilen Feature-Branch-Alias zusätzlich freigegeben, bestehende Regel erhalten. Upload aus dem Feature-Preview muss noch manuell mit einer Bilddatei verifiziert werden.
+- Änderungen sind auf `main` live. Keine visuelle Browser-/iPhone-QA durch Agent.
+- Nächste Prüfung: Upload über re4ct.app und Preview-Alias, Bildwerkzeuge, Layerliste/Mehrfachauswahl, Drag-Swipe auf Touch und Desktop.
+
 ## 2026-12-22 – Content Studio: Bildwerkzeuge, Ebenenliste und Swipe-Feedback
 
 - Panel **Bild** ist jetzt befüllt: Bildposition/-größe, 90°-Drehung, Zurücksetzen, Presets (Original/Warm/Pop/Mono/Film), Regler für Helligkeit, Kontrast, Sättigung, Wärme und Vignette sowie Undo/Redo.
