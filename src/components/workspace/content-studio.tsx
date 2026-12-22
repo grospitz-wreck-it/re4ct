@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useTranslations,useLocale} from 'next-intl';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,InstagramLogo,LinkedinLogo,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Stack,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,InstagramLogo,LinkedinLogo,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Stack,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images,TextT} from '@phosphor-icons/react';
 import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
@@ -33,7 +33,7 @@ function localDateValue(value:string){const d=new Date(value);return [d.getFullY
 function localTimeValue(value:string){const d=new Date(value);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 const todayLocal=()=>localDateValue(new Date().toISOString());
 function rgbaHex(hex:string,opacity=100){const match=/^#?([0-9a-f]{6})$/i.exec(hex);if(!match)return hex;const value=parseInt(match[1],16);return 'rgba('+(value>>16)+','+((value>>8)&255)+','+(value&255)+','+(Math.max(0,Math.min(100,opacity))/100)+')';}
-function SaveButton({mobile=false,disabled=false,scheduled=false,preparing=false}:{mobile?:boolean;disabled?:boolean;scheduled?:boolean;preparing?:boolean}){const t=useTranslations('studio'),{pending}=useFormStatus();return <button type="submit" form="content-form" name="submit_intent" value={scheduled?'schedule':'draft'} disabled={disabled||pending||preparing} className={mobile?'flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff2e93] text-sm font-black text-white shadow-lg disabled:opacity-50':'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#ff2e93] px-4 text-xs font-black text-white shadow-sm disabled:opacity-50'}>{preparing?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('preparingImage')}</>:pending?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('saving')}</>:<><FloppyDisk size={mobile?17:16}/>{scheduled?t('schedulePost'):mobile?t('saveDraft'):t('save')}</>}</button>}
+function SaveButton({mobile=false,fan=false,disabled=false,scheduled=false,preparing=false}:{mobile?:boolean;fan?:boolean;disabled?:boolean;scheduled?:boolean;preparing?:boolean}){const t=useTranslations('studio'),{pending}=useFormStatus();return <button type="submit" form="content-form" name="submit_intent" value={scheduled?'schedule':'draft'} disabled={disabled||pending||preparing} aria-label={scheduled?t('schedulePost'):t('saveDraft')} className={fan?'studio-add-fan-item studio-add-fan-save':mobile?'flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff2e93] text-sm font-black text-white shadow-lg disabled:opacity-50':'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#ff2e93] px-4 text-xs font-black text-white shadow-sm disabled:opacity-50'}>{preparing?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('preparingImage')}</>:pending?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('saving')}</>:<><FloppyDisk size={fan?25:mobile?17:16}/><span>{scheduled?t('schedulePost'):t('saveDraft')}</span></>}</button>}
 function SwipeDraftCard({item,canEdit}:{item:Recent;canEdit:boolean}) {
  const t=useTranslations('studio');
  const locale=useLocale();
@@ -79,6 +79,7 @@ export function ContentStudio({workspaceId,brands,accounts,recent,trash,abyssTem
  const sheetPointer=useRef<{startY:number;startedAt:number}|null>(null);
  const panelSwipeStart=useRef<{x:number;y:number;at:number}|null>(null);
  const [panelDragX,setPanelDragX]=useState(0),[panelDirection,setPanelDirection]=useState<'next'|'previous'>('next');
+ const [addMenuOpen,setAddMenuOpen]=useState(false);
  const [pieceId,setPieceId]=useState(initialPiece?.id||''),[title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag'),[caption,setCaption]=useState(initialPiece?.caption||''),[hashtags,setHashtags]=useState((initialPiece?.hashtags||[]).map(t=>'#'+t).join(' '));
  const [editingImage]=useState(false),[effectsOpen,setEffectsOpen]=useState(false),[panelMode,setPanelMode]=useState<'media'|'templates'|'effects'|'layers'>('media'),[sheetOffset,setSheetOffset]=useState(0),[sheetDragging,setSheetDragging]=useState(false),[layers,setLayers]=useState<CanvasLayer[]>(initialPiece?.canvas_document?.layers||[]),[selectedLayer,setSelectedLayer]=useState<string|null>(null),[selectedLayerIds,setSelectedLayerIds]=useState<string[]>([]),[history,setHistory]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[future,setFuture]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[format,setFormat]=useState<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),[formatCustomized,setFormatCustomized]=useState(Boolean(initialPiece?.canvas_document?.format)),[postMode,setPostMode]=useState<'single'|'carousel'>(initialPiece?.canvas_document?.mode==='carousel'||initialMedia.length>1?'carousel':'single');
  const [adaptingFormat,setAdaptingFormat]=useState(false),[showSafeZones,setShowSafeZones]=useState(true);
@@ -448,15 +449,18 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
      
      
     </aside>
-    <div className="studio-mobile-dock fixed inset-x-0 bottom-0 z-50 border-t-2 border-[#171717] bg-[#fffefa]/95 px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">
-      <nav aria-label="Content Studio Werkzeuge" className="grid grid-cols-5 items-end gap-1 pb-2">
-       <button type="button" disabled={!canEdit} onClick={()=>{setPanelMode('templates');setEffectsOpen(true);}} aria-label="Templates" className="studio-dock-tool"><Images size={23} weight="duotone"/><span>Templates</span></button>
-       <button type="button" disabled={!canEdit||uploading} onClick={()=>{setPanelMode('media');setEffectsOpen(true);}} aria-label="Medien" className="studio-dock-tool"><ImageIcon size={23} weight="duotone"/><span>Medien</span></button>
-       <button type="button" disabled={!canEdit} onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-label="Element hinzufügen" className="studio-dock-plus"><Plus size={31} weight="bold"/></button>
-       <button type="button" onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-label="Elemente und Ebenen" className="studio-dock-tool"><Stack size={23} weight="duotone"/><span>Elemente</span></button>
-       <button type="button" disabled={!canEdit||!current} onClick={()=>{setPanelMode('effects');setEffectsOpen(true);}} aria-label="Anpassen" className="studio-dock-tool"><SlidersHorizontal size={23} weight="duotone"/><span>Anpassen</span></button>
-      </nav>
-      <SaveButton mobile scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/>
+    <div className="studio-mobile-dock fixed inset-x-0 bottom-0 z-50 flex justify-center bg-[#fffefa]/96 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">
+      <div className="studio-add-menu relative flex h-[76px] w-full max-w-[420px] items-end justify-center">
+       <div id="content-studio-add-menu" className={"studio-add-fan "+(addMenuOpen?"is-open":"")} aria-hidden={!addMenuOpen}>
+        <button type="button" className="studio-add-fan-item" style={{"--fan-x":"-150px","--fan-y":"-91px","--fan-rot":"-24deg"} as React.CSSProperties} disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("templates");setEffectsOpen(true);}}><Images size={25} weight="duotone"/><span>Templates</span></button>
+        <button type="button" className="studio-add-fan-item" style={{"--fan-x":"-91px","--fan-y":"-137px","--fan-rot":"-17deg"} as React.CSSProperties} disabled={!canEdit||uploading} onClick={()=>{setAddMenuOpen(false);setPanelMode("media");setEffectsOpen(true);}}><ImageIcon size={25} weight="duotone"/><span>Medien</span></button>
+        <button type="button" className="studio-add-fan-item" style={{"--fan-x":"-31px","--fan-y":"-163px","--fan-rot":"-8deg"} as React.CSSProperties} disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);addLayer("text");}}><TextT size={25} weight="bold"/><span>Text</span></button>
+        <button type="button" className="studio-add-fan-item" style={{"--fan-x":"31px","--fan-y":"-163px","--fan-rot":"8deg"} as React.CSSProperties} disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("layers");setEffectsOpen(true);}}><Sparkle size={25} weight="duotone"/><span>Layer</span></button>
+        <button type="button" className="studio-add-fan-item" style={{"--fan-x":"91px","--fan-y":"-137px","--fan-rot":"17deg"} as React.CSSProperties} disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("layers");setEffectsOpen(true);}}><Stack size={25} weight="duotone"/><span>Ebenen</span></button>
+        <SaveButton fan scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/>
+       </div>
+       <button type="button" disabled={!canEdit} aria-label={addMenuOpen?"Menü schließen":"Inhalt hinzufügen"} aria-expanded={addMenuOpen} aria-controls="content-studio-add-menu" onClick={()=>setAddMenuOpen(open=>!open)} className={"studio-add-main "+(addMenuOpen?"is-open":"")}><Plus size={34} weight="bold"/></button>
+      </div>
      </div>
     <div className="fixed bottom-5 right-5 z-30 hidden sm:block"><SaveButton scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/></div>
    </form>
