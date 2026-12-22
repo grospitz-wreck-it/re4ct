@@ -1,3 +1,15 @@
+## 2026-12-22 – Content Studio: Klarer Editor-Einstieg
+
+- Nutzerfeedback: Die vier Werkzeug-Buttons im Einstiegsbereich wirkten wie eine weitere Toolbar statt wie ein klarer Startpunkt; Undo/Redo waren dort ebenfalls zu präsent.
+- Änderung auf `feature/content-studio-workflow-panels`: Toolbar unter der Preview durch einen großen primären CTA **„Beitrag gestalten“** ersetzt (Pink, gelber Wizard-Icon-Akzent, erklärende Kurzzeile). CTA öffnet bei leerem Asset-Set direkt Medien, bei vorhandenem Asset die Bildbearbeitung.
+- Die vier Funktionsbereiche sind jetzt ausschließlich im geöffneten Vollbild-Editor erreichbar: vertikale Seitenleiste für Medien, Vorlagen, Bildbearbeitung und Ebenen. Undo/Redo sind ans untere Ende dieser Leiste gewandert. Mini-Preview bleibt im Panel-Header fixiert; Wechsel der Bereiche schließt das Panel nicht.
+- Geänderte Datei: `src/components/workspace/content-studio.tsx`.
+- Code-Commit: `8465e59902b4997b3b2a3da9280f5847e90a051b`.
+- Preview-Build: **READY**, Deployment `dpl_3CucfNEd6xFmKTZyzotybGhppjwF`, URL https://re4ct-7lk4g47mk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 824 ms; TypeScript erfolgreich. Nicht-blockierende npm-Warnungen wie zuvor.
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte prüfen: CTA-Wirkung im Einstieg, vertikale Navigation auf schmalem iPhone-Viewport, Mini-Preview beim Wechsel und Erreichbarkeit von Undo/Redo.
+- Weiter auf diesem Feature-Branch arbeiten; kein Merge ohne Nutzerabnahme.
+
 ## 2026-12-22 – Content Studio: Mobile Workflow-Panels (Feature-Branch)
 
 - Feature-Branch: `feature/content-studio-workflow-panels`; Ausgangspunkt `main` bei `113c7d4132e76038ff994168ae260159b983512e`.
