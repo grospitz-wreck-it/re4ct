@@ -1,3 +1,14 @@
+## 2026-12-22 – Content Studio: CTA als grafische Einstiegsfläche
+
+- Nutzerfeedback: Der vorherige CTA „Beitrag gestalten“ wirkte wie ein Standard-Button und traf die zuvor freigegebenen Mockups nicht.
+- Ersetzt durch eine eigenständige, breite Post-Kachel: pinke Typografie-Fläche links mit „POST +“ und „Jetzt gestalten“, gelber Akzent/Plus, rechts ein 3×2 Raster aus sechs Plattform-Icons (Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest). Schwarze Kontur und versetzter Schatten greifen die bestehende re4ct-Formsprache auf.
+- Die gesamte Kachel ist der Einstieg und öffnet weiterhin den Editor (bei vorhandenen Medien Bildbearbeitung, sonst Medienauswahl). Funktionsnavigation bleibt ausschließlich im Editor.
+- Geänderte Datei: `src/components/workspace/content-studio.tsx`; keine neuen Dependencies oder Backend-Änderungen.
+- Code-Commit: `4c4b123dfa59f46235506166bc92636945d802ab`.
+- Preview-Build **READY**: Deployment `dpl_5sNhZdwLeGJT7GqYYpPkQacodSR4`, URL https://re4ct-o1vt8vz62-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 build erfolgreich. Keine Browser-/iPhone-E2E-Abnahme.
+- Production und `main` unverändert.
+- Bitte visuell mit dem ursprünglichen Mockup vergleichen und CTA-Kachel auf iPhone-Breite prüfen. Auf diesem Branch weiterarbeiten; kein Merge ohne Nutzerabnahme.
+
 ## 2026-12-22 – Content Studio: Klarer Editor-Einstieg
 
 - Nutzerfeedback: Die vier Werkzeug-Buttons im Einstiegsbereich wirkten wie eine weitere Toolbar statt wie ein klarer Startpunkt; Undo/Redo waren dort ebenfalls zu präsent.
