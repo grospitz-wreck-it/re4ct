@@ -7,7 +7,7 @@ import {getMetaRedirectUri} from '@/lib/social/meta-redirect';
 const GRAPH_VERSION = 'v27.0';
 
 export async function GET(request: Request) {
-  const returnTo = new URL('/workspace', request.url);
+  const returnTo = new URL('/workspace/social-accounts', request.url);
   const fail = (reason:string) => {
     const target = new URL(returnTo);
     target.searchParams.set('social_error',reason);

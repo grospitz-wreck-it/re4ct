@@ -8,7 +8,7 @@ type LinkedInProfile={sub:string;name?:string;given_name?:string;family_name?:st
 
 export async function GET(request:NextRequest) {
   const origin=request.nextUrl.origin;
-  const fail=(reason:string)=>{const url=new URL('/workspace',origin);url.searchParams.set('social_error',reason);return NextResponse.redirect(url);};
+  const fail=(reason:string)=>{const url=new URL('/workspace/social-accounts',origin);url.searchParams.set('social_error',reason);return NextResponse.redirect(url);};
   const returnedError=request.nextUrl.searchParams.get('error');
   if(returnedError)return fail('linkedin_denied');
   const code=request.nextUrl.searchParams.get('code');
@@ -67,7 +67,7 @@ export async function GET(request:NextRequest) {
     },{onConflict:'social_account_id'});
     if(tokenError)throw tokenError;
 
-    const target=new URL('/workspace',origin);
+    const target=new URL('/workspace/social-accounts',origin);
     target.searchParams.set('social_status','linkedin_connected');
     return NextResponse.redirect(target);
   } catch(error) {

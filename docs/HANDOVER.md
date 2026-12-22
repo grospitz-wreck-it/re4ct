@@ -1,3 +1,71 @@
+## 2026-12-22 – Preview-Buildfehler Social Connector behoben
+
+- Vercel meldete einen JSX-Parserfehler in `social-accounts-dialog.tsx`: Account-Zeile und inline Bestätigungsbox waren nicht durch ein Fragment gruppiert. Die Map-Ausgabe ist jetzt korrekt mit `<>...</>` umschlossen.
+- `LinkSimple` wurde beim Icon-Aufräumen aus dem Import entfernt, war im „Demnächst“-Fallback aber noch referenziert. Import wieder ergänzt.
+- Build erneut auslösen; Ergebnis/Preview-URL nach erfolgreichem Build ergänzen. Production unverändert.
+
+## 2026-12-22 – Social Connector: Icon-Zustände und In-App-Bestätigung
+
+- Plattform-Connectoren nutzen durchgehend dieselbe Symbolfamilie: geschlossen = `PlugsConnected`, offen/getrennt = `LinkBreak`. Verfügbare, noch nicht verbundene Plattformen zeigen ebenfalls das offene Symbol.
+- Sanduhr ist als echter Button mit sichtbarer Kontur/Fläche gestaltet; sie dreht sich beim Hover um 180 Grad. Die Aktion startet die jeweilige OAuth-Berechtigungserneuerung.
+- Einzelne verbundene Accounts zeigen geschlossenes Connector-Icon und wechseln beim Hover auf offen. Klick öffnet eine kleine Bestätigungsbox im re4ct-Stil innerhalb der Liste; kein nativer Browser-Dialog. Abbrechen schließt die Box, Bestätigen nutzt die bestehende Server Action.
+- Keine DB-/OAuth-Scope-Änderung. Kein Production-Deployment. Build/Preview-Abnahme ausstehend.
+- Geänderte Datei: `src/components/workspace/social-accounts-dialog.tsx`.
+- Code-Commit: nach Build ergänzen.
+
+## 2026-12-22 – Social Connector als reguläre Workspace-Seite
+
+- Modal/Portal entfernt. Social Connector ist jetzt eine eigenständige Seite unter `/workspace/social-accounts` im normalen Workspace-Layout. Sidebar-Navigation und OAuth-Callbacks führen auf diese Seite; der alte Pfad wird dorthin umgeleitet.
+- Plattformzeilen sind vereinheitlicht. Der zusätzliche LinkedIn-Analytics-Aktionsbutton verwendet ein neutrales Analytics-Icon statt des LinkedIn-Logos; das LinkedIn-Logo bleibt nur als Plattformmarke links.
+- Connector-Aktion: kommende Plattformen zeigen ein sehr helles offenes Connector-Symbol; verfügbare, nicht verbundene Plattformen ein graues offenes Symbol. Verbundene Plattformen zeigen gelb den geschlossenen Connector; Hover wechselt auf Pink/Rot und ein offenes Trennsymbol. Beim Klick wird die bestehende serverseitige Disconnect-Aktion genutzt.
+- Links neben dem Connector-Aktionsbereich erscheint bei verbundenen Plattformen eine pinke Sanduhr. Sie dreht sich alle 20 Sekunden einmal um 180 Grad (CSS-Animation, ohne Timer oder Client-Polling).
+- Der bestehende Status „Verknüpft“ bleibt einmalig direkt neben dem Plattformnamen sichtbar; zusätzliche Status-Badges in der Aktionsleiste entfallen.
+- Keine DB-Migration, keine Änderung an LinkedIn OAuth-Scopes oder Tokens, keine Production-Änderung. Preview-Build/visuelle Abnahme steht aus.
+- Geänderte Dateien: Social-Connector-Komponente und -Route, Workspace-Startseite (Dialog entfernt), Workspace-Navigation, Meta-/LinkedIn-OAuth-Callbacks.
+- Code-Commits: `e77746b9f7ce002ce080af19425e02deb8382eb2` (Seitenumstellung), `be81cf83953fa87fa81a9f1e1ac3ed78d9df62dd` (Connector-Zustände/Callback-Routen) und `d0a89dc7b0918c3fd9f2bc680a50ad55d0d77fe0` (Status neben Plattformname).
+- Vercel Preview Deployment `dpl_U15nceHSeF6KztzYtkAU8ofqBnVZ`: **READY**, URL https://re4ct-kiq0t1bxh-grospitz-wreck-its-projects.vercel.app. Next.js Compile und TypeScript erfolgreich; die vorherige vollständige Build-Runde generierte 70/70 statische Seiten, Build Completed in 12s. Route `/[locale]/workspace/social-accounts` ist im Build enthalten.
+- Keine visuelle Browser-/Mobile-E2E-Abnahme. Production bleibt unverändert.
+
+## 2026-12-22 – Social Connector: Ladepfad und Zeilenraster
+
+- Beim direkten Öffnen des Social Connectors über `open_social` bzw. OAuth-Statusparameter wird das Workspace-Dashboard nicht mehr mitgeladen: Kalender-/Content-Abfrage, Metrik-Snapshots und die drei Dashboard-Zähler werden für diesen Request übersprungen. Die Kontenliste und der LinkedIn-Analytics-Verbindungsstatus werden weiterhin geladen, da der Dialog sie benötigt.
+- Plattformzeilen im Social Connector verwenden jetzt ein festes CSS-Grid: Plattform-Icon, Plattformname/Status und ein gleich breiter Aktionsbereich. Aktionen sind quadratische Icon-Buttons mit Tooltip und `aria-label`; LinkedIn zeigt Analytics, Publishing-Erneuerung und Trennen in einer gemeinsamen Reihe. Meta-Aktionen sind ebenfalls iconbasiert.
+- Geänderte Dateien: `src/app/[locale]/workspace/page.tsx`, `src/components/workspace/social-accounts-dialog.tsx`. Keine Datenbankmigration, keine Änderung an OAuth-Scopes oder Token-Daten, keine Production-Änderung.
+- Code-Commits: `3e91dd43aa1c05d3a090d35bbc79175666bcf6af` (UI/Query-Optimierung; erster Buildversuch wegen eines fehlerhaften ternären Ausdrucks fehlgeschlagen) und `cb8d41275fe9a890ac0a64b11a0e4b79c0e105ce` (Syntaxkorrektur).
+- Preview Deployment `dpl_Dx1uy3Vxs43RzaYcu2iXwwAirH62`: **READY**, Branch `fix/linkedin-community-oauth-diagnostics`, Commit `cb8d41275fe9a890ac0a64b11a0e4b79c0e105ce`, URL https://re4ct-pu3mxmqaz-grospitz-wreck-its-projects.vercel.app. Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 13s.
+- Kein Production-Deployment und keine Browser-/Mobile-E2E-Abnahme. Die gefühlte Ladezeit muss der Nutzer im Preview prüfen; es wurden gezielt unnötige Dashboard-Abfragen im Connector-Deep-Link übersprungen, keine generelle Performance-Messung durchgeführt.
+- Nächster Schritt: Preview auf Desktop und Mobile prüfen: direkter Connector-Aufruf, Zeilenraster, Tooltip/Keyboard-Fokus sowie LinkedIn-Analytics-/Publishing-Aktionen. Bei Bedarf anschließend die Abfragen weiter profilieren.
+
+## 2026-12-22 – LinkedIn OAuth Scope und Social-Dialog nachgebessert
+
+- Der Nutzer testete und erhielt weiterhin `unauthorized_scope_error` für `openid`. Prüfung des Branch-Inhalts zeigte: der vorherige Scope-Patch war nicht im tatsächlichen Branch-Dateistand angekommen; Connect-Route forderte weiterhin `openid profile` an. Dies wird jetzt direkt im Connect-Endpunkt entfernt.
+- Callback verwendet nun das bereits verbundene persönliche LinkedIn-Mitgliedskonto statt `/v2/userinfo`, da dies OpenID voraussetzt. Fehlender Member-Link wird verständlich gemeldet. Publishing bleibt getrennt.
+- Social-Dialog: `initialOpen` wurde nur beim ersten Rendern ausgewertet. Wenn Navigation/Query-Parameter im bestehenden Workspace-Layout wechseln, konnte der Dialog geschlossen bleiben bis zu einem weiteren Navigationsereignis. Ein Effekt öffnet ihn jetzt bei gesetztem `initialOpen` zuverlässig.
+- Keine DB-Änderungen, keine Organization-Scopes, kein Production-Deployment.
+- Build/Tests: Noch ausstehend; nach Patch Preview-Build prüfen. Anschließend Preview testen, die tatsächliche OAuth-URL muss ausschließlich `r_member_profileAnalytics r_member_postAnalytics` enthalten.
+- Folge-Chat: zuerst tatsächliche Branch-Dateien und OAuth-URL prüfen, nicht auf alten Deployment-Cache vertrauen.
+
+## 2026-12-22 – LinkedIn Analytics OAuth auf freigegebene Scopes reduziert
+
+- Echter LinkedIn-Fehler aus dem Preview-Test: `unauthorized_scope_error: Scope "openid" is not authorized for your application`.
+- Ursache: Community-OAuth forderte zusätzlich `openid profile` an. Diese OIDC-Scopes sind für die separate Analytics-Freigabe nicht erforderlich und `openid` ist in der App nicht freigegeben.
+- Korrektur: Community-Connect fordert jetzt ausschließlich `r_member_profileAnalytics r_member_postAnalytics` an. Der Callback ruft nicht mehr `/v2/userinfo` auf, sondern ordnet den Analytics-Token dem bereits verbundenen persönlichen LinkedIn-Mitgliedskonto im Workspace zu. Falls noch kein normales LinkedIn-Mitgliedskonto existiert, wird eine klare Aufforderung zur zuerst nötigen Verbindung angezeigt.
+- Publishing OAuth, Publishing-Token, Organisation-Scopes, Datenbank und Migrationen bleiben unangetastet.
+- Build: Vercel Preview für Code-Commit `0839758e96e27e714e729b25723ef3cb165aa2de` ist **READY** (`dpl_5aQt7MtgQh5oA6e94Fw1j9jpbqCE`, Branch-URL https://re4ct-git-fix-linkedin-commu-1c08cf-grospitz-wreck-its-projects.vercel.app). Next.js meldete `Compiled successfully`; TypeScript-Prüfung wurde ausgeführt; Deployment endete READY. Keine separaten Unit-/Lint-Tests. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts. Kein Production-Deployment.
+- Nächster Schritt: Preview testen; OAuth-Consent sollte nur die beiden Member-Analytics-Berechtigungen anfordern. Danach prüfen, ob Token-Austausch und `memberFollowersCount?q=me` erfolgreich sind.
+- Folge-Chat: OAuth-Scope und Callback-Account-Zuordnung prüfen; keine OpenID- oder Organization-Scopes hinzufügen.
+
+## 2026-12-22 – LinkedIn Community OAuth-Diagnose verbessert
+
+- Ursache der bisherigen undifferenzierten Meldung: Der Community-Callback hat jeden OAuth-Fehler von LinkedIn als `linkedin_community_denied` behandelt und `error_description` verworfen. Auch beim Token-Austausch wurde die Fehlerbeschreibung nicht erfasst.
+- Korrektur: OAuth-Fehlercode und bereinigte, begrenzte Fehlerbeschreibung werden serverseitig protokolliert und als begrenztes Diagnosefeld an den Social-Connector weitergereicht. Die Oberfläche zeigt diese LinkedIn-Details zusätzlich zur verständlichen Fehlermeldung an. React rendert den Text escaped; Tokens, Autorisierungscodes und Secrets werden nicht ausgegeben.
+- Betroffene Dateien: `src/app/api/social/linkedin/community/callback/route.ts`, `src/app/[locale]/workspace/page.tsx`, `src/components/workspace/social-accounts-dialog.tsx`.
+- Keine Änderung an Publishing-OAuth, Scopes, Datenbank oder Migrationen. Kein Production-Deployment.
+- Build/Tests: Vercel Preview für den Code-Stand `34e8d46735a84e0d3a951b6d9af1630f60b5915b` ist **READY** (`dpl_6mEXGUcA39gxZai48QLCjnPeCaQ2`, https://re4ct-kckt5z7zd-grospitz-wreck-its-projects.vercel.app). `npm run build`: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript-Prüfung wurde gestartet und der Deployment-Build endete READY. Keine Lint-/separaten Unit-Tests ausgeführt. Nicht-blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben bestehen. Die Handover-Aktualisierung ist dokumentarisch; Anwendungscode bleibt identisch.
+- LinkedIn Developer Portal: Die zusätzliche Preview-Callback-URL wurde vom Nutzer eingetragen. Branch-spezifische Vercel-Variable `LINKEDIN_COMMUNITY_REDIRECT_URI` wurde ausschließlich für Preview-Branch `fix/linkedin-community-oauth-diagnostics` angelegt (`https://re4ct-git-fix-linkedin-commu-1c08cf-grospitz-wreck-its-projects.vercel.app/api/social/linkedin/community/callback`). Die globale Variable bleibt `https://re4ct.app/api/social/linkedin/community/callback`; Production unverändert.
+- Nächster Schritt: Deployment mit der neuen Branch-Variable abwarten, Preview öffnen und dort im angemeldeten Workspace **Analytics verbinden** auslösen. Nach Rückkehr die sichtbaren LinkedIn-Details (z. B. `unauthorized_scope_error`) erfassen und anhand des konkreten Codes weiterarbeiten. Kein Production-Rollout ohne Freigabe.
+- Folge-Chat: zuerst diesen Eintrag und die drei genannten Dateien prüfen. Danach den echten OAuth-Rücklauf auswerten; Publishing-OAuth und Organisation-Scopes nicht verändern.
+
 ## 2026-12-22 – Brandbook-Redirect bei Workspace-Relation
 
 - Fehlerbild laut Nutzer: Brandbook zeigt kurz einen leeren Inhaltsbereich und lädt anschließend wieder die Workspace-Übersicht. Workspace-Shell/Header bleiben sichtbar.

@@ -5,7 +5,6 @@ import {encryptSocialToken,hashOAuthState} from '@/lib/social/meta';
 
 const LINKEDIN_VERSION='202611';
 type LinkedInToken={access_token:string;expires_in:number;scope?:string};
-type LinkedInProfile={sub:string;name?:string;given_name?:string;family_name?:string;picture?:string};
 
 async function readFollowerCount(token:string){
   const response=await fetch('https://api.linkedin.com/rest/memberFollowersCount?q=me',{
@@ -21,8 +20,14 @@ async function readFollowerCount(token:string){
 
 export async function GET(request:NextRequest) {
   const origin=request.nextUrl.origin;
-  const fail=(reason:string)=>{const url=new URL('/workspace',origin);url.searchParams.set('social_error',reason);url.searchParams.set('open_social','1');return NextResponse.redirect(url);};
-  if(request.nextUrl.searchParams.get('error'))return fail('linkedin_community_denied');
+  const fail=(reason:string,detail?:string)=>{const url=new URL('/workspace/social-accounts',origin);url.searchParams.set('social_error',reason);if(detail)url.searchParams.set('social_error_detail',detail.slice(0,320));return NextResponse.redirect(url);};
+  const oauthError=request.nextUrl.searchParams.get('error');
+  if(oauthError){
+    const description=request.nextUrl.searchParams.get('error_description')||'';
+    const safeDescription=description.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+    console.error('LinkedIn Community authorization denied:',JSON.stringify({error:oauthError.slice(0,120),error_description:safeDescription||null}));
+    return fail('linkedin_community_denied',[oauthError,safeDescription].filter(Boolean).join(': '));
+  }
   const code=request.nextUrl.searchParams.get('code');
   const state=request.nextUrl.searchParams.get('state');
   if(!code||!state)return fail('oauth_state');
@@ -54,24 +59,17 @@ export async function GET(request:NextRequest) {
     const tokenResponse=await fetch('https://www.linkedin.com/oauth/v2/accessToken',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,cache:'no-store'});
     const tokenData=await tokenResponse.json() as LinkedInToken & {error?:string;error_description?:string};
     if(!tokenResponse.ok||!tokenData.access_token||!tokenData.expires_in) {
-      console.error('LinkedIn Community token exchange failed:',JSON.stringify({status:tokenResponse.status,error:tokenData.error||null}));
-      return fail('linkedin_community_exchange');
+      const description=(tokenData.error_description||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+      console.error('LinkedIn Community token exchange failed:',JSON.stringify({status:tokenResponse.status,error:tokenData.error||null,error_description:description||null}));
+      return fail('linkedin_community_exchange',[tokenData.error,description].filter(Boolean).join(': ')||undefined);
     }
-    const profileResponse=await fetch('https://api.linkedin.com/v2/userinfo',{headers:{Authorization:`Bearer ${tokenData.access_token}`},cache:'no-store'});
-    const profile=await profileResponse.json() as LinkedInProfile & {error?:string};
-    if(!profileResponse.ok||!profile.sub) {
-      console.error('LinkedIn Community userinfo failed:',JSON.stringify({status:profileResponse.status}));
-      return fail('linkedin_community_profile');
-    }
-
-    const displayName=profile.name||[profile.given_name,profile.family_name].filter(Boolean).join(' ')||'LinkedIn-Mitglied';
-    const {data:account,error:accountError}=await admin.from('social_accounts').upsert({
-      workspace_id:membership.workspace_id,provider:'linkedin',provider_account_id:profile.sub,
-      account_type:'linkedin_member',name:displayName,username:null,
-      profile_picture_url:profile.picture??null,page_id:null,is_enabled:true,connected_by:user.id
-    },{onConflict:'workspace_id,provider,account_type,provider_account_id'}).select('id').single();
-    if(accountError||!account)throw accountError||new Error('LinkedIn-Konto konnte nicht gespeichert werden.');
-    const scopes=(tokenData.scope||'openid profile r_member_profileAnalytics r_member_postAnalytics').split(/[ ,]+/).filter(Boolean);
+    // Reuse the already linked personal LinkedIn account; analytics OAuth does not request OIDC identity.
+    const {data:account,error:accountError}=await admin.from('social_accounts')
+      .select('id,provider_account_id').eq('workspace_id',membership.workspace_id)
+      .eq('provider','linkedin').eq('account_type','linkedin_member').maybeSingle();
+    if(accountError)throw accountError;
+    if(!account)return fail('linkedin_member_missing');
+    const scopes=(tokenData.scope||'r_member_profileAnalytics r_member_postAnalytics').split(/[ ,]+/).filter(Boolean);
     const expiresAt=new Date(Date.now()+tokenData.expires_in*1000).toISOString();
     const {error:tokenError}=await admin.from('social_account_community_tokens').upsert({
       social_account_id:account.id,access_token_ciphertext:encryptSocialToken(tokenData.access_token),
@@ -88,7 +86,7 @@ export async function GET(request:NextRequest) {
     },{onConflict:'social_account_id,snapshot_date'});
     if(snapshotError)console.error('Initial LinkedIn follower snapshot storage failed:',snapshotError.message);
 
-    const target=new URL('/workspace',origin);target.searchParams.set('open_social','1');
+    const target=new URL('/workspace/social-accounts',origin);target.searchParams.set('open_social','1');
     target.searchParams.set('social_status','linkedin_community_connected');
     if(syncStatus!=='ok')target.searchParams.set('social_sync','pending');
     return NextResponse.redirect(target);

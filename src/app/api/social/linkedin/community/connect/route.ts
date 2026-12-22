@@ -4,7 +4,7 @@ import {createAdminClient} from '@/lib/supabase/admin';
 import {createOAuthState,hashOAuthState} from '@/lib/social/meta';
 
 export async function GET(request:Request) {
-  const fail=(reason:string)=>{const url=new URL('/workspace',request.url);url.searchParams.set('social_error',reason);url.searchParams.set('open_social','1');return NextResponse.redirect(url);};
+  const fail=(reason:string)=>{const url=new URL('/workspace/social-accounts',request.url);url.searchParams.set('social_error',reason);return NextResponse.redirect(url);};
   const supabase=await createClient();
   if(!supabase)return fail('config');
   const {data:{user}}=await supabase.auth.getUser();
@@ -29,6 +29,6 @@ export async function GET(request:Request) {
   url.searchParams.set('client_id',clientId);
   url.searchParams.set('redirect_uri',redirectUri);
   url.searchParams.set('state',state);
-  url.searchParams.set('scope','openid profile r_member_profileAnalytics r_member_postAnalytics');
+  url.searchParams.set('scope','r_member_profileAnalytics r_member_postAnalytics');
   return NextResponse.redirect(url);
 }
