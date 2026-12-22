@@ -7,7 +7,9 @@
 - Verbundstatus wird nicht doppelt in der Plattformzeile wiederholt. Account-Zustand bleibt im Abschnitt „Verbundene Konten“ sichtbar.
 - Keine DB-Migration, keine Änderung an LinkedIn OAuth-Scopes oder Tokens, keine Production-Änderung. Preview-Build/visuelle Abnahme steht aus.
 - Geänderte Dateien: Social-Connector-Komponente und -Route, Workspace-Startseite (Dialog entfernt), Workspace-Navigation, Meta-/LinkedIn-OAuth-Callbacks.
-- Code-Commit: noch ausstehend; nach erfolgreichem Preview-Build hier ergänzen.
+- Code-Commit: `e77746b9f7ce002ce080af19425e02deb8382eb2` (Seitenumstellung) und `be81cf83953fa87fa81a9f1e1ac3ed78d9df62dd` (Connector-Zustände/Callback-Routen).
+- Vercel Preview Deployment `dpl_G3imeQNwVPtd7vRa4KAxf1MjfHMJ`: **READY**, URL https://re4ct-j2407p134-grospitz-wreck-its-projects.vercel.app. Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 12s. Route `/[locale]/workspace/social-accounts` ist im Build enthalten.
+- Keine visuelle Browser-/Mobile-E2E-Abnahme. Production bleibt unverändert.
 
 ## 2026-12-22 – Social Connector: Ladepfad und Zeilenraster
 
