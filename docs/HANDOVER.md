@@ -3541,4 +3541,5 @@
 - Neue Text-/CTA-Ebenen starten mit `shape: 'none'` statt einer dekorativen Form. Die Shape-Auswahl enthält jetzt explizit „Kein Rahmen“; bestehende Ebenen behalten ihre gespeicherte Form.
 - Die Canvas-Vorschau zeigt bei einer ausgewählten, entsperrten Ebene ein kleines rotes Papierkorb-Icon. Löschen läuft über dieselbe `removeLayer`-Funktion wie in der Ebenenliste und entfernt die Ebene zugleich aus der Mehrfachauswahl.
 - Die mobile/desktop Menüführung wird bewusst nicht in diesem Commit verändert. Nächster Arbeitsblock nach Funktionsprüfung: vollständige UX-/Menüführungsanalyse, mobile-first.
-- Build/Browser-Test nach Commit dokumentieren.
+- Build: Vercel Production Deployment für Commit `2c648194534acffacf38cb1552816dd4ba07be8b` ist **READY** (`dpl_6yH2Cbxf9bXV4W5bUjSehWwBEKbo`, https://re4ct-cl2imqllj-grospitz-wreck-its-projects.vercel.app). Build abgeschlossen; kein separater Browser-Interaktionstest ausgeführt.
+- Manuell prüfen: neue Textebene startet ohne Fläche/Rahmen; Auswahl „Kein Rahmen“ lässt sich setzen; Papierkorb-Icon löscht die aktive Ebene und räumt die Auswahl auf. Danach Menüführung auf Mobil/Desktop als eigener UX-Block analysieren.
