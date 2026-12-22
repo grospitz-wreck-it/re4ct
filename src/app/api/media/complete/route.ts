@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
 import {createClient} from '@/lib/supabase/server';
-import {createR2ReadUrl,deleteR2Object,verifyR2Object,getR2ObjectBytes,getR2ObjectPrefix} from '@/lib/r2';
+import {deleteR2Object,verifyR2Object,getR2ObjectBytes,getR2ObjectPrefix} from '@/lib/r2';
 import {consumeApiRateLimit} from '@/lib/security/rate-limit';
 import {matchesImageSignature} from '@/lib/media/image-signature';
 
@@ -23,6 +23,9 @@ export async function POST(request:Request){
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:membership}=await supabase.from('workspace_memberships').select('role').eq('workspace_id',workspaceId).eq('user_id',user.id).maybeSingle();
   if(!membership||!['owner','admin','editor'].includes(membership.role))return NextResponse.json({error:'Keine Berechtigung.'},{status:403});
+  const {data:isQuarantined,error:quarantineError}=await supabase.rpc('workspace_has_active_downgrade',{p_workspace_id:workspaceId});
+  if(quarantineError)return NextResponse.json({error:'Workspace-Status konnte nicht geprüft werden.'},{status:503});
+  if(isQuarantined){await deleteR2Object(key);return NextResponse.json({error:'Dieser Workspace ist nach der Tarifumstellung schreibgeschützt.'},{status:403});}
   let allowedByRateLimit:boolean;
   try {
    allowedByRateLimit=await consumeApiRateLimit({userId:user.id,scope:'media-upload-complete',limit:30,windowSeconds:60});
@@ -48,7 +51,7 @@ export async function POST(request:Request){
    if(createdPiece)await supabase.from('content_pieces').delete().eq('id',pieceId).eq('workspace_id',workspaceId);
    throw assetError;
   }
-  const url=await createR2ReadUrl(key);
+  const url='/api/media/'+assetId;
   return NextResponse.json({asset:{id:assetId,contentPieceId:pieceId,url,mimeType,byteSize,width,height,durationMs:isVideo?durationMs:null,storagePath:key}});
  }catch(error){
   if(key){try{await deleteR2Object(key)}catch{}}

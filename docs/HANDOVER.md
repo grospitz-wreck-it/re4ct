@@ -1,3 +1,87 @@
+## 2026-12-22 – Ergänzender Test der Status-basierten Downgrade-Erkennung
+
+- Zusätzlich zum direkten Business→Free-Test wurde auch Business `active` → `past_due` getestet. Der Trigger erzeugte korrekt ein Downgrade-Event; bei Rückkehr zu `active` vor Purge wurde das Event storniert.
+- Der Test-Workspace wurde direkt im Testlauf wieder gelöscht. Der bestehende Workspace und seine Inhalte blieben unverändert.
+- Aktueller DB-Bestand nach beiden Tests: 1 Nutzer, 1 Workspace, 54 Content Pieces, 2 Brands, 7 Social Accounts; 0 verbliebene Downgrade-Testevents und 0 verbliebene Downgrade-Testmeldungen.
+- Letzter bestätigter Code-Build: Commit `6740ae6517edbb16e1f169309876a46b91fb29f8`, Vercel Preview **READY**. Der anschließende Commit enthält nur Manifest/Handover-Dokumentation und ändert keinen Anwendungscode.
+
+## 2026-12-22 – Live-DB-Test abgeschlossen, Re-Upgrade stellt Automationen wieder her
+
+- Feature-Branch-HEAD vor dieser Doku-Aktualisierung: `6740ae6517edbb16e1f169309876a46b91fb29f8`. Vercel Preview für diesen Code-Stand: **READY**, Next.js Build inklusive TypeScript erfolgreich. Preview: https://re4ct-hjtdoixop-grospitz-wreck-its-projects.vercel.app
+- Relevanter Live-DB-Befund vor Test: 1 Nutzer, 1 bestehender Workspace, 54 Content Pieces, 2 Brands und 7 Social Accounts. Der vorhandene Workspace ist Free. Er wurde nicht für den Test verändert. Test ausschließlich in einem neu angelegten temporären Workspace.
+- In Supabase `re4ct` angewendet: Retention-/Notification-Grundlage, Downgrade-Event-Trigger, Quarantäne-RLS, Statuswechsel-/Reaktivierungs-Trigger, sofortiges Pausieren von Social Accounts und Publishing-Jobs, Snapshot/Restore der Automationen und Storage-Write-Quarantäne für Brand Assets. Die Migration `20261222110000_private_brand_assets_and_quarantine_guard.sql` wurde bewusst NOCH NICHT angewendet: Sie macht den Bucket privat und würde die bisherige Production-App mit direkten Public-URLs bis zum abgestimmten Code-Rollout brechen.
+- Echter DB-Funktionstest mit temporärem Workspace:
+  - Business→Free erzeugte ein Downgrade-Event und eine In-App-Meldung pro Downgrade.
+  - Social Account wurde deaktiviert; geplantes Content Piece wurde zu Draft ohne Termin; Publication-Job wurde auf `needs_review` gesetzt.
+  - RLS-Test mit Rolle `authenticated` und dem Testnutzer lieferte während Quarantäne **0 sichtbare Content Pieces**.
+  - Business-Reaktivierung vor Purge setzte Event auf `cancelled` und stellte nur die zuvor aktiven Social Accounts, den ursprünglichen Content-Status/Termin sowie Publication-Status/Fehlertext wieder her.
+  - Der temporäre Workspace und seine Testmeldungen wurden anschließend gelöscht. Keine Daten im bestehenden Workspace verändert; keine Storage-Objekte gelöscht.
+- Automations-Restore ist bewusst begrenzt: Vorher deaktivierte Social Accounts werden nicht aktiviert. Wenn Provider-Tokens zwischenzeitlich abgelaufen/widerrufen sind, kann die Verbindung trotz wiederhergestelltem `is_enabled` einen Reconnect erfordern.
+- Noch offen: vollständiger Storage-Test mit echtem Upload/Download, Purge-Cron-Test mit fälligem Event, Resend-E-Mail-Test sowie privater Bucket-Rollout. Der öffentliche Brand-Assets-Bucket ist bis dahin weiterhin öffentlich; bekannte alte Public-URLs sind noch nicht widerrufen. Neue Medien laufen über den authentifizierten Proxy; bereits ausgestellte alte R2-Presigned-URLs können bis zum Ablauf weiter funktionieren.
+- Kein Production-Deployment, kein Push/Merge nach `main`. Die neuen DB-Migrationen sind bereits in der verbundenen Datenbank aktiv, ausgenommen die bewusst zurückgestellte Bucket-Privatisierung.
+
+## 2026-12-22 – Aktueller Stand nach Schema-Audit und Upload-Härtung
+
+- Feature-Branch-HEAD: `d02efb4432ab28e02be93bee6ddb634140fb1eba`, ein einzelner Feature-Commit gegenüber `main`. Vercel Preview: **READY**; `npm run build` erfolgreich. Preview: https://re4ct-82kkjtczr-grospitz-wreck-its-projects.vercel.app
+- Neu: `/api/media/upload-url` und `/api/media/complete` prüfen den Downgrade-Quarantänestatus vor Upload bzw. Persistierung über `workspace_has_active_downgrade`. Bei nicht prüfbarem Status wird fail-closed mit 503 abgebrochen. Die Brand-Kit-Vorschau verwendet nun ebenfalls den kontrollierten `/api/brand-assets`-Proxy.
+- Read-only-Abgleich mit der verbundenen Supabase-Datenbank `re4ct` (PostgreSQL 17.6): Die benötigten Tabellen und Spalten existieren. `social_accounts.is_enabled` ist vorhanden; `content_piece_publications.status` erlaubt `needs_review`; `content_pieces.status` erlaubt `draft`. Die vorhandenen Brand-Storage-Pfade entsprechen `workspace_id/brand_id/dateiname`. Die bisherige Public-Read-Policy heißt exakt `Brand logos are publicly readable` und der Bucket `brand-assets` ist aktuell öffentlich.
+- **Keine Migration angewendet und keine Daten verändert.** Die Datenbank ist dieselbe, die von der aktuellen Production-App verwendet wird. Die Migration, die `brand-assets` auf privat umstellt, darf nicht vor dem dazugehörigen Production-Code-Rollout angewendet werden: Der bisherige Production-Code lädt Logos noch über direkte Public-URLs. Ein vorgezogener Bucket-Wechsel würde die bestehende Oberfläche brechen. Deshalb wurde trotz Testbereitschaft kein Schema-/Storage-Change vorgenommen.
+- Offene fachliche Punkte vor DB-Test/Rollout:
+  1. Bei Business-Reaktivierung vor Purge werden Downgrade-Events aktuell storniert, aber der Automation-Trigger hat Social-Konten bereits deaktiviert und geplante Beiträge auf Entwurf zurückgesetzt. Eine automatische Wiederherstellung ist noch nicht implementiert; festlegen, ob Reaktivierung diese Zustände wiederherstellen soll oder ein manueller Reconnect/Reschedule erwartet wird.
+  2. Automatische Downgrade-Meldungen gehen derzeit In-App an alle Workspace-Mitglieder. Der Admin-Meldungsversand kann optional E-Mail über Resend senden; automatischer E-Mail-Versand für Downgrades ist noch nicht angebunden.
+  3. Bereits vor dem Rollout ausgestellte R2-Presigned-URLs können bis zum ursprünglichen Ablauf (maximal eine Stunde) gültig bleiben. Neue Medien laufen durch den authentifizierten Proxy.
+- Publisher-Quellen und Consent-Nachweise sind ausdrücklich nicht Teil des Business-Purges. Production wurde nicht deployed; die Migrationen sind in Supabase noch nicht eingespielt.
+
+## 2026-12-22 – Aktueller Build- und Implementierungsstand
+
+- Feature-Branch-HEAD: `2b88fd9f7f2018b4e224f78f9b4f0428143b432e` (ein einzelner Commit gegenüber `main`). Vercel Preview für diesen Commit: **READY**; `npm run build` einschließlich TypeScript-Prüfung erfolgreich. Preview: https://re4ct-oh1mi3q41-grospitz-wreck-its-projects.vercel.app
+- Neue Medien werden ausschließlich über `/api/media/[assetId]` ausgeliefert; die Route erzwingt Authentifizierung, Mitgliedschaft und RLS. Brand-Assets werden durch die neue Migration auf private Storage-Auslieferung umgestellt und über `/api/brand-assets` kontrolliert ausgeliefert. R2-Read-URLs für ältere Pfade sind auf 60 Sekunden begrenzt; vor der Umstellung ausgestellte URLs können noch bis zu ihrer ursprünglichen Ablaufzeit (maximal eine Stunde) funktionieren.
+- Downgrade pausiert künftig Social-Konten und geplante Veröffentlichungen sofort. Der Retention-Cron löscht nach Fristablauf R2- und Supabase-Storage-Präfixe, Content, Brands und Social-Verbindungen. Abgebrochene Purge-Läufe mit veraltetem `purging`-Status werden nach 15 Minuten erneut beansprucht; die Löschschritte sind auf Wiederholung ausgelegt.
+- **Nicht ausgeführt:** Keine Migration auf Supabase angewendet, kein Test-Downgrade, keine echten Storage-Löschungen, kein Resend-Testversand. Es gibt keine isolierte Datenbank; Production-Daten wurden nicht angefasst und Production wurde nicht deployed.
+- **Freigabesperre:** Vor dem produktiven Rollout müssen die Migrationen anhand des tatsächlichen Production-Schemas geprüft und in einem abgestimmten Wartungs-/Rolloutfenster angewendet werden. Zusätzlich muss der komplette Medien-/Brand-Asset-Fluss nach Migration manuell geprüft werden. Der Preview-Build bestätigt nur den Anwendungscode, nicht das Datenbankverhalten.
+
+## 2026-12-22 – Downgrade-Automation sofort angehalten
+
+- Neue Migration ergänzt einen Trigger auf Downgrade-Events: Social-Konten werden deaktiviert, geplante/laufende Content Pieces auf Entwurf zurückgesetzt und noch offene bzw. laufende Publication-Jobs auf `needs_review` gesetzt. So kann der service-role-Publish-Cron nicht einfach weiter veröffentlichen, obwohl die Workspace-Oberfläche gesperrt ist. Bereits extern gestartete Meta-/LinkedIn-Requests lassen sich naturgemäß nicht rückwirkend abbrechen.
+- Der Retention-Purge löscht jetzt zusätzlich R2-Objekte unter dem Workspace-Präfix (inklusive nicht in `content_media_assets` registrierter Upload-Reste) und den Supabase-Storage-Präfix `content-media`. OAuth-Tokens, Social Comments und Metrik-Snapshots werden beim Löschen der Social Accounts über FK-Cascades entfernt.
+- Neu hochgeladene Medien werden über `/api/media/[assetId]` ausgeliefert; der Zugriff läuft damit durch Authentifizierung, Workspace-Mitgliedschaft und RLS-Quarantäne statt über einen direkten R2-Presigned-Link. Bereits vorher ausgegebene Links können bis zu ihrer ursprünglichen Ablaufzeit (maximal eine Stunde) noch funktionieren.
+- Letzter bestätigter Preview-Build: Commit `9e67b14` READY. Die gerade ergänzte Automation-/Prefix-Purge-Änderung ist noch nicht gebaut. Datenbankmigrationen wurden nicht ausgeführt; keine produktiven Daten verändert.
+
+## 2026-12-22 – Buildkorrektur nach Storage-Absicherung
+
+- Vercel Preview für Commit `2d015965` hat erfolgreich kompiliert, ist aber im TypeScript-Check an der nullable Rückgabe von `extractPath()` in `src/app/api/brand-assets/route.ts` gescheitert. Vor dem Split wird jetzt explizit auf `null` geprüft.
+- Preview-Build für den korrigierten Stand steht noch aus. Es wurde keine Migration ausgeführt und Production blieb unverändert.
+
+## 2026-12-22 – Nachbesserung: Storage-Quarantäne und Social-Purge
+
+- `brand-assets` wird in der neuen Migration auf private Storage-Auslieferung umgestellt. Die bisherige öffentliche SELECT-Policy wird entfernt; authentifizierte Workspace-Mitglieder dürfen aktive Brand-Assets nur lesen, solange kein Downgrade-Event den Workspace quarantänisiert. Plattform-Admins können über den kontrollierten API-Proxy weiterhin ein Asset prüfen.
+- Neuer `/api/brand-assets`-Proxy löst gespeicherte alte Public-URLs oder neue Storage-Pfade serverseitig auf und liefert das Objekt ohne Cache aus. Der Brand-Kit-Upload speichert künftig den Storage-Pfad statt einer öffentlichen URL. Bestehende URLs werden im Editor in den Proxy umgeleitet.
+- Privilegierte `save_brand_kit`-Updates werden zusätzlich durch einen DB-Trigger während der Quarantäne blockiert; RLS allein wäre wegen `SECURITY DEFINER` nicht ausreichend.
+- Der Retention-Purge löscht nach Ablauf nun auch `social_accounts`; abhängige OAuth-Tokens, Social Comments, Sync-State und Account-Metriken werden über FK-Cascades entfernt. Publisher-Quellen und Consent-Nachweise bleiben unberührt.
+- Kein Datenbankzugriff und keine Migration ausgeführt. Kein isoliertes DB-System vorhanden. Die Migration muss vor Produktivfreigabe anhand des realen Schemas und mit kontrolliertem Rollout geprüft werden. Der Preview-Build ist für den vorherigen Commit `e75159b` als READY bestätigt; dieser Nachbesserungsstand ist noch nicht gebaut.
+
+## 2026-12-22 – Business-Downgrade: Quarantäne und Purge-Cron ergänzt
+
+- Ergänzende Migration legt eine SECURITY DEFINER-Prüffunktion an und ergänzt restriktive RLS-Policies für Content Pieces, Medien, Brands, Social Accounts, Social Comments und Content Targets. Solange ein Downgrade-Ereignis pending/purging/failed/completed ist, sind diese Datensätze für authenticated Workspace-Mitglieder nicht sichtbar oder veränderbar. Service-Role bleibt für den Purge zuständig.
+- Neuer Cron-Endpunkt `/api/cron/purge-business-downgrades` verarbeitet fällige Events, beansprucht sie statusbasiert, löscht Content-Medien aus R2/Supabase, Brand-Assets aus dem Storage sowie Content Pieces und Brands. Fehler bleiben als failed mit Fehlertext retry-fähig. Der Endpunkt ist in `vercel.json` stündlich eingeplant.
+- Einschränkungen: Der Storage-Bucket `brand-assets` ist weiterhin öffentlich; öffentliche bereits bekannte URLs können die RLS-Sperre umgehen. Außerdem können bereits ausgestellte R2-Presigned-URLs bis zu ihrem Ablauf (aktuell bis zu einer Stunde) weiter funktionieren. Daher ist die sofortige vollständige Asset-Sperre noch NICHT nachgewiesen. Vor Freigabe müssen öffentliche Brand-Assets privat/über kontrollierte Route ausgeliefert und Presigned-URL-Laufzeiten bzw. Revocation-Strategie behandelt werden.
+- Purge löscht Brands und Content samt Medien. Publisher-Consent-Tabellen werden nicht angefasst. Weitere Asset-Kategorien (z. B. externe Social-Posts, OAuth-Verbindungen, Analytics-Snapshots, sonstige Storage-Pfade) sind nicht Teil dieses Purges und müssen fachlich separat entschieden werden.
+- Kein Build, Typecheck, Lint, Migrationstest oder Deployment ausgeführt.
+
+## 2026-12-22 – Business-Downgrade: Gesamtstand dieses Implementierungsschritts
+
+- Feature-Branch: `feature/business-downgrade-retention-admin-notifier`, Ausgangspunkt `de15d4f1060064bd17aaa9c1a23af61ebfe24104`. Alle Änderungen dieses Arbeitsschritts werden als ein einzelner Commit auf dem Feature-Branch gehalten.
+- Global konfigurierbare Aufbewahrungsfrist in `platform_settings`, Default 365 Tage, Bereich 1–3650. Beim Downgrade wird die Frist in `workspace_downgrade_events` festgeschrieben; spätere Änderungen des Defaults ändern laufende Fristen nicht.
+- Effektiver Business→Free-Wechsel wird sowohl bei `plan_id=free` als auch bei Statuswechsel aus active/trialing (z. B. past_due, cancelled, suspended) protokolliert. Reaktivierung/Upgrade bricht nur Events ab, deren Purge noch nicht begonnen hat.
+- Alle Workspace-Mitglieder erhalten eine In-App-Meldung. Der Nutzer sieht ausschließlich eigene Meldungen unter `/workspace/notifications` und kann sie als gelesen markieren. Plattform-Admins verwalten gezielte Nachrichten unter `/abyss/messages`; optionaler E-Mail-Versand erfolgt über Resend, wenn `RESEND_API_KEY` gesetzt ist. Die Downgrade-Automatik sendet aktuell nur In-App.
+- `/abyss/system` erlaubt Plattform-Admins, die globale Retention zu ändern.
+- Restriktive RLS-Policies sperren für authenticated Workspace-Mitglieder Content Pieces, Medien, Brands, Brand Voice, Social Accounts, Social Comments und Content Targets, solange ein Downgrade-Event nicht cancelled ist. Auch completed Events bleiben quarantined, damit zurückgebliebene Daten nicht nach dem Purge wieder sichtbar werden.
+- Stündlicher Cron `/api/cron/purge-business-downgrades` beansprucht fällige Events statusbasiert und löscht Content-Medien aus R2/Supabase, Brand-Assets aus dem Storage sowie Content Pieces und Brands. Fehler bleiben als failed mit Fehlertext retry-fähig. Publisher-Consent-Tabellen werden nicht angefasst.
+- **Noch offene Sicherheits-/Produktgrenzen:** Der Storage-Bucket `brand-assets` ist weiterhin öffentlich; bereits bekannte öffentliche URLs umgehen RLS. Bereits ausgestellte R2-Presigned-URLs können bis zum Ablauf (bis zu einer Stunde) weiter funktionieren. Deshalb ist die sofortige vollständige Asset-Sperre noch nicht gewährleistet. Vor Freigabe müssen öffentliche Brand-Assets privat/über kontrollierte Route ausgeliefert und Presigned-URL-Revocation/Laufzeiten behandelt werden.
+- Der Purge umfasst derzeit nicht externe Social-Posts, OAuth-Verbindungen, Analytics-Snapshots und weitere mögliche Asset-/Datenkategorien. Diese müssen separat inventarisiert und mit Blick auf externe Veröffentlichung, Wiederverwendbarkeit und gesetzliche Aufbewahrung entschieden werden. Rechtlich relevante Publisher-Consent-Nachweise bleiben ausdrücklich außerhalb des Purges.
+- Prüfung: statische Code-/Migrationssichtung. Kein lokaler Build, Typecheck, Lint, Migrationstest gegen Supabase oder echter Resend-Testversand. Keine produktiven Daten verändert. Vercel Preview war zum letzten Check noch nicht angelegt/auffindbar; Production wurde nicht deployed.
+- Nächster Schritt: Storage-Zugriff für Brand-Assets und bereits ausgestellte Medien-URLs schließen, übrige Business-Datenkategorien inventarisieren, danach Migration auf isolierter DB testen und Build/Typecheck/Lint ausführen. Erst danach Preview testen und offene Akzeptanzkriterien schließen.
+
 ## 2026-12-21 – Free-Tarif als persönlicher Workspace und Rollenmodell geprüft
 
 - Produktentscheidung ergänzt: Free ist ein persönlicher Workspace für eine Person; keine gemeinsamen Workspaces/Teammitglieder/Einladungen. Upgrade auf Business erfolgt im selben Workspace; bestehende Inhalte und Einstellungen sollen erhalten bleiben.

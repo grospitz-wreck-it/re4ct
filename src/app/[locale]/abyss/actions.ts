@@ -53,3 +53,54 @@ export async function updatePlanEntitlement(formData:FormData){
   revalidatePath('/abyss');
   revalidatePath('/workspace');
 }
+
+
+export async function sendPlatformNotification(formData:FormData){
+  const {user,admin}=await requirePlatformAdmin();
+  const recipientUserId=String(formData.get('recipient_user_id')||'').trim();
+  const title=String(formData.get('title')||'').trim().slice(0,160);
+  const body=String(formData.get('body')||'').trim().slice(0,4000);
+  if(!recipientUserId||!title||!body)throw new Error('Empfänger, Titel und Nachricht sind erforderlich.');
+  const {data:notification,error}=await admin.from('platform_notifications').insert({
+    recipient_user_id:recipientUserId,
+    notification_type:'platform_admin_message',
+    title,body,
+    metadata:{sent_by:user.id}
+  }).select('id').single();
+  if(error||!notification)throw new Error('Meldung konnte nicht gespeichert werden.');
+  if(String(formData.get('send_email')||'')==='on'){
+    const {data:recipientData}=await admin.auth.admin.getUserById(recipientUserId);
+    const email=recipientData.user?.email;
+    const resendKey=process.env.RESEND_API_KEY;
+    if(email&&resendKey){
+      try{
+        const response=await fetch('https://api.resend.com/emails',{
+          method:'POST',
+          headers:{Authorization:`Bearer ${resendKey}`,'Content-Type':'application/json','Idempotency-Key':`platform-notification-${notification.id}`},
+          body:JSON.stringify({from:'re4ct <team@re4ct.app>',to:[email],subject:title,text:body})
+        });
+        if(!response.ok)console.error('[platform-notification] email delivery failed',{status:response.status,notificationId:notification.id});
+      }catch(error){console.error('[platform-notification] email request failed',{notificationId:notification.id,message:error instanceof Error?error.message:'unknown'});}
+    }else{
+      console.warn('[platform-notification] email requested but recipient email or RESEND_API_KEY is unavailable',{notificationId:notification.id});
+    }
+  }
+  revalidatePath('/abyss/messages');
+  revalidatePath('/workspace/notifications');
+}
+
+export async function updateBusinessDowngradeRetention(formData:FormData){
+  const {user,admin}=await requirePlatformAdmin();
+  const raw=String(formData.get('retention_days')||'');
+  const days=Number(raw);
+  if(!Number.isInteger(days)||days<1||days>3650)throw new Error('Die Aufbewahrungsfrist muss zwischen 1 und 3650 Tagen liegen.');
+  const {error}=await admin.from('platform_settings').upsert({
+    setting_key:'business_downgrade_retention_days',
+    setting_value:days,
+    description:'Global retention period for assets made unavailable after a Business-to-Free downgrade.',
+    updated_at:new Date().toISOString(),
+    updated_by:user.id
+  },{onConflict:'setting_key'});
+  if(error)throw new Error('Aufbewahrungsfrist konnte nicht gespeichert werden.');
+  revalidatePath('/abyss/system');
+}
