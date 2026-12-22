@@ -3486,3 +3486,13 @@
 - Vercel Production Deployment `dpl_FA4yWSAps5TjhwtMh7ecYiyCJrXU`: **READY**, Alias `re4ct.app` zugewiesen. Neue Runtime-Logs für dieses Deployment im geprüften Zeitraum: keine Fehler.
 - Keine Datenbankmigration und keine Änderung an Inhalten oder Rollen. Die ursprüngliche Production-Störung wurde durch einen Nullzugriff auf `membership.workspace` ausgelöst; die ID wird jetzt aus `membership.workspace_id` verwendet.
 - Hinweis: Der Code-Fix ist produktiv. Ein authentifizierter Browser-E2E-Test mit dem betroffenen Benutzerkonto konnte über die verfügbaren Logs nicht durchgeführt werden; Nutzerbestätigung steht aus.
+
+
+## 2026-12-22 – Performance: AI Wizard aus initialem Workspace-Bundle entfernt
+
+- Der AI Wizard wurde bislang direkt im gemeinsamen Workspace-Layout importiert und damit auf jeder Workspace-Unterseite in den initialen Client-Ladepfad aufgenommen.
+- Neuer AiWizardLoader: Der Launcher bleibt sichtbar; das eigentliche Wizard-Modul wird erst nach dem ersten Klick dynamisch geladen und direkt geöffnet. Nach dem Schließen bleibt der bisherige Wizard-Launcher mit seinen Funktionen verfügbar.
+- AiWizard akzeptiert dafür optional initialOpen und showLauncher; KI-Funktionen und API-Aufrufe wurden nicht verändert.
+- Geänderte Dateien: src/app/[locale]/workspace/layout.tsx, src/components/workspace/ai-wizard.tsx, neu src/components/workspace/ai-wizard-loader.tsx, docs/HANDOVER.md.
+- Keine Datenbankmigration, keine neuen Dependencies und keine Änderungen an Publishing-/OAuth-Funktionen.
+- Build/Typecheck/Lint: noch nicht ausgeführt. Nächster Schritt: Preview-Build erstellen und Ergebnisse nachtragen; Production bleibt unverändert.
