@@ -1,3 +1,15 @@
+## 2026-12-22 – Content Studio: Mobile-Planung und funktionierende Panel-Navigation
+
+- Nutzerfeedback: Die beiden Karten **Destinations / Wohin soll der Beitrag?** und **Brand Context / Mit welcher Marke?** sollen mobil direkt unter dem Bereich **Planung** stehen. Desktop-Anordnung bleibt an der bisherigen Stelle.
+- Umsetzung: Desktop-Karten bleiben in der linken Spalte ab `sm` sichtbar; mobile Gegenstücke stehen in der rechten Spalte direkt nach der Planungskarte. Mobile Duplikate verwenden keine zusätzlichen Form-Field-Namen, damit beim Submit keine doppelten Zielkonten-/Markenwerte übertragen werden. Beide Varianten sind über denselben React-State gekoppelt.
+- Swipe-Navigation repariert: Vorher gab es ausschließlich `onTouchStart/onTouchEnd`; dadurch funktionierte der Wechsel mit Maus/Trackpad auf Desktop nicht. Jetzt Pointer Events für Touch und Maus.
+- Zusätzliche Navigation: klickbare Positionspunkte, Vorheriger-/Nächster-Pfeil und ArrowLeft/ArrowRight-Tastatursteuerung, sobald der Fokus im Editor-Dialog liegt. X bleibt einziger Ausgang.
+- Erster Build-Versuch auf Commit `38e1a32789b42b830d55fcab04b07273fd11ad75` scheiterte wegen einer fehlenden JSX-Schließung des linken Spaltencontainers. Mit `236b940d4d335ba27e230bc7fde75f51663d60c1` korrigiert.
+- Finaler Code-Commit: `236b940d4d335ba27e230bc7fde75f51663d60c1`.
+- Preview-Build: **READY**, Deployment `dpl_G8PRXENK8i3JU9GpuAyxETUEtfBX`, URL https://re4ct-6xv84xh39-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack compile erfolgreich in 1.48s; TypeScript erfolgreich in 8.5s; 70/70 statische Seiten generiert. Nur bekannte, nicht-blockierende npm-Warnungen (`cache-dir`, install-scripts für `@parcel/watcher`/`@swc/core`).
+- Keine Browser-/E2E-Abnahme. Production und `main` unverändert.
+- Testpunkte: Desktop mit Maus ziehen, Pfeile und Punkte anklicken, ArrowLeft/ArrowRight bei Fokus im Panel; mobil wischen; Destinations und Brand Context direkt unter Planung; Zielkonto-/Markenauswahl speichern und prüfen.
+
 ## 2026-12-22 – Content Studio: Swipe-Navigation und vereinheitlichte Formatleiste
 
 - Nutzerwunsch anhand zweier Screenshots: redundante Panel-Ausstiege entfernen (Zurück-Pfeil, X, Preview-Pfeil) und ausschließlich X oben rechts als Exit behalten. Bearbeitungsbereiche sollen im selben Editor unterhalb einer fixierten Mini-Preview per horizontalem Swipe wechseln (Tinder-artig), während der jeweilige Bereich vertikal scrollbar bleibt.
