@@ -1,3 +1,20 @@
+## 2026-12-22 – Content Studio: Mobile Workflow-Panels (Feature-Branch)
+
+- Feature-Branch: `feature/content-studio-workflow-panels`; Ausgangspunkt `main` bei `113c7d4132e76038ff994168ae260159b983512e`.
+- Mobile Studio-Werkzeugleiste führt per Icons zu Vorlagen, Medien, Bildbearbeitung und Elementen; Undo/Redo bleiben separat erreichbar.
+- Mobile Template-Auswahl und Medien-Upload sind aus dem Inline-Formular ausgeblendet und über Vollbild-Panels erreichbar. Desktop behält die bisherigen Inline-Bereiche.
+- Panels haben eine oben fixierte Mini-Preview des aktiven Assets mit aktuellen Bildanpassungen, Slide-Zähler und Ebenenanzahl. Zurück/X und Escape schließen das Panel.
+- Medien-Panel: Mehrfach-Upload über den vorhandenen Asset-Picker, Grid der ausgewählten Bilder, Slide-Auswahl, Video-Status und Entwurf-Hinweis. Vorhandene Carousel-/Upload-Logik bleibt unverändert.
+- Templates-Panel: Editorial-, Publisher- und freigegebene Abyss-Templates bleiben über die vorhandenen Apply-Funktionen auswählbar.
+- Bildbearbeitung und Elemente nutzen weiterhin `CanvasEffectsPanel`; keine neue Datenbankstruktur, keine Migration und keine Dependency.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `ac6a325a45de1d5e5ad755f7464b3a4983040fb0` (erste Umsetzung), `1ff691fb7c8439f2a4747f3b3e268721f4c5a25e` (Zwischenkorrektur), `47b3181a795ac77dba699492e92fd17bae71b5a1` (fehlende JSX-Klammer final korrigiert).
+- Build-Verlauf: erster Build und nachfolgender Doku-Commit-Build schlugen wegen derselben fehlenden JSX-Klammer im Layers-Panel fehl. Finaler Preview-Build für `47b3181`: **READY**, Deployment `dpl_9TbGfM6k1fis799NMgDUCHrFqU3Y`, URL https://re4ct-28dx47w3z-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 346 ms, TypeScript erfolgreich, 70/70 statische Seiten generiert.
+- Keine separaten ESLint-/Unit-Tests und keine Browser-/Mobile-E2E-Abnahme. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen. Production wurde nicht verändert.
+- Bekannte Einschränkung: Mini-Preview zeigt das aktive Asset mit Bildanpassungen, Slide-Zähler und Ebenenanzahl; Text-/Sticker-Layer werden noch nicht vollständig maßstabsgetreu zusammengesetzt.
+- Nächster Schritt: Preview auf iPhone-Breite testen: Mehrfachauswahl, Slide-Reihenfolge/aktiver Slide, Template anwenden, Bildregler ändern, Layer öffnen und Panel schließen. Danach Mini-Preview mit gerenderten Canvas-Layern vervollständigen und Touch-Abstände justieren. Kein Merge/Production-Deployment ohne Nutzerabnahme.
+- Folge-Chat: zuerst diesen Handover-Eintrag, danach `src/components/workspace/content-studio.tsx` und `content-studio.css` lesen. Auf dem Feature-Branch fortsetzen; nicht auf `main` arbeiten.
+
 ## 2026-12-22 – Workspace-Menü Performance-Runde 1
 
 - Gemeinsames Workspace-Layout fragt `workspace_memberships` nur einmal ab. Vorher wurde die Membership-Liste für den Workspace-Switcher geladen und `getActiveWorkspaceMembership()` führte dieselbe Abfrage ein zweites Mal aus.
