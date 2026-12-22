@@ -228,3 +228,17 @@ Zuerst `docs/DEVELOPMENT-MANIFEST.md` und dieses Dokument lesen. Dann den aktuel
 - Production-Deployment: `dpl_Bos8tbnxbs2risGxFr6dJ7ZbyeJz`, **READY**, Alias `https://re4ct.app`.
 - Build erfolgreich (Deployment READY).
 - iPhone-Verifikation ausstehend. Testkriterium: zwei oder mehr Aufnahmen nacheinander; jede Aufnahme muss eine neue Recognition-Instanz verwenden. Keine Behauptung, dass iOS-Laufzeit bereits verifiziert ist.
+
+---
+
+## AI Wizard – Launcher-Interaktion nach Lazy Loading wiederhergestellt (22.12.2026)
+
+- Referenz für korrektes Verhalten: Production-Commit `c821ec3`. Dort war der Wizard-Launcher direkt eingebunden und unterstützte Ziehen, horizontales Einklappen/Ausklappen sowie den Rubberband-Snapback.
+- Regression im aktuellen Lazy-Loading-Aufbau: `AiWizardLoader` zeigte zwar weiterhin den Launcher, hatte aber nur noch einen einfachen Klick-Handler. Die Pointer-Interaktion und der Einklappzustand fehlten.
+- Korrektur ausschließlich in `src/components/workspace/ai-wizard-loader.tsx`: Pointer-Down/Move/Up, Drag-Erkennung, horizontale Widerstandsbewegung, Mini-/Normalzustand und Snapback-Animation ergänzt. Der Wizard bleibt dynamisch geladen und wird erst beim ersten Klick initialisiert.
+- Keine Änderung am Canvas, keine Feature-Branches, keine weiteren Builds in anderen Projekten.
+- Code-Commit auf `main`: `b8d3d0e6c61386ec75dde6cdd9217e1c56500d2b` (`fix: restore wizard launcher drag interaction`).
+- Production-Deployment: `dpl_5hYWAd3QykfANqCtMUTS6zvrT151`, **READY**. Deployment-URL: `https://re4ct-5pin0wieb-grospitz-wreck-its-projects.vercel.app`; Production-Alias `https://re4ct.app`.
+- Build erfolgreich; Vercel meldete lediglich die bekannte npm-Warnung zu `cache-dir`. Der Build bestätigt die Kompilierung, nicht das reale Drag-Verhalten im Browser.
+- Manueller Funktionstest in Production steht noch aus: Launcher antippen, nach rechts ziehen/einklappen, nach links ausklappen, Snapback prüfen und danach Wizard öffnen.
+- Nächster Schritt: Nutzer testet den Launcher in Production. Erst danach weitere Änderungen; keine pauschalen Änderungen am Wizard oder Canvas.
