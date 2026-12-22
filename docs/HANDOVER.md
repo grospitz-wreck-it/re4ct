@@ -3532,5 +3532,6 @@
 - Bildgesten verwenden denselben Commit-Grundsatz: Drag/Pinch/Rotation werden als Preview gerendert und nach Abschluss einmal in `media` übernommen. Ein reiner Tap erzeugt keinen Undo-Eintrag.
 - Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/use-image-composer-gestures.ts`.
 - Architekturentscheidung: vorerst keine große Komponentenextraktion aus der 96-kB-Datei. Der größte akute Render-Trigger (State-Updates pro Frame) wird mit kleinerem, reversiblen Eingriff entfernt. UI-Überarbeitung auf Mobilgeräten bleibt ausdrücklich ein separater nächster Arbeitsblock.
-- Tests/Build: vor Commit noch auszuführen; Preview/Production-Verhalten muss nach dem Vercel-Build manuell geprüft werden.
-- Nächster Schritt: Buildstatus prüfen, Typecheck/Lint-Ergebnis dokumentieren und Bild-/Layer-Drag, Resize, Rotation, Gruppenbewegung, Undo/Redo in Preview testen.
+- Build: Vercel Production Deployment für Commit `69ccb8ef8a16e27102789ee3dc7452b09437b58d` ist **READY** (`dpl_2tsgpnjrwefcjNmiRPcX4XzAS2p3`, https://re4ct-617j2nb3z-grospitz-wreck-its-projects.vercel.app). Build meldet `Compiled successfully`, TypeScript-Prüfung abgeschlossen und alle 70 statischen Seiten generiert. Kein separater ESLint-Lauf und keine automatisierten Canvas-Interaktionstests ausgeführt.
+- Noch manuell zu testen: Bild-Drag und Pinch/Rotation, Layer-Drag, Resize, Rotation, Gruppenbewegung sowie Undo/Redo. Der erfolgreiche Build beweist Kompilierung/TypeScript, nicht die Browser-Gesten.
+- Nächster Schritt: Nutzer testet die Gesten in Production; erst nach Rückmeldung weitere Änderungen. Mobile UI-Überarbeitung bleibt danach ein eigener Arbeitsblock.
