@@ -4,7 +4,7 @@
 - Active Workspace wird aus derselben Ergebnisliste anhand des `re4ct_active_workspace`-Cookies gewählt; Fallback bleibt die erste Membership wie zuvor. Workspace-Optionen und Rollenverhalten bleiben erhalten.
 - Membership-, Publisher-Rollen- und Cookie-Abfragen werden parallel gestartet statt seriell ausgeführt. Keine Änderung an Berechtigungsregeln oder DB-Schema.
 - AI Wizard bleibt in dieser Runde unverändert: echtes On-Demand-Laden erfordert einen separaten Launcher/Loader-Schnitt und soll nicht als riskanter Schnellpatch in den gemeinsamen Layout-Render eingebaut werden.
-- Geändert: `src/app/[locale]/workspace/layout.tsx`. Build/Typecheck und Preview noch ausstehend; Production nicht absichtlich deployed.
+- Geändert: `src/app/[locale]/workspace/layout.tsx`. Vercel Preview Deployment `dpl_34wsMR39TaHumEaFLH5MjvGKWp8f` für Commit `a2f07bfb07f8332ed9e610b1d0d45147cc641f79` ist **READY**. Next.js 16.5.1/Turbopack meldete `Compiled successfully in 2.0s`; TypeScript-Prüfung wurde gestartet, Deployment endete READY. Keine separaten Lint-/Unit-Tests und keine Browser-Ladezeitmessung. Preview: https://re4ct-ab327yd9b-grospitz-wreck-its-projects.vercel.app. Production-Alias wurde nicht zugewiesen.
 
 ## 2026-12-22 – Preview-Buildfehler Social Connector behoben
 
