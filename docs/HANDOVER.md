@@ -1,3 +1,13 @@
+## 2026-12-22 – Social Connector: Ladepfad und Zeilenraster
+
+- Beim direkten Öffnen des Social Connectors über `open_social` bzw. OAuth-Statusparameter wird das Workspace-Dashboard nicht mehr mitgeladen: Kalender-/Content-Abfrage, Metrik-Snapshots und die drei Dashboard-Zähler werden für diesen Request übersprungen. Die Kontenliste und der LinkedIn-Analytics-Verbindungsstatus werden weiterhin geladen, da der Dialog sie benötigt.
+- Plattformzeilen im Social Connector verwenden jetzt ein festes CSS-Grid: Plattform-Icon, Plattformname/Status und ein gleich breiter Aktionsbereich. Aktionen sind quadratische Icon-Buttons mit Tooltip und `aria-label`; LinkedIn zeigt Analytics, Publishing-Erneuerung und Trennen in einer gemeinsamen Reihe. Meta-Aktionen sind ebenfalls iconbasiert.
+- Geänderte Dateien: `src/app/[locale]/workspace/page.tsx`, `src/components/workspace/social-accounts-dialog.tsx`. Keine Datenbankmigration, keine Änderung an OAuth-Scopes oder Token-Daten, keine Production-Änderung.
+- Code-Commits: `3e91dd43aa1c05d3a090d35bbc79175666bcf6af` (UI/Query-Optimierung; erster Buildversuch wegen eines fehlerhaften ternären Ausdrucks fehlgeschlagen) und `cb8d41275fe9a890ac0a64b11a0e4b79c0e105ce` (Syntaxkorrektur).
+- Preview Deployment `dpl_Dx1uy3Vxs43RzaYcu2iXwwAirH62`: **READY**, Branch `fix/linkedin-community-oauth-diagnostics`, Commit `cb8d41275fe9a890ac0a64b11a0e4b79c0e105ce`, URL https://re4ct-pu3mxmqaz-grospitz-wreck-its-projects.vercel.app. Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 13s.
+- Kein Production-Deployment und keine Browser-/Mobile-E2E-Abnahme. Die gefühlte Ladezeit muss der Nutzer im Preview prüfen; es wurden gezielt unnötige Dashboard-Abfragen im Connector-Deep-Link übersprungen, keine generelle Performance-Messung durchgeführt.
+- Nächster Schritt: Preview auf Desktop und Mobile prüfen: direkter Connector-Aufruf, Zeilenraster, Tooltip/Keyboard-Fokus sowie LinkedIn-Analytics-/Publishing-Aktionen. Bei Bedarf anschließend die Abfragen weiter profilieren.
+
 ## 2026-12-22 – LinkedIn OAuth Scope und Social-Dialog nachgebessert
 
 - Der Nutzer testete und erhielt weiterhin `unauthorized_scope_error` für `openid`. Prüfung des Branch-Inhalts zeigte: der vorherige Scope-Patch war nicht im tatsächlichen Branch-Dateistand angekommen; Connect-Route forderte weiterhin `openid profile` an. Dies wird jetzt direkt im Connect-Endpunkt entfernt.
