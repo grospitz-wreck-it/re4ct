@@ -3512,4 +3512,6 @@
 
 - Gemeinsamer serverseitig gecachter Request-Kontext für Workspace-Layout, Overview und Content Studio eingeführt (`getWorkspaceRequestContext`, React `cache`). Authentifizierung und Membership-Abfrage werden innerhalb eines Server-Render-Requests nur einmal aufgelöst und zwischen Layout und Page geteilt.
 - Active-Workspace-Cookie-Auswahl und Membership-Relation bleiben erhalten; Workspace-Switcher erhält weiterhin alle Memberships.
-- Keine Änderung an Datenbank, Rollenregeln, Publishing oder Content-Daten. Noch kein Build/Preview in diesem Commit; anschließend Build verifizieren. Production bleibt unverändert.
+- Keine Änderung an Datenbank, Rollenregeln, Publishing oder Content-Daten.
+- Vercel Preview Deployment `dpl_Ak2u1k9nLejspdXzHFuueS9fmUuG`: **READY**, URL https://re4ct-k265dq03q-grospitz-wreck-its-projects.vercel.app, Commit `11d00e79482f8cfb75351a5b6ee08c588a0281d7`. Next.js 16.5.1/Turbopack Compile erfolgreich in 887 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build abgeschlossen in 13s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Kein separater ESLint-Lauf und keine Browser-Ladezeitmessung nach der Änderung durchgeführt. Production bleibt unverändert.
