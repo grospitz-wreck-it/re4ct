@@ -1,20 +1,3 @@
-## 2026-12-22 – Content Studio: Mobile Workflow-Panels (Feature-Branch)
-
-- Feature-Branch: `feature/content-studio-workflow-panels`; Ausgangspunkt `main` bei `113c7d4132e76038ff994168ae260159b983512e`.
-- Die mobile Studio-Werkzeugleiste führt jetzt kompakt über Icons zu Vorlagen, Medien, Bildbearbeitung und Elementen; Undo/Redo bleiben separat erreichbar.
-- Die bisherigen mobilen Inline-Bereiche für Template-Auswahl und Medien-Upload sind ausgeblendet und über Vollbild-Panels erreichbar. Desktop behält die bestehenden Inline-Bereiche.
-- Panels zeigen eine feste Mini-Preview des aktuellen Assets, Slide-Zähler und Ebenenanzahl. Die Vorschau verwendet die aktuellen Bildanpassungen. Panel-Navigation ist über Zurück/X schließbar; Escape schließt ebenfalls.
-- Medien-Panel: Mehrfach-Upload über den bestehenden Asset-Picker, Grid der ausgewählten Bilder, Slide-Auswahl, Video-Status und Hinweis, dass die Auswahl zunächst Entwurf bleibt. Die vorhandene Carousel-/Upload-Logik bleibt unverändert.
-- Templates-Panel: bestehende Editorial-, Publisher- und freigegebene Abyss-Templates bleiben auswählbar und verwenden weiterhin die bestehenden Apply-Funktionen.
-- Bildbearbeitung und Elemente nutzen weiterhin `CanvasEffectsPanel`; keine neue Bearbeitungslogik, Datenbankstruktur oder Dependency eingeführt.
-- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
-- Code-Commits: `ac6a325a45de1d5e5ad755f7464b3a4983040fb0` (erste Umsetzung; erster Vercel-Build wegen fehlender JSX-Klammer fehlgeschlagen), `1ff691fb7c8439f2a4747f3b3e268721f4c5a25e` (JSX-Korrektur).
-- Vercel Preview Deployment `dpl_4WEczD3ADjqrTQ2K3EtKhRvaRnZa`: **READY**, URL https://re4ct-9wq2hil6t-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich in 787 ms, TypeScript erfolgreich, 70/70 statische Seiten generiert. Keine separaten ESLint-/Unit-Tests und keine Browser-/Mobile-E2E-Abnahme.
-- Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen. Production wurde nicht verändert.
-- Bekannte Einschränkungen: Mini-Preview bildet aktuell das aktive Asset mit Bildanpassungen, Slide-Zähler und Ebenenanzahl ab; Canvas-Text-/Sticker-Layer werden darin noch nicht maßstabsgetreu zusammengesetzt. Medienauswahl nutzt die bestehende Upload-Mehrfachauswahl; Entfernen einzelner Bilder erfolgt weiterhin über die vorhandene Slide-/Canvas-Aktion. Template-Anwendung bleibt auf vorhandene Funktionen beschränkt.
-- Nächster Schritt: Preview auf iPhone-Breite testen: Medien mehrfach auswählen, Reihenfolge/aktiven Slide prüfen, Template anwenden, Bildregler ändern, Layer öffnen und Panel schließen. Danach Mini-Preview mit gerenderten Canvas-Layern vervollständigen und Navigation/Touch-Abstände feinjustieren. Kein Merge/Production-Deployment ohne Nutzerabnahme.
-- Folge-Chat: zuerst diesen Handover-Eintrag, danach `src/components/workspace/content-studio.tsx` und `content-studio.css` lesen. Auf dem Feature-Branch fortsetzen; nicht auf `main` arbeiten.
-
 ## 2026-12-22 – Workspace-Menü Performance-Runde 1
 
 - Gemeinsames Workspace-Layout fragt `workspace_memberships` nur einmal ab. Vorher wurde die Membership-Liste für den Workspace-Switcher geladen und `getActiveWorkspaceMembership()` führte dieselbe Abfrage ein zweites Mal aus.
