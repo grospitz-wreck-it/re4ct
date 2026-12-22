@@ -3495,4 +3495,5 @@
 - AiWizard akzeptiert dafür optional initialOpen und showLauncher; KI-Funktionen und API-Aufrufe wurden nicht verändert.
 - Geänderte Dateien: src/app/[locale]/workspace/layout.tsx, src/components/workspace/ai-wizard.tsx, neu src/components/workspace/ai-wizard-loader.tsx, docs/HANDOVER.md.
 - Keine Datenbankmigration, keine neuen Dependencies und keine Änderungen an Publishing-/OAuth-Funktionen.
-- Build/Typecheck/Lint: noch nicht ausgeführt. Nächster Schritt: Preview-Build erstellen und Ergebnisse nachtragen; Production bleibt unverändert.
+- Vercel Preview Deployment dpl_6PM1kKqraHNyaGVuJmGvVZwapE6v: READY, URL https://re4ct-hg7jraqn3-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Build erfolgreich; Compile in 1968 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build Completed in 17s. ESLint wurde in diesem Deployment nicht separat ausgeführt. Nicht-blockierende npm-Warnungen zu cache-dir und Install-Scripts für @parcel/watcher/@swc/core bleiben bestehen.
+- Keine visuelle Browser-/Mobile-QA und keine Messung der tatsächlichen Menü-Ladezeit durchgeführt. Production bleibt unverändert.
