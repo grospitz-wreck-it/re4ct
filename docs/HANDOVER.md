@@ -3750,3 +3750,12 @@
 - Code-Commits: `50ddb2ee353b871440888032428fef1a3987fb21`, `d57b65c38661d07dc829fa8bd686b1e65d042d9e`.
 - Haptisches Feedback: keine native Vibration auf iOS Safari voraussetzen; es bleibt bei visuellem Touch-Feedback. Native Haptik wäre erst über eine native App/Bridge zuverlässig möglich.
 - Preview-Build und visuelle iPhone-Abnahme stehen noch aus; Production bleibt unverändert.
+
+
+## 2026-12-22 – Content Studio: Add-Menü-Icons und Touch-Stabilität
+
+- Nutzerfeedback: Beim Touch verschwanden/verschoben sich die Icons; die bisherige Symbolauswahl entsprach optisch noch nicht exakt dem freigegebenen Mockup.
+- Die sechs Menü-Symbole wurden als einheitliche, flache SVG-Line-Icons neu gezeichnet: Template-Bildstapel, Einzelbild, Text-T, Sparkles/Layer, Ebenenstapel und Diskette. Einheitliche Re4ct-Pink-Kontur, vergrößerte Icon-Fläche (56 px), keine Textlabels.
+- Touch-/Hover-/Focus-/Active-Zustände fixieren jetzt dieselbe berechnete Position wie der offene Zustand. Die Button-Transformation kann dadurch beim Antippen nicht mehr durch globale Active-Styles überschrieben werden. SVGs sind nicht interaktiv und bleiben sichtbar; Touch-Highlight und Standard-Button-Animationen sind deaktiviert.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
+- Build/Preview folgt nach diesem Commit; keine manuelle iPhone-QA durch Agent.
