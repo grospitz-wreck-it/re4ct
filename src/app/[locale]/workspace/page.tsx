@@ -34,20 +34,20 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
   const connectorOnly=false;
   const workspaceMembership = membership;
   const activeWorkspaceId = membership.workspace_id;
-  const [{data:accounts,error:accountsError},{data:calendarItems}] = await Promise.all([
-    supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',activeWorkspaceId).order('created_at',{ascending:false}),
-    connectorOnly?Promise.resolve({data:[]}):supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',activeWorkspaceId).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100)
-  ]);
-  const accountRows=accounts||[];
-  const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
   const admin=createAdminClient();
-  const [{data:communityTokens,error:communityTokenError},{data:snapshots,error:snapshotError},{count:publishedPosts,error:publishedError},{count:unreadComments,error:unreadError},{count:openComments,error:openError}]=await Promise.all([linkedinAccountIds.length
-    ?admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',linkedinAccountIds)
-    :Promise.resolve({data:[],error:null}),
-    connectorOnly||!accountRows.length?Promise.resolve({data:[],error:null}):admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status').in('social_account_id',accountRows.map(account=>account.id)).eq('sync_status','ok').not('followers_count','is',null).order('snapshot_date',{ascending:false}).limit(100),
+  const [{data:accounts,error:accountsError},{data:calendarItems},{count:publishedPosts,error:publishedError},{count:unreadComments,error:unreadError},{count:openComments,error:openError}] = await Promise.all([
+    supabase.from('social_accounts').select('id,account_type,name,username,is_enabled').eq('workspace_id',activeWorkspaceId).order('created_at',{ascending:false}),
+    connectorOnly?Promise.resolve({data:[]}):supabase.from('content_pieces').select('id,title,scheduled_at,status,targets:content_piece_targets(social_account:social_accounts(account_type))').eq('workspace_id',activeWorkspaceId).in('status',['scheduled','publishing','published','failed']).is('deleted_at',null).not('scheduled_at','is',null).gte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()-4,1).toISOString()).lte('scheduled_at',new Date(new Date().getFullYear(),new Date().getMonth()+5,0,23,59,59).toISOString()).order('scheduled_at',{ascending:true}).limit(100),
     connectorOnly?Promise.resolve({count:null,error:null}):admin.from('content_pieces').select('id',{count:'exact',head:true}).eq('workspace_id',activeWorkspaceId).eq('status','published').is('deleted_at',null),
     connectorOnly?Promise.resolve({count:null,error:null}):admin.from('social_comments').select('id',{count:'exact',head:true}).eq('workspace_id',activeWorkspaceId).eq('is_hidden',false).eq('inbox_status','unread'),
     connectorOnly?Promise.resolve({count:null,error:null}):admin.from('social_comments').select('id',{count:'exact',head:true}).eq('workspace_id',activeWorkspaceId).eq('is_hidden',false).eq('inbox_status','open')
+  ]);
+  const accountRows=accounts||[];
+  const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
+  const [{data:communityTokens,error:communityTokenError},{data:snapshots,error:snapshotError}]=await Promise.all([linkedinAccountIds.length
+    ?admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',linkedinAccountIds)
+    :Promise.resolve({data:[],error:null}),
+    connectorOnly||!accountRows.length?Promise.resolve({data:[],error:null}):admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status').in('social_account_id',accountRows.map(account=>account.id)).eq('sync_status','ok').not('followers_count','is',null).order('snapshot_date',{ascending:false}).limit(100)
   ]);
   const linkedinCommunityConnected=linkedinAccountIds.length>0&&linkedinAccountIds.every(id=>(communityTokens||[]).some(token=>token.social_account_id===id&&(!token.token_expires_at||new Date(token.token_expires_at).getTime()>Date.now())));
   const latestFollowers=new Map<string,number>();

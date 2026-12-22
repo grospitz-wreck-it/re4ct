@@ -3497,3 +3497,10 @@
 - Keine Datenbankmigration, keine neuen Dependencies und keine Änderungen an Publishing-/OAuth-Funktionen.
 - Vercel Preview Deployment dpl_6PM1kKqraHNyaGVuJmGvVZwapE6v: READY, URL https://re4ct-hg7jraqn3-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Build erfolgreich; Compile in 1968 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build Completed in 17s. ESLint wurde in diesem Deployment nicht separat ausgeführt. Nicht-blockierende npm-Warnungen zu cache-dir und Install-Scripts für @parcel/watcher/@swc/core bleiben bestehen.
 - Keine visuelle Browser-/Mobile-QA und keine Messung der tatsächlichen Menü-Ladezeit durchgeführt. Production bleibt unverändert.
+
+
+## 2026-12-22 – Performance: Overview- und Studio-Abfragen verschlankt
+
+- Overview: Die drei unabhängigen KPI-Count-Abfragen (veröffentlichte Beiträge, ungelesene und offene Kommentare) starten jetzt gemeinsam mit Social-Accounts und Kalenderdaten statt erst nach deren Abschluss. Damit entfällt eine serielle Supabase-Runde; die Account-abhängigen Token-/Follower-Abfragen bleiben anschließend parallel.
+- Content Studio: Die Abfrage der globalen Template-Zuweisungen ist auf tatsächlich relevante Zuweisungstypen und den aktiven Workspace eingeschränkt (all, Workspace, unterstützte Social-Account-Typen und Publisher-Rolle). Das reduziert unnötig übertragene Zuweisungszeilen; Template-Dokumente und Funktionsumfang bleiben unverändert.
+- Keine Datenbankmigration, keine Änderungen an Content-Daten, Rollen oder Publishing. Build/Typecheck/Lint für diesen Änderungssatz stehen noch aus; Production bleibt unverändert.
