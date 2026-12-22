@@ -1,3 +1,103 @@
+## 2026-12-22 – Content Studio: Bildwerkzeuge, Ebenenliste und Swipe-Feedback
+
+- Panel **Bild** ist jetzt befüllt: Bildposition/-größe, 90°-Drehung, Zurücksetzen, Presets (Original/Warm/Pop/Mono/Film), Regler für Helligkeit, Kontrast, Sättigung, Wärme und Vignette sowie Undo/Redo.
+- Panel **Ebenen** am Mockup orientiert: drei große Add-Actions (Text, Sticker, Pixel), danach kompakte Elementliste mit typbezogenen Icons, Name/Typ, Ebenenreihenfolge hoch/runter, Mehrfachauswahl, Sichtbarkeit, Sperren und Löschen. Auswahl klappt die Bearbeitungsfelder direkt unter dem Element auf; Gruppieren/Lösen sind in einer sekundären Fußzeile.
+- Swipe-Verhalten: horizontale Drag-Vorschau folgt dem Finger/Pointer während der Bewegung, Schwelle wurde gesenkt und schnelle kurze Swipes werden über Velocity erkannt. Panelwechsel animiert in Swipe-Richtung. Interaktive Felder und Links starten keinen Panel-Swipe; Buttons bleiben anklickbar.
+- Upload-Preview: Ursache war fehlender CORS-Origin für den stabilen Vercel-Branch-Alias. CORS-Regel am R2-Bucket `re4ct-media` um `https://re4ct-git-feature-content-st-d3a45c-grospitz-wreck-its-projects.vercel.app` ergänzt; vorhandene Origins/Methoden/Headers unverändert beibehalten. Die Upload-Route nutzt signierte R2-PUT-URLs. Upload im Browser noch nicht manuell end-to-end getestet.
+- Geänderte Dateien: `src/components/workspace/canvas-effects-panel.tsx`, `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `0442f98639bfa7687cd0a111415ae1372363eaba`, `fff4ae36c7c46cc73aa6f4f2a0d678b23c3ac2d3`, `035a25b94d0933f5987027e513235be5f5ec7966`, `6f05ef4c65f60d02fe56064404be5ef2bfa0f08f`, `ef24922605bb1b0ef9df090783721c991c4101db`.
+- Build: Preview `dpl_Cz9tHkUK1Ch6xYtzPjPX1PFMPxMR` **READY** für `ef24922`; Next.js 16.5.1/Turbopack compile erfolgreich in 1.05s, TypeScript-Prüfung bestanden (Deployment READY). Bekannte nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Preview: https://re4ct-645hndhe3-grospitz-wreck-its-projects.vercel.app
+- Keine visuelle Browser-/Mobile-QA. Upload-CORS-Origin ergänzt, tatsächlicher Foto-Upload noch durch Nutzer zu testen.
+- Nächster Schritt: Feature-Branch nach `main` mergen wie angefordert; danach Production-Buildstatus prüfen. Teste insbesondere Bild-Regler, Ebenen hinzufügen/auswählen/mehrfach auswählen/hoch-runter/sichtbar/sperren/löschen sowie Swipe mit Finger und Desktop-Maus.
+
+## 2026-12-22 – Content Studio: Planung kompakt und Icon-Navigation
+
+- Planungskarte mobil und Desktop kompakter: Datum, Uhrzeit und Planner-Link stehen in einer gemeinsamen Zeile. Der Planner-Button ist gleich hoch wie die Eingabefelder; die Termin-Löschaktion sitzt bei gesetztem Termin in der Kartenkopfzeile. Der Entwurfshinweis bleibt darunter.
+- Editor-Navigation ersetzt die generischen Positionspunkte/Pfeile durch vier direkt anwählbare, beschriftete Funktions-Icons: **Inhalt** (Medien + Plus), **Vorlagen** (Zauberstab), **Bild** (Regler), **Ebenen** (Stack). Inhalt ist der Standard-Einstieg und liegt ganz links.
+- Swipe-Gesten bleiben zusätzlich aktiv; Klick auf jedes Icon wechselt direkt in den jeweiligen Bereich. Die Panel-Reihenfolge ist Inhalt → Vorlagen → Bildbearbeitung → Ebenen.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `165696ca401f12bea9fa443e74945324cc7835ed`, Korrektur der Planer-Zeile `479f0b94364cf2ae193a104d956d2fea51307514`.
+- Vercel Preview Deployment `dpl_t2aoLKrNDKQMN9d5DftWWogptEQQ`: **READY**, URL https://re4ct-nxiwstmm4-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich in 909 ms, TypeScript erfolgreich in 4.2 s, 70/70 statische Seiten generiert. Bekannte nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Keine visuelle Browser-/Mobile-QA. Production und `main` unverändert.
+- Testpunkte: auf schmalem iPhone Datum/Uhrzeit/Planner in einer Zeile; Termin setzen und über Papierkorb im Kartenkopf löschen; Icons anklicken; mit Touch und Desktop-Maus horizontal wischen; Standardansicht muss **Inhalt** sein.
+
+## 2026-12-22 – Content Studio: Mobile-Planung und funktionierende Panel-Navigation
+
+- Nutzerfeedback: Die beiden Karten **Destinations / Wohin soll der Beitrag?** und **Brand Context / Mit welcher Marke?** sollen mobil direkt unter dem Bereich **Planung** stehen. Desktop-Anordnung bleibt an der bisherigen Stelle.
+- Umsetzung: Desktop-Karten bleiben in der linken Spalte ab `sm` sichtbar; mobile Gegenstücke stehen in der rechten Spalte direkt nach der Planungskarte. Mobile Duplikate verwenden keine zusätzlichen Form-Field-Namen, damit beim Submit keine doppelten Zielkonten-/Markenwerte übertragen werden. Beide Varianten sind über denselben React-State gekoppelt.
+- Swipe-Navigation repariert: Vorher gab es ausschließlich `onTouchStart/onTouchEnd`; dadurch funktionierte der Wechsel mit Maus/Trackpad auf Desktop nicht. Jetzt Pointer Events für Touch und Maus.
+- Zusätzliche Navigation: klickbare Positionspunkte, Vorheriger-/Nächster-Pfeil und ArrowLeft/ArrowRight-Tastatursteuerung, sobald der Fokus im Editor-Dialog liegt. X bleibt einziger Ausgang.
+- Erster Build-Versuch auf Commit `38e1a32789b42b830d55fcab04b07273fd11ad75` scheiterte wegen einer fehlenden JSX-Schließung des linken Spaltencontainers. Mit `236b940d4d335ba27e230bc7fde75f51663d60c1` korrigiert.
+- Finaler Code-Commit: `236b940d4d335ba27e230bc7fde75f51663d60c1`.
+- Preview-Build: **READY**, Deployment `dpl_G8PRXENK8i3JU9GpuAyxETUEtfBX`, URL https://re4ct-6xv84xh39-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack compile erfolgreich in 1.48s; TypeScript erfolgreich in 8.5s; 70/70 statische Seiten generiert. Nur bekannte, nicht-blockierende npm-Warnungen (`cache-dir`, install-scripts für `@parcel/watcher`/`@swc/core`).
+- Keine Browser-/E2E-Abnahme. Production und `main` unverändert.
+- Testpunkte: Desktop mit Maus ziehen, Pfeile und Punkte anklicken, ArrowLeft/ArrowRight bei Fokus im Panel; mobil wischen; Destinations und Brand Context direkt unter Planung; Zielkonto-/Markenauswahl speichern und prüfen.
+
+## 2026-12-22 – Content Studio: Swipe-Navigation und vereinheitlichte Formatleiste
+
+- Nutzerwunsch anhand zweier Screenshots: redundante Panel-Ausstiege entfernen (Zurück-Pfeil, X, Preview-Pfeil) und ausschließlich X oben rechts als Exit behalten. Bearbeitungsbereiche sollen im selben Editor unterhalb einer fixierten Mini-Preview per horizontalem Swipe wechseln (Tinder-artig), während der jeweilige Bereich vertikal scrollbar bleibt.
+- Panel umgesetzt: Header zeigt nur Titel und gelbes X; die Mini-Preview bleibt darunter fixiert. Linke Icon-Sidebar und der Preview-Exit-Pfeil sind entfernt. Swipe-Reihenfolge: Medien → Templates → Bildbearbeitung → Elemente. Ein kleiner Fortschrittsindikator mit Bereichslabel zeigt die aktuelle Position; Wischen nach links/rechts wechselt die Ansicht. Noch kein Video-/Effekte-Panel ergänzt; Architektur ist auf spätere Erweiterung ausgelegt.
+- Bild/Carousel-Auswahl und Formatwahl sind jetzt eine gemeinsame horizontale Leiste: sechs gleich hohe, zusammenhängende Segmente (Bild, Carousel, 4:5, 1:1, 16:9, 9:16) statt unterschiedlich hoher Kacheln plus separatem Format-Wheel. Bei schmalen Viewports horizontal scrollbar.
+- Der bisherige FormatWheel wurde entfernt; Formatwechsel nutzt weiterhin changeFormat inklusive bestehender Template-Anpassung.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `9e0b8cf3874262e58ea3e1b27276723d725d8ec9` (Swipe-Panel/Formatbar), `c100dbc49562d6269fdd8f15e0cbd3dbe056092f` (altes Format-Wheel entfernt), `44ffae3fdc810cb6e8e368a6eb64ede21fc04594` (JSX-Schließstruktur korrigiert).
+- Build-Historie: Build für `c100dbc` schlug zunächst wegen eines überzähligen JSX-`</div>` fehl. Nach Korrektur erfolgreicher Preview-Build für `44ffae3`: **READY**, Deployment `dpl_2rPr4ezis1bMwaHT9J41wK5iK7hJ`, URL https://re4ct-r1pvstkdy-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 869 ms, TypeScript erfolgreich in 4,7 s, 70/70 statische Seiten generiert. Nur nicht-blockierende npm-Warnungen (`cache-dir`, install-scripts für `@parcel/watcher` und `@swc/core`).
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte prüfen: X ist einziger Ausstieg; horizontales Wischen in beiden Richtungen funktioniert ohne vertikales Scrollen zu blockieren; Mini-Preview bleibt stehen; die Formatleiste hat auf iPhone eine gute Touchgröße und lässt sich horizontal scrollen. Weiter auf diesem Feature-Branch arbeiten, kein Merge ohne Nutzerabnahme.
+
+## 2026-12-22 – Content Studio: Mockup-konforme Mobile-Dock-Navigation
+
+- Korrektur nach Nutzerfeedback: Die zuvor fälschlich eingefügte „POST +“-Einstiegskachel ist vollständig entfernt. Der Nutzer meinte die Hauptnavigation des Content Studios selbst, nicht einen CTA vor dem Editor.
+- Mobile Hauptansicht folgt jetzt dem gelieferten Studio-Mockup: feste untere Dock-Leiste mit fünf Werkzeugen **Templates**, **Medien**, zentralem pinkem **Plus**, **Elemente** und **Anpassen**. Direkt darunter bleibt der breite Button **Entwurf speichern**.
+- Die Dock-Buttons öffnen die vorhandenen Panels: Templates -> `templates`, Medien -> `media`, Plus -> `layers` (Element hinzufügen), Elemente -> `layers`, Anpassen -> `effects`. Die vorhandenen Bearbeitungsfunktionen und Datenflüsse bleiben bestehen.
+- Dock-Stil: cremeweiße, leicht transparente Fläche mit schwarzer Oberkante und Schatten, kompakte Icon+Label-Buttons, zentraler runder pinker Plus-Button mit schwarzer Kontur/Offset-Schatten. Save-Button behält die bestehende Pink-Optik.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `10724844022d6aafd725fde413143968170553dc` (Dock + Styles), `7b82ce9e2a582ebbaeafadd988de99209741a30d` (Stack-Icon; erster Build schlug wegen zu früh entfernter Plattform-Icon-Imports fehl), `cf981457782321ca57ca22894f5e1c6a5d143c95` (Imports wiederhergestellt).
+- Finaler Preview-Build für `cf98145`: **READY**, Deployment `dpl_HbVU98MsVusYKs2Civw1Y75zdAt9`, URL https://re4ct-2yhva345r-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.354s; TypeScript erfolgreich in 6.6s; 70/70 statische Seiten generiert; Build Completed in 18s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte auf iPhone prüfen: Dock-Labels/Touchflächen, zentrale Plus-Aktion, Panel-Wechsel, Speichern und ob die Dock-Höhe die Vorschau/den Inhalt ausreichend freilässt. Nächster Schritt nach Feedback: Feintuning der Abstände und Panel-Designsprache. Auf diesem Branch weiterarbeiten, kein Merge ohne Nutzerabnahme.
+
+## 2026-12-22 – Content Studio: CTA als grafische Einstiegsfläche
+
+- Nutzerfeedback: Der vorherige CTA „Beitrag gestalten“ wirkte wie ein Standard-Button und traf die zuvor freigegebenen Mockups nicht.
+- Ersetzt durch eine eigenständige, breite Post-Kachel: pinke Typografie-Fläche links mit „POST +“ und „Jetzt gestalten“, gelber Akzent/Plus, rechts ein 3×2 Raster aus sechs Plattform-Icons (Instagram, Facebook, LinkedIn, YouTube, TikTok, Pinterest). Schwarze Kontur und versetzter Schatten greifen die bestehende re4ct-Formsprache auf.
+- Die gesamte Kachel ist der Einstieg und öffnet weiterhin den Editor (bei vorhandenen Medien Bildbearbeitung, sonst Medienauswahl). Funktionsnavigation bleibt ausschließlich im Editor.
+- Geänderte Datei: `src/components/workspace/content-studio.tsx`; keine neuen Dependencies oder Backend-Änderungen.
+- Code-Commit: `4c4b123dfa59f46235506166bc92636945d802ab`.
+- Preview-Build **READY**: Deployment `dpl_5sNhZdwLeGJT7GqYYpPkQacodSR4`, URL https://re4ct-o1vt8vz62-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 build erfolgreich. Keine Browser-/iPhone-E2E-Abnahme.
+- Production und `main` unverändert.
+- Bitte visuell mit dem ursprünglichen Mockup vergleichen und CTA-Kachel auf iPhone-Breite prüfen. Auf diesem Branch weiterarbeiten; kein Merge ohne Nutzerabnahme.
+
+## 2026-12-22 – Content Studio: Klarer Editor-Einstieg
+
+- Nutzerfeedback: Die vier Werkzeug-Buttons im Einstiegsbereich wirkten wie eine weitere Toolbar statt wie ein klarer Startpunkt; Undo/Redo waren dort ebenfalls zu präsent.
+- Änderung auf `feature/content-studio-workflow-panels`: Toolbar unter der Preview durch einen großen primären CTA **„Beitrag gestalten“** ersetzt (Pink, gelber Wizard-Icon-Akzent, erklärende Kurzzeile). CTA öffnet bei leerem Asset-Set direkt Medien, bei vorhandenem Asset die Bildbearbeitung.
+- Die vier Funktionsbereiche sind jetzt ausschließlich im geöffneten Vollbild-Editor erreichbar: vertikale Seitenleiste für Medien, Vorlagen, Bildbearbeitung und Ebenen. Undo/Redo sind ans untere Ende dieser Leiste gewandert. Mini-Preview bleibt im Panel-Header fixiert; Wechsel der Bereiche schließt das Panel nicht.
+- Geänderte Datei: `src/components/workspace/content-studio.tsx`.
+- Code-Commit: `8465e59902b4997b3b2a3da9280f5847e90a051b`.
+- Preview-Build: **READY**, Deployment `dpl_3CucfNEd6xFmKTZyzotybGhppjwF`, URL https://re4ct-7lk4g47mk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 824 ms; TypeScript erfolgreich. Nicht-blockierende npm-Warnungen wie zuvor.
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte prüfen: CTA-Wirkung im Einstieg, vertikale Navigation auf schmalem iPhone-Viewport, Mini-Preview beim Wechsel und Erreichbarkeit von Undo/Redo.
+- Weiter auf diesem Feature-Branch arbeiten; kein Merge ohne Nutzerabnahme.
+
+## 2026-12-22 – Content Studio: Mobile Workflow-Panels (Feature-Branch)
+
+- Feature-Branch: `feature/content-studio-workflow-panels`; Ausgangspunkt `main` bei `113c7d4132e76038ff994168ae260159b983512e`.
+- Mobile Studio-Werkzeugleiste führt per Icons zu Vorlagen, Medien, Bildbearbeitung und Elementen; Undo/Redo bleiben separat erreichbar.
+- Mobile Template-Auswahl und Medien-Upload sind aus dem Inline-Formular ausgeblendet und über Vollbild-Panels erreichbar. Desktop behält die bisherigen Inline-Bereiche.
+- Panels haben eine oben fixierte Mini-Preview des aktiven Assets mit aktuellen Bildanpassungen, Slide-Zähler und Ebenenanzahl. Zurück/X und Escape schließen das Panel.
+- Medien-Panel: Mehrfach-Upload über den vorhandenen Asset-Picker, Grid der ausgewählten Bilder, Slide-Auswahl, Video-Status und Entwurf-Hinweis. Vorhandene Carousel-/Upload-Logik bleibt unverändert.
+- Templates-Panel: Editorial-, Publisher- und freigegebene Abyss-Templates bleiben über die vorhandenen Apply-Funktionen auswählbar.
+- Bildbearbeitung und Elemente nutzen weiterhin `CanvasEffectsPanel`; keine neue Datenbankstruktur, keine Migration und keine Dependency.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `ac6a325a45de1d5e5ad755f7464b3a4983040fb0` (erste Umsetzung), `1ff691fb7c8439f2a4747f3b3e268721f4c5a25e` (Zwischenkorrektur), `47b3181a795ac77dba699492e92fd17bae71b5a1` (fehlende JSX-Klammer final korrigiert).
+- Build-Verlauf: erster Build und nachfolgender Doku-Commit-Build schlugen wegen derselben fehlenden JSX-Klammer im Layers-Panel fehl. Finaler Preview-Build für `47b3181`: **READY**, Deployment `dpl_9TbGfM6k1fis799NMgDUCHrFqU3Y`, URL https://re4ct-28dx47w3z-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 346 ms, TypeScript erfolgreich, 70/70 statische Seiten generiert.
+- Keine separaten ESLint-/Unit-Tests und keine Browser-/Mobile-E2E-Abnahme. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen. Production wurde nicht verändert.
+- Bekannte Einschränkung: Mini-Preview zeigt das aktive Asset mit Bildanpassungen, Slide-Zähler und Ebenenanzahl; Text-/Sticker-Layer werden noch nicht vollständig maßstabsgetreu zusammengesetzt.
+- Nächster Schritt: Preview auf iPhone-Breite testen: Mehrfachauswahl, Slide-Reihenfolge/aktiver Slide, Template anwenden, Bildregler ändern, Layer öffnen und Panel schließen. Danach Mini-Preview mit gerenderten Canvas-Layern vervollständigen und Touch-Abstände justieren. Kein Merge/Production-Deployment ohne Nutzerabnahme.
+- Folge-Chat: zuerst diesen Handover-Eintrag, danach `src/components/workspace/content-studio.tsx` und `content-studio.css` lesen. Auf dem Feature-Branch fortsetzen; nicht auf `main` arbeiten.
+
 ## 2026-12-22 – Workspace-Menü Performance-Runde 1
 
 - Gemeinsames Workspace-Layout fragt `workspace_memberships` nur einmal ab. Vorher wurde die Membership-Liste für den Workspace-Switcher geladen und `getActiveWorkspaceMembership()` führte dieselbe Abfrage ein zweites Mal aus.
