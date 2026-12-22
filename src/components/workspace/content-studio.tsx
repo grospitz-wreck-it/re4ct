@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useTranslations,useLocale} from 'next-intl';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FloppyDisk,Hash,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FloppyDisk,Hash,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Stack,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images} from '@phosphor-icons/react';
 import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
@@ -472,7 +472,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
        <button type="button" disabled={!canEdit} onClick={()=>{setPanelMode('templates');setEffectsOpen(true);}} aria-label="Templates" className="studio-dock-tool"><Images size={23} weight="duotone"/><span>Templates</span></button>
        <button type="button" disabled={!canEdit||uploading} onClick={()=>{setPanelMode('media');setEffectsOpen(true);}} aria-label="Medien" className="studio-dock-tool"><ImageIcon size={23} weight="duotone"/><span>Medien</span></button>
        <button type="button" disabled={!canEdit} onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-label="Element hinzufügen" className="studio-dock-plus"><Plus size={31} weight="bold"/></button>
-       <button type="button" onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-label="Elemente und Ebenen" className="studio-dock-tool"><Images size={23} weight="duotone"/><span>Elemente</span></button>
+       <button type="button" onClick={()=>{setPanelMode('layers');setEffectsOpen(true);}} aria-label="Elemente und Ebenen" className="studio-dock-tool"><Stack size={23} weight="duotone"/><span>Elemente</span></button>
        <button type="button" disabled={!canEdit||!current} onClick={()=>{setPanelMode('effects');setEffectsOpen(true);}} aria-label="Anpassen" className="studio-dock-tool"><SlidersHorizontal size={23} weight="duotone"/><span>Anpassen</span></button>
       </nav>
       <SaveButton mobile scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/>
