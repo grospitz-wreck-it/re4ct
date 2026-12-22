@@ -40,7 +40,6 @@ const errorTextDE:Record<string,string> = {
   linkedin_community_denied:'Die LinkedIn-Analytics-Berechtigung wurde nicht erteilt.',
   linkedin_community_exchange:'Die LinkedIn-Community-Verbindung konnte nicht abgeschlossen werden. Prüfe App-Zugang und Redirect-URL.',
   linkedin_community_profile:'LinkedIn hat kein Profil für die Community-Verbindung zurückgegeben.',
-  linkedin_member_missing:'Verbinde zuerst dein persönliches LinkedIn-Konto über die normale LinkedIn-Verbindung.',
   linkedin_denied:'Die LinkedIn-Verbindung wurde abgebrochen.',
   linkedin_exchange:'LinkedIn konnte die Verbindung nicht abschließen. Prüfe Client-Daten und Redirect-URL.',
   linkedin_profile:'LinkedIn hat kein Profil für die Verbindung zurückgegeben.',

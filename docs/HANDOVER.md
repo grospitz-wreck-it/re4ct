@@ -4,7 +4,7 @@
 - Ursache: Community-OAuth forderte zusätzlich `openid profile` an. Diese OIDC-Scopes sind für die separate Analytics-Freigabe nicht erforderlich und `openid` ist in der App nicht freigegeben.
 - Korrektur: Community-Connect fordert jetzt ausschließlich `r_member_profileAnalytics r_member_postAnalytics` an. Der Callback ruft nicht mehr `/v2/userinfo` auf, sondern ordnet den Analytics-Token dem bereits verbundenen persönlichen LinkedIn-Mitgliedskonto im Workspace zu. Falls noch kein normales LinkedIn-Mitgliedskonto existiert, wird eine klare Aufforderung zur zuerst nötigen Verbindung angezeigt.
 - Publishing OAuth, Publishing-Token, Organisation-Scopes, Datenbank und Migrationen bleiben unangetastet.
-- Build/Tests: Noch ausstehend; nach Änderung Preview-Build ausführen. Kein Production-Deployment.
+- Build: Vercel Preview für Code-Commit `0839758e96e27e714e729b25723ef3cb165aa2de` ist **READY** (`dpl_5aQt7MtgQh5oA6e94Fw1j9jpbqCE`, Branch-URL https://re4ct-git-fix-linkedin-commu-1c08cf-grospitz-wreck-its-projects.vercel.app). Next.js meldete `Compiled successfully`; TypeScript-Prüfung wurde ausgeführt; Deployment endete READY. Keine separaten Unit-/Lint-Tests. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts. Kein Production-Deployment.
 - Nächster Schritt: Preview testen; OAuth-Consent sollte nur die beiden Member-Analytics-Berechtigungen anfordern. Danach prüfen, ob Token-Austausch und `memberFollowersCount?q=me` erfolgreich sind.
 - Folge-Chat: OAuth-Scope und Callback-Account-Zuordnung prüfen; keine OpenID- oder Organization-Scopes hinzufügen.
 
