@@ -1,3 +1,14 @@
+## 2026-12-22 – Production-Rollout und Brand-Storage-Abschluss
+
+- PR #19 wurde squash-gemerged: https://github.com/grospitz-wreck-it/re4ct/pull/19. Main-Commit: `af7005f31397c145736b4a6f1c8b22c92f5b05c8`.
+- Vercel Production-Deployment `dpl_hNC91RwJb4efbMqjaYrahs4D4S52` für `af7005f`: **READY**. Next.js Build, TypeScript und statische Seitengenerierung erfolgreich. Aliase `re4ct.app` und `re4ct.vercel.app` sind diesem Deployment zugewiesen. Smoke-Test `https://re4ct.app`: HTTP 200.
+- Nach Production-READY wurde `20261222110000_private_brand_assets_and_quarantine_guard.sql` angewendet. Der Bucket `brand-assets` ist jetzt `public=false`; die alte öffentliche Read-Policy wurde entfernt. Bestehende Brand-Logos werden über den authentifizierten `/api/brand-assets`-Proxy ausgeliefert. Nicht authentifizierte Proxy-Anfrage: HTTP 401.
+- Policy-Audit fand und korrigierte einen potenziellen SQL-Namenskonflikt: Die Storage-Policies qualifizieren den Pfad jetzt explizit als `storage.objects.name` (Migration `20261222130000_qualify_brand_asset_storage_path.sql`). Live-RLS-Tests in Transaktionen: aktiver Workspace kann Brand-Objekt lesen (1 sichtbar) und als Owner hochladen (1 angelegt); während Downgrade-Quarantäne ist das Objekt nicht sichtbar (0). Alle Testtransaktionen wurden zurückgerollt.
+- Cron-Endpunkt ist im Production-Build enthalten und in `vercel.json` stündlich registriert. Unautorisierter HTTP-Aufruf liefert erwartungsgemäß 401. Ein autorisierter manueller Cron-Lauf mit fälligem Purge-Event wurde noch nicht durchgeführt; es gab keine fälligen Testdaten. Kein Test-Purge und keine Löschung echter Storage-Objekte.
+- Resend-Konfiguration ist als Production-/Preview-Environment-Key vorhanden. Es wurde keine Test-E-Mail verschickt. Automatische Downgrade-Meldungen sind weiterhin In-App; optionale E-Mail gilt für manuell versendete Admin-Meldungen.
+- Live-DB-Bestand nach Tests unverändert: 1 Nutzer, 1 Workspace, 54 Content Pieces, 2 Brands, 7 Social Accounts; keine verbliebenen Test-Downgrade-Events oder -Benachrichtigungen. Temporäre Test-Workspaces/Testmeldungen entfernt, Storage-Policy-Tests vollständig transaktional zurückgerollt.
+- **Rollout-Status:** Code in main und Production live; Downgrade-/Quarantäne-/Restore-/Retention-Schema und private Brand-Storage-Policies in Supabase live. Noch offen sind ein authentifizierter End-to-End-Test der Brand-Logo-Ansicht im Browser, ein autorisierter Cron-Aufruf und ein bewusst ausgelöster Resend-Mailtest. Keine bekannte Migration steht für den beschriebenen Funktionsumfang mehr aus.
+
 ## 2026-12-22 – Aktueller Stand nach Schema-Audit und Upload-Härtung
 
 - Feature-Branch-HEAD: `d02efb4432ab28e02be93bee6ddb634140fb1eba`, ein einzelner Feature-Commit gegenüber `main`. Vercel Preview: **READY**; `npm run build` erfolgreich. Preview: https://re4ct-82kkjtczr-grospitz-wreck-its-projects.vercel.app
