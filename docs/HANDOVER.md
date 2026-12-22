@@ -5,7 +5,7 @@
 - Korrektur: Brandbook-Berechtigung bleibt an die aktive Membership und Owner/Admin-Rolle gebunden; Brands werden direkt über `membership.workspace_id` abgefragt. Der zentrale Resolver normalisiert die Supabase-Relation zusätzlich robust, unabhängig davon, ob sie als Objekt, Array oder null geliefert wird.
 - Keine Änderung an Datenbank, Rollen, Memberships oder bestehenden Inhalten. Kein Commit auf main, kein Merge und kein Production-Deployment.
 - Feature-Branch: `fix/brandbook-workspace-resolution`. Code-Commits auf diesem Branch: `0fd30dc` (Relation normalisieren), `09cae5c` (Brandbook auf workspace_id umstellen).
-- Build-/Preview-Verifikation: **noch ausstehend**. Erst nach erfolgreichem Preview-Build und Prüfung der betroffenen Route als bereit markieren. Authentifizierter Browser-E2E-Test mit dem betroffenen Konto ist weiterhin erforderlich.
+- Vercel Preview für Commit `7de20a7` ist **READY**: Deployment `dpl_7a4CaCpRg1NpBM5iffkWNTnbSDRP`, URL https://re4ct-9wj3jvarf-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript-Prüfung gestartet und abgeschlossen, Build Completed in 11s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen. Lint wurde nicht separat ausgeführt. Authentifizierter Browser-E2E-Test mit dem betroffenen Konto ist weiterhin erforderlich.
 - Nächster Schritt: Vercel Preview für den Feature-Branch prüfen; TypeScript-/Lint-/Build-Ergebnis dokumentieren. Danach Brandbook über Preview mit aktiver Session testen. Production unangetastet lassen.
 
 ## 2026-12-22 – Production-Rollout und Brand-Storage-Abschluss
