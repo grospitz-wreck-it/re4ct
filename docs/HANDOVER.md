@@ -4,11 +4,11 @@
 - Plattformzeilen sind vereinheitlicht. Der zusätzliche LinkedIn-Analytics-Aktionsbutton verwendet ein neutrales Analytics-Icon statt des LinkedIn-Logos; das LinkedIn-Logo bleibt nur als Plattformmarke links.
 - Connector-Aktion: kommende Plattformen zeigen ein sehr helles offenes Connector-Symbol; verfügbare, nicht verbundene Plattformen ein graues offenes Symbol. Verbundene Plattformen zeigen gelb den geschlossenen Connector; Hover wechselt auf Pink/Rot und ein offenes Trennsymbol. Beim Klick wird die bestehende serverseitige Disconnect-Aktion genutzt.
 - Links neben dem Connector-Aktionsbereich erscheint bei verbundenen Plattformen eine pinke Sanduhr. Sie dreht sich alle 20 Sekunden einmal um 180 Grad (CSS-Animation, ohne Timer oder Client-Polling).
-- Verbundstatus wird nicht doppelt in der Plattformzeile wiederholt. Account-Zustand bleibt im Abschnitt „Verbundene Konten“ sichtbar.
+- Der bestehende Status „Verknüpft“ bleibt einmalig direkt neben dem Plattformnamen sichtbar; zusätzliche Status-Badges in der Aktionsleiste entfallen.
 - Keine DB-Migration, keine Änderung an LinkedIn OAuth-Scopes oder Tokens, keine Production-Änderung. Preview-Build/visuelle Abnahme steht aus.
 - Geänderte Dateien: Social-Connector-Komponente und -Route, Workspace-Startseite (Dialog entfernt), Workspace-Navigation, Meta-/LinkedIn-OAuth-Callbacks.
-- Code-Commit: `e77746b9f7ce002ce080af19425e02deb8382eb2` (Seitenumstellung) und `be81cf83953fa87fa81a9f1e1ac3ed78d9df62dd` (Connector-Zustände/Callback-Routen).
-- Vercel Preview Deployment `dpl_G3imeQNwVPtd7vRa4KAxf1MjfHMJ`: **READY**, URL https://re4ct-j2407p134-grospitz-wreck-its-projects.vercel.app. Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 12s. Route `/[locale]/workspace/social-accounts` ist im Build enthalten.
+- Code-Commits: `e77746b9f7ce002ce080af19425e02deb8382eb2` (Seitenumstellung), `be81cf83953fa87fa81a9f1e1ac3ed78d9df62dd` (Connector-Zustände/Callback-Routen) und `d0a89dc7b0918c3fd9f2bc680a50ad55d0d77fe0` (Status neben Plattformname).
+- Vercel Preview Deployment `dpl_U15nceHSeF6KztzYtkAU8ofqBnVZ`: **READY**, URL https://re4ct-kiq0t1bxh-grospitz-wreck-its-projects.vercel.app. Next.js Compile und TypeScript erfolgreich; die vorherige vollständige Build-Runde generierte 70/70 statische Seiten, Build Completed in 12s. Route `/[locale]/workspace/social-accounts` ist im Build enthalten.
 - Keine visuelle Browser-/Mobile-E2E-Abnahme. Production bleibt unverändert.
 
 ## 2026-12-22 – Social Connector: Ladepfad und Zeilenraster
