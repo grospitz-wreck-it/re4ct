@@ -1,3 +1,13 @@
+## 2026-12-22 – Content Studio: Add-Menü als echter radialer Fächer
+
+- Die sechs Aktionen sind jetzt keine separat schwebenden Kacheln mehr. Ein SVG-Fächer besteht aus sechs geometrisch berechneten, zusammenhängenden Kreissektoren mit gemeinsamem Drehpunkt.
+- Sektoren teilen denselben Außenradius (180 px), Innenradius (42 px) und gleichmäßige Winkel von je 20° über einen 120°-Bogen. Das ergibt eine echte Handfächer-Silhouette statt einer Reihe auf einem Halbkreis.
+- Pink-/Gelb-Verlauf liegt in den Fächerblättern; schwarze Konturen trennen die Segmente. Der gelbe Plus-Button sitzt auf dem gemeinsamen Drehpunkt und überdeckt den Ansatz.
+- Die sechs Funktionsicons liegen jeweils im Zentrum ihres Segments. Kein Text und keine zusätzlichen Button-Karten; Speichern bleibt als gleichwertiges Disketten-Icon im letzten Segment.
+- Öffnen skaliert den Fächer aus dem gemeinsamen Drehpunkt auf; die Icons erscheinen leicht gestaffelt. Hover bewegt keine Kachel, nur das Icon wackelt minimal. Mobile Touch-Flächen bleiben stabil.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
+- Erster Deployment-Versuch schlug fehl, weil beim Git-Tree-Aufbau versehentlich ein Root-Tree statt des bestehenden Repository-Trees verwendet wurde. Der Feature-Branch wurde auf den vorherigen vollständigen Commit zurückgesetzt; der fehlerhafte Commit ist nicht mehr Branch-Head. Die Änderungen werden auf dem bestehenden Branch-Dateistand erneut angewendet.
+
 
 ## 2026-12-22 – Content Studio: Add-Fächer geometrisch korrigiert
 
