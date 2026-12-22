@@ -3739,3 +3739,14 @@
 - Segmente skalieren zeitversetzt von links nach rechts aus dem gemeinsamen Mittelpunkt auf; Außenbogen und Akzentlinien folgen.
 - Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
 - Build/Deployment wird nach dem Commit ergänzt. Keine manuelle Browser-/iPhone-QA.
+
+## 2026-12-22 – Content Studio: Add-Menü Feinschliff nach iPhone-Test
+
+- Die farbigen pinken/gelben Außenbogen-Akzente wurden entfernt; der Halbkreis behält nur die schwarze Außenkontur und die feinen Segmenttrenner.
+- Segmentflächen sind nun transparent Re4ct-Gelb. Beim Hover bzw. aktiven Berühren wird nur das jeweilige Segment sichtbar kräftiger gelb.
+- Icons aus dem freigegebenen Mockup bleiben auch bei Hover/Touch sichtbar; sie sind auf 44–48 px vergrößert und verwenden flache Phosphor-Varianten ohne Duotone-Effekt.
+- Die halbtransparente Dock-Fläche/Backdrop-Behandlung wurde aus dem mobilen Add-Menü entfernt. Das Element sitzt etwas tiefer; die Safe-Area wird weiterhin berücksichtigt.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `50ddb2ee353b871440888032428fef1a3987fb21`, `d57b65c38661d07dc829fa8bd686b1e65d042d9e`.
+- Haptisches Feedback: keine native Vibration auf iOS Safari voraussetzen; es bleibt bei visuellem Touch-Feedback. Native Haptik wäre erst über eine native App/Bridge zuverlässig möglich.
+- Preview-Build und visuelle iPhone-Abnahme stehen noch aus; Production bleibt unverändert.
