@@ -1,3 +1,14 @@
+## 2026-12-22 – Content Studio: Planung kompakt und Icon-Navigation
+
+- Planungskarte mobil und Desktop kompakter: Datum, Uhrzeit und Planner-Link stehen in einer gemeinsamen Zeile. Der Planner-Button ist gleich hoch wie die Eingabefelder; die Termin-Löschaktion sitzt bei gesetztem Termin in der Kartenkopfzeile. Der Entwurfshinweis bleibt darunter.
+- Editor-Navigation ersetzt die generischen Positionspunkte/Pfeile durch vier direkt anwählbare, beschriftete Funktions-Icons: **Inhalt** (Medien + Plus), **Vorlagen** (Zauberstab), **Bild** (Regler), **Ebenen** (Stack). Inhalt ist der Standard-Einstieg und liegt ganz links.
+- Swipe-Gesten bleiben zusätzlich aktiv; Klick auf jedes Icon wechselt direkt in den jeweiligen Bereich. Die Panel-Reihenfolge ist Inhalt → Vorlagen → Bildbearbeitung → Ebenen.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `165696ca401f12bea9fa443e74945324cc7835ed`, Korrektur der Planer-Zeile `479f0b94364cf2ae193a104d956d2fea51307514`.
+- Vercel Preview Deployment `dpl_t2aoLKrNDKQMN9d5DftWWogptEQQ`: **READY**, URL https://re4ct-nxiwstmm4-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich in 909 ms, TypeScript erfolgreich in 4.2 s, 70/70 statische Seiten generiert. Bekannte nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Keine visuelle Browser-/Mobile-QA. Production und `main` unverändert.
+- Testpunkte: auf schmalem iPhone Datum/Uhrzeit/Planner in einer Zeile; Termin setzen und über Papierkorb im Kartenkopf löschen; Icons anklicken; mit Touch und Desktop-Maus horizontal wischen; Standardansicht muss **Inhalt** sein.
+
 ## 2026-12-22 – Content Studio: Mobile-Planung und funktionierende Panel-Navigation
 
 - Nutzerfeedback: Die beiden Karten **Destinations / Wohin soll der Beitrag?** und **Brand Context / Mit welcher Marke?** sollen mobil direkt unter dem Bereich **Planung** stehen. Desktop-Anordnung bleibt an der bisherigen Stelle.
