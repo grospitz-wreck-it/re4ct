@@ -21,8 +21,14 @@ async function readFollowerCount(token:string){
 
 export async function GET(request:NextRequest) {
   const origin=request.nextUrl.origin;
-  const fail=(reason:string)=>{const url=new URL('/workspace',origin);url.searchParams.set('social_error',reason);url.searchParams.set('open_social','1');return NextResponse.redirect(url);};
-  if(request.nextUrl.searchParams.get('error'))return fail('linkedin_community_denied');
+  const fail=(reason:string,detail?:string)=>{const url=new URL('/workspace',origin);url.searchParams.set('social_error',reason);url.searchParams.set('open_social','1');if(detail)url.searchParams.set('social_error_detail',detail.slice(0,320));return NextResponse.redirect(url);};
+  const oauthError=request.nextUrl.searchParams.get('error');
+  if(oauthError){
+    const description=request.nextUrl.searchParams.get('error_description')||'';
+    const safeDescription=description.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+    console.error('LinkedIn Community authorization denied:',JSON.stringify({error:oauthError.slice(0,120),error_description:safeDescription||null}));
+    return fail('linkedin_community_denied',[oauthError,safeDescription].filter(Boolean).join(': '));
+  }
   const code=request.nextUrl.searchParams.get('code');
   const state=request.nextUrl.searchParams.get('state');
   if(!code||!state)return fail('oauth_state');
@@ -54,8 +60,9 @@ export async function GET(request:NextRequest) {
     const tokenResponse=await fetch('https://www.linkedin.com/oauth/v2/accessToken',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,cache:'no-store'});
     const tokenData=await tokenResponse.json() as LinkedInToken & {error?:string;error_description?:string};
     if(!tokenResponse.ok||!tokenData.access_token||!tokenData.expires_in) {
-      console.error('LinkedIn Community token exchange failed:',JSON.stringify({status:tokenResponse.status,error:tokenData.error||null}));
-      return fail('linkedin_community_exchange');
+      const description=(tokenData.error_description||'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+      console.error('LinkedIn Community token exchange failed:',JSON.stringify({status:tokenResponse.status,error:tokenData.error||null,error_description:description||null}));
+      return fail('linkedin_community_exchange',[tokenData.error,description].filter(Boolean).join(': ')||undefined);
     }
     const profileResponse=await fetch('https://api.linkedin.com/v2/userinfo',{headers:{Authorization:`Bearer ${tokenData.access_token}`},cache:'no-store'});
     const profile=await profileResponse.json() as LinkedInProfile & {error?:string};

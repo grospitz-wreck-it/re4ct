@@ -20,7 +20,7 @@ const platforms:Platform[]=[
  {key:'pinterest',label:'Pinterest',Icon:PinterestLogo,accountType:null}
 ];
 
-export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
+export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;social_error_detail?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
   const {locale}=await params;
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
@@ -102,7 +102,7 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
         </div>
         {accountsError&&<p className="mt-2 text-xs text-red-600">{locale==='en'?'Connection status could not be loaded.':'Verbindungsstatus konnte gerade nicht geladen werden.'}</p>}
       </section>
-      <SocialAccountsDialog locale={locale} accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(queryParams.open_social||queryParams.social_status||queryParams.social_error)} status={queryParams.social_status} error={queryParams.social_error} canManage={["owner","admin","editor"].includes(workspaceMembership.role)} hideTrigger/>
+      <SocialAccountsDialog locale={locale} accounts={accountRows} linkedinCommunityConnected={linkedinCommunityConnected} loadError={Boolean(accountsError||communityTokenError)} initialOpen={Boolean(queryParams.open_social||queryParams.social_status||queryParams.social_error)} status={queryParams.social_status} error={queryParams.social_error} errorDetail={queryParams.social_error_detail} canManage={["owner","admin","editor"].includes(workspaceMembership.role)} hideTrigger/>
     </div>
   </div>;
 }

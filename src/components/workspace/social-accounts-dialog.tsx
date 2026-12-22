@@ -25,6 +25,7 @@ type Props = {
   initialOpen?:boolean;
   status?:string;
   error?:string;
+  errorDetail?:string;
   canManage:boolean;
   loadError?:boolean;
   hideTrigger?:boolean;
@@ -60,7 +61,7 @@ const platforms = [
 ];
 
 export function SocialAccountsDialog({
-  accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,canManage,loadError=false,hideTrigger=false,locale='de'
+  accounts,linkedinCommunityConnected=false,initialOpen=false,status,error,errorDetail,canManage,loadError=false,hideTrigger=false,locale='de'
 }:Props) {
   const en=locale==='en',t=(de:string,eng:string)=>en?eng:de;
   const errorText:Record<string,string> = en?{config:'The connection is currently unavailable.',forbidden:'You do not have permission for this action.',meta_config:'The Meta app is not fully configured yet.',linkedin_config:'The LinkedIn app is not fully configured yet.',linkedin_community_config:'The separate LinkedIn Community app is not fully configured yet.',linkedin_community_denied:'LinkedIn Analytics permission was not granted.',linkedin_community_exchange:'The LinkedIn Community connection could not be completed. Check app access and redirect URL.',linkedin_community_profile:'LinkedIn did not return a profile for the Community connection.',linkedin_denied:'The LinkedIn connection was cancelled.',linkedin_exchange:'LinkedIn could not complete the connection. Check client settings and redirect URL.',linkedin_profile:'LinkedIn did not return a profile.',oauth_state:'The security check failed. Please reconnect.',oauth_state_store:'The secure connection could not be started. Please try again.',meta_permissions:'Meta did not grant all required publishing permissions. Please review permissions.',no_pages:'Meta did not find any manageable Facebook Pages.',meta_exchange:'Meta could not complete the connection. Check app mode and permissions.',save:'The change could not be saved.',disconnect:'The account could not be disconnected.',not_found:'The account was not found.'}:errorTextDE;
@@ -149,7 +150,7 @@ export function SocialAccountsDialog({
                 {status==='connected'?t('Meta-Konten erfolgreich verbunden.','Meta accounts connected successfully.'):status==='linkedin_connected'?t('LinkedIn-Profil erfolgreich verbunden.','LinkedIn profile connected successfully.'):status==='linkedin_community_connected'?t('LinkedIn-Analytics erfolgreich mit dem Social Connector verbunden.','LinkedIn Analytics connected successfully to the Social Connector.'):status==='saved'?t('Änderung gespeichert.','Changes saved.'):t('Konto getrennt.','Account disconnected.')}
               </div>}
             {status==='connected_comment_permissions_missing'&&<div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-900"><ClockCountdown size={19} className="mt-0.5 shrink-0"/>{t('Meta hat die Verbindung erneuert, aber nicht alle Instagram-Kommentarrechte zurückgegeben. Prüfe im Meta Developer Dashboard den Advanced Access für instagram_manage_comments und verbinde die Konten danach erneut.','Meta refreshed the connection but did not return all Instagram comment permissions. Check Advanced Access for instagram_manage_comments in the Meta Developer Dashboard, then reconnect your accounts.')}</div>}
-            {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||t('Die Verbindung ist fehlgeschlagen.','The connection failed.')}</div>}
+            {error&&<div role="alert" className="mb-5 flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800"><XCircle size={20} weight="fill"/>{errorText[error]||t('Die Verbindung ist fehlgeschlagen.','The connection failed.')}{errorDetail&&<span className="mt-1 block break-words font-medium">{t('LinkedIn-Details: ','LinkedIn details: ')}{errorDetail}</span>}</div>}
             {loadError&&<div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[11px] font-bold text-red-800">Konten konnten nicht geladen werden.</div>}
 
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">

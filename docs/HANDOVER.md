@@ -1,3 +1,13 @@
+## 2026-12-22 – LinkedIn Community OAuth-Diagnose verbessert
+
+- Ursache der bisherigen undifferenzierten Meldung: Der Community-Callback hat jeden OAuth-Fehler von LinkedIn als `linkedin_community_denied` behandelt und `error_description` verworfen. Auch beim Token-Austausch wurde die Fehlerbeschreibung nicht erfasst.
+- Korrektur: OAuth-Fehlercode und bereinigte, begrenzte Fehlerbeschreibung werden serverseitig protokolliert und als begrenztes Diagnosefeld an den Social-Connector weitergereicht. Die Oberfläche zeigt diese LinkedIn-Details zusätzlich zur verständlichen Fehlermeldung an. React rendert den Text escaped; Tokens, Autorisierungscodes und Secrets werden nicht ausgegeben.
+- Betroffene Dateien: `src/app/api/social/linkedin/community/callback/route.ts`, `src/app/[locale]/workspace/page.tsx`, `src/components/workspace/social-accounts-dialog.tsx`.
+- Keine Änderung an Publishing-OAuth, Scopes, Datenbank oder Migrationen. Kein Production-Deployment.
+- Build/Tests: Vercel Preview für den Code-Stand `34e8d46735a84e0d3a951b6d9af1630f60b5915b` ist **READY** (`dpl_6mEXGUcA39gxZai48QLCjnPeCaQ2`, https://re4ct-kckt5z7zd-grospitz-wreck-its-projects.vercel.app). `npm run build`: Next.js 16.5.1/Turbopack kompiliert erfolgreich; TypeScript-Prüfung wurde gestartet und der Deployment-Build endete READY. Keine Lint-/separaten Unit-Tests ausgeführt. Nicht-blockierende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Scripts bleiben bestehen. Die Handover-Aktualisierung ist dokumentarisch; Anwendungscode bleibt identisch.
+- Nächster Schritt: Preview öffnen und dort im angemeldeten Workspace **Analytics verbinden** auslösen. Die Callback-URL ist auf `re4ct.app` registriert; deshalb muss der OAuth-Vorgang von `https://re4ct.app` gestartet werden, nicht von der Preview-Domain. Nach Rückkehr die jetzt sichtbaren LinkedIn-Details (z. B. `unauthorized_scope_error`) erfassen und anhand des konkreten Codes weiterarbeiten. Kein Production-Rollout ohne Freigabe.
+- Folge-Chat: zuerst diesen Eintrag und die drei genannten Dateien prüfen. Danach den echten OAuth-Rücklauf auswerten; Publishing-OAuth und Organisation-Scopes nicht verändern.
+
 ## 2026-12-22 – Brandbook-Redirect bei Workspace-Relation
 
 - Fehlerbild laut Nutzer: Brandbook zeigt kurz einen leeren Inhaltsbereich und lädt anschließend wieder die Workspace-Übersicht. Workspace-Shell/Header bleiben sichtbar.
