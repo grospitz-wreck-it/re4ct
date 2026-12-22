@@ -239,12 +239,12 @@
 .studio-add-fan-item svg{display:block;width:28px;height:28px;flex:none;color:#ed1685;transition:transform .18s ease}
 .studio-add-fan.is-open{pointer-events:auto}
 .studio-add-fan.is-open .studio-add-fan-item{opacity:1;pointer-events:auto;transform:translate(calc(-50% + var(--fan-x)),var(--fan-y)) scale(1)}
-.studio-add-fan-item:nth-of-type(2){--fan-x:-125px;--fan-y:-72.5px}
-.studio-add-fan-item:nth-of-type(3){--fan-x:-101px;--fan-y:-117.6px}
-.studio-add-fan-item:nth-of-type(4){--fan-x:-38px;--fan-y:-139.9px}
-.studio-add-fan-item:nth-of-type(5){--fan-x:38px;--fan-y:-139.9px}
-.studio-add-fan-item:nth-of-type(6){--fan-x:101px;--fan-y:-117.6px}
-.studio-add-fan-item:nth-of-type(7){--fan-x:125px;--fan-y:-72.5px}
+.studio-add-fan-item:nth-of-type(1){--fan-x:-125px;--fan-y:-72.5px}
+.studio-add-fan-item:nth-of-type(2){--fan-x:-101px;--fan-y:-117.6px}
+.studio-add-fan-item:nth-of-type(3){--fan-x:-38px;--fan-y:-139.9px}
+.studio-add-fan-item:nth-of-type(4){--fan-x:38px;--fan-y:-139.9px}
+.studio-add-fan-item:nth-of-type(5){--fan-x:101px;--fan-y:-117.6px}
+.studio-add-fan-item:nth-of-type(6){--fan-x:125px;--fan-y:-72.5px}
 .studio-add-fan-item:hover{transform:translate(calc(-50% + var(--fan-x)),var(--fan-y)) scale(1)!important;background:#fff0f7!important}
 @media(hover:hover) and (pointer:fine){.studio-add-fan-item:hover svg{animation:studio-fan-wiggle .28s ease-in-out 1}}
 @keyframes studio-fan-wiggle{0%,100%{transform:rotate(0)}35%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
@@ -253,11 +253,11 @@
 .studio-add-fan-save svg{color:#ed1685!important}
 @media(max-width:390px){
  .studio-add-fan-item{width:53px!important;height:53px!important}
- .studio-add-fan-item:nth-of-type(2){--fan-x:-112px}
- .studio-add-fan-item:nth-of-type(3){--fan-x:-90px}
- .studio-add-fan-item:nth-of-type(4){--fan-x:-34px}
- .studio-add-fan-item:nth-of-type(5){--fan-x:34px}
- .studio-add-fan-item:nth-of-type(6){--fan-x:90px}
- .studio-add-fan-item:nth-of-type(7){--fan-x:112px}
+ .studio-add-fan-item:nth-of-type(1){--fan-x:-112px}
+ .studio-add-fan-item:nth-of-type(2){--fan-x:-90px}
+ .studio-add-fan-item:nth-of-type(3){--fan-x:-34px}
+ .studio-add-fan-item:nth-of-type(4){--fan-x:34px}
+ .studio-add-fan-item:nth-of-type(5){--fan-x:90px}
+ .studio-add-fan-item:nth-of-type(6){--fan-x:112px}
 }
 @media(prefers-reduced-motion:reduce){.studio-add-main,.studio-add-fan-item,.studio-add-fan-connectors{transition:none!important}.studio-add-fan-item:hover svg{animation:none!important}}

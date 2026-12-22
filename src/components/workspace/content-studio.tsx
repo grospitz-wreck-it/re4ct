@@ -452,7 +452,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
     <div className="studio-mobile-dock fixed inset-x-0 bottom-0 z-50 flex justify-center bg-[#fffefa]/96 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">
       <div className="studio-add-menu relative flex h-[76px] w-full max-w-[420px] items-end justify-center">
        <div id="content-studio-add-menu" className={"studio-add-fan "+(addMenuOpen?"is-open":"")} aria-hidden={!addMenuOpen} inert={!addMenuOpen}>
-        <svg className="studio-add-fan-connectors" viewBox="0 0 300 160" aria-hidden="true"><path d="M25 87 A145 145 0 0 1 275 87" /><path d="M117 147 L82 82 M133 127 L109 56 M145 122 L134 41 M155 122 L166 41 M167 127 L191 56 M183 147 L218 82" /></svg>
+        <svg className="studio-add-fan-connectors" viewBox="0 0 300 160" aria-hidden="true"><path d="M25 87 A145 145 0 0 1 275 87" /><path d="M119 142 L53 104 M129 131 L84 70 M142 125 L127 50 M158 125 L173 50 M171 131 L216 70 M181 142 L247 104" /></svg>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("templates");setEffectsOpen(true);}}><Images size={27} weight="duotone"/></button>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit||uploading} onClick={()=>{setAddMenuOpen(false);setPanelMode("media");setEffectsOpen(true);}}><ImageIcon size={27} weight="duotone"/></button>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);addLayer("text");}}><TextT size={27} weight="bold"/></button>
