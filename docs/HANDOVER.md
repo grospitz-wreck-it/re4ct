@@ -1,25 +1,3 @@
-## 2026-12-22 – Ergänzender Test der Status-basierten Downgrade-Erkennung
-
-- Zusätzlich zum direkten Business→Free-Test wurde auch Business `active` → `past_due` getestet. Der Trigger erzeugte korrekt ein Downgrade-Event; bei Rückkehr zu `active` vor Purge wurde das Event storniert.
-- Der Test-Workspace wurde direkt im Testlauf wieder gelöscht. Der bestehende Workspace und seine Inhalte blieben unverändert.
-- Aktueller DB-Bestand nach beiden Tests: 1 Nutzer, 1 Workspace, 54 Content Pieces, 2 Brands, 7 Social Accounts; 0 verbliebene Downgrade-Testevents und 0 verbliebene Downgrade-Testmeldungen.
-- Letzter bestätigter Code-Build: Commit `6740ae6517edbb16e1f169309876a46b91fb29f8`, Vercel Preview **READY**. Der anschließende Commit enthält nur Manifest/Handover-Dokumentation und ändert keinen Anwendungscode.
-
-## 2026-12-22 – Live-DB-Test abgeschlossen, Re-Upgrade stellt Automationen wieder her
-
-- Feature-Branch-HEAD vor dieser Doku-Aktualisierung: `6740ae6517edbb16e1f169309876a46b91fb29f8`. Vercel Preview für diesen Code-Stand: **READY**, Next.js Build inklusive TypeScript erfolgreich. Preview: https://re4ct-hjtdoixop-grospitz-wreck-its-projects.vercel.app
-- Relevanter Live-DB-Befund vor Test: 1 Nutzer, 1 bestehender Workspace, 54 Content Pieces, 2 Brands und 7 Social Accounts. Der vorhandene Workspace ist Free. Er wurde nicht für den Test verändert. Test ausschließlich in einem neu angelegten temporären Workspace.
-- In Supabase `re4ct` angewendet: Retention-/Notification-Grundlage, Downgrade-Event-Trigger, Quarantäne-RLS, Statuswechsel-/Reaktivierungs-Trigger, sofortiges Pausieren von Social Accounts und Publishing-Jobs, Snapshot/Restore der Automationen und Storage-Write-Quarantäne für Brand Assets. Die Migration `20261222110000_private_brand_assets_and_quarantine_guard.sql` wurde bewusst NOCH NICHT angewendet: Sie macht den Bucket privat und würde die bisherige Production-App mit direkten Public-URLs bis zum abgestimmten Code-Rollout brechen.
-- Echter DB-Funktionstest mit temporärem Workspace:
-  - Business→Free erzeugte ein Downgrade-Event und eine In-App-Meldung pro Downgrade.
-  - Social Account wurde deaktiviert; geplantes Content Piece wurde zu Draft ohne Termin; Publication-Job wurde auf `needs_review` gesetzt.
-  - RLS-Test mit Rolle `authenticated` und dem Testnutzer lieferte während Quarantäne **0 sichtbare Content Pieces**.
-  - Business-Reaktivierung vor Purge setzte Event auf `cancelled` und stellte nur die zuvor aktiven Social Accounts, den ursprünglichen Content-Status/Termin sowie Publication-Status/Fehlertext wieder her.
-  - Der temporäre Workspace und seine Testmeldungen wurden anschließend gelöscht. Keine Daten im bestehenden Workspace verändert; keine Storage-Objekte gelöscht.
-- Automations-Restore ist bewusst begrenzt: Vorher deaktivierte Social Accounts werden nicht aktiviert. Wenn Provider-Tokens zwischenzeitlich abgelaufen/widerrufen sind, kann die Verbindung trotz wiederhergestelltem `is_enabled` einen Reconnect erfordern.
-- Noch offen: vollständiger Storage-Test mit echtem Upload/Download, Purge-Cron-Test mit fälligem Event, Resend-E-Mail-Test sowie privater Bucket-Rollout. Der öffentliche Brand-Assets-Bucket ist bis dahin weiterhin öffentlich; bekannte alte Public-URLs sind noch nicht widerrufen. Neue Medien laufen über den authentifizierten Proxy; bereits ausgestellte alte R2-Presigned-URLs können bis zum Ablauf weiter funktionieren.
-- Kein Production-Deployment, kein Push/Merge nach `main`. Die neuen DB-Migrationen sind bereits in der verbundenen Datenbank aktiv, ausgenommen die bewusst zurückgestellte Bucket-Privatisierung.
-
 ## 2026-12-22 – Aktueller Stand nach Schema-Audit und Upload-Härtung
 
 - Feature-Branch-HEAD: `d02efb4432ab28e02be93bee6ddb634140fb1eba`, ein einzelner Feature-Commit gegenüber `main`. Vercel Preview: **READY**; `npm run build` erfolgreich. Preview: https://re4ct-82kkjtczr-grospitz-wreck-its-projects.vercel.app
