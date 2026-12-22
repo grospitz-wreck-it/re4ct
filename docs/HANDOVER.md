@@ -3721,3 +3721,11 @@
 - Production-Alias `https://re4ct.app` gehört zum Production-Projekt; visuelle Browser-/Mobile-QA für diese Stylingkorrektur wurde noch nicht durchgeführt.
 
 - Nachkorrektur: CSS-Selektoren auf die sechs tatsächlichen Button-Elemente angepasst (SVG zählt nicht als Button); SVG-Stege enden passend zu den Kreisbogen-Koordinaten.
+
+
+## 2026-12-22 – Content Studio: Add-Menü visuell nachgeschärft
+
+- Halbkreis-Segmente jetzt transparent Re4ct-Gelb statt deckend/dunkel; feine schwarze Konturen machen die sechs Bereiche sichtbar, ohne die Preview zu verdecken.
+- Icons deutlich vergrößert (43 px, auf schmalen Geräten 40 px).
+- Öffnungsanimation läuft gestaffelt von links nach rechts: Segmentflächen wachsen vom gemeinsamen unteren Mittelpunkt auf, der Außenbogen zeichnet sich anschließend auf. Schließen läuft über dieselben Übergänge rückwärts.
+- Änderungen bleiben im Feature-Branch; visuelle Geräte-QA steht nach dem Preview-Build noch aus.
