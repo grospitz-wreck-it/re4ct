@@ -1,3 +1,15 @@
+## 2026-12-22 – Content Studio: Mockup-konforme Mobile-Dock-Navigation
+
+- Korrektur nach Nutzerfeedback: Die zuvor fälschlich eingefügte „POST +“-Einstiegskachel ist vollständig entfernt. Der Nutzer meinte die Hauptnavigation des Content Studios selbst, nicht einen CTA vor dem Editor.
+- Mobile Hauptansicht folgt jetzt dem gelieferten Studio-Mockup: feste untere Dock-Leiste mit fünf Werkzeugen **Templates**, **Medien**, zentralem pinkem **Plus**, **Elemente** und **Anpassen**. Direkt darunter bleibt der breite Button **Entwurf speichern**.
+- Die Dock-Buttons öffnen die vorhandenen Panels: Templates -> `templates`, Medien -> `media`, Plus -> `layers` (Element hinzufügen), Elemente -> `layers`, Anpassen -> `effects`. Die vorhandenen Bearbeitungsfunktionen und Datenflüsse bleiben bestehen.
+- Dock-Stil: cremeweiße, leicht transparente Fläche mit schwarzer Oberkante und Schatten, kompakte Icon+Label-Buttons, zentraler runder pinker Plus-Button mit schwarzer Kontur/Offset-Schatten. Save-Button behält die bestehende Pink-Optik.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `10724844022d6aafd725fde413143968170553dc` (Dock + Styles), `7b82ce9e2a582ebbaeafadd988de99209741a30d` (Stack-Icon; erster Build schlug wegen zu früh entfernter Plattform-Icon-Imports fehl), `cf981457782321ca57ca22894f5e1c6a5d143c95` (Imports wiederhergestellt).
+- Finaler Preview-Build für `cf98145`: **READY**, Deployment `dpl_HbVU98MsVusYKs2Civw1Y75zdAt9`, URL https://re4ct-2yhva345r-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.354s; TypeScript erfolgreich in 6.6s; 70/70 statische Seiten generiert; Build Completed in 18s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Keine Browser-/iPhone-E2E-Abnahme. Production und `main` unverändert.
+- Bitte auf iPhone prüfen: Dock-Labels/Touchflächen, zentrale Plus-Aktion, Panel-Wechsel, Speichern und ob die Dock-Höhe die Vorschau/den Inhalt ausreichend freilässt. Nächster Schritt nach Feedback: Feintuning der Abstände und Panel-Designsprache. Auf diesem Branch weiterarbeiten, kein Merge ohne Nutzerabnahme.
+
 ## 2026-12-22 – Content Studio: CTA als grafische Einstiegsfläche
 
 - Nutzerfeedback: Der vorherige CTA „Beitrag gestalten“ wirkte wie ein Standard-Button und traf die zuvor freigegebenen Mockups nicht.
