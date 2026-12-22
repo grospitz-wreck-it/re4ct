@@ -3761,3 +3761,6 @@
 - Build/Preview folgt nach diesem Commit; keine manuelle iPhone-QA durch Agent.
 
 - Buildkorrektur: Der erste Preview-Build für `a15fc7f` scheiterte an einer überzähligen schließenden Klammer in der neuen Active-State-CSS-Regel. Korrigiert; erneuter Build wird gestartet.
+
+- Finaler Preview-Build nach CSS-Korrektur: Deployment `dpl_8WRoqrbjrRvp5u7qW3howYdvw9uD` **READY** für Commit `e42da01848939c19476a6ecaba0eaaf64a2a574a`, URL https://re4ct-3f8ngq8b0-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack-Compile erfolgreich; TypeScript-Prüfung abgeschlossen; Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
+- Keine manuelle Browser-/iPhone-QA. `main` und Production unverändert. Nutzer soll insbesondere Touch auf den Segment-Icons testen; erst nach Bestätigung wieder Inhalte/weitere Editor-Funktionen bearbeiten.
