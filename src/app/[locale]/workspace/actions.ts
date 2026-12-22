@@ -51,11 +51,9 @@ export async function saveBrandKit(formData: FormData) {
   if (!brandId || name.length < 1 || name.length > 100 || colors.some((key) => !hex.test(colorValues[key]))) {
     redirect('/workspace/brands/' + brandId + '?error=brand_validation');
   }
-  for (const candidate of [website, logoUrl]) {
-    if (candidate) {
-      try { if (!['http:', 'https:'].includes(new URL(candidate).protocol)) throw new Error('Invalid URL'); }
-      catch { redirect('/workspace/brands/' + brandId + '?error=brand_url'); }
-    }
+  if (website) {
+    try { if (!['http:', 'https:'].includes(new URL(website).protocol)) throw new Error('Invalid URL'); }
+    catch { redirect('/workspace/brands/' + brandId + '?error=brand_url'); }
   }
   const supabase = await createClient();
   if (!supabase) redirect('/login?error=supabase_config');
@@ -63,6 +61,11 @@ export async function saveBrandKit(formData: FormData) {
   if (!user) redirect('/login');
   const {data: brandAccess} = await supabase.from('brands').select('workspace_id').eq('id', brandId).maybeSingle();
   if (!brandAccess) redirect('/workspace');
+  const isStoredLogoPath = logoUrl.startsWith(brandAccess.workspace_id + '/' + brandId + '/') && !logoUrl.includes('..') && !logoUrl.includes('?');
+  if (logoUrl && !isStoredLogoPath) {
+    try { if (!['http:', 'https:'].includes(new URL(logoUrl).protocol)) throw new Error('Invalid URL'); }
+    catch { redirect('/workspace/brands/' + brandId + '?error=brand_url'); }
+  }
   const {data: membership} = await supabase.from('workspace_memberships').select('role').eq('workspace_id', brandAccess.workspace_id).eq('user_id', user.id).maybeSingle();
   if (!membership || !['owner','admin'].includes(membership.role)) redirect('/workspace');
   const {error} = await supabase.rpc('save_brand_kit', {

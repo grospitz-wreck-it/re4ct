@@ -208,3 +208,13 @@
 - Komponenten verwenden die passenden `next-intl`-APIs (z. B. `useTranslations` in Client-/Server-Komponenten bzw. `getTranslations` in Server-Kontexten). Locale-abhängige Datums-, Zahlen- und Währungsformate über Intl/Locale formatieren, nicht durch Text-Ternaries nachbilden.
 - Auch Accessibility-Texte (ARIA-Labels, Titel, Status-/Fehlermeldungen, leere Zustände, Tooltips und dynamische Hinweise) müssen lokalisiert sein. Keine sichtbaren oder assistiven UI-Texte hardcodieren, sofern sie nicht echte Eigennamen/Plattformbezeichnungen sind.
 - Bei jedem Feature-Review prüfen, dass beide Kataloge vollständig und strukturell konsistent sind und keine neuen UI-Texte außerhalb des i18n-Systems eingeführt wurden.
+
+
+## Business-Downgrade und Aufbewahrung (Produktentscheidung, 22.12.2026)
+
+- Ein Business→Free-Downgrade gilt für den gesamten Workspace und alle Mitglieder. Der Workspace wird zum Free-Workspace; Mitglieder erhalten keine individuellen Kopien und keine Übertragung von Business-Assets in persönliche Free-Workspaces.
+- Business-Assets müssen ab Downgrade für alle Workspace-Mitglieder in der normalen Anwendung unzugänglich sein. Die Daten bleiben zunächst intern erhalten und werden nach einer global konfigurierbaren Aufbewahrungsfrist gelöscht. Default: 365 Tage. Die Frist wird beim Downgrade als Snapshot am Ereignis gespeichert; spätere Änderungen des globalen Defaults dürfen laufende Fristen nicht rückwirkend verschieben.
+- Plattformmeldungen sind ein internes Werkzeug ausschließlich für Plattform-Admins. Empfänger erhalten nur die an sie adressierten Hinweise (In-App; E-Mail für passende Mitteilungen). Es gibt kein Nutzerportal zum Erstellen oder Verwalten von Meldungen.
+- Publisher-Consent-Nachweise und andere gesetzlich erforderliche Nachweise sind von der allgemeinen Business-Asset-Löschung getrennt zu behandeln.
+- Wird ein Downgrade vor Beginn des Purges rechtzeitig rückgängig gemacht (Re-Upgrade zu Business), wird die Quarantäne aufgehoben und ausschließlich der vom Downgrade veränderte Automationszustand wiederhergestellt: vorher aktive Social Accounts, vorherige Publication-Job-Statuswerte und vorherige Content-Status-/Terminwerte. Vorher deaktivierte Konten bleiben deaktiviert. Abgelaufene oder widerrufene Provider-Tokens erfordern ggf. einen Reconnect; ein Re-Upgrade darf keine ungültige Verbindung vortäuschen. Sobald der Purge begonnen hat, ist eine automatische Wiederherstellung ausgeschlossen.
+- Technische Umsetzung ist erst vollständig, wenn alle Asset-Lese-/Downloadpfade gesperrt sind, öffentliche Storage-URLs keinen Zugriff mehr ermöglichen, der Purge idempotent/retry-fähig ist und Benachrichtigungen zuverlässig zugestellt werden. Eine bloße Downgrade-Markierung erfüllt diese Anforderung nicht.

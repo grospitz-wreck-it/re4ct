@@ -21,6 +21,9 @@ export async function POST(request:Request){
   const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Nicht angemeldet.'},{status:401});
   const {data:membership}=await supabase.from('workspace_memberships').select('role').eq('workspace_id',workspaceId).eq('user_id',user.id).maybeSingle();
   if(!membership||!['owner','admin','editor'].includes(membership.role))return NextResponse.json({error:'Keine Berechtigung für diesen Workspace.'},{status:403});
+  const {data:isQuarantined,error:quarantineError}=await supabase.rpc('workspace_has_active_downgrade',{p_workspace_id:workspaceId});
+  if(quarantineError)return NextResponse.json({error:'Workspace-Status konnte nicht geprüft werden.'},{status:503});
+  if(isQuarantined)return NextResponse.json({error:'Dieser Workspace ist nach der Tarifumstellung schreibgeschützt.'},{status:403});
   let allowed:boolean;
   try {
    allowed=await consumeApiRateLimit({userId:user.id,scope:'media-upload-url',limit:20,windowSeconds:60});
