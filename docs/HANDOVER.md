@@ -1,3 +1,12 @@
+## 2026-12-22 – Social Connector: Icon-Zustände und In-App-Bestätigung
+
+- Plattform-Connectoren nutzen durchgehend dieselbe Symbolfamilie: geschlossen = `PlugsConnected`, offen/getrennt = `LinkBreak`. Verfügbare, noch nicht verbundene Plattformen zeigen ebenfalls das offene Symbol.
+- Sanduhr ist als echter Button mit sichtbarer Kontur/Fläche gestaltet; sie dreht sich beim Hover um 180 Grad. Die Aktion startet die jeweilige OAuth-Berechtigungserneuerung.
+- Einzelne verbundene Accounts zeigen geschlossenes Connector-Icon und wechseln beim Hover auf offen. Klick öffnet eine kleine Bestätigungsbox im re4ct-Stil innerhalb der Liste; kein nativer Browser-Dialog. Abbrechen schließt die Box, Bestätigen nutzt die bestehende Server Action.
+- Keine DB-/OAuth-Scope-Änderung. Kein Production-Deployment. Build/Preview-Abnahme ausstehend.
+- Geänderte Datei: `src/components/workspace/social-accounts-dialog.tsx`.
+- Code-Commit: nach Build ergänzen.
+
 ## 2026-12-22 – Social Connector als reguläre Workspace-Seite
 
 - Modal/Portal entfernt. Social Connector ist jetzt eine eigenständige Seite unter `/workspace/social-accounts` im normalen Workspace-Layout. Sidebar-Navigation und OAuth-Callbacks führen auf diese Seite; der alte Pfad wird dorthin umgeleitet.
