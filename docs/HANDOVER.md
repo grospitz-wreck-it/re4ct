@@ -1,4 +1,13 @@
 
+## 2026-12-22 – Content Studio: Add-Fächer geometrisch korrigiert
+
+- Ursache des falschen Layouts: alte Inline-Koordinaten im JSX haben die CSS-Positionen überschrieben. Diese Inline-Styles sind entfernt.
+- Sechs Aktionskacheln liegen jetzt auf einem mathematisch gleichmäßig geteilten Kreisbogen (Winkel 150° bis 30°, Radius 145 px); auf schmalen Geräten wird der Radius horizontal reduziert.
+- SVG-Verbindung mit schwarzem Bogen und pinken radialen Stegen verbindet die Aktionskacheln sichtbar mit dem zentralen Plus.
+- Hover löst kein Versetzen/Skalieren der Kacheln mehr aus. Nur das Icon erhält auf Geräten mit Maus einen sehr kleinen einmaligen Wiggle; Touch/Active bleibt nahezu unverändert.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Build/Deployment wird nach dem Commit ergänzt.
+
 ## 2026-12-22 – Content Studio: Add-Fächer präzisiert
 
 - Mobile Dock-Fläche/weiße Leiste und Blur entfernt; nur der zentrale Plus-Button bleibt am unteren Rand.
