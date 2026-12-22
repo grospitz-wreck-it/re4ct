@@ -1,3 +1,20 @@
+## 2026-12-22 – Content Studio: Live-Preview, Templates, Layer und Textoptimierung
+
+- Arbeit auf Feature-Branch `feature/content-studio-live-preview-layer-editor`; `main` bleibt unverändert.
+- Panel-Preview von 76px-Miniatur auf große, formatgetreue Live-Fläche umgestellt. Zeigt aktuelles Medium, Video, sichtbare Ebenen und die wesentlichen Bildkorrekturen; ohne Medium ausschließlich zentriertes Bild-Icon. Bildtransformationen und Layer-Text-/Formatänderungen werden aus dem aktuellen React-State neu gerendert.
+- Social-Media-Caption-Vorschau unterhalb des Bildes entfernt; der Editor zeigt in der Preview nur die kreative Fläche.
+- Template-Karten zeigen jetzt eine konkrete visuelle Komposition (Bildmotiv, Farbflächen, Headline/Absender, typabhängige Layouts) statt generischer grauer Platzhalter.
+- Globaler schwebender Wizard wird nur auf `/workspace/studio` ausgeblendet, bleibt in den übrigen Workspace-Bereichen erhalten.
+- Kontextuelle Content-Optimierung im Caption-Feld ergänzt: Creative-Critic-Review mit Klarheit/Hook/Brand-/Platform-Fit/CTA, konkreten Hinweisen und optional übernehmbarer Revision. Kein zweiter schwebender Assistent; der Einstieg sitzt direkt am Beitragstext.
+- Ebenenbereich in **Layer** umbenannt; Add-Actions für Text, Sticker, Emoji, Fläche und Pixel. Kopfzeile klappt den gesamten Layer-Bereich auf/zu.
+- Texteditor: mehrzeiliges, größeres Eingabefeld; Bold, Italic, Underline, links/zentriert/rechts, Schriftgröße und Schriftfamilie. Textbox ist nicht mehr auf einzeilige Eingabe begrenzt. Schriftformatierung wird in der Canvas-Vorschau mitgeführt.
+- Technische Dateien: `src/components/workspace/content-studio.tsx`, `canvas-effects-panel.tsx`, `content-studio.css`, `ai-wizard-loader.tsx`.
+- Code-Commits: `2d308c4a15aa5de25ce974c56d2d3d213b70e04b`, `52c519a43924178754cb5dbecff3ccde471f7b18`, `381666885777f8c7f00e54438b09d77228dedf4a`, `4f688fc4b9304192e54fd2af606f57cb924d0f2b`, `888d0a0d5e046e46b0b449cfc3e34c35f5e6ec62`, `bb006278c907ba969e30ae1ee0dd400f9232f53f`.
+- Build: erster Versuch für `4f688fc` scheiterte an fehlendem JSX-Fragmentabschluss im Layer-Panel; korrigiert in `888d0a0`. Finaler Preview-Build für `bb00627`, Deployment `dpl_GnHkmYX5HFdoFJmVDG6Kt7PYvyA2`: **READY**. Next.js 16.5.1/Turbopack compile erfolgreich in 1.088s, TypeScript in 6.2s, 70/70 statische Seiten generiert. Bekannte nicht-blockierende npm-Warnungen: `cache-dir`, install-scripts für `@parcel/watcher`/`@swc/core`.
+- Preview: https://re4ct-9um77b8eu-grospitz-wreck-its-projects.vercel.app
+- Keine manuelle Browser-/iPhone-QA. AI-Optimierung wurde gebaut, tatsächlicher Provider-Call im Browser nicht manuell verifiziert. Template-Vorschaubilder sind CSS-Kompositionen auf Basis des aktuellen Mediums/Brand Kits, keine exportierten Original-Template-Renders.
+- Vor Merge testen: große Live-Preview mit Bildwechsel/Rotation/Scale/Filtern/Layer-Text; alle Template-Karten und Anwendung; Layer collapse/add/edit/delete; Textformatierung und kein Overlap; Wizard nur außerhalb des Studios; Optimierung mit echter AI-Antwort und Revision übernehmen. Feature-Branch nicht ohne Nutzerabnahme mergen.
+
 ## 2026-12-22 – Production-Release Content Studio
 
 - PR #22 gemerged (Squash) nach `main`; Merge-Commit `26b6a9e2af69aa89172c8b059511e1b99df756ef`.
