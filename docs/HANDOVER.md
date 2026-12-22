@@ -3543,3 +3543,12 @@
 - Die mobile/desktop Menüführung wird bewusst nicht in diesem Commit verändert. Nächster Arbeitsblock nach Funktionsprüfung: vollständige UX-/Menüführungsanalyse, mobile-first.
 - Build: Vercel Production Deployment für Commit `2c648194534acffacf38cb1552816dd4ba07be8b` ist **READY** (`dpl_6yH2Cbxf9bXV4W5bUjSehWwBEKbo`, https://re4ct-cl2imqllj-grospitz-wreck-its-projects.vercel.app). Build abgeschlossen; kein separater Browser-Interaktionstest ausgeführt.
 - Manuell prüfen: neue Textebene startet ohne Fläche/Rahmen; Auswahl „Kein Rahmen“ lässt sich setzen; Papierkorb-Icon löscht die aktive Ebene und räumt die Auswahl auf. Danach Menüführung auf Mobil/Desktop als eigener UX-Block analysieren.
+
+
+## 2026-12-22 – Content Studio: Text ohne Schatten und Markenfarben für Canvas-Griffe
+
+- Ursache des weiterhin rahmenartigen Eindrucks bei „Kein Rahmen“ war der auf Text-/CTA-Layern gesetzte `textShadow`. Für `shape: 'none'` wird dieser Schatten jetzt vollständig deaktiviert; andere Formen behalten ihr bisheriges Styling.
+- Das Direkt-Löschen-Icon auf der Canvas verwendet jetzt das Re4ct-Pink `#ff2e93`.
+- Der Drehgriff verwendet jetzt das Re4ct-Gelb `#ffe500` mit dunklem Icon. Der Größen-Griff bleibt pink, damit die beiden Aktionen unterscheidbar bleiben.
+- Code-Commit: `020566ff66afcc4c2833b3941f66eec6a4c5f729`.
+- Build/Deployment und manuelle Sichtprüfung stehen noch aus; Production-Alias bleibt bis zur erfolgreichen Verifikation unverändert.
