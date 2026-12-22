@@ -1,3 +1,11 @@
+## 2026-12-22 – Workspace-Menü Performance-Runde 1
+
+- Gemeinsames Workspace-Layout fragt `workspace_memberships` nur einmal ab. Vorher wurde die Membership-Liste für den Workspace-Switcher geladen und `getActiveWorkspaceMembership()` führte dieselbe Abfrage ein zweites Mal aus.
+- Active Workspace wird aus derselben Ergebnisliste anhand des `re4ct_active_workspace`-Cookies gewählt; Fallback bleibt die erste Membership wie zuvor. Workspace-Optionen und Rollenverhalten bleiben erhalten.
+- Membership-, Publisher-Rollen- und Cookie-Abfragen werden parallel gestartet statt seriell ausgeführt. Keine Änderung an Berechtigungsregeln oder DB-Schema.
+- AI Wizard bleibt in dieser Runde unverändert: echtes On-Demand-Laden erfordert einen separaten Launcher/Loader-Schnitt und soll nicht als riskanter Schnellpatch in den gemeinsamen Layout-Render eingebaut werden.
+- Geändert: `src/app/[locale]/workspace/layout.tsx`. Build/Typecheck und Preview noch ausstehend; Production nicht absichtlich deployed.
+
 ## 2026-12-22 – Preview-Buildfehler Social Connector behoben
 
 - Vercel meldete einen JSX-Parserfehler in `social-accounts-dialog.tsx`: Account-Zeile und inline Bestätigungsbox waren nicht durch ein Fragment gruppiert. Die Map-Ausgabe ist jetzt korrekt mit `<>...</>` umschlossen.
