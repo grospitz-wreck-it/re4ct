@@ -33,5 +33,6 @@ export function CanvasEffectsPanel({mode,canUndo,canRedo,onUndo,onRedo,adjustmen
    <div className="studio-layer-footer"><span>{selectedLayerIds.length>1?selectedLayerIds.length+' ausgewählt':'Ebenen auswählen'}</span><div><button type="button" disabled={!canEdit||selectedLayerIds.length<2} onClick={onGroupLayers}><Stack size={17}/>Gruppieren</button><button type="button" disabled={!canEdit||!layers.some(l=>selectedLayerIds.includes(l.id)&&l.groupId)} onClick={onUngroupLayers}>Lösen</button></div></div>
   </>}
  </>}
+ </>}
  </section>;
 }
