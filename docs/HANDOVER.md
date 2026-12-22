@@ -1,3 +1,12 @@
+## 2026-12-22 – LinkedIn OAuth Scope und Social-Dialog nachgebessert
+
+- Der Nutzer testete und erhielt weiterhin `unauthorized_scope_error` für `openid`. Prüfung des Branch-Inhalts zeigte: der vorherige Scope-Patch war nicht im tatsächlichen Branch-Dateistand angekommen; Connect-Route forderte weiterhin `openid profile` an. Dies wird jetzt direkt im Connect-Endpunkt entfernt.
+- Callback verwendet nun das bereits verbundene persönliche LinkedIn-Mitgliedskonto statt `/v2/userinfo`, da dies OpenID voraussetzt. Fehlender Member-Link wird verständlich gemeldet. Publishing bleibt getrennt.
+- Social-Dialog: `initialOpen` wurde nur beim ersten Rendern ausgewertet. Wenn Navigation/Query-Parameter im bestehenden Workspace-Layout wechseln, konnte der Dialog geschlossen bleiben bis zu einem weiteren Navigationsereignis. Ein Effekt öffnet ihn jetzt bei gesetztem `initialOpen` zuverlässig.
+- Keine DB-Änderungen, keine Organization-Scopes, kein Production-Deployment.
+- Build/Tests: Noch ausstehend; nach Patch Preview-Build prüfen. Anschließend Preview testen, die tatsächliche OAuth-URL muss ausschließlich `r_member_profileAnalytics r_member_postAnalytics` enthalten.
+- Folge-Chat: zuerst tatsächliche Branch-Dateien und OAuth-URL prüfen, nicht auf alten Deployment-Cache vertrauen.
+
 ## 2026-12-22 – LinkedIn Analytics OAuth auf freigegebene Scopes reduziert
 
 - Echter LinkedIn-Fehler aus dem Preview-Test: `unauthorized_scope_error: Scope "openid" is not authorized for your application`.
