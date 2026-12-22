@@ -3759,3 +3759,5 @@
 - Touch-/Hover-/Focus-/Active-Zustände fixieren jetzt dieselbe berechnete Position wie der offene Zustand. Die Button-Transformation kann dadurch beim Antippen nicht mehr durch globale Active-Styles überschrieben werden. SVGs sind nicht interaktiv und bleiben sichtbar; Touch-Highlight und Standard-Button-Animationen sind deaktiviert.
 - Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
 - Build/Preview folgt nach diesem Commit; keine manuelle iPhone-QA durch Agent.
+
+- Buildkorrektur: Der erste Preview-Build für `a15fc7f` scheiterte an einer überzähligen schließenden Klammer in der neuen Active-State-CSS-Regel. Korrigiert; erneuter Build wird gestartet.
