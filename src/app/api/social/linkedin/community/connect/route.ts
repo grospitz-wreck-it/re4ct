@@ -29,6 +29,6 @@ export async function GET(request:Request) {
   url.searchParams.set('client_id',clientId);
   url.searchParams.set('redirect_uri',redirectUri);
   url.searchParams.set('state',state);
-  url.searchParams.set('scope','openid profile r_member_profileAnalytics r_member_postAnalytics');
+  url.searchParams.set('scope','r_member_profileAnalytics r_member_postAnalytics');
   return NextResponse.redirect(url);
 }

@@ -1,3 +1,13 @@
+## 2026-12-22 – LinkedIn Analytics OAuth auf freigegebene Scopes reduziert
+
+- Echter LinkedIn-Fehler aus dem Preview-Test: `unauthorized_scope_error: Scope "openid" is not authorized for your application`.
+- Ursache: Community-OAuth forderte zusätzlich `openid profile` an. Diese OIDC-Scopes sind für die separate Analytics-Freigabe nicht erforderlich und `openid` ist in der App nicht freigegeben.
+- Korrektur: Community-Connect fordert jetzt ausschließlich `r_member_profileAnalytics r_member_postAnalytics` an. Der Callback ruft nicht mehr `/v2/userinfo` auf, sondern ordnet den Analytics-Token dem bereits verbundenen persönlichen LinkedIn-Mitgliedskonto im Workspace zu. Falls noch kein normales LinkedIn-Mitgliedskonto existiert, wird eine klare Aufforderung zur zuerst nötigen Verbindung angezeigt.
+- Publishing OAuth, Publishing-Token, Organisation-Scopes, Datenbank und Migrationen bleiben unangetastet.
+- Build/Tests: Noch ausstehend; nach Änderung Preview-Build ausführen. Kein Production-Deployment.
+- Nächster Schritt: Preview testen; OAuth-Consent sollte nur die beiden Member-Analytics-Berechtigungen anfordern. Danach prüfen, ob Token-Austausch und `memberFollowersCount?q=me` erfolgreich sind.
+- Folge-Chat: OAuth-Scope und Callback-Account-Zuordnung prüfen; keine OpenID- oder Organization-Scopes hinzufügen.
+
 ## 2026-12-22 – LinkedIn Community OAuth-Diagnose verbessert
 
 - Ursache der bisherigen undifferenzierten Meldung: Der Community-Callback hat jeden OAuth-Fehler von LinkedIn als `linkedin_community_denied` behandelt und `error_description` verworfen. Auch beim Token-Austausch wurde die Fehlerbeschreibung nicht erfasst.

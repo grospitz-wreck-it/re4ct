@@ -5,7 +5,6 @@ import {encryptSocialToken,hashOAuthState} from '@/lib/social/meta';
 
 const LINKEDIN_VERSION='202611';
 type LinkedInToken={access_token:string;expires_in:number;scope?:string};
-type LinkedInProfile={sub:string;name?:string;given_name?:string;family_name?:string;picture?:string};
 
 async function readFollowerCount(token:string){
   const response=await fetch('https://api.linkedin.com/rest/memberFollowersCount?q=me',{
@@ -64,21 +63,14 @@ export async function GET(request:NextRequest) {
       console.error('LinkedIn Community token exchange failed:',JSON.stringify({status:tokenResponse.status,error:tokenData.error||null,error_description:description||null}));
       return fail('linkedin_community_exchange',[tokenData.error,description].filter(Boolean).join(': ')||undefined);
     }
-    const profileResponse=await fetch('https://api.linkedin.com/v2/userinfo',{headers:{Authorization:`Bearer ${tokenData.access_token}`},cache:'no-store'});
-    const profile=await profileResponse.json() as LinkedInProfile & {error?:string};
-    if(!profileResponse.ok||!profile.sub) {
-      console.error('LinkedIn Community userinfo failed:',JSON.stringify({status:profileResponse.status}));
-      return fail('linkedin_community_profile');
-    }
-
-    const displayName=profile.name||[profile.given_name,profile.family_name].filter(Boolean).join(' ')||'LinkedIn-Mitglied';
-    const {data:account,error:accountError}=await admin.from('social_accounts').upsert({
-      workspace_id:membership.workspace_id,provider:'linkedin',provider_account_id:profile.sub,
-      account_type:'linkedin_member',name:displayName,username:null,
-      profile_picture_url:profile.picture??null,page_id:null,is_enabled:true,connected_by:user.id
-    },{onConflict:'workspace_id,provider,account_type,provider_account_id'}).select('id').single();
-    if(accountError||!account)throw accountError||new Error('LinkedIn-Konto konnte nicht gespeichert werden.');
-    const scopes=(tokenData.scope||'openid profile r_member_profileAnalytics r_member_postAnalytics').split(/[ ,]+/).filter(Boolean);
+    // Analytics authorization is an add-on to the existing member connection.
+    // The existing social account provides the LinkedIn identity; no OIDC userinfo call is needed.
+    const {data:account,error:accountError}=await admin.from('social_accounts')
+      .select('id,provider_account_id').eq('workspace_id',membership.workspace_id)
+      .eq('provider','linkedin').eq('account_type','linkedin_member').maybeSingle();
+    if(accountError)throw accountError;
+    if(!account)return fail('linkedin_member_missing');
+    const scopes=(tokenData.scope||'r_member_profileAnalytics r_member_postAnalytics').split(/[ ,]+/).filter(Boolean);
     const expiresAt=new Date(Date.now()+tokenData.expires_in*1000).toISOString();
     const {error:tokenError}=await admin.from('social_account_community_tokens').upsert({
       social_account_id:account.id,access_token_ciphertext:encryptSocialToken(tokenData.access_token),
