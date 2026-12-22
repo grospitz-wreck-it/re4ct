@@ -3502,5 +3502,7 @@
 ## 2026-12-22 – Performance: Overview- und Studio-Abfragen verschlankt
 
 - Overview: Die drei unabhängigen KPI-Count-Abfragen (veröffentlichte Beiträge, ungelesene und offene Kommentare) starten jetzt gemeinsam mit Social-Accounts und Kalenderdaten statt erst nach deren Abschluss. Damit entfällt eine serielle Supabase-Runde; die Account-abhängigen Token-/Follower-Abfragen bleiben anschließend parallel.
-- Content Studio: Die Abfrage der globalen Template-Zuweisungen ist auf tatsächlich relevante Zuweisungstypen und den aktiven Workspace eingeschränkt (all, Workspace, unterstützte Social-Account-Typen und Publisher-Rolle). Das reduziert unnötig übertragene Zuweisungszeilen; Template-Dokumente und Funktionsumfang bleiben unverändert.
-- Keine Datenbankmigration, keine Änderungen an Content-Daten, Rollen oder Publishing. Build/Typecheck/Lint für diesen Änderungssatz stehen noch aus; Production bleibt unverändert.
+- Content Studio: Die Abfrage der Template-Zuweisungen ist auf benötigte Zuweisungstypen eingeschränkt (all, Workspace, Social-Account-Typen, konkrete Social Accounts und Plattformrollen). Der Workspace-Filter ist auf den aktiven Workspace begrenzt; konkrete Account- und Rollen-Zuweisungen bleiben vollständig erhalten. Andere Zuweisungstypen werden nicht übertragen.
+- Keine Datenbankmigration, keine Änderungen an Content-Daten, Rollen oder Publishing.
+- Vercel Staging Deployment `dpl_BctxNST39uE5Mr7vargsXTVXCBod`: **READY**, URL https://re4ct-pubnfd95j-grospitz-wreck-its-projects.vercel.app, Commit `18e8049521e1b6a9c97826bbd9a7a219fb466849`. Next.js 16.5.1/Turbopack Compile erfolgreich in 852 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build Completed in 13s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
+- Kein separater ESLint-Lauf und keine Browser-/Mobile-Ladezeitmessung durchgeführt. Production bleibt unverändert.
