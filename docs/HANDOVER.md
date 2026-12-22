@@ -3515,3 +3515,12 @@
 - Keine Änderung an Datenbank, Rollenregeln, Publishing oder Content-Daten.
 - Vercel Preview Deployment `dpl_Ak2u1k9nLejspdXzHFuueS9fmUuG`: **READY**, URL https://re4ct-k265dq03q-grospitz-wreck-its-projects.vercel.app, Commit `11d00e79482f8cfb75351a5b6ee08c588a0281d7`. Next.js 16.5.1/Turbopack Compile erfolgreich in 887 ms, TypeScript-Prüfung erfolgreich, 70/70 statische Seiten generiert, Build abgeschlossen in 13s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
 - Kein separater ESLint-Lauf und keine Browser-Ladezeitmessung nach der Änderung durchgeführt. Production bleibt unverändert.
+
+
+## 2026-12-22 – Performance: Overview und Content Studio (Runde 2)
+
+- Overview: URL-Parameter, Locale und Workspace-Request-Kontext werden parallel aufgelöst statt nacheinander. Das vermeidet eine unnötige serielle Wartezeit vor den Dashboard-Abfragen.
+- Overview: Unbenutzte Abfrage auf `social_account_community_tokens` entfernt. Der daraus berechnete Wert wurde im Dashboard nicht verwendet; die Abfrage verursachte daher nur zusätzliche Supabase-Arbeit. Die für die sichtbare Follower-Kennzahl benötigten Metric-Snapshots bleiben erhalten.
+- Content Studio: Search-Parameter und Workspace-Request-Kontext werden parallel aufgelöst.
+- Keine Datenbankmigration, keine Änderung an Rollen, Berechtigungen, Vorlagen, Content-Daten oder Publishing. Keine neuen Dependencies.
+- Verifikation/Preview folgt; Browser-Ladezeit muss anschließend unter gleichen Bedingungen erneut gemessen werden. Production bleibt unverändert.

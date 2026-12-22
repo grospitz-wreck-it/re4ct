@@ -20,15 +20,10 @@ const platforms:Platform[]=[
 ];
 
 export default async function WorkspacePage({searchParams,params}: {searchParams: Promise<{error?: string;social_status?:string;social_error?:string;social_error_detail?:string;open_social?:string}>;params:Promise<{locale:string}>}) {
-  const {locale}=await params;
-  const {supabase,user,membership}=await getWorkspaceRequestContext();
+  const [{locale},{supabase,user,membership},queryParams] = await Promise.all([params,getWorkspaceRequestContext(),searchParams]);
   if (!supabase) redirect('/login?error=supabase_config');
   if (!user) redirect('/login');
-  if (!membership) {
-    const queryParams = await searchParams;
-    return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
-  }
-  const queryParams = await searchParams;
+  if (!membership) return <WorkspaceOnboarding error={queryParams.error} locale={locale}/>;
   const connectorOnly=false;
   const workspaceMembership = membership;
   const activeWorkspaceId = membership.workspace_id;
@@ -41,13 +36,9 @@ export default async function WorkspacePage({searchParams,params}: {searchParams
     connectorOnly?Promise.resolve({count:null,error:null}):admin.from('social_comments').select('id',{count:'exact',head:true}).eq('workspace_id',activeWorkspaceId).eq('is_hidden',false).eq('inbox_status','open')
   ]);
   const accountRows=accounts||[];
-  const linkedinAccountIds=accountRows.filter(account=>account.account_type==='linkedin_member').map(account=>account.id);
-  const [{data:communityTokens,error:communityTokenError},{data:snapshots,error:snapshotError}]=await Promise.all([linkedinAccountIds.length
-    ?admin.from('social_account_community_tokens').select('social_account_id,token_expires_at').in('social_account_id',linkedinAccountIds)
-    :Promise.resolve({data:[],error:null}),
-    connectorOnly||!accountRows.length?Promise.resolve({data:[],error:null}):admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status').in('social_account_id',accountRows.map(account=>account.id)).eq('sync_status','ok').not('followers_count','is',null).order('snapshot_date',{ascending:false}).limit(100)
-  ]);
-  const linkedinCommunityConnected=linkedinAccountIds.length>0&&linkedinAccountIds.every(id=>(communityTokens||[]).some(token=>token.social_account_id===id&&(!token.token_expires_at||new Date(token.token_expires_at).getTime()>Date.now())));
+  const {data:snapshots,error:snapshotError}=connectorOnly||!accountRows.length
+    ?{data:[],error:null}
+    :await admin.from('social_account_metric_snapshots').select('social_account_id,snapshot_date,followers_count,sync_status').in('social_account_id',accountRows.map(account=>account.id)).eq('sync_status','ok').not('followers_count','is',null).order('snapshot_date',{ascending:false}).limit(100);
   const latestFollowers=new Map<string,number>();
   for(const snapshot of snapshots||[]){if(!latestFollowers.has(snapshot.social_account_id)&&typeof snapshot.followers_count==='number')latestFollowers.set(snapshot.social_account_id,snapshot.followers_count);}
   const followerTotal=accountRows.length?accountRows.reduce((total,account)=>total+(latestFollowers.get(account.id)||0),0):null;
