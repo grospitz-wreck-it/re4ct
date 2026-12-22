@@ -243,7 +243,7 @@
 .studio-add-fan.is-open .studio-add-fan-item:nth-child(4){transition-delay:125ms}
 .studio-add-fan.is-open .studio-add-fan-item:nth-child(5){transition-delay:160ms}
 .studio-add-fan.is-open .studio-add-fan-item:nth-child(6){transition-delay:195ms}
-.studio-add-fan-save{background:#ffe500;color:#171717}
+.studio-add-fan-item:nth-child(6){--fan-x:150px;--fan-y:-91px;--fan-rot:24deg}\n.studio-add-fan-save{background:#ffe500;color:#171717}
 .studio-add-fan-save svg{color:#171717}
 @media(max-width:390px){.studio-add-fan-item{width:56px;height:68px;font-size:8px!important}.studio-add-fan-item:nth-child(1){--fan-x:-137px!important}.studio-add-fan-item:nth-child(2){--fan-x:-83px!important}.studio-add-fan-item:nth-child(3){--fan-x:-28px!important}.studio-add-fan-item:nth-child(4){--fan-x:28px!important}.studio-add-fan-item:nth-child(5){--fan-x:83px!important}.studio-add-fan-item:nth-child(6){--fan-x:137px!important}}
 @media(prefers-reduced-motion:reduce){.studio-add-main,.studio-add-fan-item{transition:none!important}}
