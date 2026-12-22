@@ -3524,3 +3524,13 @@
 - Content Studio: Search-Parameter und Workspace-Request-Kontext werden parallel aufgelöst.
 - Keine Datenbankmigration, keine Änderung an Rollen, Berechtigungen, Vorlagen, Content-Daten oder Publishing. Keine neuen Dependencies.
 - Verifikation/Preview folgt; Browser-Ladezeit muss anschließend unter gleichen Bedingungen erneut gemessen werden. Production bleibt unverändert.
+
+## 2026-12-22 – Content Studio Gesten-Rendering optimiert
+
+- Ebenen- und Bildgesten schreiben während der Animation-Frames nicht mehr fortlaufend React-State. Die Vorschau wird direkt im DOM aktualisiert; der Dokument-State wird erst beim Ende einer tatsächlich bewegten Geste einmalig committed.
+- Layer-Gesten behalten die vorhandene Gruppentransformation über `transformLayoutGroup`; während des Drags werden nur die betroffenen Layer-Elemente im Preview-DOM aktualisiert. Undo-Checkpoint entsteht erst nach tatsächlicher Bewegung, nicht schon beim Pointer-Down.
+- Bildgesten verwenden denselben Commit-Grundsatz: Drag/Pinch/Rotation werden als Preview gerendert und nach Abschluss einmal in `media` übernommen. Ein reiner Tap erzeugt keinen Undo-Eintrag.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/use-image-composer-gestures.ts`.
+- Architekturentscheidung: vorerst keine große Komponentenextraktion aus der 96-kB-Datei. Der größte akute Render-Trigger (State-Updates pro Frame) wird mit kleinerem, reversiblen Eingriff entfernt. UI-Überarbeitung auf Mobilgeräten bleibt ausdrücklich ein separater nächster Arbeitsblock.
+- Tests/Build: vor Commit noch auszuführen; Preview/Production-Verhalten muss nach dem Vercel-Build manuell geprüft werden.
+- Nächster Schritt: Buildstatus prüfen, Typecheck/Lint-Ergebnis dokumentieren und Bild-/Layer-Drag, Resize, Rotation, Gruppenbewegung, Undo/Redo in Preview testen.
