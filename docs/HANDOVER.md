@@ -3721,14 +3721,3 @@
 - Production-Alias `https://re4ct.app` gehört zum Production-Projekt; visuelle Browser-/Mobile-QA für diese Stylingkorrektur wurde noch nicht durchgeführt.
 
 - Nachkorrektur: CSS-Selektoren auf die sechs tatsächlichen Button-Elemente angepasst (SVG zählt nicht als Button); SVG-Stege enden passend zu den Kreisbogen-Koordinaten.
-
-
-## 2026-12-22 – Content Studio: Add-Menü als segmentierter Halbkreis
-
-- Den bisherigen fächerartigen Blatt-Aufbau durch einen geometrisch echten Halbkreis aus sechs gleich großen Kreissektoren ersetzt. Alle Segmente haben denselben Mittelpunkt direkt über dem Plus-Button und teilen einen gemeinsamen Außenradius.
-- Segmente öffnen sichtbar von links nach rechts mit gestaffelter Skalierung aus dem gemeinsamen Drehpunkt; Icons sind auf 37 px vergrößert und bleiben als klare Funktionssymbole im Segmentzentrum.
-- Plus wechselt beim Öffnen zu einem echten Minus und schließt das Menü beim erneuten Tippen.
-- Mobile Dock-Hintergrund, Backdrop-Blur und Pseudo-Flächen explizit entfernt; kein halbtransparentes Rechteck unter dem Menü.
-- Menü erhält einen eigenen hohen Layer-Stack. Beim Öffnen wird im Formular zusätzlicher mobiler Scrollraum reserviert, damit der zentrale Button nicht unmittelbar über den darunterliegenden Formularfeldern liegt.
-- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
-- Noch zu prüfen: Segment- und Icon-Positionen auf iPhone-Breiten 320/375/390 px sowie Überlagerungen mit Canvas-/Wizard-Layern. Kein manuelles Browser-/iPhone-QA durch Agent.
