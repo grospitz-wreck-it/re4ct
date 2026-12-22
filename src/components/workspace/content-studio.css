@@ -144,3 +144,23 @@
 @keyframes studio-panel-in { from { transform: translateX(18px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
 @media (min-width: 640px) { .studio-editor-panel { animation: studio-panel-in .18s ease-out both; } }
 @media (prefers-reduced-motion: reduce) { .studio-editor-panel { animation: none; } }
+
+/* Mobile Content Studio dock: five compact tools + full-width save action. */
+.studio-mobile-dock { box-shadow: 0 -5px 18px rgba(23,23,23,.08); }
+.studio-mobile-dock .studio-dock-tool {
+  display:flex; min-width:0; min-height:54px; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border:0 !important; border-radius:13px; background:transparent; box-shadow:none !important;
+  color:#171717; font-size:10px !important; font-weight:850; line-height:1.1;
+}
+.studio-mobile-dock .studio-dock-tool svg { width:24px; height:24px; filter:none; }
+.studio-mobile-dock .studio-dock-tool:disabled { opacity:.35; }
+.studio-mobile-dock .studio-dock-tool:active { transform:translateY(1px); background:#fff0f7; }
+.studio-mobile-dock .studio-dock-plus {
+  display:grid; width:58px; height:58px; min-height:58px; place-self:center; place-items:center;
+  margin-top:-17px; border:3px solid #171717 !important; border-radius:999px; background:#ff2e93;
+  color:white; box-shadow:3px 4px 0 #171717 !important;
+}
+.studio-mobile-dock .studio-dock-plus svg { width:31px; height:31px; filter:drop-shadow(0 1px 0 rgba(0,0,0,.15)); }
+.studio-mobile-dock .studio-dock-plus:active { transform:translate(2px,2px); box-shadow:1px 2px 0 #171717 !important; }
+.studio-mobile-dock > button[type="submit"] { border:2px solid #171717; box-shadow:3px 3px 0 #171717; }
+@media (prefers-reduced-motion: reduce) { .studio-mobile-dock * { transition:none !important; } }
