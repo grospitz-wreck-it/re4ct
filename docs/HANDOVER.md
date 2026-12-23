@@ -1,3 +1,16 @@
+## 2026-12-23 – Add-Menü: Segment-Ende, Touch-Reaktion und Icon-Größe
+
+- Segmentgeometrie angepasst: innerer Radius von 42 auf 58 SVG-Einheiten erweitert. Die Segmentflächen laufen damit sichtbar unter den zentralen Minus-Button; der Button liegt darüber und verdeckt den Übergang.
+- Touch-Hit-Test an die neue Geometrie angepasst (innerer Radius 57).
+- Aktive Segment-Füllung/Kontur reagiert nun mit 20-ms-Übergang statt 80 ms; die Touch-Position aktualisiert den aktiven Sektor weiterhin beim Gleiten.
+- Icons moderat verkleinert: Desktop 48 px (vorher 56 px), schmale Displays 40 px (vorher 44 px).
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `a3a11b76988b58284292c1f01920c193cb42d928`.
+- Preview-Build: `dpl_2VbJi1dsnqYdgUPE9cH8DkanMjmg` **READY**. Next.js 16.5.1/Turbopack compile erfolgreich; TypeScript erfolgreich; 70/70 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten.
+- Preview: https://re4ct-pcxebr34y-grospitz-wreck-its-projects.vercel.app
+- Nutzerprüfung auf iPhone steht aus. Insbesondere prüfen: ob der Segmentabschluss vollständig unter dem Button verschwindet und ob die Hervorhebung beim Wischen direkt folgt.
+- `main` und Production unverändert; weiterhin ausschließlich auf `feature/content-studio-live-preview-layer-editor` arbeiten.
+
 ## 2026-12-23 – Content Studio: Add-Menü mit Piano-Touch-Feedback
 
 - Die sechs Add-Menü-Icons verwenden jetzt die festgelegten Phosphor-Icons in Regular: Templates `CardsThree`, Medien `Images`, Text `ArticleNyTimes`, Layer `Gear`, Ebenen `RowsPlusTop`, Speichern `FloppyDisk`. Die bisherigen selbst gezeichneten SVG-Icons wurden entfernt.
