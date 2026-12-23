@@ -1,3 +1,16 @@
+## 2026-12-23 – Abyss / Content Studio: gemeinsamer Template-Layer-Renderer
+
+- Arbeitsbranch: `fix/template-preview-surface-parity`; `main` und Production unverändert.
+- Gemeinsames Modul `src/lib/templates/layer-rendering.ts` ergänzt. Es zentralisiert die DOM-Visualregeln und den Canvas-Export für Template-Layer; Editor-spezifische Auswahl-, Pointer- und Transformationslogik bleibt lokal.
+- Abyss Template Studio und Content Studio verwenden jetzt dieselbe Style-Auflösung für Flächen, Transparenz, Farben, Formen, Typografie, Brand-Font-Rollen, Verläufe und Fade-Kanten.
+- Hintergrund-Deckkraft wirkt auf die Fläche und nicht mehr pauschal auf den gesamten Layer/Text. Outline, Formradien, Gradient-Winkel/Spread und Fade-Masken werden zentral aufgelöst.
+- Content-Studio-Publishing-Export verwendet für Text-/CTA-Layer jetzt ebenfalls den gemeinsamen Canvas-Renderer; unterstützt Flächen, Outline, Formen, Gradients, Textfarbe/-ausrichtung und Fade-Kanten. Bild-, Logo-, Sticker- und Pixel-Layer behalten ihre spezialisierten Exportpfade.
+- `adaptTemplateForFormat` bleibt die Format-/Geometrie-Transformation. Template-Dokumentformat und Datenbank bleiben unverändert; keine neue Dependency.
+- Build auf Code-Commit `171a8fcbba5f8c92d308b73f216271ea0ae63203`: Vercel Preview `dpl_J33SnwYAqswMeAdYvzpxfBDDWuy3` **READY**. Next.js 16.5.1/Turbopack compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Bestehende npm-Warnungen zu `cache-dir` und install-scripts (`@parcel/watcher`, `@swc/core`) nicht blockierend.
+- Preview: https://re4ct-733tpo7tu-grospitz-wreck-its-projects.vercel.app
+- Visuelle Prüfung in Abyss, Content Studio und tatsächlicher iPhone-Safari steht noch aus. Besonders testen: gleicher Layer mit Transparenz/Gradient/Fade/Outline/Brand-Font, Wechsel der Formatgröße, Exportbild im Vergleich zur Live-Preview, Textausrichtung und Flag-/Rounded-/Circle-Formen.
+- Hinweis: Der gemeinsame Renderer deckt die aktuell definierten Template-Layer-Eigenschaften ab; pixelgenaue WYSIWYG-Abnahme ist erst nach visueller Prüfung bestätigt. `main`/Production nicht verändert.
+
 ## 2026-12-23 – Content Studio: Template-Flächen in Preview und Export vereinheitlicht
 
 - Arbeitsbranch: `fix/template-preview-surface-parity`, aus aktuellem `main`; `main` und Production unverändert.
