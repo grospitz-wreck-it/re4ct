@@ -3863,3 +3863,16 @@
 - Code-Commit: `e502ed3ffead8e3f126e2dfd5bb346fbd1faf86b`.
 - Preview-Build `dpl_DRm8pgyncdifNtPH3Z2WW8r5fpF3`: **READY**, URL https://re4ct-3ie4x5wyk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.078s, TypeScript-Prüfung abgeschlossen, Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`) bestehen weiter.
 - Keine manuelle iPhone-/Browser-QA. `main` und Production unverändert. Nutzer soll prüfen: neue Unterscheidung Templates/Medien, vertikales Scrollen bei offenem Halbkreis und stärkere gelbe Segmentflächen. Danach wieder Content-Funktionen bearbeiten.
+
+ 
+## 2026-12-23 – Content Studio: Ebenenverwaltung UX
+
+- Arbeitsbranch: `feat/layer-management-ux`, direkt von aktuellem `main` abgeleitet. Keine Änderungen an `main` oder Production.
+- Ebenen-Kopfzeile: freie Zeilenfläche klappt die jeweilige Ebene unabhängig von der aktiven Canvas-Auswahl ein/aus. Die Einstellungen werden über einen eigenen Disclosure-Zustand gesteuert.
+- Mehrfachauswahl: bisheriger Aktionsbutton wurde durch eine echte Touch-taugliche Checkbox rechts in der Zeile ersetzt. Checkboxen steuern weiterhin die vorhandene Mehrfachauswahl und Gruppieren-Funktion.
+- Bestehende Gruppierungs-/Transformationslogik bleibt erhalten: `createLayoutGroup`, `transformLayoutGroup` und Layer-Pointer-Gesten transformieren ausgewählte bzw. bereits gruppierte Ebenen gemeinsam. Keine neue Datenstruktur und keine neue Canvas-Bibliothek.
+- Aktionsicons (Reihenfolge, Sichtbarkeit, Sperren, Löschen) bleiben separat und lösen nicht das Auf-/Zuklappen aus.
+- Geänderte Dateien: `src/components/workspace/canvas-effects-panel.tsx`, `src/components/workspace/content-studio.css`.
+- Preview-Build für Commit `1c501841d83f3920bb3db9f0a094a2e6a19de983`: Deployment `dpl_DYzy3jr49KRu9S1QhAanWAX9BcUx` **READY**, URL https://re4ct-kzfjapnal-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack: Compile erfolgreich, TypeScript-Prüfung gestartet und Build abgeschlossen in 12s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Noch offen: visuelle Prüfung und Touch-Abnahme auf iPhone; insbesondere unabhängiges Auf-/Zuklappen, Mehrfachauswahl per Checkbox, Gruppieren, Gruppen-Drag/Resize/Rotation sowie Auflösen.
+- Keine Browser-/iPhone-QA durch Agent. Kein Production-Deployment und kein Merge.
