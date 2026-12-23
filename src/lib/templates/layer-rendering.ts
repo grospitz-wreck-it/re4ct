@@ -74,7 +74,6 @@ export function drawTemplateLayerCanvas(ctx: CanvasRenderingContext2D, layer: Sh
   const shape = layer.shape || 'none';
   const hasSurface = layer.type === 'shape' || layer.type === 'cta' || (layer.type === 'text' && (shape === 'outline' || (layer.backgroundOpacity ?? 0) > 0));
   const base = layer.background || 'transparent';
-  const alpha = Math.max(0, Math.min(100, layer.backgroundOpacity ?? 100)) / 100;
   const radius = typeof templateLayerRadius(shape, height) === 'number' ? templateLayerRadius(shape, height) as number : Math.min(height / 2, 24);
   if (hasSurface && shape !== 'outline') {
     draw.fillStyle = layer.gradient
