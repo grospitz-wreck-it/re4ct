@@ -1,3 +1,14 @@
+## 2026-12-23 – Merge Content Studio nach main
+
+- PR #23 per Squash-Merge übernommen; Merge-Commit `9a06e84a70458a662b5178f4dedf731109474ebb`.
+- Enthalten sind die Content-Studio-Live-Preview, Layer-Editor-Verbesserungen und das Add-Menü mit den sechs abgestimmten Phosphor-Icons, Segment-Touch-Feedback, verdecktem inneren Segmentabschluss und verkleinerten Icons.
+- Geänderte Dateien im Feature-Branch: `content-studio.tsx`, `content-studio.css`, `canvas-effects-panel.tsx`, `ai-wizard-loader.tsx`, `docs/HANDOVER.md`.
+- Der Merge löste automatisch einen Vercel-Production-Deploy aus: Deployment `dpl_2YbSVfc6rhiGhopCqkSjaLWzMfht` ist **READY** für `main` / Commit `9a06e84`. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 19s.
+- Production-Deployment-URL: https://re4ct-6qogzs3wr-grospitz-wreck-its-projects.vercel.app (Production-Aliases werden von Vercel verwaltet).
+- Nicht-blockierende npm-Warnungen: unbekannte `cache-dir`-Konfiguration und Install-Script-Freigaben für `@parcel/watcher` / `@swc/core`.
+- PR: https://github.com/grospitz-wreck-it/re4ct/pull/23
+- Nächster Arbeitsschritt: Bearbeitungstools im Content Studio weiterentwickeln. Änderungen direkt auf dem dann aktuellen Arbeitsbranch aufbauen; keine weiteren Anpassungen am Add-Menü ohne konkretes Feedback.
+
 ## 2026-12-23 – Add-Menü: Segment-Ende, Touch-Reaktion und Icon-Größe
 
 - Segmentgeometrie angepasst: innerer Radius von 42 auf 58 SVG-Einheiten erweitert. Die Segmentflächen laufen damit sichtbar unter den zentralen Minus-Button; der Button liegt darüber und verdeckt den Übergang.
