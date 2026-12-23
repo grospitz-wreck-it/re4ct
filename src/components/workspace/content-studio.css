@@ -249,3 +249,15 @@
 .studio-add-fan-save{color:#ed1685!important}
 @media(max-width:390px){.studio-add-fan-connectors{left:-160px;width:320px;height:179px;transform:scale(.94);transform-origin:50% 100%}.studio-add-fan-item{width:58px!important;height:58px!important}.studio-add-fan-item svg{width:40px!important;height:40px!important}.studio-add-fan-item:nth-of-type(1){--fan-x:-101px;--fan-y:-27px}.studio-add-fan-item:nth-of-type(2){--fan-x:-74px;--fan-y:-74px}.studio-add-fan-item:nth-of-type(3){--fan-x:-27px;--fan-y:-101px}.studio-add-fan-item:nth-of-type(4){--fan-x:27px;--fan-y:-101px}.studio-add-fan-item:nth-of-type(5){--fan-x:74px;--fan-y:-74px}.studio-add-fan-item:nth-of-type(6){--fan-x:101px;--fan-y:-27px}}
 @media(prefers-reduced-motion:reduce){.studio-add-main,.studio-add-fan-item,.studio-add-fan-segment,.studio-add-fan-rim,.studio-add-fan-baseline{transition:none!important}}
+
+
+/* Image editing tools: compact four-step mobile workflow. */
+.studio-image-edit-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;margin-top:10px;border:1px solid rgba(23,23,23,.09);border-radius:16px;background:#f4f2ed}
+.studio-image-edit-tabs button{display:flex;min-width:0;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:12px;background:transparent;color:rgba(23,23,23,.62);font-size:11px;font-weight:850;line-height:1.05;touch-action:manipulation}
+.studio-image-edit-tabs button svg{flex:none}
+.studio-image-edit-tabs button.is-active{background:#ff2e93;color:#fff;box-shadow:0 2px 6px rgba(237,22,133,.18)}
+.studio-image-edit-tabs button:focus-visible{outline:2px solid #171717;outline-offset:2px}
+.studio-editor-tools .studio-tool-section{animation:studio-tool-tab-in .16s ease-out both}
+@keyframes studio-tool-tab-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:380px){.studio-image-edit-tabs{gap:3px;padding:4px}.studio-image-edit-tabs button{min-height:50px;font-size:10px}.studio-image-edit-tabs button svg{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.studio-editor-tools .studio-tool-section{animation:none}}
