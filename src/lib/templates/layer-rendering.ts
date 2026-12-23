@@ -75,11 +75,12 @@ export function templateLayerVisualStyle(layer: SharedLayer, options: { scale?: 
   const family = layer.fontFamily || (layer.fontRole === 'heading' ? options.headingFont : options.bodyFont) || 'Arial';
   return {
     background,
+    border: layer.shape === 'outline' ? '2px solid ' + alphaColor(layer.background, layer.backgroundOpacity ?? 100) : undefined,
     borderRadius: templateLayerRadius(layer.shape, 100),
     color,
     fontFamily: family,
     fontSize: Math.max(9, (layer.fontSize ?? 32) * scale),
-    fontWeight: layer.fontWeight ?? 500,
+    fontWeight: layer.fontWeight ?? (layer.fontRole === 'heading' ? 900 : 500),
     fontStyle: layer.fontStyle || 'normal',
     textDecoration: layer.textDecoration || 'none',
     textAlign: (layer.textAlign as CSSProperties['textAlign']) || 'center',
