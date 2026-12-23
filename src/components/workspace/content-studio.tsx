@@ -494,7 +494,7 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
         <button type="button" className="studio-add-fan-item" disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("layers");setEffectsOpen(true);}}><AddMenuIcon name="layers"/></button>
         <SaveButton fan scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/>
        </div>
-       <button type="button" disabled={!canEdit} aria-label={addMenuOpen?"Menü schließen":"Inhalt hinzufügen"} aria-expanded={addMenuOpen} aria-controls="content-studio-add-menu" onClick={()=>setAddMenuOpen(open=>!open)} className={"studio-add-main "+(addMenuOpen?"is-open":"")}>{addMenuOpen?<Minus size={34} weight="bold"/>:<Plus size={34} weight="bold"/>}</button>
+       <button type="button" disabled={!canEdit} aria-label={addMenuOpen?"Menü schließen":"Inhalt hinzufügen"} aria-expanded={addMenuOpen} aria-controls="content-studio-add-menu" onPointerUp={()=>setAddMenuOpen(open=>!open)} onClick={event=>{if(event.detail===0)setAddMenuOpen(open=>!open);}} className={"studio-add-main "+(addMenuOpen?"is-open":"")}>{addMenuOpen?<Minus size={34} weight="bold"/>:<Plus size={34} weight="bold"/>}</button>
       </div>
      </div>
     <div className="fixed bottom-5 right-5 z-30 hidden sm:block"><SaveButton scheduled={Boolean(scheduledAt)} preparing={preparingRender} disabled={!canEdit||(!caption.trim()&&!media.length&&!videoAsset)||(Boolean(scheduledAt)&&new Date(scheduledAt).getTime()<=now)}/></div>
