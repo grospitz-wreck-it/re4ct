@@ -1,3 +1,16 @@
+## 2026-12-23 – Content Studio: Add-Menü mit Piano-Touch-Feedback
+
+- Die sechs Add-Menü-Icons verwenden jetzt die festgelegten Phosphor-Icons in Regular: Templates `CardsThree`, Medien `Images`, Text `ArticleNyTimes`, Layer `Gear`, Ebenen `RowsPlusTop`, Speichern `FloppyDisk`. Die bisherigen selbst gezeichneten SVG-Icons wurden entfernt.
+- Die SVG-Segmente sind nicht mehr von Pointer-Events ausgeschlossen. Die aktive Segmentfläche wird anhand der Finger-/Pointerposition relativ zum gemeinsamen Fächer-Drehpunkt berechnet und folgt beim Darübergleiten von Segment zu Segment.
+- Aktives Segment erhält unmittelbar eine deutlich gelbere, deckendere Fläche und stärkere Kontur. Icons und Segmentgeometrie bleiben beim Wechsel unverändert positioniert.
+- Ein erkannter Wisch über mehrere Segmente unterdrückt den anschließenden synthetischen Click, damit beim Piano-artigen Überstreichen keine Aktion versehentlich ausgelöst wird. Einzelnes Antippen der Aktionsbuttons bleibt erhalten.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `e77fd91ac4b3392578ffabbb34a5c37eafc00985`.
+- Preview-Build: Deployment `dpl_ARCRRVpqnbnHB4rARkj1XULQ1wr9` **READY** für Commit `e77fd91`; Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Nicht-blockierende npm-Warnungen zu `cache-dir` und install-scripts (`@parcel/watcher`, `@swc/core`) bleiben bestehen.
+- Preview: https://re4ct-kiaa8jxls-grospitz-wreck-its-projects.vercel.app
+- Keine manuelle Browser-/iPhone-Abnahme behauptet. Nutzer soll insbesondere das gleitende Touch-Highlight über alle sechs Segmente, das Ausbleiben versehentlicher Aktionen beim Wischen sowie die Sichtbarkeit/Position der sechs Icons prüfen.
+- `main` und Production unverändert. Weiterhin ausschließlich auf `feature/content-studio-live-preview-layer-editor` arbeiten.
+
 ## 2026-12-22 – Content Studio: Add-Menü als echter radialer Fächer (Build-Korrektur)
 
 - Die sechs Aktionen sind jetzt keine separat schwebenden Kacheln mehr. Ein SVG-Fächer besteht aus sechs geometrisch berechneten, zusammenhängenden Kreissektoren mit gemeinsamem Drehpunkt.
