@@ -242,3 +242,10 @@
 - Erster TypeScript-Lauf fand fehlende lokale Aggregatvariablen im Bild-Upload-Loop; vor erfolgreicher Abnahme korrigiert.
 - Korrigierter Stand `6b8234e0542a9cec5a4512e3a3e8f2b7446f3fe1`: Vercel Preview **READY**, Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert.
 - Preview-URL: https://re4ct-oj94dr3p8-grospitz-wreck-its-projects.vercel.app. Keine visuelle Geräteabnahme behauptet.
+
+
+## iOS PWA Statusleistenbereich (23.12.2026)
+- Apple PWA `statusBarStyle` bleibt auf `default`; `black-translucent` nicht verwenden, wenn Inhalte nicht hinter der iOS-Statusleiste liegen sollen.
+- Viewport `themeColor` muss zum deckenden Workspace-Header passen (`#fffefa`).
+- Bestehendes `viewport-fit: cover` und `env(safe-area-inset-top)` im Header beibehalten; keinen zweiten manuellen Offset addieren.
+- Abnahme auf installierter iOS-PWA erforderlich, da Safari-Tab und Home-Screen-PWA unterschiedlich darstellen können.

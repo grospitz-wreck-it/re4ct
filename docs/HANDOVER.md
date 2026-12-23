@@ -1,3 +1,11 @@
+## 2026-12-23 – iOS PWA Statusleistenbereich
+
+- Neuer Branch `fix/ios-pwa-status-bar-header`, Basis aktuelles `main`.
+- In `src/app/layout.tsx` den Apple-PWA-Statusleistenmodus von `black-translucent` auf `default` geändert. Damit soll iOS den Webinhalt nicht mehr hinter die Statusleiste legen.
+- Viewport-Theme-Farbe von `#f7f5f0` auf `#fffefa` vereinheitlicht, passend zum deckenden Workspace-Header.
+- Header-Höhe und bestehendes `env(safe-area-inset-top)` bleiben unverändert, damit kein doppelter Abstand entsteht.
+- Keine Änderung an `main`/Production. Vor Merge iPhone-PWA testen: Statusleistenbereich deckend, Logo/Burger scharf, Header beginnt direkt unter Statusleiste.
+
 
 - Build-Verifikation: Der erste Build nach Commit `aec1a64` schlug in TypeScript fehl, weil die Byte-Aggregatvariablen im Bild-Upload-Loop nicht initialisiert waren. Korrektur in Commit `6b8234e0542a9cec5a4512e3a3e8f2b7446f3fe1`; erneuter Build Deployment `dpl_5JhXXnpb1vchUYr94vo8hn6Yj7bi` **READY**. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Preview: https://re4ct-oj94dr3p8-grospitz-wreck-its-projects.vercel.app. Bestehende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben nicht-blockierend.
 

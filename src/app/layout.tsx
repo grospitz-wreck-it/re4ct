@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: {default: 're4ct — Social Content, Reacted.', template: '%s — re4ct'},
   description: 'The AI-native content performance platform. Create once. Adapt everywhere. Learn from performance.',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 're4ct' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 're4ct' },
   icons: {
     icon: [{url: '/brand/react-logo-icon.webp', type: 'image/webp'}],
     shortcut: ['/brand/react-logo-icon.webp'],
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   }
 };
 
-export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const, themeColor: '#f7f5f0' };
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' as const, themeColor: '#fffefa' };
 
 export default async function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
   const locale = await getLocale();
