@@ -1,3 +1,17 @@
+## 2026-12-23 – Abyss Template Studio: Eigenschaften-Inspector vereinfacht
+
+- Arbeitsbranch: `fix/template-preview-surface-parity`; `main` und Production unverändert.
+- Der Eigenschaftenbereich benennt den aktiven Elementtyp jetzt kontextabhängig (Text/Fläche/Element); das dreispaltige Arbeitslayout wurde mit mehr Platz für Vorlagenliste und Inspector angepasst.
+- Text-Layer haben jetzt direkt sichtbare Schreibwerkzeuge: Fett (Schriftschnitt), Kursiv, Unterstreichen, links/zentriert/rechts, Schriftfamilie (inkl. Brand-Font) und Schriftgröße. Der Textinhalt bleibt im mehrzeiligen Eingabefeld editierbar. Es handelt sich derzeit um Formatierung des gesamten Text-Layers, noch nicht um Inline-Formatierung einzelner Textpassagen.
+- Flächen: Formauswahl (Rechteck, abgerundet, Pille, Kreis, Flagge, Kontur), schnelle Brand-Farbrollen und ein direkter Rotationsregler. Drag/Resize/Rotate-Griffe auf der Arbeitsfläche bleiben erhalten. Erweiterte Effekte und manuelle Positionswerte bleiben eingeklappt.
+- Brandkit-Auswahl und Live-Vorschau aus dem vorigen Commit bleiben erhalten. Keine neue Datenbankstruktur, Migration oder Dependency.
+- Geändert: `src/components/admin/abyss-template-editor.tsx`, `docs/HANDOVER.md`.
+- Code-Commits: `0b9702ad87c423afbd2d68daccb554f74fce26bc`, `6d0ca2633ef3eebf18ac94e42fc12fcad721103b`.
+- Preview Deployment `dpl_Gfdd4p1dubFqHYQqyM5d94UBuUge` ist **READY**: https://re4ct-h81owof9h-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Bekannte npm-Warnungen zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`) nicht blockierend.
+- Keine manuelle Browser-/iPhone-Abnahme behauptet.
+- Noch offen und ausdrücklich nicht als erledigt markieren: Ein benanntes Template mit mehreren eigenständigen, persistierten Formatvarianten ist noch nicht umgesetzt. Die aktuelle Datenbank hält ein Template-Dokument pro `platform_templates`-Zeile; das Dokument kennt `formatOverrides`, die bislang aber nur partielle Layer-Overrides abbilden. Vor einer Umsetzung muss geklärt werden, wie eigenständige Layer-Sets je Variante gespeichert und von Content Studio/Publishing wieder geladen werden. Keine bloße UI-Auswahl ohne durchgängige Speicherung und Ausspielung bauen.
+- Nächster Schritt: Variantendatenmodell entlang `platform_templates`, Template-Auswahl im Content Studio und Publishing-Pipeline vollständig verfolgen; dann kompatible Variantenstruktur implementieren und Bestandsvorlagen rückwärtskompatibel halten. Danach Preview-Build und Abnahme.
+
 ## 2026-12-23 – Abyss Template Studio: Brandkit-Auswahl für Live-Vorschau vereinfacht
 
 - Arbeitsbranch: `fix/template-preview-surface-parity`; `main` und Production unverändert.
