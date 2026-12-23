@@ -267,3 +267,23 @@
 .studio-upload-progress{height:6px;width:100%;margin-top:7px;overflow:hidden;border-radius:999px;background:rgba(237,22,133,.13)}
 .studio-upload-progress>span{display:block;height:100%;border-radius:inherit;background:rgba(237,22,133,.78);transition:width .12s linear}
 .studio-upload-progress-modal{margin-top:-5px;margin-bottom:4px}
+
+
+/* Layer rows: disclosure is the free row surface; checkbox remains a separate group-selection action. */
+.studio-layer-select { position:relative; cursor:pointer; touch-action:manipulation; }
+.studio-layer-select:active { background:rgba(255,229,0,.12); }
+.studio-layer-row-chevron { display:grid; width:24px; height:24px; flex:none; place-items:center; border-radius:8px; color:rgba(23,23,23,.42); font-size:19px; line-height:1; transition:transform .16s ease,color .16s ease; }
+.studio-layer-row-chevron.is-open { transform:rotate(180deg); color:#ed1685; }
+.studio-layer-checkbox { appearance:none; display:grid; width:22px; height:22px; min-width:22px; min-height:22px; place-items:center; margin:0 5px; border:2px solid rgba(23,23,23,.38); border-radius:6px; background:#fff; cursor:pointer; box-shadow:none!important; padding:0!important; }
+.studio-layer-checkbox:checked { border-color:#ff2e93; background:#ff2e93; }
+.studio-layer-checkbox:checked::after { content:""; width:9px; height:5px; border-left:2px solid white; border-bottom:2px solid white; transform:rotate(-45deg) translate(1px,-1px); }
+.studio-layer-checkbox:focus-visible { outline:3px solid rgba(255,46,147,.25); outline-offset:2px; }
+.studio-layer-checkbox:disabled { opacity:.35; cursor:not-allowed; }
+.studio-layer-item.is-group-member { margin-left:12px; border-left:3px solid rgba(255,46,147,.45); }
+@media(max-width:639px) {
+ .studio-layer-select { min-height:64px!important; gap:8px; padding:8px; }
+ .studio-layer-controls { gap:2px; }
+ .studio-layer-checkbox { width:24px; height:24px; min-width:24px; min-height:24px; margin-inline:3px; }
+ .studio-layer-row-chevron { width:28px; height:28px; }
+}
+@media(prefers-reduced-motion:reduce) { .studio-layer-row-chevron { transition:none; } }
