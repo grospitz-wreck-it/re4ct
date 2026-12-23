@@ -1,3 +1,12 @@
+## 2026-12-23 – Content Studio: Add-Fächer und erster Tap
+
+- Add-Fächer-Segmente auf deckendes Re4ct-Gelb `#ffe500` umgestellt. Aktives/berührtes Segment wird dunkler (`#e9cf00`) und erhält eine dezente dunkle Kante mit leichtem Schatten.
+- Plus-Button schaltet den Menüstatus unmittelbar auf `pointerup`; der Click-Fallback ist auf Tastaturaktivierung (`detail === 0`) begrenzt, damit Touch nicht auf einen verzögerten/zweiten Click angewiesen ist und keine doppelte Umschaltung erfolgt.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Arbeitsbranch: `fix/ios-pwa-status-bar-header`, jetzt sauber auf aktuellem `main` basiert. `main` und Production noch unverändert.
+- Preview-Build und iPhone-Tap-Abnahme stehen noch aus; Preview nach Rebase neu erzeugen. Prüfen: erster Tap öffnet, zweiter Tap schließt; Touch auf Segment hebt es dunkler hervor; die Fläche bleibt auch ohne Auswahl deckend gelb.
+
+
 ## 2026-12-23 – iOS PWA Statusleistenbereich
 
 - Neuer Branch `fix/ios-pwa-status-bar-header`, Basis aktuelles `main`.
