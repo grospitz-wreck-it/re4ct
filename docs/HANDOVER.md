@@ -1,3 +1,87 @@
+## 2026-12-23 – Add-Menü: Segment-Ende, Touch-Reaktion und Icon-Größe
+
+- Segmentgeometrie angepasst: innerer Radius von 42 auf 58 SVG-Einheiten erweitert. Die Segmentflächen laufen damit sichtbar unter den zentralen Minus-Button; der Button liegt darüber und verdeckt den Übergang.
+- Touch-Hit-Test an die neue Geometrie angepasst (innerer Radius 57).
+- Aktive Segment-Füllung/Kontur reagiert nun mit 20-ms-Übergang statt 80 ms; die Touch-Position aktualisiert den aktiven Sektor weiterhin beim Gleiten.
+- Icons moderat verkleinert: Desktop 48 px (vorher 56 px), schmale Displays 40 px (vorher 44 px).
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `a3a11b76988b58284292c1f01920c193cb42d928`.
+- Preview-Build: `dpl_2VbJi1dsnqYdgUPE9cH8DkanMjmg` **READY**. Next.js 16.5.1/Turbopack compile erfolgreich; TypeScript erfolgreich; 70/70 statische Seiten generiert. Nur bestehende npm-Warnungen zu `cache-dir` und nicht freigegebenen Install-Skripten.
+- Preview: https://re4ct-pcxebr34y-grospitz-wreck-its-projects.vercel.app
+- Nutzerprüfung auf iPhone steht aus. Insbesondere prüfen: ob der Segmentabschluss vollständig unter dem Button verschwindet und ob die Hervorhebung beim Wischen direkt folgt.
+- `main` und Production unverändert; weiterhin ausschließlich auf `feature/content-studio-live-preview-layer-editor` arbeiten.
+
+## 2026-12-23 – Content Studio: Add-Menü mit Piano-Touch-Feedback
+
+- Die sechs Add-Menü-Icons verwenden jetzt die festgelegten Phosphor-Icons in Regular: Templates `CardsThree`, Medien `Images`, Text `ArticleNyTimes`, Layer `Gear`, Ebenen `RowsPlusTop`, Speichern `FloppyDisk`. Die bisherigen selbst gezeichneten SVG-Icons wurden entfernt.
+- Die SVG-Segmente sind nicht mehr von Pointer-Events ausgeschlossen. Die aktive Segmentfläche wird anhand der Finger-/Pointerposition relativ zum gemeinsamen Fächer-Drehpunkt berechnet und folgt beim Darübergleiten von Segment zu Segment.
+- Aktives Segment erhält unmittelbar eine deutlich gelbere, deckendere Fläche und stärkere Kontur. Icons und Segmentgeometrie bleiben beim Wechsel unverändert positioniert.
+- Ein erkannter Wisch über mehrere Segmente unterdrückt den anschließenden synthetischen Click, damit beim Piano-artigen Überstreichen keine Aktion versehentlich ausgelöst wird. Einzelnes Antippen der Aktionsbuttons bleibt erhalten.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `e77fd91ac4b3392578ffabbb34a5c37eafc00985`.
+- Preview-Build: Deployment `dpl_ARCRRVpqnbnHB4rARkj1XULQ1wr9` **READY** für Commit `e77fd91`; Next.js 16.5.1/Turbopack Compile und TypeScript erfolgreich. Nicht-blockierende npm-Warnungen zu `cache-dir` und install-scripts (`@parcel/watcher`, `@swc/core`) bleiben bestehen.
+- Preview: https://re4ct-kiaa8jxls-grospitz-wreck-its-projects.vercel.app
+- Keine manuelle Browser-/iPhone-Abnahme behauptet. Nutzer soll insbesondere das gleitende Touch-Highlight über alle sechs Segmente, das Ausbleiben versehentlicher Aktionen beim Wischen sowie die Sichtbarkeit/Position der sechs Icons prüfen.
+- `main` und Production unverändert. Weiterhin ausschließlich auf `feature/content-studio-live-preview-layer-editor` arbeiten.
+
+## 2026-12-22 – Content Studio: Add-Menü als echter radialer Fächer (Build-Korrektur)
+
+- Die sechs Aktionen sind jetzt keine separat schwebenden Kacheln mehr. Ein SVG-Fächer besteht aus sechs geometrisch berechneten, zusammenhängenden Kreissektoren mit gemeinsamem Drehpunkt.
+- Sektoren teilen denselben Außenradius (180 px), Innenradius (42 px) und gleichmäßige Winkel von je 20° über einen 120°-Bogen. Das ergibt eine echte Handfächer-Silhouette statt einer Reihe auf einem Halbkreis.
+- Pink-/Gelb-Verlauf liegt in den Fächerblättern; schwarze Konturen trennen die Segmente. Der gelbe Plus-Button sitzt auf dem gemeinsamen Drehpunkt und überdeckt den Ansatz.
+- Die sechs Funktionsicons liegen jeweils im Zentrum ihres Segments. Kein Text und keine zusätzlichen Button-Karten; Speichern bleibt als gleichwertiges Disketten-Icon im letzten Segment.
+- Öffnen skaliert den Fächer aus dem gemeinsamen Drehpunkt auf; die Icons erscheinen leicht gestaffelt. Hover bewegt keine Kachel, nur das Icon wackelt minimal. Mobile Touch-Flächen bleiben stabil.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
+- Der erste Preview-Build nach dem Umbau schlug wegen einer überzähligen schließenden CSS-Klammer in der alten Reduced-Motion-Regel fehl. Die CSS-Datei wurde am Ende des Add-Fächer-Blocks bereinigt; erneuter Preview-Build folgt.
+
+
+## 2026-12-22 – Content Studio: Add-Fächer geometrisch korrigiert
+
+- Ursache des falschen Layouts: alte Inline-Koordinaten im JSX haben die CSS-Positionen überschrieben. Diese Inline-Styles sind entfernt.
+- Sechs Aktionskacheln liegen jetzt auf einem mathematisch gleichmäßig geteilten Kreisbogen (Winkel 150° bis 30°, Radius 145 px); auf schmalen Geräten wird der Radius horizontal reduziert.
+- SVG-Verbindung mit schwarzem Bogen und pinken radialen Stegen verbindet die Aktionskacheln sichtbar mit dem zentralen Plus.
+- Hover löst kein Versetzen/Skalieren der Kacheln mehr aus. Nur das Icon erhält auf Geräten mit Maus einen sehr kleinen einmaligen Wiggle; Touch/Active bleibt nahezu unverändert.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Build/Deployment wird nach dem Commit ergänzt.
+
+## 2026-12-22 – Content Studio: Add-Fächer präzisiert
+
+- Mobile Dock-Fläche/weiße Leiste und Blur entfernt; nur der zentrale Plus-Button bleibt am unteren Rand.
+- Fächer ohne Beschriftungen: sechs gleich große Icon-Kacheln, gleiche Kontur, Schatten und Farbgebung inklusive Speichern (Disketten-Icon ohne Text).
+- Positionen als symmetrischer Halbkreis mit abgestuften X/Y-Koordinaten und engerem Radius; Kacheln kompakter und optisch näher am Plus. Öffnungsanimation reduziert auf kurze, gleichmäßige Staffelung ohne starke Rotation.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Noch kein Build/Deployment in diesem Eintrag; danach Buildstatus ergänzen.
+
+## 2026-12-22 – Content Studio: spielerischer Add-Fächer
+
+- Die bisherige mobile Fünf-Punkte-Werkzeugleiste und der dauerhaft breite „Entwurf speichern“-Button wurden durch einen einzelnen zentralen Plus-Button ersetzt.
+- Tippen auf Plus öffnet einen asymmetrischen Fächer nach oben. Aktionen: Templates, Medien, Text, Layer und Ebenen sowie Entwurf speichern (Disketten-Icon) als rechte Fächeraktion. Speichern bleibt ein normaler Formular-Submit und verwendet weiterhin die vorhandene Draft-/Schedule-Logik.
+- „Text“ erzeugt direkt eine neue Textebene und öffnet deren Bearbeitung. „Layer“ erzeugt eine editierbare Sticker-Ebene; „Ebenen“ öffnet die Verwaltung. Templates und Medien öffnen die bestehenden Panels.
+- Re4ct-Styling: kräftiges Pink für Plus, gelbe Speicher-Kachel, schwarze Konturen und Offset-Schatten. Die Aktionen fächern mit gestaffelter elastischer CSS-Kurve auf; Plus dreht beim Öffnen in ein X. Kein zusätzliches Paket/keine Animationsbibliothek.
+- Das Menü berücksichtigt reduzierte Bewegung (prefers-reduced-motion) und wird für Tastaturfokus im geschlossenen Zustand inert gehalten. Die Fächerpositionen werden für schmale Geräte angepasst.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Code-Commits: 110e046908d5b2659813be9cddfd7b861ad88757, 4c73063bafeb8a427935a223449028054452c148.
+- Vercel Preview Deployment dpl_Ccy7RL5paHNQGPjX17gVYnh38f6i: READY, URL https://re4ct-7b6re4jbc-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 909 ms, TypeScript-Prüfung erfolgreich in 5.2 s, Build erreichte READY. Nicht-blockierende npm-Warnungen zu cache-dir und Install-Scripts für @parcel/watcher/@swc/core bleiben bestehen.
+- Keine manuelle Browser-/iPhone-QA. Vor Abnahme insbesondere Fächer-Abstände bei 320/375/390px, Overlay-Kollision mit Vorschau, Save-/Schedule-Submit, disabled/read-only Zustand, Öffnen/Schließen per Tastatur und Screenreader-Verhalten testen. Desktop-Speicherbutton bleibt unverändert.
+- Nächster Schritt: Nutzer testet den Fächer auf iPhone und Desktop; danach ggf. Winkel/Abstände/Animation feinjustieren. Kein Merge nach main ohne Abnahme.
+
+## 2026-12-22 – Content Studio: Live-Preview, Templates, Layer und Textoptimierung
+
+- Arbeit auf Feature-Branch `feature/content-studio-live-preview-layer-editor`; `main` bleibt unverändert.
+- Panel-Preview von 76px-Miniatur auf große, formatgetreue Live-Fläche umgestellt. Zeigt aktuelles Medium, Video, sichtbare Ebenen und die wesentlichen Bildkorrekturen; ohne Medium ausschließlich zentriertes Bild-Icon. Bildtransformationen und Layer-Text-/Formatänderungen werden aus dem aktuellen React-State neu gerendert.
+- Social-Media-Caption-Vorschau unterhalb des Bildes entfernt; der Editor zeigt in der Preview nur die kreative Fläche.
+- Template-Karten zeigen jetzt eine konkrete visuelle Komposition (Bildmotiv, Farbflächen, Headline/Absender, typabhängige Layouts) statt generischer grauer Platzhalter.
+- Globaler schwebender Wizard wird nur auf `/workspace/studio` ausgeblendet, bleibt in den übrigen Workspace-Bereichen erhalten.
+- Kontextuelle Content-Optimierung im Caption-Feld ergänzt: Creative-Critic-Review mit Klarheit/Hook/Brand-/Platform-Fit/CTA, konkreten Hinweisen und optional übernehmbarer Revision. Kein zweiter schwebender Assistent; der Einstieg sitzt direkt am Beitragstext.
+- Ebenenbereich in **Layer** umbenannt; Add-Actions für Text, Sticker, Emoji, Fläche und Pixel. Kopfzeile klappt den gesamten Layer-Bereich auf/zu.
+- Texteditor: mehrzeiliges, größeres Eingabefeld; Bold, Italic, Underline, links/zentriert/rechts, Schriftgröße und Schriftfamilie. Textbox ist nicht mehr auf einzeilige Eingabe begrenzt. Schriftformatierung wird in der Canvas-Vorschau mitgeführt.
+- Technische Dateien: `src/components/workspace/content-studio.tsx`, `canvas-effects-panel.tsx`, `content-studio.css`, `ai-wizard-loader.tsx`.
+- Code-Commits: `2d308c4a15aa5de25ce974c56d2d3d213b70e04b`, `52c519a43924178754cb5dbecff3ccde471f7b18`, `381666885777f8c7f00e54438b09d77228dedf4a`, `4f688fc4b9304192e54fd2af606f57cb924d0f2b`, `888d0a0d5e046e46b0b449cfc3e34c35f5e6ec62`, `bb006278c907ba969e30ae1ee0dd400f9232f53f`.
+- Build: erster Versuch für `4f688fc` scheiterte an fehlendem JSX-Fragmentabschluss im Layer-Panel; korrigiert in `888d0a0`. Finaler Preview-Build für `bb00627`, Deployment `dpl_GnHkmYX5HFdoFJmVDG6Kt7PYvyA2`: **READY**. Next.js 16.5.1/Turbopack compile erfolgreich in 1.088s, TypeScript in 6.2s, 70/70 statische Seiten generiert. Bekannte nicht-blockierende npm-Warnungen: `cache-dir`, install-scripts für `@parcel/watcher`/`@swc/core`.
+- Preview: https://re4ct-9um77b8eu-grospitz-wreck-its-projects.vercel.app
+- Keine manuelle Browser-/iPhone-QA. AI-Optimierung wurde gebaut, tatsächlicher Provider-Call im Browser nicht manuell verifiziert. Template-Vorschaubilder sind CSS-Kompositionen auf Basis des aktuellen Mediums/Brand Kits, keine exportierten Original-Template-Renders.
+- Vor Merge testen: große Live-Preview mit Bildwechsel/Rotation/Scale/Filtern/Layer-Text; alle Template-Karten und Anwendung; Layer collapse/add/edit/delete; Textformatierung und kein Overlap; Wizard nur außerhalb des Studios; Optimierung mit echter AI-Antwort und Revision übernehmen. Feature-Branch nicht ohne Nutzerabnahme mergen.
+
 ## 2026-12-22 – Production-Release Content Studio
 
 - PR #22 gemerged (Squash) nach `main`; Merge-Commit `26b6a9e2af69aa89172c8b059511e1b99df756ef`.
@@ -3661,3 +3745,60 @@
 - Code-Commit: `020566ff66afcc4c2833b3941f66eec6a4c5f729`.
 - Vercel Production Deployment `dpl_2UMY93MUL6agetYRUUwKocMJPQik` für Commit `d6324caef43cb226d91773f845345d806e5afe82`: **READY**, URL https://re4ct-bcw89s1ie-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Build erfolgreich; `Compiled successfully`, TypeScript-Prüfung abgeschlossen, Build Completed in 16s. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben bestehen.
 - Production-Alias `https://re4ct.app` gehört zum Production-Projekt; visuelle Browser-/Mobile-QA für diese Stylingkorrektur wurde noch nicht durchgeführt.
+
+- Nachkorrektur: CSS-Selektoren auf die sechs tatsächlichen Button-Elemente angepasst (SVG zählt nicht als Button); SVG-Stege enden passend zu den Kreisbogen-Koordinaten.
+
+
+## 2026-12-22 – Content Studio: Add-Menü visuell nachgeschärft
+
+- Halbkreis-Segmente jetzt transparent Re4ct-Gelb statt deckend/dunkel; feine schwarze Konturen machen die sechs Bereiche sichtbar, ohne die Preview zu verdecken.
+- Icons deutlich vergrößert (43 px, auf schmalen Geräten 40 px).
+- Öffnungsanimation läuft gestaffelt von links nach rechts: Segmentflächen wachsen vom gemeinsamen unteren Mittelpunkt auf, der Außenbogen zeichnet sich anschließend auf. Schließen läuft über dieselben Übergänge rückwärts.
+- Änderungen bleiben im Feature-Branch; visuelle Geräte-QA steht nach dem Preview-Build noch aus.
+
+
+## 2026-12-22 – Content Studio: Add-Menü auf flachen Halbkreis umgestellt
+
+- Nutzer hat das reduzierte Mockup ausdrücklich freigegeben: sechs gleich große Segmente als geometrischer Halbkreis, keine einzelnen Fächer-Karten.
+- SVG-Geometrie mit gemeinsamem Mittelpunkt, Innen-/Außenradius und gleichmäßigen 30°-Segmenten. Cremefarbene Flächen, feine graue Segmentlinien, schwarze Außenkontur/Basislinie sowie dezente pinke und gelbe Randakzente.
+- Icons groß und flach in den Segmenten; zentraler gelber Button wechselt beim Öffnen sichtbar von Plus auf Minus. Keine 3D-Kacheln, starken Schatten oder bunten Flächenverläufe.
+- Segmente skalieren zeitversetzt von links nach rechts aus dem gemeinsamen Mittelpunkt auf; Außenbogen und Akzentlinien folgen.
+- Geändert: src/components/workspace/content-studio.tsx, src/components/workspace/content-studio.css.
+- Build/Deployment wird nach dem Commit ergänzt. Keine manuelle Browser-/iPhone-QA.
+
+## 2026-12-22 – Content Studio: Add-Menü Feinschliff nach iPhone-Test
+
+- Die farbigen pinken/gelben Außenbogen-Akzente wurden entfernt; der Halbkreis behält nur die schwarze Außenkontur und die feinen Segmenttrenner.
+- Segmentflächen sind nun transparent Re4ct-Gelb. Beim Hover bzw. aktiven Berühren wird nur das jeweilige Segment sichtbar kräftiger gelb.
+- Icons aus dem freigegebenen Mockup bleiben auch bei Hover/Touch sichtbar; sie sind auf 44–48 px vergrößert und verwenden flache Phosphor-Varianten ohne Duotone-Effekt.
+- Die halbtransparente Dock-Fläche/Backdrop-Behandlung wurde aus dem mobilen Add-Menü entfernt. Das Element sitzt etwas tiefer; die Safe-Area wird weiterhin berücksichtigt.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `50ddb2ee353b871440888032428fef1a3987fb21`, `d57b65c38661d07dc829fa8bd686b1e65d042d9e`.
+- Haptisches Feedback: keine native Vibration auf iOS Safari voraussetzen; es bleibt bei visuellem Touch-Feedback. Native Haptik wäre erst über eine native App/Bridge zuverlässig möglich.
+- Preview-Build und visuelle iPhone-Abnahme stehen noch aus; Production bleibt unverändert.
+
+
+## 2026-12-22 – Content Studio: Add-Menü-Icons und Touch-Stabilität
+
+- Nutzerfeedback: Beim Touch verschwanden/verschoben sich die Icons; die bisherige Symbolauswahl entsprach optisch noch nicht exakt dem freigegebenen Mockup.
+- Die sechs Menü-Symbole wurden als einheitliche, flache SVG-Line-Icons neu gezeichnet: Template-Bildstapel, Einzelbild, Text-T, Sparkles/Layer, Ebenenstapel und Diskette. Einheitliche Re4ct-Pink-Kontur, vergrößerte Icon-Fläche (56 px), keine Textlabels.
+- Touch-/Hover-/Focus-/Active-Zustände fixieren jetzt dieselbe berechnete Position wie der offene Zustand. Die Button-Transformation kann dadurch beim Antippen nicht mehr durch globale Active-Styles überschrieben werden. SVGs sind nicht interaktiv und bleiben sichtbar; Touch-Highlight und Standard-Button-Animationen sind deaktiviert.
+- Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`, `docs/HANDOVER.md`.
+- Build/Preview folgt nach diesem Commit; keine manuelle iPhone-QA durch Agent.
+
+- Buildkorrektur: Der erste Preview-Build für `a15fc7f` scheiterte an einer überzähligen schließenden Klammer in der neuen Active-State-CSS-Regel. Korrigiert; erneuter Build wird gestartet.
+
+- Finaler Preview-Build nach CSS-Korrektur: Deployment `dpl_8WRoqrbjrRvp5u7qW3howYdvw9uD` **READY** für Commit `e42da01848939c19476a6ecaba0eaaf64a2a574a`, URL https://re4ct-3f8ngq8b0-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack-Compile erfolgreich; TypeScript-Prüfung abgeschlossen; Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben bestehen.
+- Keine manuelle Browser-/iPhone-QA. `main` und Production unverändert. Nutzer soll insbesondere Touch auf den Segment-Icons testen; erst nach Bestätigung wieder Inhalte/weitere Editor-Funktionen bearbeiten.
+
+
+## 2026-12-22 – Content Studio: Add-Menü Feinschliff und Touch-Scroll
+
+- Nutzerfeedback: Templates-/Medien-Icons waren zu ähnlich; bei geöffnetem Add-Menü ließ sich die Seite nicht mehr zuverlässig vertikal scrollen; Halbkreis wirkte zu blass.
+- Templates-Icon ersetzt durch ein eigenständiges Layout-/Raster-Symbol (keine Bildmetapher mehr). Medien behält ein einzelnes Bildsymbol; beide Funktionen sind optisch klar unterscheidbar.
+- Segmentflächen des Halbkreises von 20% auf 43% Gelb-Deckkraft erhöht; Hover/Active hebt auf 78% an. Kontur bleibt dezent grau.
+- Dekoratives SVG-Segment-Overlay nimmt keine Pointer-Events mehr entgegen. Die einzelnen Aktionsbuttons erlauben jetzt ausdrücklich vertikales Pan/Pinch-Zoom (`touch-action: pan-y pinch-zoom`), damit Touch auf einem Icon nicht die Seitenscroll-Geste blockiert.
+- Geänderte Dateien: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `e502ed3ffead8e3f126e2dfd5bb346fbd1faf86b`.
+- Preview-Build `dpl_DRm8pgyncdifNtPH3Z2WW8r5fpF3`: **READY**, URL https://re4ct-3ie4x5wyk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.078s, TypeScript-Prüfung abgeschlossen, Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`) bestehen weiter.
+- Keine manuelle iPhone-/Browser-QA. `main` und Production unverändert. Nutzer soll prüfen: neue Unterscheidung Templates/Medien, vertikales Scrollen bei offenem Halbkreis und stärkere gelbe Segmentflächen. Danach wieder Content-Funktionen bearbeiten.

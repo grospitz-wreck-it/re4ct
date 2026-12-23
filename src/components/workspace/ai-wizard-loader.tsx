@@ -1,6 +1,7 @@
 'use client';
 
 import {useRef,useState} from 'react';
+import {usePathname} from 'next/navigation';
 import dynamic from 'next/dynamic';
 import {MagicWand,Sparkle} from '@phosphor-icons/react';
 
@@ -10,6 +11,7 @@ const AiWizard=dynamic(
 );
 
 export function AiWizardLoader({canImportWiki=false}:{canImportWiki?:boolean}){
+  const pathname=usePathname();
   const [loaded,setLoaded]=useState(false);
   const [wizardPosition,setWizardPosition]=useState<'mini'|'normal'>('normal');
   const [wizardSnapBack,setWizardSnapBack]=useState(false);
@@ -72,6 +74,7 @@ export function AiWizardLoader({canImportWiki=false}:{canImportWiki?:boolean}){
     setLoaded(true);
   }
 
+  if(pathname.includes('/workspace/studio'))return null;
   if(loaded)return <AiWizard canImportWiki={canImportWiki} initialOpen showLauncher={false}/>;
 
   return <button type="button" onClick={handleLauncherClick}
