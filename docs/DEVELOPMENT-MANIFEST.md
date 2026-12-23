@@ -228,3 +228,17 @@
 - Mobile zuerst: klare aktive Tab-Fläche, ausreichend große Touch-Ziele, kompakte Regler, keine horizontalen Überläufe. Desktop nutzt dieselbe Werkzeugstruktur.
 - Bestehende Bildparameter, Layer, Undo/Redo, Medienreihenfolge und Speichern/Wiederöffnen erhalten.
 - Vor Merge: Desktop und iPhone Safari visuell prüfen; Zoom, Position, Rotation, Filter, Wärme/Vignette, Undo/Redo und Export gegen Live-Preview testen.
+
+
+## Workspace-Header, Template-Preview und Upload-Fortschritt (23.12.2026)
+- Der mobile Workspace-Header ist deckend und ohne `backdrop-filter`/Blur zu rendern. Logo und Navigationsbutton müssen auch in iOS Safari/PWA vollständig scharf bleiben. Safe-Area-Padding für Statusleiste bleibt bestehen.
+- Template-Klick muss unmittelbar die gemeinsame Layer-Dokumentstruktur aktualisieren. Haupt-Canvas-Preview und Editor-Mini-Preview rendern denselben Layer-State; keine separate Vorschau mit abweichenden Daten.
+- Upload-Fortschritt muss real gemessen werden, nicht zeitbasiert simuliert. Für PUT-Uploads wird XMLHttpRequest Upload-Progress verwendet. Bei mehreren Dateien Fortschritt anhand Gesamtbytes aggregieren; Bilder und Video unterstützen.
+- Fortschrittsbalken erscheint unmittelbar unter der bestehenden Upload-Statusmeldung: dünner Track in transparentem Rosa, gefüllter Bereich in Rosa von links nach rechts, Prozentwert via ARIA progressbar. Bei Upload-Ende/Fehler Status sauber zurücksetzen.
+- Vor Merge iPhone Safari/PWA, Einzel-/Mehrfachupload, Video-Upload, Template-Wechsel und beide Preview-Flächen prüfen.
+
+
+## Build-Verifikation – Workspace-Header und Upload-Fortschritt (23.12.2026)
+- Erster TypeScript-Lauf fand fehlende lokale Aggregatvariablen im Bild-Upload-Loop; vor erfolgreicher Abnahme korrigiert.
+- Korrigierter Stand `6b8234e0542a9cec5a4512e3a3e8f2b7446f3fe1`: Vercel Preview **READY**, Next.js Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert.
+- Preview-URL: https://re4ct-oj94dr3p8-grospitz-wreck-its-projects.vercel.app. Keine visuelle Geräteabnahme behauptet.

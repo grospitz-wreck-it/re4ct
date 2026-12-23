@@ -1,3 +1,20 @@
+
+- Build-Verifikation: Der erste Build nach Commit `aec1a64` schlug in TypeScript fehl, weil die Byte-Aggregatvariablen im Bild-Upload-Loop nicht initialisiert waren. Korrektur in Commit `6b8234e0542a9cec5a4512e3a3e8f2b7446f3fe1`; erneuter Build Deployment `dpl_5JhXXnpb1vchUYr94vo8hn6Yj7bi` **READY**. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Preview: https://re4ct-oj94dr3p8-grospitz-wreck-its-projects.vercel.app. Bestehende npm-Warnungen zu `cache-dir` und Install-Scripts bleiben nicht-blockierend.
+
+## 2026-12-23 – Workspace-Header, Template-Preview und Upload-Fortschritt
+
+- Neuer Arbeitsbranch `feature/workspace-header-upload-progress-templates`, basiert auf aktuellem `main` nach Merge von PR #24. `main`/Production wurden für diese Änderungen nicht verändert.
+- Workspace-Header in `src/app/[locale]/workspace/layout.tsx` auf deckenden Hintergrund `#fffefa` umgestellt; `backdrop-blur-2xl` und Alpha-Transparenz entfernt. Safe-Area-Padding bleibt erhalten. Damit werden Logo und Burger nicht mehr durch den Header-Backdrop weichgezeichnet.
+- Template-Auswahl geprüft: Klick auf Editorial-/Publisher-Templates setzt die aktive Layer-Struktur, selektiert das Template und öffnet die Ebenenansicht; Abyss-Templates adaptieren das Template-Dokument und aktualisieren ebenfalls die Layer-Struktur. Haupt-Preview und Editor-Mini-Preview rendern dieselben `layers`-Daten. Keine zweite, abweichende Preview-Implementierung eingeführt.
+- Echter Upload-Fortschritt für Bild-Mehrfachauswahl und Video ergänzt. Für messbare PUT-Upload-Events wird XMLHttpRequest verwendet (Fetch bietet keinen standardisierten Upload-Progress-Callback). Fortschritt wird anhand übertragener Bytes aggregiert; bei mehreren Bildern läuft der Balken über die gesamte Auswahl.
+- Fortschrittsanzeige sitzt direkt unter der bestehenden Upload-Meldung an beiden bestehenden Upload-Einstiegspunkten. Track rosa-transparent, Füllung rosa und von links nach rechts; ARIA progressbar mit Prozentwert.
+- Geänderte Dateien: `src/app/[locale]/workspace/layout.tsx`, `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commit: `aec1a64db629e87587dd3d9685f875eacd1b3b47`.
+- Preview-Build nach Dokumentations-Commit folgt. Keine manuelle Browser-/iPhone-Abnahme behauptet.
+- Vor Merge prüfen: Header auf iPhone (Logo/Burger scharf, Statusleisten-Safe-Area), Template-Klick (Main-Preview und Editor-Preview ändern sich sofort), Bild-Upload einzeln/mehrfach und Video-Upload (Balken wächst sichtbar, Fehler beendet Anzeige).
+- Template-Logik war bereits korrekt mit dem gemeinsamen Layer-State verbunden; die bestehende Kopplung bleibt erhalten und ist ausdrücklich Teil der Abnahme.
+- Nächster Schritt: Preview testen; danach PR/Merge nach `main` nur nach erfolgreichem Build und Freigabe.
+
 ## 2026-12-23 – Content Studio: Bildbearbeitung in vier Werkzeuge gegliedert
 
 - Neuer Arbeitsbranch `feature/content-studio-image-editing-tools`, Ausgangspunkt aktuelles `main`; Production und `main` unverändert.
