@@ -3856,6 +3856,8 @@
 
 ## 2026-12-23 – Isolierter Konva-Canvas-Prototyp
 
+- Erster Preview-Build schlug beim Icon-Import fehl: `Type` existiert nicht im installierten Phosphor-Paket. Korrektur: vorhandenes `TextT`-Icon verwenden; neuer Build folgt.
+
 - Neuer Branch prototype/konva-canvas-interactions, Basis main (affb9559b6f6c3260f4daf904571492f780d9310). Keine Änderungen an main oder Production.
 - Konva wird nicht als fremder Editor eingebettet. Der Prototyp verwendet ausschließlich re4ct-Farben, Typografie, Karten, Toolbar- und Layer-UI.
 - Neuer geschützter Workspace-Pfad: /workspace/studio/canvas-lab. Demo-Daten sind lokal im Komponenten-State; es werden keine Content-Pieces gelesen oder gespeichert.
