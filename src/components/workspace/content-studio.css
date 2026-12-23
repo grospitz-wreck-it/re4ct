@@ -261,3 +261,9 @@
 @keyframes studio-tool-tab-in{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:380px){.studio-image-edit-tabs{gap:3px;padding:4px}.studio-image-edit-tabs button{min-height:50px;font-size:10px}.studio-image-edit-tabs button svg{width:18px;height:18px}}
 @media(prefers-reduced-motion:reduce){.studio-editor-tools .studio-tool-section{animation:none}}
+
+
+/* Upload progress: pink translucent track, filled from left to right. */
+.studio-upload-progress{height:6px;width:100%;margin-top:7px;overflow:hidden;border-radius:999px;background:rgba(237,22,133,.13)}
+.studio-upload-progress>span{display:block;height:100%;border-radius:inherit;background:rgba(237,22,133,.78);transition:width .12s linear}
+.studio-upload-progress-modal{margin-top:-5px;margin-bottom:4px}
