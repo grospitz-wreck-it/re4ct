@@ -154,7 +154,8 @@ export function ContentStudio({workspaceId,brands,accounts,recent,trash,abyssTem
  }
  async function uploadFiles(files:FileList|null){if(videoAsset){setMessage('Bitte zuerst das Video entfernen, bevor du Bilder hinzufügst.');return;}
   if(!files?.length||uploading)return;
-  setUploading(true);setMessage('');
+  setUploading(true);setUploadProgress(0);setMessage('');
+  const uploadFilesList=Array.from(files),totalBytes=uploadFilesList.reduce((sum,file)=>sum+file.size,0);let completedBytes=0;
   let currentPieceId=pieceId,addedCount=0;
   try{
    for(const file of uploadFilesList){
