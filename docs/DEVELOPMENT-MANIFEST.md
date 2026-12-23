@@ -218,3 +218,13 @@
 - Publisher-Consent-Nachweise und andere gesetzlich erforderliche Nachweise sind von der allgemeinen Business-Asset-Löschung getrennt zu behandeln.
 - Brand-Assets liegen im privaten `brand-assets`-Bucket. Lesen erfolgt über den authentifizierten `/api/brand-assets`-Proxy; Storage-RLS erlaubt nur aktive Workspace-Mitglieder und blockiert Lese-/Schreibzugriffe während Downgrade-Quarantäne. Storage-Pfade sind explizit im Format `workspace_id/brand_id/dateiname` zu prüfen; Policy-Ausdrücke müssen `storage.objects.name` qualifizieren, um Kollisionen mit gleichnamigen Spalten in Unterabfragen zu vermeiden.
 - Technische Umsetzung ist erst vollständig, wenn alle Asset-Lese-/Downloadpfade gesperrt sind, öffentliche Storage-URLs keinen Zugriff mehr ermöglichen, der Purge idempotent/retry-fähig ist und Benachrichtigungen zuverlässig zugestellt werden. Eine bloße Downgrade-Markierung erfüllt diese Anforderung nicht.
+
+
+## Content Studio – Bildbearbeitung mit kontextuellen Werkzeug-Tabs (23.12.2026)
+- Die Bildbearbeitung orientiert sich am vereinbarten mobilen Referenzdesign mit vier gleichrangigen Werkzeug-Tabs: Anpassen, Filter, Zuschnitt und Effekte.
+- Anpassen bündelt Licht/Farbe (Helligkeit, Kontrast, Sättigung); Filter bietet nachvollziehbare Presets; Zuschnitt steuert Zoom, Bildposition und Rotation; Effekte steuert Wärme und Vignette.
+- Live-Preview, Canvas-Manipulation und Publishing-Export müssen dieselben Bildparameter verwenden. Regler und direkte Gesten dürfen nicht voneinander abweichende Zustände erzeugen.
+- Das Beitragsformat bleibt eine eigenständige Publishing-Einstellung. Zuschnitt-Werkzeuge ändern es nicht stillschweigend.
+- Mobile zuerst: klare aktive Tab-Fläche, ausreichend große Touch-Ziele, kompakte Regler, keine horizontalen Überläufe. Desktop nutzt dieselbe Werkzeugstruktur.
+- Bestehende Bildparameter, Layer, Undo/Redo, Medienreihenfolge und Speichern/Wiederöffnen erhalten.
+- Vor Merge: Desktop und iPhone Safari visuell prüfen; Zoom, Position, Rotation, Filter, Wärme/Vignette, Undo/Redo und Export gegen Live-Preview testen.

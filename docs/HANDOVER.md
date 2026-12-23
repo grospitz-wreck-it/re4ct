@@ -1,3 +1,17 @@
+## 2026-12-23 – Content Studio: Bildbearbeitung in vier Werkzeuge gegliedert
+
+- Neuer Arbeitsbranch `feature/content-studio-image-editing-tools`, Ausgangspunkt aktuelles `main`; Production und `main` unverändert.
+- Bildbearbeitung in vier getrennte Tabs gegliedert: **Anpassen**, **Filter**, **Zuschnitt**, **Effekte**. Das bisherige Funktionsset wurde nicht entfernt, sondern kontextuell verteilt.
+- Anpassen: Helligkeit, Kontrast, Sättigung. Filter: Original, Warm, Pop, Mono, Film. Effekte: Wärme und Vignette. Zuschnitt: Zoom, horizontale/vertikale Position, Links-/Rechtsdrehung und Reset.
+- Bildposition kann weiter direkt auf der Live-Preview verändert werden; die Regler bearbeiten dieselben `scale`-, `x`-, `y`- und `rotation`-Werte. Beitragsformat wird im Zuschnitt-Tab ausdrücklich nicht stillschweigend geändert.
+- Kleine Touch-orientierte Werkzeugnavigation im re4ct-Stil ergänzt. Bestehende Layer-Verwaltung und Publishing-Exportlogik bleiben erhalten; Wärme/Vignette werden bereits in Preview und Export gerendert.
+- Geänderte Dateien: `src/components/workspace/canvas-effects-panel.tsx`, `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
+- Code-Commits: `4db0953019a7ea29c22e0223505351b500ae8c77`, `3f22ea5296c2e57841e6d81d8d73ed41f8efd2a7`.
+- Preview Deployment `dpl_5YGUwgxXqJGsYBrMNYKyuL6fLUuz` ist **READY**. URL: https://re4ct-3xl3qk9jr-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1 kompiliert erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert; Build Completed in 14s.
+- Bestehende nicht-blockierende npm-Warnungen: `cache-dir` und nicht freigegebene Install-Skripte für `@parcel/watcher`/`@swc/core`.
+- Keine manuelle Browser-/iPhone-Abnahme behauptet. Bitte auf iPhone besonders die vier Tabs, Reglerreaktion, Zoom/Position und Drehen testen. Der Bildausschnitt muss beim Speichern/Export mit der Vorschau übereinstimmen.
+- Nächster Schritt nach Feedback: Zuschnitt-UX visuell feinjustieren; danach Ebenen/Elemente im gleichen Muster überarbeiten. Erst nach Freigabe PR/Merge nach `main`.
+
 ## 2026-12-23 – Merge Content Studio nach main
 
 - PR #23 per Squash-Merge übernommen; Merge-Commit `9a06e84a70458a662b5178f4dedf731109474ebb`.
