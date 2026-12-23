@@ -249,3 +249,12 @@
 - Viewport `themeColor` muss zum deckenden Workspace-Header passen (`#fffefa`).
 - Bestehendes `viewport-fit: cover` und `env(safe-area-inset-top)` im Header beibehalten; keinen zweiten manuellen Offset addieren.
 - Abnahme auf installierter iOS-PWA erforderlich, da Safari-Tab und Home-Screen-PWA unterschiedlich darstellen können.
+
+
+## ADR-010 – Konva-Interaktionsprototyp (23.12.2026)
+
+- Konva wird ausschließlich als mögliche technische Interaktionsschicht evaluiert, nicht als re4ct-Editor oder Produkt-UI übernommen.
+- Re4ct-Dokumentmodell, CanvasLayer, Template-Runtime, Brand-System, re4ct-Designsystem, Inspector und Publishing-Renderer bleiben führend.
+- Der Prototyp liegt isoliert unter /workspace/studio/canvas-lab und ist nur für angemeldete Workspace-Mitglieder erreichbar. Er verändert keine gespeicherten Content-Pieces.
+- Bewertet werden Transformer-Griffe, Drag, Auswahl, Layer-Hit-Testing und Aktions-History. Kein Produktions-Editor wird ersetzt.
+- Vor Integration: iPhone/Safari Touch-Abnahme, Preview-/Export-Parität, Performance und Bundle-Auswirkung prüfen. Nur die nachweislich besseren Interaktionsmuster übernehmen.

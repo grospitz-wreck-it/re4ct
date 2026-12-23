@@ -3852,3 +3852,14 @@
 - Code-Commit: `e502ed3ffead8e3f126e2dfd5bb346fbd1faf86b`.
 - Preview-Build `dpl_DRm8pgyncdifNtPH3Z2WW8r5fpF3`: **READY**, URL https://re4ct-3ie4x5wyk-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich in 1.078s, TypeScript-Prüfung abgeschlossen, Deployment READY. Nicht-blockierende npm-Warnungen zu `cache-dir` und Install-Scripts (`@parcel/watcher`, `@swc/core`) bestehen weiter.
 - Keine manuelle iPhone-/Browser-QA. `main` und Production unverändert. Nutzer soll prüfen: neue Unterscheidung Templates/Medien, vertikales Scrollen bei offenem Halbkreis und stärkere gelbe Segmentflächen. Danach wieder Content-Funktionen bearbeiten.
+
+
+## 2026-12-23 – Isolierter Konva-Canvas-Prototyp
+
+- Neuer Branch prototype/konva-canvas-interactions, Basis main (affb9559b6f6c3260f4daf904571492f780d9310). Keine Änderungen an main oder Production.
+- Konva wird nicht als fremder Editor eingebettet. Der Prototyp verwendet ausschließlich re4ct-Farben, Typografie, Karten, Toolbar- und Layer-UI.
+- Neuer geschützter Workspace-Pfad: /workspace/studio/canvas-lab. Demo-Daten sind lokal im Komponenten-State; es werden keine Content-Pieces gelesen oder gespeichert.
+- Erster Testumfang: Auswahl von Text/Fläche/Sticker, Drag, Transformer zum Skalieren/Drehen, Layer-Auswahl, Undo/Redo pro abgeschlossener Aktion und responsive Canvas-Größe.
+- Neue Dependencies: konva@^10.14.0, react-konva@^19.3.2 (MIT). React-Konva 19.3 passt zu React 19.3; Konva 10 unterstützt moderne Mobile-/Desktop-Browser.
+- Bewusst noch nicht enthalten: echte Media-/CanvasLayer-Adapter, Pinch-Gesten, Inspector-Anbindung, Export, Speichern, produktive Content-Studio-Integration.
+- Build und visuelle iPhone-/Safari-Abnahme stehen noch aus. Erst Preview-Build im isolierten Branch prüfen; kein Merge ohne Vergleich zum aktuellen Editor.
