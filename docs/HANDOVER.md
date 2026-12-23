@@ -4,7 +4,9 @@
 - Plus-Button schaltet den Menüstatus unmittelbar auf `pointerup`; der Click-Fallback ist auf Tastaturaktivierung (`detail === 0`) begrenzt, damit Touch nicht auf einen verzögerten/zweiten Click angewiesen ist und keine doppelte Umschaltung erfolgt.
 - Geändert: `src/components/workspace/content-studio.tsx`, `src/components/workspace/content-studio.css`.
 - Arbeitsbranch: `fix/ios-pwa-status-bar-header`, jetzt sauber auf aktuellem `main` basiert. `main` und Production noch unverändert.
-- Preview-Build und iPhone-Tap-Abnahme stehen noch aus; Preview nach Rebase neu erzeugen. Prüfen: erster Tap öffnet, zweiter Tap schließt; Touch auf Segment hebt es dunkler hervor; die Fläche bleibt auch ohne Auswahl deckend gelb.
+- Vercel Preview Deployment `dpl_4WRB8A2w5k2vG4EpzsrSqb6oWxQK` ist **READY**: https://re4ct-gj31q4gb4-grospitz-wreck-its-projects.vercel.app. Next.js Build erfolgreich; keine manuelle iPhone-/Safari-Abnahme behauptet.
+- PR #28 wurde nach erfolgreichem Preview-Build per Squash-Merge in `main` übernommen (Merge-Commit `b0145fcbb77c37aa654ae3a479db2ce8b4fc9e62`). `main` enthält damit die Add-Menü-Anpassungen; Production-Deployment separat beobachten.
+- iPhone-Tap-Abnahme steht noch aus: erster Tap öffnet, zweiter Tap schließt; Segment wird beim Touch dunkler; Fächer bleibt deckend gelb.
 
 
 ## 2026-12-23 – iOS PWA Statusleistenbereich
