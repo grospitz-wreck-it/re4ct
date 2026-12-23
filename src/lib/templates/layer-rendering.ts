@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 type SharedLayer = {
   type?: string;
   shape?: string;
+  fontRole?: 'heading'|'body';
   color?: string;
   colorOpacity?: number;
   background?: string;
@@ -71,7 +72,7 @@ export function templateLayerVisualStyle(layer: SharedLayer, options: { scale?: 
     : hasSurface ? templateLayerBackground(layer, options.fallbackBackground) : 'transparent';
   const color = alphaColor(layer.color || options.fallbackColor || '#171717', layer.colorOpacity ?? 100);
   const mask = templateLayerFadeMask(layer);
-  const family = layer.fontFamily || (options.headingFont || options.bodyFont || 'Arial');
+  const family = layer.fontFamily || (layer.fontRole === 'heading' ? options.headingFont : options.bodyFont) || 'Arial';
   return {
     background,
     borderRadius: templateLayerRadius(layer.shape, 100),
