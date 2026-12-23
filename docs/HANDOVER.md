@@ -1,3 +1,16 @@
+## 2026-12-23 – Abyss Template Studio: Brandkit-Auswahl für Live-Vorschau vereinfacht
+
+- Arbeitsbranch: `fix/template-preview-surface-parity`; `main` und Production unverändert.
+- Der bisherige Browser-`datalist`-Picker für Brandkits wurde durch eine durchsuchbare Auswahl ersetzt. Treffer zeigen direkt vier Brand-Farben; nach Auswahl bleiben die Brand-Farben und die verwendeten Heading-/Body-Fonts als kompakte Live-Referenz sichtbar.
+- Die Auswahl verwendet weiterhin die vorhandenen `brands`-Daten aus der Abyss-Server-Page (Workspace, Farben, Fonts, Logo). Keine neue Datenbankabfrage, Migration oder Dependency.
+- Die bestehende Vorschau-Auflösung bleibt unverändert: Brand-Farben und Brand-Fonts werden nur für die Vorschau verwendet; die Brandkits selbst werden nicht verändert.
+- Geändert: `src/components/admin/abyss-template-editor.tsx`, `docs/HANDOVER.md`.
+- Code-Commit: `c0db2e3e555c6ae1973ea1e56fe26bb2235f16e6`.
+- Vercel Preview Deployment `dpl_6vU3tuBJTY1gfJgk6B5U8AWJFKmk` ist **READY**: https://re4ct-5dbkk5i8j-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Bestehende npm-Warnungen zu `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core` bleiben nicht-blockierend.
+- Keine manuelle Browser-/iPhone-Abnahme behauptet. In der Preview die Brandkit-Suche, Auswahl, Reset, Farbfelder sowie den Wechsel zwischen Brandkits prüfen; zusätzlich kontrollieren, dass Canvas-Farben, Fonts und Logo passend wechseln.
+- Noch offen: Die grundsätzliche Informationsarchitektur des Template-Editors ist weiterhin zu komplex. Template-Container mit mehreren Formatvarianten, eine deutlich vereinfachte kontextuelle Eigenschaftenleiste und ein echter Rich-Text-Workflow sind noch nicht umgesetzt. Vor einer Modelländerung müssen die vorhandene `platform_templates`-Struktur und die Abwärtskompatibilität der bestehenden Templates berücksichtigt werden.
+- Nächster Schritt: Template-/Varianten-Datenmodell und bestehende Dokument-/Renderer-Fähigkeiten gezielt auditieren; anschließend Editor in die drei Bereiche Vorlagen, Arbeitsfläche und Eigenschaften umbauen. Keine Merge-/Production-Aktion ohne Preview-Abnahme und Freigabe.
+
 ## 2026-12-23 – Abyss / Content Studio: gemeinsamer Template-Layer-Renderer
 
 - Arbeitsbranch: `fix/template-preview-surface-parity`; `main` und Production unverändert.
