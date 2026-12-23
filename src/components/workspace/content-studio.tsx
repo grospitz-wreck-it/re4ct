@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useTranslations,useLocale} from 'next-intl';
 import {useFormStatus} from 'react-dom';
 import {Link} from '@/i18n/navigation';
-import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,InstagramLogo,LinkedinLogo,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Stack,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images,TextT,Minus} from '@phosphor-icons/react';
+import {ArrowUpRight,CaretDown,CalendarBlank,Check,CheckCircle,DeviceMobile,FacebookLogo,FloppyDisk,Hash,InstagramLogo,LinkedinLogo,Image as ImageIcon,MagicWand,Plus,SlidersHorizontal,Stack,Sparkle,Trash,ArrowLeft,ArrowRight,DotsSixVertical,ArchiveBoxIcon,ShieldCheck,ArrowCounterClockwise,ClockCountdown,ArrowClockwise,X,Images,TextT,Minus,CardsThree,ArticleNyTimes,Gear,RowsPlusTop} from '@phosphor-icons/react';
 import {archiveDraftContentPieceInline,deleteDraftContentPieceInline,restoreDraftContentPiece,saveContentPiece} from '@/app/[locale]/workspace/studio/actions';
 import {createClient} from '@/lib/supabase/client';
 import {CanvasEffectsPanel,CanvasLayer,ImageAdjustments,DEFAULT_ADJUSTMENTS} from './canvas-effects-panel';
@@ -33,7 +33,7 @@ function localDateValue(value:string){const d=new Date(value);return [d.getFullY
 function localTimeValue(value:string){const d=new Date(value);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 const todayLocal=()=>localDateValue(new Date().toISOString());
 function rgbaHex(hex:string,opacity=100){const match=/^#?([0-9a-f]{6})$/i.exec(hex);if(!match)return hex;const value=parseInt(match[1],16);return 'rgba('+(value>>16)+','+((value>>8)&255)+','+(value&255)+','+(Math.max(0,Math.min(100,opacity))/100)+')';}
-function AddMenuIcon({name}:{name:'templates'|'media'|'text'|'layer'|'layers'|'save'}){return <svg aria-hidden="true" viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" strokeWidth="2.35" strokeLinecap="round" strokeLinejoin="round" focusable="false">{name==='templates'?<><rect x="6" y="7" width="36" height="34" rx="3"/><path d="M6 17h36M18 17v24M30 17v24M18 28h12"/></>:name==='media'?<><rect x="6" y="8" width="36" height="32" rx="2.5"/><circle cx="31" cy="17" r="3"/><path d="m8 34 11-12 8 8 5-5 8 9"/></>:name==='text'?<><path d="M12 11h24M24 11v27M17 38h14"/></>:name==='layer'?<><path d="m24 7 3.2 9.2L37 20l-9.8 3.5L24 33l-3.5-9.5L11 20l9.5-3.8L24 7Z"/><path d="m38 6 1.4 4 4.1 1.5-4.1 1.4-1.4 4-1.5-4-4-1.4 4-1.5L38 6ZM11 31l1.2 3.2 3.3 1.2-3.3 1.2L11 40l-1.2-3.4-3.3-1.2 3.3-1.2L11 31Z"/></>:name==='layers'?<><path d="m24 6 18 10-18 10L6 16 24 6Z"/><path d="m7 24 17 10 17-10M7 32l17 10 17-10"/></>:<><path d="M10 6h23l7 7v29H8V8a2 2 0 0 1 2-2Z"/><path d="M16 6v11h16V8M15 42V25h19v17M20 30h9"/></>}</svg>}
+function AddMenuIcon({name}:{name:'templates'|'media'|'text'|'layer'|'layers'|'save'}){const props={size:56,weight:'regular' as const,'aria-hidden':true};switch(name){case 'templates':return <CardsThree {...props}/>;case 'media':return <Images {...props}/>;case 'text':return <ArticleNyTimes {...props}/>;case 'layer':return <Gear {...props}/>;case 'layers':return <RowsPlusTop {...props}/>;default:return <FloppyDisk {...props}/>;}}
 function SaveButton({mobile=false,fan=false,disabled=false,scheduled=false,preparing=false}:{mobile?:boolean;fan?:boolean;disabled?:boolean;scheduled?:boolean;preparing?:boolean}){const t=useTranslations('studio'),{pending}=useFormStatus();return <button type="submit" form="content-form" name="submit_intent" value={scheduled?'schedule':'draft'} disabled={disabled||pending||preparing} aria-label={scheduled?t('schedulePost'):t('saveDraft')} className={fan?'studio-add-fan-item studio-add-fan-save':mobile?'flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#ff2e93] text-sm font-black text-white shadow-lg disabled:opacity-50':'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#ff2e93] px-4 text-xs font-black text-white shadow-sm disabled:opacity-50'}>{preparing?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('preparingImage')}</>:pending?<><span className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent"/>{t('saving')}</>:<>{fan?<AddMenuIcon name="save"/>:<FloppyDisk size={mobile?17:16}/>}{!fan&&<span>{scheduled?t('schedulePost'):t('saveDraft')}</span>}</>}</button>}
 function SwipeDraftCard({item,canEdit}:{item:Recent;canEdit:boolean}) {
  const t=useTranslations('studio');
@@ -80,7 +80,8 @@ export function ContentStudio({workspaceId,brands,accounts,recent,trash,abyssTem
  const sheetPointer=useRef<{startY:number;startedAt:number}|null>(null);
  const panelSwipeStart=useRef<{x:number;y:number;at:number}|null>(null);
  const [panelDragX,setPanelDragX]=useState(0),[panelDirection,setPanelDirection]=useState<'next'|'previous'>('next');
- const [addMenuOpen,setAddMenuOpen]=useState(false);
+ const [addMenuOpen,setAddMenuOpen]=useState(false),[activeAddSegment,setActiveAddSegment]=useState<number|null>(null);
+ const addMenuPointer=useRef<{pointerId:number;startX:number;startY:number;moved:boolean}|null>(null),suppressAddMenuClick=useRef(false);
  const [pieceId,setPieceId]=useState(initialPiece?.id||''),[title,setTitle]=useState(initialPiece?.title||'Neuer Beitrag'),[caption,setCaption]=useState(initialPiece?.caption||''),[hashtags,setHashtags]=useState((initialPiece?.hashtags||[]).map(t=>'#'+t).join(' '));
  const [editingImage]=useState(false),[effectsOpen,setEffectsOpen]=useState(false),[panelMode,setPanelMode]=useState<'media'|'templates'|'effects'|'layers'>('media'),[sheetOffset,setSheetOffset]=useState(0),[sheetDragging,setSheetDragging]=useState(false),[layers,setLayers]=useState<CanvasLayer[]>(initialPiece?.canvas_document?.layers||[]),[selectedLayer,setSelectedLayer]=useState<string|null>(null),[selectedLayerIds,setSelectedLayerIds]=useState<string[]>([]),[history,setHistory]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[future,setFuture]=useState<{media:Media[];layers:CanvasLayer[]}[]>([]),[format,setFormat]=useState<PostFormat>((initialPiece?.canvas_document?.format as PostFormat)||recommendedCarouselFormat(initialTargetIds,accounts)),[formatCustomized,setFormatCustomized]=useState(Boolean(initialPiece?.canvas_document?.format)),[postMode,setPostMode]=useState<'single'|'carousel'>(initialPiece?.canvas_document?.mode==='carousel'||initialMedia.length>1?'carousel':'single');
  const [adaptingFormat,setAdaptingFormat]=useState(false),[showSafeZones,setShowSafeZones]=useState(true);
@@ -209,6 +210,34 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
  function checkpoint(){setHistory(old=>[...old.slice(-29),{media:media.map(m=>({...m,adjustments:m.adjustments?{...m.adjustments}:undefined})),layers:layers.map(l=>({...l}))}]);setFuture([]);}
  function undoCanvas(){if(!history.length)return;const previous=history[history.length-1];setFuture(old=>[{media:media.map(m=>({...m})),layers:layers.map(l=>({...l}))},...old].slice(0,30));setMedia(previous.media);setLayers(previous.layers);setHistory(old=>old.slice(0,-1));setSelectedLayer(null);}
  function redoCanvas(){if(!future.length)return;const next=future[0];setHistory(old=>[...old,{media:media.map(m=>({...m})),layers:layers.map(l=>({...l}))}].slice(-30));setMedia(next.media);setLayers(next.layers);setFuture(old=>old.slice(1));setSelectedLayer(null);}
+ function getAddMenuSegment(clientX:number,clientY:number):number|null{
+  const svg=document.getElementById('content-studio-add-menu-svg');if(!svg)return null;
+  const rect=svg.getBoundingClientRect();if(!rect.width||!rect.height)return null;
+  const x=(clientX-rect.left)/rect.width*340,y=(clientY-rect.top)/rect.height*190,dx=x-170,dy=190-y,radius=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
+  if(radius<43||radius>163||angle<0||angle>180)return null;
+  return Math.min(5,Math.max(0,Math.floor((180-angle)/30)));
+ }
+ function handleAddMenuPointerDown(event:React.PointerEvent<HTMLDivElement>){
+  if(event.pointerType==='mouse')return;
+  addMenuPointer.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false};
+  setActiveAddSegment(getAddMenuSegment(event.clientX,event.clientY));
+ }
+ function handleAddMenuPointerMove(event:React.PointerEvent<HTMLDivElement>){
+  if(event.pointerType!=='mouse'){
+   const pointer=addMenuPointer.current;if(!pointer||pointer.pointerId!==event.pointerId)return;
+   if(Math.hypot(event.clientX-pointer.startX,event.clientY-pointer.startY)>8)pointer.moved=true;
+  }
+  setActiveAddSegment(getAddMenuSegment(event.clientX,event.clientY));
+ }
+ function handleAddMenuPointerUp(event:React.PointerEvent<HTMLDivElement>){
+  const pointer=addMenuPointer.current;if(!pointer||pointer.pointerId!==event.pointerId)return;
+  if(pointer.moved)suppressAddMenuClick.current=true;
+  addMenuPointer.current=null;setActiveAddSegment(null);
+ }
+ function handleAddMenuClickCapture(event:React.MouseEvent<HTMLDivElement>){
+  if(!suppressAddMenuClick.current)return;
+  event.preventDefault();event.stopPropagation();suppressAddMenuClick.current=false;
+ }
  function addLayer(type:CanvasLayer['type'],variant:'emoji'|'shape'|'sticker'='sticker'){checkpoint();const shapeLayer=type==='sticker'&&variant==='shape';const layer:CanvasLayer={id:crypto.randomUUID(),type:type==='cta'?'text':type,x:50,y:50,width:type==='pixelate'?24:type==='sticker'?22:64,height:type==='pixelate'?20:type==='sticker'?22:22,rotation:0,zIndex:layers.length+2,visible:true,locked:false,text:'Dein Text',color:'#ffffff',background:'#171717',colorOpacity:100,backgroundOpacity:shapeLayer?100:0,fontSize:30,fontFamily:'Arial',fontWeight:900,emoji:shapeLayer?'':'✦',shape:shapeLayer?'rect':'none'};setLayers(old=>[...old,layer]);setSelectedLayer(layer.id);setPanelMode('layers');setEffectsOpen(true);}
  function updateLayer(id:string,patch:Partial<CanvasLayer>){checkpoint();setLayers(old=>old.map(layer=>layer.id===id?{...layer,...patch}:layer));}
  function selectLayer(id:string|null,additive=false){if(!id){setSelectedLayer(null);setSelectedLayerIds([]);return;}if(additive){setSelectedLayerIds(old=>old.includes(id)?old.filter(value=>value!==id):[...old,id]);setSelectedLayer(id);return;}setSelectedLayer(id);setSelectedLayerIds([id]);}
@@ -452,8 +481,8 @@ async function removeMedia(id:string){if(videoAsset?.id===id){const r=await fetc
     </aside>
     <div className="studio-mobile-dock fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-1 sm:hidden">
       <div className="studio-add-menu relative flex h-[76px] w-full max-w-[420px] items-end justify-center">
-       <div id="content-studio-add-menu" className={"studio-add-fan "+(addMenuOpen?"is-open":"")} aria-hidden={!addMenuOpen} inert={!addMenuOpen}>
-        <svg className="studio-add-fan-connectors" viewBox="0 0 340 190" aria-hidden="true"><path className="studio-add-fan-segment studio-add-fan-segment-1" d="M 128 190 L 10 190 A 160 160 0 0 1 31.4 110 L 133.6 169 A 42 42 0 0 0 128 190 Z"/><path className="studio-add-fan-segment studio-add-fan-segment-2" d="M 133.6 169 L 31.4 110 A 160 160 0 0 1 90 51.4 L 149 153.6 A 42 42 0 0 0 133.6 169 Z"/><path className="studio-add-fan-segment studio-add-fan-segment-3" d="M 149 153.6 L 90 51.4 A 160 160 0 0 1 170 30 L 170 148 A 42 42 0 0 0 149 153.6 Z"/><path className="studio-add-fan-segment studio-add-fan-segment-4" d="M 170 148 L 170 30 A 160 160 0 0 1 250 51.4 L 191 153.6 A 42 42 0 0 0 170 148 Z"/><path className="studio-add-fan-segment studio-add-fan-segment-5" d="M 191 153.6 L 250 51.4 A 160 160 0 0 1 308.6 110 L 206.4 169 A 42 42 0 0 0 191 153.6 Z"/><path className="studio-add-fan-segment studio-add-fan-segment-6" d="M 206.4 169 L 308.6 110 A 160 160 0 0 1 330 190 L 212 190 A 42 42 0 0 0 206.4 169 Z"/><path className="studio-add-fan-rim" d="M 10 190 A 160 160 0 0 1 330 190"/><path className="studio-add-fan-baseline" d="M 10 190 H 330"/></svg>
+       <div id="content-studio-add-menu" className={"studio-add-fan "+(addMenuOpen?"is-open":"")} aria-hidden={!addMenuOpen} inert={!addMenuOpen} onPointerDown={handleAddMenuPointerDown} onPointerMove={handleAddMenuPointerMove} onPointerUp={handleAddMenuPointerUp} onPointerCancel={()=>{addMenuPointer.current=null;setActiveAddSegment(null);}} onPointerLeave={event=>{if(event.pointerType==='mouse')setActiveAddSegment(null);}} onClickCapture={handleAddMenuClickCapture}>
+        <svg id="content-studio-add-menu-svg" className="studio-add-fan-connectors" viewBox="0 0 340 190" aria-hidden="true"><path className={"studio-add-fan-segment studio-add-fan-segment-1"+(activeAddSegment===0?" is-active":"")} d="M 128 190 L 10 190 A 160 160 0 0 1 31.4 110 L 133.6 169 A 42 42 0 0 0 128 190 Z"/><path className={"studio-add-fan-segment studio-add-fan-segment-2"+(activeAddSegment===1?" is-active":"")} d="M 133.6 169 L 31.4 110 A 160 160 0 0 1 90 51.4 L 149 153.6 A 42 42 0 0 0 133.6 169 Z"/><path className={"studio-add-fan-segment studio-add-fan-segment-3"+(activeAddSegment===2?" is-active":"")} d="M 149 153.6 L 90 51.4 A 160 160 0 0 1 170 30 L 170 148 A 42 42 0 0 0 149 153.6 Z"/><path className={"studio-add-fan-segment studio-add-fan-segment-4"+(activeAddSegment===3?" is-active":"")} d="M 170 148 L 170 30 A 160 160 0 0 1 250 51.4 L 191 153.6 A 42 42 0 0 0 170 148 Z"/><path className={"studio-add-fan-segment studio-add-fan-segment-5"+(activeAddSegment===4?" is-active":"")} d="M 191 153.6 L 250 51.4 A 160 160 0 0 1 308.6 110 L 206.4 169 A 42 42 0 0 0 191 153.6 Z"/><path className={"studio-add-fan-segment studio-add-fan-segment-6"+(activeAddSegment===5?" is-active":"")} d="M 206.4 169 L 308.6 110 A 160 160 0 0 1 330 190 L 212 190 A 42 42 0 0 0 206.4 169 Z"/><path className="studio-add-fan-rim" d="M 10 190 A 160 160 0 0 1 330 190"/><path className="studio-add-fan-baseline" d="M 10 190 H 330"/></svg>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);setPanelMode("templates");setEffectsOpen(true);}}><AddMenuIcon name="templates"/></button>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit||uploading} onClick={()=>{setAddMenuOpen(false);setPanelMode("media");setEffectsOpen(true);}}><AddMenuIcon name="media"/></button>
         <button type="button" className="studio-add-fan-item" disabled={!canEdit} onClick={()=>{setAddMenuOpen(false);addLayer("text");}}><AddMenuIcon name="text"/></button>
