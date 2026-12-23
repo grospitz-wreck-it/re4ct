@@ -287,3 +287,11 @@
  .studio-layer-row-chevron { width:28px; height:28px; }
 }
 @media(prefers-reduced-motion:reduce) { .studio-layer-row-chevron { transition:none; } }
+
+
+/* Layer grouping: compact square plug toggle. */
+.studio-layer-checkbox{appearance:none;display:grid!important;place-items:center;width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;margin:0 3px!important;padding:0!important;border:1.5px solid rgba(23,23,23,.32)!important;border-radius:3px!important;background:#fff!important;color:#171717!important;box-shadow:none!important;cursor:pointer}
+.studio-layer-checkbox[aria-checked=true]{border-color:#ed1685!important;background:#fff0f7!important;color:#ed1685!important}
+.studio-layer-checkbox svg{display:block;width:18px;height:18px}
+.studio-layer-checkbox:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:639px){.studio-layer-checkbox{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;border-radius:3px!important}}
