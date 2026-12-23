@@ -1,3 +1,15 @@
+## 2026-12-23 – Content Studio: Template-Flächen in Preview und Export vereinheitlicht
+
+- Arbeitsbranch: `fix/template-preview-surface-parity`, aus aktuellem `main`; `main` und Production unverändert.
+- Ursache: Editorial-Templates legen Flächen als normale Text-Layer mit leerem Text, `shape: 'none'` und positiver `backgroundOpacity` an. Die Haupt-Preview und die Editor-Mini-Preview blendeten bisher jedoch jede Ebene mit `shape: 'none'` aus – unabhängig von ihrer Deckkraft. Dadurch waren Flächen in den Vorlagenkarten sichtbar, fehlten aber im Entwurf.
+- Fix: gemeinsame `layerBackground`-Regel für beide Live-Preview-Flächen. Text-/CTA-Layer bleiben nur bei Outline oder Deckkraft 0 transparent; leere Flächen mit positiver Deckkraft werden korrekt gerendert.
+- Export-Parität verbessert: `shape: 'none'` wird beim Export nicht mehr fälschlich als abgerundete Pill-Fläche gezeichnet. Kreis- und Pill-Radien werden explizit behandelt.
+- Geändert: `src/components/workspace/content-studio.tsx`, `docs/HANDOVER.md`. Keine Datenbankmigration, keine neue Dependency.
+- Code-Commit: `867e184814c36d5484ae67265dc80eb634802280`.
+- Preview Deployment `dpl_DQdLTiszm2ppWEJi3scxTDX4r5A5` ist **READY**: https://re4ct-6ywmma44s-grospitz-wreck-its-projects.vercel.app. Next.js 16.5.1/Turbopack Compile erfolgreich, TypeScript erfolgreich, 70/70 statische Seiten generiert. Nicht-blockierende npm-Warnungen: `cache-dir` und Install-Scripts für `@parcel/watcher`/`@swc/core`.
+- Keine manuelle Browser-/iPhone-Abnahme behauptet. In Preview prüfen: Publisher-Flächen (Cover-Schatten, Top-Copy, Quote, Dark), Editorial Split/Event/Quote sowie Transparenz/Outline/Rect/Rounded/Circle/Pill. Haupt-Canvas und Editor-Mini-Preview müssen übereinstimmen; nach Speichern/Öffnen und beim tatsächlichen Export die Flächen ebenfalls vergleichen.
+- Nächster Schritt: Nutzer testet die Preview; bei Abweichungen die betroffene Layer-Form gezielt nachziehen. Erst nach Freigabe PR/Merge nach `main`.
+
 ## 2026-12-23 – Content Studio: freie Ebenen-Transformation
 
 - Arbeitsbranch: `feat/free-layer-transform`, aus aktuellem `main`; kein zweiter Editor und keine neue Transformationsbibliothek.
