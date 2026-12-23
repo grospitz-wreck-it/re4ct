@@ -1,3 +1,12 @@
+## 2026-12-23 – Content Studio: freie Ebenen-Transformation
+
+- Arbeitsbranch: `feat/free-layer-transform`, aus aktuellem `main`; kein zweiter Editor und keine neue Transformationsbibliothek.
+- Ebenen und Gruppen lassen sich am Vorschau-Griff unabhängig horizontal und vertikal skalieren. Die proportionale Einheits-Skalierung wurde durch getrennte X-/Y-Faktoren ersetzt; Verschieben und Drehen bleiben erhalten.
+- Die Vorschau übernimmt beim Drag nun echte Höhe statt nur `min-height`, damit insbesondere Flächen ihre Höhe sichtbar ändern.
+- Gruppenauswahl ist ein kompaktes quadratisches Icon-Feld: `plugs` im inaktiven und `plugs_connected` im ausgewählten Zustand. Die Rundung ist entfernt.
+- Geändert: `src/components/workspace/content-studio.tsx`, `canvas-effects-panel.tsx`, `content-studio.css`, `src/lib/templates/layout-groups.ts`, `docs/HANDOVER.md`.
+- Build/Preview und iPhone-Abnahme werden nach dem automatischen Branch-Deployment ergänzt. Besonders prüfen: Flächen frei in Breite und Höhe ziehen, Gruppen transformieren, Plug-Icons und Touch-Ziel auf iPhone.
+
 ## 2026-12-23 – Content Studio: Add-Fächer und erster Tap
 
 - Add-Fächer-Segmente auf deckendes Re4ct-Gelb `#ffe500` umgestellt. Aktives/berührtes Segment wird dunkler (`#e9cf00`) und erhält eine dezente dunkle Kante mit leichtem Schatten.
